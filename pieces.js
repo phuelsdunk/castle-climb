@@ -1,6 +1,7 @@
 // What a castle asks for, and its pieces.
-// A castle holds the book moves of one rarity. It is finished when you have a good answer to everything the opponent can play, as White and as Black. Your own moves are up to you:
-// one good move in a position is enough, and what you never let happen isn't asked. S.ln holds the climbs that went all the way: 'w' or 'b' for your side, then the moves.
+// A castle holds the situations you meet in at least 1 of so many games (RARE) when you play your own moves. Only the opponent's choices make a position rarer, never yours.
+// It is finished when you have a good answer to everything the opponent can play there, as White and as Black. One good move in a position is enough, and what you never let happen isn't asked.
+// S.ln holds the climbs that went all the way: 'w' or 'b' for your side, then the book moves, then * if you ended it with a good move of your own that isn't in the book.
 // The pieces are the openings, cut by hand into chunks of about the same size. S.bt: the pieces built in each castle, in that order.
 import * as B from './book.js';
 import {chance} from './fish.js';
@@ -9,10 +10,12 @@ import {COST,fam} from './climb.js';
 export const T=B.kids(0).reduce((a,e)=>a+e.n,0),mover=id=>B.depth[id]%2?'b':'w';
 // a book move that costs a pawn or more is still a mistake
 export const trap=(id,e)=>{const s=mover(id)==='w'?1:-1;return chance(s*B.evalOf(id))-chance(s*B.evalOf(e.to))>=COST};
-const memo=(m,k,f)=>{if(!m.has(k))m.set(k,f());return m.get(k)},KIDS=RARE.map(()=>new Map());
-export const kids=(k,id)=>id<0?[]:memo(KIDS[k],id,()=>B.kids(id).filter(e=>e.n>=T/RARE[k]));
-// the moves that count in a position: all of the opponent's, your own without the mistakes
-export const open=(k,id,me)=>mover(id)===me?kids(k,id).filter(e=>!trap(id,e)):kids(k,id);
+const memo=(m,k,f)=>{if(!m.has(k))m.set(k,f());return m.get(k)},KIDS=new Map();
+const kids=id=>id<0?[]:memo(KIDS,id,()=>{const l=B.kids(id),all=l.reduce((a,e)=>a+e.n,0);return l.map(e=>({...e,p:all?e.n/all:1/l.length}))}); // p: the share of the games. Some named lines have no games: there every reply is as likely
+// your moves in a position: the whole book without the mistakes
+export const yours=id=>kids(id).filter(e=>!trap(id,e));
+// the opponent's replies in a castle. p: how often you get to this position. Each reply has its own p
+export const theirs=(k,id,p)=>kids(id).map(e=>({...e,p:p*e.p})).filter(e=>e.p*RARE[k]>=1);
 
 /* ---------- the pieces ---------- */
 // the smallest groups, by first moves
@@ -39,31 +42,38 @@ export const pieceOf=(k,path)=>{const g=group(path);return PIECES[k>>1].findInde
 
 /* ---------- what is answered ---------- */
 export const cutLine=l=>l.slice(1).match(/.{4}/g)||[];
-const WALK=new Map(),walk=l=>memo(WALK,l.slice(1),()=>{let id=0;for(const m of cutLine(l)){const e=B.kids(id).find(e=>e.m===m);if(!e)return-1;id=e.to}return id});
+const WALK=new Map(),NONE=[],way=l=>memo(WALK,l.slice(1),()=>{const o=[0];for(const m of cutLine(l)){const e=kids(o.at(-1)).find(e=>e.m===m);if(!e)return NONE;o.push(e.to)}return o}); // the positions of a line
 const mine=(S,me)=>Object.keys(S.ln).filter(l=>l[0]===me);
 // one side of a castle. see: how far a position is, along the moves you chose. tips: every line the opponent can lead you to, from the start
-export function side(S,k,me){const E=new Set(mine(S,me).map(walk)),M=new Map();
- const see=id=>{if(M.has(id))return M.get(id);M.set(id,{ok:false,done:0,all:1});const l=open(k,id,me);let r;
-  if(!l.length)r={ok:E.has(id),done:+E.has(id),all:1};
-  else if(mover(id)===me){let b=null;for(const e of l){const s=see(e.to);if(!b||s.ok>b.s.ok||s.ok===b.s.ok&&s.done>b.s.done)b={s,e}}r={...b.s,way:b.e}}
-  else{r={ok:true,done:0,all:0};for(const e of l){const s=see(e.to);r.ok&&=s.ok;r.done+=s.done;r.all+=s.all}}
-  M.set(id,r);return r};
- const tips=[],seen=new Set(),go=(id,path)=>{if(seen.has(id))return;seen.add(id);const l=open(k,id,me),r=see(id);
-  if(!l.length)tips.push({id,ok:r.ok,path,me});else if(r.way)go(r.way.to,[...path,r.way.m]);else for(const e of l)go(e.to,[...path,e.m])};go(0,[]);
- return{see,tips,ok:see(0).ok}}
+export function side(S,k,me){const been=new Set(),own=new Set(),M=new Map();for(const l of mine(S,me)){const w=way(l);for(const i of w)been.add(i);if(l.endsWith('*')&&w.length)own.add(w.at(-1))}
+ // the moves to look at: your own as far as you have played them, else the usual one
+ const next=(id,p)=>{if(mover(id)!==me)return theirs(k,id,p);if(own.has(id))return[];const l=yours(id),o=l.filter(e=>been.has(e.to));return(o.length?o:l.slice(0,1)).map(e=>({...e,p}))};
+ const end=id=>mover(id)===me?own.has(id):been.has(id);
+ const see=(id,p)=>{const key=id+' '+p;if(M.has(key))return M.get(key);M.set(key,{ok:false,done:0,all:1});const l=next(id,p);let r;
+  if(!l.length)r={ok:end(id),done:+end(id),all:1};
+  else if(mover(id)===me){let b=null;for(const e of l){const s=see(e.to,p);if(!b||s.ok>b.s.ok||s.ok===b.s.ok&&s.done>b.s.done)b={s,e}}r={...b.s,way:b.e}}
+  else{r={ok:true,done:0,all:0};for(const e of l){const s=see(e.to,e.p);r.ok&&=s.ok;r.done+=s.done;r.all+=s.all}}
+  M.set(key,r);return r};
+ const tips=[],seen=new Set(),leaf=new Set(),go=(id,p,path)=>{const key=id+' '+p;if(seen.has(key))return;seen.add(key);const l=next(id,p),r=see(id,p);
+  if(!l.length){if(!leaf.has(id)){leaf.add(id);tips.push({id,ok:r.ok,path,me})}}else if(r.way)go(r.way.to,p,[...path,r.way.m]);else for(const e of l)go(e.to,e.p,[...path,e.m])};go(0,1,[]);
+ return{see,tips,ok:see(0,1).ok}}
 // a whole castle. l: its pieces, first the built ones in the order you built them. left: the lines still missing in a piece. done of all: the replies answered
 export function castleOf(S,k){const V={w:side(S,k,'w'),b:side(S,k,'b')},t=[...V.w.tips,...V.b.tips],l=names(k).map((name,i)=>({name,i,need:0,left:[],got:0,ok:false}));
  for(const x of t){const p=l[pieceOf(k,x.path)];p.need++;x.ok?p.got++:p.left.push(x)}
  for(const p of l)p.ok=p.need>0&&!p.left.length;
  // openings you play although you don't need them: built when everything in them is answered too
- for(const me of['w','b']){const on=new Set(V[me].tips.map(x=>x.id));for(const s of mine(S,me)){const id=walk(s),path=cutLine(s);if(id<0||on.has(id)||open(k,id,me).length)continue;
-  const i=pieceOf(k,path),p=l[i];p.got++;if(p.need)continue;let n=path.length;while(n>1&&pieceOf(k,path.slice(0,n-1))===i&&n>2)n--;if(V[me].see(walk(me+path.slice(0,n).join(''))).ok)p.ok=true}}
+ for(const me of['w','b']){const on=new Set(V[me].tips.map(x=>x.id));for(const s of mine(S,me)){const w=way(s),path=cutLine(s);if(path.length<2||!w.length||w.some(i=>on.has(i)))continue;
+  const i=pieceOf(k,path),p=l[i];p.got++;if(p.need)continue;let n=path.length;while(n>2&&pieceOf(k,path.slice(0,n-1))===i)n--;
+  let q=1;for(let j=0;j<n;j++)if(mover(w[j])!==me)q*=kids(w[j]).find(e=>e.m===path[j]).p;if(V[me].see(w[n],q).ok)p.ok=true}}
  const old=S.bt[k]||[],built=[...old,...l.filter(p=>p.ok&&!old.includes(p.i)).map(p=>p.i)]; // a piece that stands keeps standing
  const at=p=>{const i=built.indexOf(p.i);return i<0?100+(p.got?0:50)+p.i:i};for(const p of l)p.ok=built.includes(p.i);l.sort((a,b)=>at(a)-at(b));
  return{V,l,built,all:t.length,done:t.filter(x=>x.ok).length,ok:V.w.ok&&V.b.ok}}
 // the replies that lead to something you haven't answered
-export const wanted=(k,id,V)=>kids(k,id).filter(e=>!V.see(e.to).ok);
-// climbs from before all this: only their opening and castle are known. Each one becomes a line of that opening, first as White, then as Black
-export function adoptClimbs(S){for(const[key,c]of Object.entries(S.cc)){const k=+key[0],f=key.slice(2);
-  const all=me=>{const seen=new Set(),o=[],go=(id,path,in_)=>{if(seen.has(id))return;seen.add(id);in_||=fam(B.nameOf(id))===f;const l=open(k,id,me);if(!l.length){if(in_)o.push(path)}else for(const e of l)go(e.to,[...path,e.m],in_)};go(0,[],false);return o},left={w:all('w'),b:all('b')};
-  let me='w';for(let n=0;n<c;n++){const V=side(S,k,me),on=new Set(V.tips.filter(x=>!x.ok).map(x=>x.path.join(''))),l=left[me].filter(p=>!S.ln[me+p.join('')]),p=l.find(p=>on.has(p.join('')))||l[0];if(p)S.ln[me+p.join('')]=1;me=me==='w'?'b':'w'}}}
+export const wanted=(k,id,p,V)=>theirs(k,id,p).filter(e=>!V.see(e.to,e.p).ok);
+// brings an older save up to date. Before S.lv 1 only the opening and castle of a climb are known: each one becomes a line of that opening, first as White, then as Black.
+// Before S.lv 3 a line that stopped on your turn didn't say that you ended it with a good move of your own
+const OLD=[100,200,400,800,1500,3000,5000,10000];
+export function adoptClimbs(S){if(!S.lv)for(const[key,c]of Object.entries(S.cc)){const f=key.slice(2),lim=T/OLD[+key[0]];
+  const all=me=>{const seen=new Set(),o=[],go=(id,path,in_)=>{if(seen.has(id))return;seen.add(id);in_||=fam(B.nameOf(id))===f;const l=(mover(id)===me?yours(id):kids(id)).filter(e=>e.n>=lim);if(!l.length){if(in_)o.push(path)}else for(const e of l)go(e.to,[...path,e.m],in_)};go(0,[],false);return o},left={w:all('w'),b:all('b')};
+  let me='w';for(let n=0;n<c;n++){const p=left[me].find(p=>!S.ln[me+p.join('')]);if(p)S.ln[me+p.join('')]=1;me=me==='w'?'b':'w'}}
+ const ln={};for(const l of Object.keys(S.ln)){const w=way(l);ln[l.endsWith('*')||!w.length||mover(w.at(-1))!==l[0]?l:l+'*']=1}S.ln=ln;S.lv=3}

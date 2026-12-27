@@ -26,7 +26,7 @@ export function castle(st,layer){const m=MAT[st],G=216,z=st*5/7; // z: how grand
 
 /* ---------- the eight castles, one after the other ---------- */
 const NEED=[100,150,200,250,350,500,700,900]; // the points each castle took before the pieces, for old saves
-export const RARE=[100,200,400,800,1500,3000,5000,10000]; // a castle holds the moves seen in at least 1 of so many games
+export const RARE=[30,50,100,150,225,325,450,600]; // a castle holds what you meet in at least 1 of so many games. Only the opponent's choices count
 const sum=n=>NEED.slice(0,n).reduce((a,b)=>a+b,0);
 // how many castles stood with these points
 export const fromPoints=cp=>{let k=0;while(k<8&&cp>=sum(k+1))k++;return k};
