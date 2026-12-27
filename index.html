@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Castle Climb</title>
-<meta name="claude:search" content="A chess game with thousands of tactics puzzles that adapt to your rating and an opening trainer. Solve on a touch board, play openings to build towers floor by floor, earn XP, climb from pawn to king, keep a daily streak, race a three-minute rush, train themes and replay mistakes. It has worded hints for each move, a Why not? button that shows what goes wrong after a mistake, an explorer that explains every move of a puzzle, opening or game, and games against Stockfish at the player's level. Illustrated sunset castle scene on teal, with friendly chess piece characters. Also known as a chess tactics and opening trainer.">
+<meta name="claude:search" content="A chess game with thousands of tactics puzzles that adapt to your rating and an opening trainer. Solve on a touch board, play openings to discover variants and build eight castles from wood to diamond, earn XP, climb from pawn to king, keep a daily streak, race a three-minute rush, train themes and replay mistakes. It has worded hints for each move, a Why not? button that shows what goes wrong after a mistake, an explorer that explains every move of a puzzle, opening or game, and games against Stockfish at the player's level. Illustrated sunset castle scene on teal, with friendly chess piece characters. Also known as a chess tactics and opening trainer.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffb870">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
@@ -30,9 +30,9 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline
 .hero .wrap{position:relative;height:100%;padding-top:calc(var(--top) + 12px)}
 .hero h1{font-size:34px;line-height:1.05;font-weight:700;color:#5a1a24}
 .stats{display:flex;gap:18px;margin-top:6px;color:#5a1a24;font-weight:600;font-size:16px}
-#masc{position:absolute;left:50%;bottom:10px;width:150px;height:150px;margin-left:-75px;animation:bob 2.6s ease-in-out infinite}
+#masc{position:absolute;right:30px;bottom:4px;width:98px;height:98px;animation:bob 2.6s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-5px)}}
-#home .wrap.body,#train,#badges,#openings{padding-bottom:calc(96px + var(--bot))}
+#home .wrap.body,#train,#badges,#openings,#oldt{padding-bottom:calc(96px + var(--bot))}
 .lvl{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 6px}
 .lvl b{font-size:20px;font-weight:600}
 .row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;padding:14px 0;border-top:2px solid var(--card)}
@@ -46,13 +46,13 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline
  <div class="hero">
   <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
    <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb870"/><stop offset="1" stop-color="#ffe0a0"/></linearGradient></defs>
-   <path fill="url(#sky)" d="M-300-300h1000v620h-1000z"/><circle cx="318" cy="128" r="36" fill="#fff3cf"/>
+   <path fill="url(#sky)" d="M-2000-300h4400v620h-4400z"/><circle cx="318" cy="128" r="36" fill="#fff3cf"/>
    <g fill="#ffd9a6"><path d="M20 128c4-14 22-16 28-6 10-6 24 0 24 12H14c0-3 2-6 6-6z"/><path d="M212 96c3-10 16-12 21-4 8-4 18 0 18 9h-44c0-3 2-5 5-5z"/></g>
-   <path fill="#f08a68" d="M-300 214C-120 170-60 200 20 178s110 26 200 4 150-20 480 20v130h-1000z"/>
+   <path fill="#f08a68" d="M-2000 330V214H-300C-120 170-60 200 20 178s110 26 200 4 150-20 480 20H2400V330z"/>
    <g id="cas"></g>
-   <path fill="#2b8a8a" d="M-300 236C-90 196 40 214 130 214s170 10 570-14v120h-1000z"/>
+   <path fill="#2b8a8a" d="M-2000 330V236H-300C-90 196 40 214 130 214s170 10 570-14H2400V330z"/>
    <path fill="#ffe0a0" d="M130 214h18c-6 14 60 22 46 46-6 12-30 24-30 44h70c-4-20 26-26 24-48-2-28-112-26-128-42z" opacity=".75"/>
-   <path fill="#0c5560" d="M-300 284c220-40 380-22 500-22s280-20 500 14v60h-1000z"/>
+   <path fill="#0c5560" d="M-2000 336V284H-300c220-40 380-22 500-22s280-20 500 14H2400V336z"/>
    <path fill="#17707a" d="M22 268l16-46 16 46zM352 266l18-54 18 54z"/><path fill="#0e5f69" d="M38 222l16 46H40zM370 212l18 54h-16z"/>
   </svg>
   <div class="wrap"><h1>Castle Climb</h1><div class="stats"><span id="sStreak"></span><span id="sRating"></span></div><div id="masc"></div></div>
@@ -61,13 +61,13 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline
   <div class="lvl"><b id="rank"></b><span class="soft" id="xp"></span></div><div class="bar"><i id="xpbar"></i></div>
   <section id="start" hidden><h2>How strong are you?</h2><p class="soft">A rough guess is fine. Your first 10 puzzles find your real level.</p><div><button data-r="700">New to chess</button><button data-r="1100">I play a bit</button><button data-r="1600">Club player</button></div></section>
   <section id="tip" hidden style="margin-top:14px;background:var(--sun);color:#3a2500;border-radius:18px;padding:14px 16px"><b id="tipt" style="font-size:18px;font-weight:600">Saving the game to your phone</b><p>iPhone: tap Share, then Add to Home Screen. Android: open the browser menu, then Add to Home screen or Install. Do this before you start, because progress stays with the icon.</p></section>
- <p class="soft" id="cast" style="margin:8px 0 18px"></p><p class="soft" id="wait" hidden>Looking for your saved progress…</p>
+ <p id="cast" style="margin:14px 0 7px"></p><div class="bar" id="castb" style="margin-bottom:18px" hidden><i></i></div><p class="soft" id="wait" hidden>Looking for your saved progress…</p>
   <div id="rows"></div>
  </div>
 </main>
 <style>
-#train,#badges,#openings{padding-top:calc(var(--top) + 22px)}
-#train h2,#badges h2,#openings h2{font-size:32px;margin-bottom:4px}
+#train,#badges,#oldt{padding-top:calc(var(--top) + 22px)}#openings{padding-top:calc(var(--top) + 10px)}
+#train h2,#badges h2,#oldt h2{font-size:32px;margin-bottom:4px}
 #themes .row{grid-template-columns:minmax(0,1fr) 84px}
 #themes .bar{height:10px}
 #blist{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:18px 10px;margin:18px 0 28px;text-align:center;line-height:1.2}
@@ -76,6 +76,11 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline
 #blist b{font-weight:600;display:block}#blist span{font-size:13px;color:var(--soft)}
 .set{display:grid;gap:10px;margin-top:12px}
 textarea{width:100%;min-height:80px;border-radius:14px;border:2px solid var(--card);background:var(--deep);color:#fff;font:16px/1.3 ui-monospace,monospace;padding:10px}
+#chd{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;text-align:center;padding-bottom:8px}#chd h2{font-size:26px}#chd button{font-size:34px;line-height:1;text-align:center}#chd button:disabled{opacity:.25;cursor:default}
+#cpic{background:linear-gradient(#ffb870,#ffe0a0 93%,#2b8a8a 93%)}#cpic svg{display:block;width:100%;max-width:560px;max-height:44vh;margin:auto}
+#cplay{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}#cplay button{min-height:54px;font-size:18px}#cplay .hot{background:var(--hot);color:#2b0700}
+#cl{margin-bottom:18px}.found{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:start;width:100%;padding:9px 0;min-height:44px}.found i{width:26px;height:26px;border-radius:13px;background:var(--deep);display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:600}.found.n i{background:var(--sun);color:#2a1c00}.found b{display:block;font-weight:500;font-size:17px}.found em{font-style:normal;color:var(--sun);font-size:14.5px;padding-top:2px}
+#cb{margin:0 0 8px;padding:6px 12px;border-block:0;background:var(--card);text-align:center;line-height:1.15;min-height:50px}#cb small{display:block;font-size:13px;color:var(--soft)}#cb b{font-size:19px;font-weight:600}#cb.new{background:var(--sun);color:#2a1c00}#cb.new small{color:#7a4b00}#cb.no{background:#5a1a24}
  #oq{width:100%;min-height:48px;margin:14px 0 12px;border-radius:14px;border:2px solid var(--card);background:var(--deep);color:#fff;font:500 17px Fredoka,ui-rounded,system-ui,sans-serif;padding:0 14px}#oq::placeholder{color:var(--soft)}#oq:focus-visible{outline:3px solid var(--sun)}
 #arr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 #ex,#xflip,#xn{display:none!important}.ex #ex{display:block!important}.ex #xflip{display:grid!important}.ex #xn:not([hidden]){display:block!important}.ex #say,.ex #act,.ex #pr{display:none}
@@ -91,7 +96,16 @@ textarea{width:100%;min-height:80px;border-radius:14px;border:2px solid var(--ca
 .fig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px}.fig b{display:block;font-size:30px;line-height:1.1;font-weight:600;color:var(--sun)}
 </style>
 <section id="train" class="wrap" hidden><h2>Train a theme</h2><p class="soft">Solve 25 cleanly to master one. These don't change your rating.</p><div id="themes" style="margin-top:14px"></div></section>
-<section id="openings" class="wrap" hidden><h2>Opening towers</h2><p class="soft" id="osum"></p><button class="row" id="oex"><svg viewBox="0 0 52 52" aria-hidden="true"><rect x="4" y="4" width="44" height="44" rx="13" fill="#2b8a8a"/><circle cx="23" cy="23" r="10" fill="none" stroke="#ffce4a" stroke-width="4"/><path d="M31 31l8 8" stroke="#ffce4a" stroke-width="5" stroke-linecap="round"/></svg><span><b>Explore openings</b><span class="soft">Try any move and see what it does</span></span><em></em></button><input id="oq" type="search" placeholder="Search openings and variations" autocomplete="off" aria-label="Search openings"><div id="towers"></div></section>
+<section id="openings" hidden>
+ <div class="wrap" id="chd"><button id="cprev" aria-label="Previous castle">‹</button><h2 id="ch"></h2><button id="cnext" aria-label="Next castle">›</button></div>
+ <div id="cpic"></div>
+ <div class="wrap"><div class="lvl"><b id="cpt"></b></div><div class="bar" id="cbar"><i id="cbi"></i></div><p class="soft" id="crare" style="margin:8px 0 14px"></p>
+ <div id="cplay" role="group" aria-label="Play as"><button class="pill" data-s="w">White</button><button class="pill" data-s="b">Black</button><button class="pill hot" data-s="r">Random</button></div>
+ <div id="cl"></div>
+ <button class="row" id="cfix" hidden><svg viewBox="0 0 52 52" aria-hidden="true"><rect x="4" y="4" width="44" height="44" rx="13" fill="#5fa9a6"/><path d="M37 21a12 12 0 10 1 8" stroke="#fffaf0" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M39 12v11H28z" fill="#fffaf0"/></svg><span><b>Fix opening mistakes</b><span class="soft">Find a good move to clear them</span></span><em id="cfixn"></em></button>
+ <button class="row" id="oex"><svg viewBox="0 0 52 52" aria-hidden="true"><rect x="4" y="4" width="44" height="44" rx="13" fill="#2b8a8a"/><circle cx="23" cy="23" r="10" fill="none" stroke="#ffce4a" stroke-width="4"/><path d="M31 31l8 8" stroke="#ffce4a" stroke-width="5" stroke-linecap="round"/></svg><span><b>Explore openings</b><span class="soft">Try any move and see what it does</span></span><em></em></button>
+ <button class="row" id="cold"><svg viewBox="0 0 52 52" aria-hidden="true"><rect x="4" y="4" width="44" height="44" rx="13" fill="#8b2b42"/><path d="M17 40V14h5v4h3v-4h4v4h3v-4h5v26z" fill="#fffaf0"/></svg><span><b>Opening towers</b><span class="soft">The old towers, with one opening each</span></span><em></em></button></div></section>
+<section id="oldt" class="wrap" hidden><button id="oback" class="pill" style="margin-bottom:14px">‹ Castle</button><h2>Opening towers</h2><p class="soft" id="osum"></p><input id="oq" type="search" placeholder="Search openings and variations" autocomplete="off" aria-label="Search openings"><div id="towers"></div></section>
 <section id="badges" class="wrap" hidden><h2>Trophies</h2><div class="fig" id="figs"></div><div id="blist"></div>
  <h2 style="font-size:24px">Settings</h2><p class="soft" id="sync"></p><div class="set"><button class="pill" id="snd"></button>
  <button class="pill" id="copy">Copy my progress code</button>
@@ -133,6 +147,7 @@ textarea{width:100%;min-height:80px;border-radius:14px;border:2px solid var(--ca
 <section id="play" hidden>
  <div id="ph"><button id="back" aria-label="Back to home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg></button><h2 id="pt"></h2><span id="pr"></span><button id="xflip" aria-label="Turn the board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20V5M4 9l4-4 4 4M16 4v15M12 15l4 4 4-4"/></svg></button><button id="xn"></button></div>
  <div id="hud" hidden><span id="hs"></span><div class="bar"><i id="ht"></i></div><span id="hm"></span></div>
+ <div id="cb" role="status" hidden></div>
  <div id="board"><div id="sq"></div><div id="pcs"></div><svg id="arr" viewBox="0 0 8 8" aria-hidden="true"></svg><div id="promo" hidden></div></div>
  <div id="say"><div id="sm"></div><div role="status"><b id="s1"></b><span class="soft" id="s2"></span></div></div>
  <div id="act"></div>

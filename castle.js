@@ -22,3 +22,41 @@ export function castle(st){const m=MAT[st],G=216,z=st*5/7; // z: how grand the s
  s.push(`<rect x="82" y="${G-wh}" width="96" height="${wh}" fill="${m.a}"/>`,lines(96,G-wh,68,wh),teeth(96,68,G-wh),tw(82,26,56+z*6,1),tw(178,26,56+z*6,1),`<path d="M118 ${G}v-14a12 12 0 0124 0v14z" fill="${m.l}"/>`);
  if(st===7)s.push([[70,120],[190,112],[130,84],[108,168],[226,150]].map(([x,y])=>`<path d="M${x} ${y-8}l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#fff"/>`).join(''));
  return s.join('')}
+
+/* ---------- the eight castles: points build them, one after the other ---------- */
+export const NEED=[100,150,200,250,350,500,700,900]; // points for each castle
+export const RARE=[100,200,400,800,1500,3000,5000,10000]; // a castle holds the moves seen in at least 1 of so many games
+const sum=n=>NEED.slice(0,n).reduce((a,b)=>a+b,0);
+// where the player stands. own: the newest whole castle, -1 for none. next: the one being built, -1 when all stand
+export function where(cp){let k=0;while(k<8&&cp>=sum(k+1))k++;const got=cp-sum(k);return k>7?{own:7,next:-1,k:7,got:NEED[7],need:NEED[7],f:1}:{own:k-1,next:k,k,got,need:NEED[k],f:got/NEED[k]}}
+// floors from the old opening towers become points, so that nobody loses the castle they had
+export function fromFloors(n){const p=STEPS.map((_,i)=>i?sum(i+1):0);if(n>=STEPS[7])return p[7];const i=stage(n);return Math.floor(p[i]+(p[i+1]-p[i])*(n-STEPS[i])/(STEPS[i+1]-STEPS[i]))}
+// the parts of a castle's drawing from the ground up: [x, y, width, height, is it a roof]
+export function parts(st){const z=st*5/7,G=216,wh=30+z*3,o=[],many=st===4||st>5,k=many?4:3,sh=56+z*6;
+ const tw=(x,w,h,n,from=0)=>{const y=G-h,H=(h-from)/n;for(let i=0;i<n;i++)o.push([x-w/2,G-from-(i+1)*H,w,H]);o.push([x-w/2-3,y-w*1.15,w+6,w*1.15,1])};
+ tw(82,26,sh,k);tw(178,26,sh,k);o.push([95,G-wh/2,21,wh/2],[95,G-wh,21,wh/2],[116,G-26,28,26],[116,G-wh,28,wh-26]);
+ if(many)o.push([144,G-wh/2,21,wh/2],[144,G-wh,21,wh/2]);else o.push([144,G-wh,21,wh]);
+ if(st>1)tw(130,34,78+z*7,many?3:2,wh);if(st>4){tw(46,20,46+z*2,1);tw(214,20,46+z*2,1)}
+ return o.sort((a,b)=>(b[1]+b[3])-(a[1]+a[3])||a[0]-b[0])}
+// a castle on its own page. found: how many good climbs each opening has, in the order they were found. whole: is it finished?
+export function inside(st,found,whole){const P=parts(st),R=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`,n=Math.min(found.length,P.length);
+ const clip=P.slice(0,n).map((p,i)=>{const c=Math.min(3,found[i]);return!c?'':c>2&&p[4]?R(p[0]-4,p[1]-17,p[2]+22,p[3]+17):R(p[0]-(p[4]?4:0),p[1]+p[3]*(1-c/3),p[2]+(p[4]?8:0),p[3]*c/3)}).join('');
+ const labels=P.map((p,i)=>{const x=p[0]+p[2]/2,y=p[1]+p[3]/2+(p[4]?4:0),hot=i===n-1&&!whole;return i<n?`<circle cx="${x}" cy="${y}" r="5.6" fill="${hot?'#ffce4a':'#083f48'}" stroke="#fff" stroke-width=".8"/><text x="${x}" y="${y+2.6}" font-size="7.4" fill="${hot?'#2a1c00':'#fff'}">${i+1}</text>`:`<text x="${x}" y="${y+3.5}" font-size="10" fill="${whole?'#fff':'#6b3a1c'}"${whole?' stroke="#083f48" stroke-width="2" paint-order="stroke"':''}>?</text>`}).join('');
+ return`<svg viewBox="${st<2?'34 92 192 130':'24 42 212 180'}" aria-hidden="true"><defs><clipPath id="built">${clip}</clipPath></defs>${whole?castle(st):`<g opacity=".2">${castle(st)}</g><g clip-path="url(#built)">${castle(st)}</g>`}<g text-anchor="middle" font-weight="600">${labels}</g></svg>`}
+export const picture=st=>`<svg viewBox="${st<2?'34 92 192 130':'24 42 212 180'}" width="100%" height="100%" aria-hidden="true">${castle(st)}</svg>`;
+
+/* ---------- the scene behind the home screen: woods, the newest whole castle, and the next one being built ---------- */
+const TREE=[['#2f8f7a','#1f7263'],['#23796f','#175c57'],['#3da287','#2a8270']];
+const tree=([x,y,s,c=0])=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-2.5 0h5v-9h-5z" fill="#6b3f1c"/><path d="M-13-7L0-29 13-7zM-10.5-20L0-39 10.5-20zM-7.5-31L0-47 7.5-31z" fill="${TREE[c][0]}"/><path d="M0-29L13-7H0zM0-39L10.5-20H0zM0-47L7.5-31H0z" fill="${TREE[c][1]}"/></g>`;
+const woods=l=>l.slice().sort((a,b)=>a[1]-b[1]).map(tree).join('');
+const FAR=[[232,190,.6,1],[250,186,.55,1],[268,184,.62,2],[288,182,.55,1],[306,183,.6,1],[326,186,.62,2],[345,188,.7,1],[62,190,.6,1],[80,192,.55,2],[100,194,.6,1]],SIDE=[[-60,232,1.1,2],[-28,228,1,0],[4,232,1.1,1],[28,226,.95,0],[392,232,1.1,0],[418,228,1,2],[448,232,1.1,1]];
+const NEAR=[[52,222,1,0],[72,226,1.1,2],[95,221,.95,0],[118,228,1.15,1],[340,232,1.1,0],[358,228,1,2]],MID=[[142,222,1,0],[166,227,1.1,2],[190,221,.95,0],[212,227,1.1,0],[236,223,1,2],[258,229,1.15,0],[282,226,1,1],[304,231,1.1,2],[322,226,.95,0]];
+const TOP=[134,133,104,98,88,86,76,68]; // the highest point of each drawing
+// a building site: solid up to its share f, with scaffolding and a crane
+function site(st,f,x,y,k){const h=216-TOP[st],cut=216-h*f,L=st>4?36:66,R=st>4?224:194,up=Math.min(200,Math.max(TOP[st]+30,cut-20)),m=MAT[st];let s=`<clipPath id="site"><rect x="0" y="${cut}" width="270" height="${h}"/></clipPath><g opacity=".16">${castle(st)}</g><g clip-path="url(#site)">${castle(st)}</g>`;
+ for(let a=L;a<=R+1;a+=(R-L)/4)s+=`<path d="M${a} 216V${up}" stroke="#7a4a22" stroke-width="2.6"/>`;for(let a=200;a>=up;a-=17)s+=`<path d="M${L-4} ${a}H${R+4}" stroke="#a8713a" stroke-width="2.6"/>`;
+ s+=`<path d="M${R+16} 216V${up-34}M${R+22} ${up-34}H${R-52}M${R+16} ${up-24}L${R-10} ${up-34}" stroke="#5a1a24" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M${R-46} ${up-34}v16" stroke="#5a1a24" stroke-width="1.6"/><rect x="${R-54}" y="${up-18}" width="16" height="10" fill="${m.a}" stroke="${m.l}"/>`;
+ return`<g transform="translate(${x-130*k} ${y-216*k}) scale(${k})">${s}</g>`}
+export function scene(w){const{own,next,f}=w;
+ if(own<0)return woods([...FAR,...SIDE])+(f>0?site(0,f,205,198,.68):'')+woods(f>0?[...NEAR,[142,232,.85,0],[166,235,.72,2],[258,235,.75,0],[282,233,.85,1],[308,232,.95,0]]:[...NEAR,...MID]);
+ const k=.86,x=next<0?178:142;return woods([...SIDE,...(next<0?[]:FAR.filter(t=>t[0]>330||t[0]<120))])+(next<0?'':site(next,f,292,194,.42))+`<g transform="translate(${x-130*k} ${222-216*k}) scale(${k})">${castle(own)}</g>`+woods([[46,228,.95,0],[250,233,.7,2],[352,232,1,0],...(own<4?[[62,233,.8,2],[336,237,.8,2]]:[])])}

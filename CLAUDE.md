@@ -17,5 +17,6 @@ The player uses the website: https://phuelsdunk.github.io/castle-climb/ (GitHub 
 - `app.js`: state, home, puzzles, hints, trophies. `index.html`: page and styles.
 - `explain.js`: hints and explanations, templates filled from Stockfish's output. If one sounds wrong, fix the rule, not the single case.
 - `analysis.js`: the explorer, shared by puzzles, openings and games. `versus.js`: games against Stockfish. `fish.js`: the engine.
-- `openings.js`, `book.js`, `book-data.js`: opening towers and the book. `castle.js`: materials, towers and the castle.
+- `climb.js`: the castle page and the climbs. A castle holds the book moves of one rarity (`RARE`), each good move is a point (`S.cp`), points build the castles in order (`NEED`). `S.cc`: good climbs per castle and opening, in the order found; `S.vd`: discovered variants. Finding everything is not a goal: points alone open the next castle.
+- `castle.js`: materials, the drawings, their parts and the home scene. `book.js`, `book-data.js`: the opening book. `openings.js`: the old opening towers, opening mistakes and `weigh()`, Stockfish's verdict on a move.
 - `elo.js`: puzzle rating. `cloud.js`: account saving inside Claude; does nothing on the website.

@@ -2,13 +2,19 @@
 // Book moves are good. Any other move is judged by Stockfish: a real mistake ends the climb and is kept for "Fix opening mistakes".
 import {Chess} from './chess.js';
 import * as fish from './fish.js';
-import {explain,play as put} from './explain.js';
+import {explain,spoken,play as put} from './explain.js';
 import {tower,MAT} from './castle.js';
 let B=null;const book=async()=>B??=await import('./book.js');
 const FLOOR=[6,10,15],XP=[15,25,40],LIMIT=5.5; // LIMIT: points of winning chance a move may cost, about 0.6 pawns in an equal position
 const TOP=['Italian Game','Ruy Lopez','Sicilian Defense','French Defense','Caro-Kann Defense',"Queen's Gambit Declined",'London System','Slav Defense',"King's Indian Defense",'Nimzo-Indian Defense','Scotch Game','Vienna Game','Scandinavian Defense',"Queen's Gambit Accepted",'Semi-Slav Defense','Grünfeld Defense','English Opening','Catalan Opening','Dutch Defense','Pirc Defense',"King's Gambit Accepted",'Four Knights Game',"Petrov's Defense",'Alekhine Defense','Réti Opening'];
 const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),wait=ms=>new Promise(r=>setTimeout(r,ms)),pick=a=>a[Math.random()*a.length|0];
 const pawns=cp=>Math.abs(cp)>=2500?'mate for '+(cp>0?'White':'Black'):(cp>0?'+':cp<0?'−':'')+(Math.abs(cp)/100).toFixed(1);
+
+// what a move costs, by Stockfish: {cost, cp, text, best, better, reply}, or {blind} where it can't run. at: from this cost on it is a mistake. reply: the answer to explain it with
+export async function weigh(fen,u,past,at,reply){let a=await fish.sure(fen,900),b=a&&await fish.sure(fen,900,u);if(!b)return{blind:true,cost:0,text:''};
+ const price=()=>fish.chance(Math.max(a.cp,b.cp))-fish.chance(b.cp);if(Math.abs(price()-at)<3){a=await fish.sure(fen,2500,undefined,22,16)||a;b=await fish.sure(fen,2500,u,22,16)||b} // a close call gets a longer look
+ const cost=price(),o={cost,cp:Math.max(a.cp,b.cp)-b.cp,best:a.best,text:'',better:''};try{const c=new Chess(fen);put(c,u);const end=c.isGameOver(),z=end?null:await fish.sure(c.fen(),1000,reply)||await fish.sure(c.fen(),1000),e=explain(Chess,fen,u,a,z,{past,bad:cost>=at,seed:past.length});o.text=e.text;o.reply=z?.pv[0]?.slice(0,4);
+  if(a.best&&a.best!==u)o.better=spoken(put(new Chess(fen),a.best))}catch{}return o}
 
 export function openings(x){ // x: what app.js lends: $, S(), G(), save, say, acts, begin, sync, last, mark, clr, snd, gain, tick, badges, confetti, pop, piece, face, show, view, toast
  const{$}=x,won=t=>x.S().op[t]||0;
@@ -81,7 +87,7 @@ export function openings(x){ // x: what app.js lends: $, S(), G(), save, say, ac
   x.say(`${name} is ${what}. You lose.`,how+better,'sad');x.acts(study(g,[...g.mv,u],['Try again',()=>play(g.t,g.me)],bad.seen),['Try again',()=>play(g.t,g.me),1])}
 
  /* mistakes to fix: find a good move in a position that was lost before */
- function fix(){const S=x.S(),o=pick(S.om);if(!o){x.show('openings');x.toast('No opening mistakes left');return}
+ async function fix(){try{await book()}catch{return x.toast('The opening book didn\'t load. Reopen the game to try again.')}fish.start();const S=x.S(),o=pick(S.om);if(!o){x.show('openings');x.toast('No opening mistakes left');return}
   const g=setup({op:true,fix:o,ex:false,t:o.t,route:null},o.w);replay(g,o.m);g.on=true;$('hud').hidden=true;$('pt').textContent='Fix opening mistakes';$('pr').textContent=`${S.om.length} left`;
   x.say('You slipped here. What\'s better?',g.name);x.acts(['Show answer',()=>{answer(g);x.acts(['Next',fix,1])}],['Explore',()=>explore(g.mv,g.t)])}
  async function answer(g){g.on=false;const l=next(g).slice(0,4);if(l.length){x.draw(l.map(e=>[e.m,'#ffce4a']));x.say('Any of these','Book: '+l.map(e=>san(g,e.m)).join(', ')+'. This one stays on your list.');return}
@@ -98,4 +104,4 @@ export function openings(x){ // x: what app.js lends: $, S(), G(), save, say, ac
 
  $('towers').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,flip=(s,k)=>{s.has(k)?s.delete(k):s.add(k);rows()};if(d.v)flip(open,d.v);else if(d.m)flip(shown,+d.m);else if(b.dataset.fix)fix();else play(b.dataset.o)};
  $('oq').oninput=()=>{q=$('oq').value.trim();if(B)rows()};
- return{list,move,climb,floors:()=>Object.values(x.S().op).reduce((a,b)=>a+b,0)}}
+ return{list,move,climb,fix,floors:()=>Object.values(x.S().op).reduce((a,b)=>a+b,0)}}

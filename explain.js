@@ -190,6 +190,7 @@ function punish(f){const b=NAME[f.reply?.piece]||'',cap=f.lose||f.hit;
 // nothing falls, yet the move costs something: the usual reasons, each checked on the board
 function quiet(Chess,fen,f,past,big){const was=new Chess(fen),m=f.move,a=f.reply,me=f.me,g=new Chess(fen);play(g,m.from+m.to+(m.promotion||''));play(g,a.from+a.to+(a.promotion||''));
  const nr=+fen.split(' ')[5],r=me==='w'?['1','2','3']:['8','7','6'],rights=fen.split(' ')[2],early=nr<=12,home=atHome(g,me),castles=m.san.startsWith('O-O');
+ const hits=targets(g,a.to,me).filter(q=>q.type!=='k');if(hits.length>1&&a.piece!=='k'&&!g.attackers(a.to,me).some(s=>g.get(s).type!=='k'&&VAL[g.get(s).type]<=VAL[a.piece]))return`Their ${f.by} ${a.captured?'takes':'goes to'} ${a.captured?`your ${f.hit} on ${f.at}`:f.at} and attacks your ${list([...new Set(hits.map(q=>NAME[q.type]))])} at once.${g.attackers(a.to,me).some(s=>g.get(s).type==='k')?' If your king takes it, it gets pulled out into the open.':''}`;
  if(a.captured==='p'&&f.settled&&f.net===-1)return`You lose a pawn: their ${f.by} takes it on ${f.at}.`;
  if(m.piece==='k'&&!castles&&(me==='w'?/[KQ]/:/[kq]/).test(rights)&&!was.inCheck())return'Your king has moved, so you can\'t castle any more.';
  if(m.piece!=='p'&&m.piece!=='k'&&VAL[a.piece]<VAL[m.piece]&&g.attackers(m.to,other(me)).includes(a.to))return`Their ${f.by} goes to ${f.at} and chases your ${f.piece}, so you lose time.`;
@@ -206,11 +207,13 @@ function praise(Chess,fen,m,g,after,mine,seed){const was=new Chess(fen),me=m.col
  const back=after?.pv?.[0]?.slice(2,4)===m.to;
  if(after?.mate<0)return`${g.inCheck()?'It gives check, and checkmate':'Checkmate'} ${after.mate===-1?'comes on the next move':`can't be stopped: ${-after.mate} more moves`}${back&&m.piece!=='p'?`, even though it gives up the ${p}`:''}.`;
  if(m.san.startsWith('O-O'))return`The king gets to safety, and the rook joins the game.`;
+ const t=targets(g,m.to,opp).filter(q=>q.type!=='k'),two=t.length>1&&!g.inCheck(),lure=after?.pv?.[0]&&back&&g.get(after.pv[0].slice(0,2))?.type==='k'&&m.piece!=='p',safe=!g.attackers(m.to,opp).some(s=>g.get(s).type!=='k'&&VAL[g.get(s).type]<VAL[m.piece]),danger=was.attackers(m.from,opp).some(s=>VAL[was.get(s).type]<VAL[m.piece])||was.attackers(m.from,opp).length&&!was.attackers(m.from,me).length;
+ if(two&&safe)l.push(`it attacks ${their} ${list([...new Set(t.map(q=>NAME[q.type]))])} at once`);if(lure&&two)l.push(`if ${their} king takes the ${p}, it gets pulled out into the open`);
  if(m.promotion)l.push(`the pawn becomes a ${NAME[m.promotion]}`);
  if(m.captured)l.push(`it takes ${their} ${NAME[m.captured]}${g.attackers(m.to,opp).length?'':', and nothing can take back'}`);
- const t=targets(g,m.to,opp).filter(q=>q.type!=='k'),danger=was.attackers(m.from,opp).some(s=>VAL[was.get(s).type]<VAL[m.piece])||was.attackers(m.from,opp).length&&!was.attackers(m.from,me).length;
  if(g.inCheck())l.push('it gives check');
- if(t.length&&!g.attackers(m.to,opp).some(s=>VAL[g.get(s).type]<VAL[m.piece]))l.push(`it attacks ${their} ${list([...new Set(t.map(q=>NAME[q.type]))])}`);
+ if(g.inCheck()&&early&&!g.attackers(m.to,opp).length&&kingOf(g,opp)[1]!==(opp==='w'?'1':'8'))l.push(`${their} king is out in the open`);
+ if(t.length&&safe&&!two)l.push(`it attacks ${their} ${list([...new Set(t.map(q=>NAME[q.type]))])}`);
  if(was.inCheck())l.push('it gets out of check');else if(danger&&m.piece!=='p'&&m.piece!=='k'&&!m.captured)l.push(`${own} ${p} gets out of danger`);
  const saved=all(g,me).find(q=>q.square!==m.to&&q.type!=='k'&&g.attackers(q.square,opp).length&&was.attackers(q.square,opp).length&&!was.attackers(q.square,me).length&&g.attackers(q.square,me).includes(m.to));
  if(saved)l.push(`it guards ${own} ${NAME[saved.type]} on ${saved.square}`);
