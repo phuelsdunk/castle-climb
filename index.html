@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Castle Climb</title>
-<meta name="claude:search" content="A chess game with thousands of tactics puzzles that adapt to your rating and an opening trainer. Solve on a touch board, play openings to build towers floor by floor, earn XP, climb from pawn to king, keep a daily streak, race a three-minute rush, train themes and replay mistakes. Illustrated sunset castle scene on teal, with friendly chess piece characters. Also known as a chess tactics and opening trainer.">
+<meta name="claude:search" content="A chess game with thousands of tactics puzzles that adapt to your rating and an opening trainer. Solve on a touch board, play openings to build towers floor by floor, earn XP, climb from pawn to king, keep a daily streak, race a three-minute rush, train themes and replay mistakes. It has worded hints for each move, a Why not? button that shows what goes wrong after a mistake, an explorer that explains every move of a puzzle, opening or game, and games against Stockfish at the player's level. Illustrated sunset castle scene on teal, with friendly chess piece characters. Also known as a chess tactics and opening trainer.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffb870">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
@@ -49,7 +49,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline
    <path fill="url(#sky)" d="M-300-300h1000v620h-1000z"/><circle cx="318" cy="128" r="36" fill="#fff3cf"/>
    <g fill="#ffd9a6"><path d="M20 128c4-14 22-16 28-6 10-6 24 0 24 12H14c0-3 2-6 6-6z"/><path d="M212 96c3-10 16-12 21-4 8-4 18 0 18 9h-44c0-3 2-5 5-5z"/></g>
    <path fill="#f08a68" d="M-300 214C-120 170-60 200 20 178s110 26 200 4 150-20 480 20v130h-1000z"/>
-   <g><path fill="#a83a4c" d="M62 214v-72h8v8h8v-8h8v8h8v-8h8v36h22v-10h8v8h8v-8h8v8h8v-8h8v10h20v-52h8v8h8v-8h8v8h8v-8h8v88z"/><path fill="#8b2b42" d="M88 150h14v64H88zM202 134h14v80h-14z"/><path fill="#a83a4c" d="M56 144l26-40 26 40zM170 128l26-42 26 42z"/><path fill="#8b2b42" d="M82 104l26 40H88zM196 86l26 42h-20z"/><path fill="#ff5b3e" d="M196 86V64l20 7-20 8zM82 104V86l16 6-16 6z"/><path fill="#ffd97a" d="M76 162h8v14h-8zM190 148h9v16h-9z"/><path fill="#5a1a24" d="M126 214v-14a13 13 0 0126 0v14z"/></g>
+   <g id="cas"></g>
    <path fill="#2b8a8a" d="M-300 236C-90 196 40 214 130 214s170 10 570-14v120h-1000z"/>
    <path fill="#ffe0a0" d="M130 214h18c-6 14 60 22 46 46-6 12-30 24-30 44h70c-4-20 26-26 24-48-2-28-112-26-128-42z" opacity=".75"/>
    <path fill="#0c5560" d="M-300 284c220-40 380-22 500-22s280-20 500 14v60h-1000z"/>
@@ -59,11 +59,9 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline
  </div>
  <div class="wrap body">
   <div class="lvl"><b id="rank"></b><span class="soft" id="xp"></span></div><div class="bar"><i id="xpbar"></i></div>
-  <section id="tip" hidden style="margin-top:14px;background:var(--sun);color:#3a2500;border-radius:18px;padding:14px 16px"><b id="tipt" style="font-size:18px;font-weight:600">Saving the game to your phone</b><p>iPhone: tap Share, then Add to Home Screen. Android: open the browser menu, then Add to Home screen or Install. Do this before you start, because progress stays with the icon.</p></section>
   <section id="start" hidden><h2>How strong are you?</h2><p class="soft">A rough guess is fine. Your first 10 puzzles find your real level.</p><div><button data-r="700">New to chess</button><button data-r="1100">I play a bit</button><button data-r="1600">Club player</button></div></section>
-  <p style="height:16px"></p>
-  <button class="big" id="go">Solve puzzles</button>
-  <p style="height:20px"></p>
+  <section id="tip" hidden style="margin-top:14px;background:var(--sun);color:#3a2500;border-radius:18px;padding:14px 16px"><b id="tipt" style="font-size:18px;font-weight:600">Saving the game to your phone</b><p>iPhone: tap Share, then Add to Home Screen. Android: open the browser menu, then Add to Home screen or Install. Do this before you start, because progress stays with the icon.</p></section>
+ <p class="soft" id="cast" style="margin:8px 0 18px"></p><p class="soft" id="wait" hidden>Looking for your saved progress…</p>
   <div id="rows"></div>
  </div>
 </main>
@@ -80,14 +78,14 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline
 textarea{width:100%;min-height:80px;border-radius:14px;border:2px solid var(--card);background:var(--deep);color:#fff;font:16px/1.3 ui-monospace,monospace;padding:10px}
  #oq{width:100%;min-height:48px;margin:14px 0 12px;border-radius:14px;border:2px solid var(--card);background:var(--deep);color:#fff;font:500 17px Fredoka,ui-rounded,system-ui,sans-serif;padding:0 14px}#oq::placeholder{color:var(--soft)}#oq:focus-visible{outline:3px solid var(--sun)}
 #arr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
-#orows{padding:0 14px}.omv{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:48px;border-top:2px solid var(--card)}.omv b{color:var(--sun);font-size:18px;font-weight:600}#orows p{padding:8px 0}
+#orows{padding:0 14px}.omv{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:48px;border-top:2px solid var(--card)}.omv b{color:var(--sun);font-size:18px;font-weight:600}.omv{padding:10px 0;row-gap:2px;text-align:start}.omv .why{grid-column:2/-1}.omv i{font-style:normal;font-size:13px;color:var(--sun);white-space:nowrap}.omv u{text-decoration:none;color:#ff9a80}#orows p{padding:8px 0}
 #act .pill{padding:0 6px;text-align:center}.fig{row-gap:12px}
 .fig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px}.fig b{display:block;font-size:30px;line-height:1.1;font-weight:600;color:var(--sun)}
 </style>
 <section id="train" class="wrap" hidden><h2>Train a theme</h2><p class="soft">Solve 25 cleanly to master one. These don't change your rating.</p><div id="themes" style="margin-top:14px"></div></section>
-<section id="openings" class="wrap" hidden><h2>Opening towers</h2><p class="soft" id="osum"></p><input id="oq" type="search" placeholder="Search openings and variations" autocomplete="off" aria-label="Search openings"><div id="towers"></div></section>
+<section id="openings" class="wrap" hidden><h2>Opening towers</h2><p class="soft" id="osum"></p><button class="row" id="oex"><svg viewBox="0 0 52 52" aria-hidden="true"><rect x="4" y="4" width="44" height="44" rx="13" fill="#2b8a8a"/><circle cx="23" cy="23" r="10" fill="none" stroke="#ffce4a" stroke-width="4"/><path d="M31 31l8 8" stroke="#ffce4a" stroke-width="5" stroke-linecap="round"/></svg><span><b>Explore openings</b><span class="soft">Try any move and see what it does</span></span><em></em></button><input id="oq" type="search" placeholder="Search openings and variations" autocomplete="off" aria-label="Search openings"><div id="towers"></div></section>
 <section id="badges" class="wrap" hidden><h2>Trophies</h2><div class="fig" id="figs"></div><div id="blist"></div>
- <h2 style="font-size:24px">Settings</h2><div class="set"><button class="pill" id="snd"></button>
+ <h2 style="font-size:24px">Settings</h2><p class="soft" id="sync"></p><div class="set"><button class="pill" id="snd"></button>
  <button class="pill" id="copy">Copy my progress code</button>
  <label class="soft" for="code">Moving from another copy of this game? Paste its code here.</label><textarea id="code" autocomplete="off" spellcheck="false"></textarea>
  <button class="pill" id="restore">Restore from code</button><button class="pill" id="reset">Erase all progress</button><p class="soft" id="setmsg" role="status"></p>
@@ -115,8 +113,13 @@ textarea{width:100%;min-height:80px;border-radius:14px;border:2px solid var(--ca
 #promo button{width:68px;height:68px;border-radius:16px;background:#f3ead8;padding:6px}
 #say{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:center;padding:10px 14px 4px;min-height:92px}
 #say>div:first-child{width:64px;height:64px}#say b{display:block;font-size:20px;line-height:1.15;font-weight:600}
+#s2{white-space:pre-line}
 #act{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;padding:8px 14px 0}#act button{min-height:54px}
-#act .big{font-size:19px}
+#act .big{font-size:19px}#act .pill{flex-wrap:wrap;align-content:center;row-gap:0}#act small{flex-basis:100%;font-size:12px;line-height:1.1;font-weight:500;color:var(--soft)}#act button:disabled{opacity:.4;cursor:default}
+#act:has([aria-label="Back one move"]){grid-template-columns:54px 54px minmax(0,1fr) minmax(0,1.25fr);grid-auto-flow:row}#act [aria-label$="one move"]{font-size:32px;line-height:1}
+#orows h3,#towers h3{font-size:19px;font-weight:600;margin:20px 0 8px}.sub{padding-inline-start:22px}.grp{color:var(--sun);font-weight:600;padding-inline-start:66px;width:100%}
+.mat{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;margin-top:22px;padding:12px 16px;border-radius:16px;background:var(--deep)}.mat i{height:40px;border-radius:4px}.mat b{display:block;font-size:19px;font-weight:600}.mat em{font-style:normal;font-size:26px;color:var(--sun)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding-top:12px}.chip{border-radius:12px;background:var(--card);padding:0 12px;font-size:16px;font-weight:600}.chip[aria-current]{background:var(--sun);color:#3a2500}.chip.try{background:#8b2b42}
 .shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 #hud{display:flex;gap:14px;justify-content:space-between;align-items:center;padding:0 14px 8px;font-size:18px;font-weight:600}
 #hud .bar{flex:1}
