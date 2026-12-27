@@ -204,7 +204,7 @@ function quiet(Chess,fen,f,past,big){const was=new Chess(fen),m=f.move,a=f.reply
 // what a good move does: up to two things that the board shows
 function praise(Chess,fen,m,g,after,mine,seed){const was=new Chess(fen),me=m.color,opp=other(me),own=mine?'your':'their',their=mine?'their':'your',p=NAME[m.piece],l=[],early=+fen.split(' ')[5]<=12;
  const back=after?.pv?.[0]?.slice(2,4)===m.to;
- if(after?.mate<0)return`This forces checkmate in ${-after.mate} ${after.mate===-1?'move':'moves'}${back&&m.piece!=='p'?`, even though it gives up the ${p}`:''}.`;
+ if(after?.mate<0)return`${g.inCheck()?'It gives check, and checkmate':'Checkmate'} ${after.mate===-1?'comes on the next move':`can't be stopped: ${-after.mate} more moves`}${back&&m.piece!=='p'?`, even though it gives up the ${p}`:''}.`;
  if(m.san.startsWith('O-O'))return`The king gets to safety, and the rook joins the game.`;
  if(m.promotion)l.push(`the pawn becomes a ${NAME[m.promotion]}`);
  if(m.captured)l.push(`it takes ${their} ${NAME[m.captured]}${g.attackers(m.to,opp).length?'':', and nothing can take back'}`);
