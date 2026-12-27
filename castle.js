@@ -13,13 +13,14 @@ export function tower(n,total=3,mat=1){const m=MAT[mat],h=Math.min(11,40/total),
 export const STEPS=[0,6,15,30,50,80,115,150]; // floors you need for each castle
 export const stage=f=>STEPS.filter(x=>x<=f).length-1;
 // the castle in the scene behind the home screen, centred on x = 130, standing on y = 216
-export function castle(st){const m=MAT[st],G=216,z=st*5/7; // z: how grand the shape is, 0 to 5
+export function castle(st,layer){const m=MAT[st],G=216,z=st*5/7; // z: how grand the shape is, 0 to 5
 
  const lines=(x,y,w,h)=>st===0?Array.from({length:w/6|0},(_,i)=>`<path d="M${x+6*(i+1)-1} ${y}v${h}" stroke="${m.b}" stroke-width="1"/>`).join(''):st<3?Array.from({length:h/9|0},(_,i)=>`<path d="M${x+(i%2?2:w*.35)} ${y+9*(i+1)-3}h${w*.25}" stroke="${m.b}" stroke-width="1.500"/>`).join(''):st===7?`<path d="M${x} ${y+h*.3}l${w*.4} ${h*.2}l-${w*.4} ${h*.25}z" fill="#fff" opacity=".6"/>`:'';
  const teeth=(x,w,y)=>{const n=Math.max(3,Math.round(w/14)),u=w/(2*n-1);return Array.from({length:n},(_,i)=>`<rect x="${(x+2*i*u).toFixed(1)}" y="${y-6}" width="${u.toFixed(1)}" height="7" fill="${m.a}"/>`).join('')};
  const tw=(x,w,h,flag)=>{const l=x-w/2,y=G-h;return`<rect x="${l}" y="${y}" width="${w}" height="${h}" fill="${m.a}"/>${lines(l,y,w*.68,h)}<rect x="${l+w*.68}" y="${y}" width="${w*.32}" height="${h}" fill="${m.b}"/><rect x="${x-w*.14}" y="${y+10}" width="${w*.28}" height="13" rx="${w*.14}" fill="${m.l}"/><path d="M${l-5} ${y}L${x} ${y-w*1.15}L${l+w+5} ${y}z" fill="${m.r}"/><path d="M${x} ${y-w*1.15}L${l+w+5} ${y}h-${w*.42}z" fill="#000" opacity=".18"/>${flag?`<path d="M${x} ${y-w*1.15}v-16" stroke="${m.l}" stroke-width="2"/><path d="M${x+1} ${y-w*1.15-16}l17 6-17 6z" fill="#ff5b3e"/>`:''}`};
- const wh=30+z*3,s=[];if(st>4)s.push(tw(46,20,46+z*2),tw(214,20,46+z*2),`<rect x="46" y="${G-28}" width="168" height="28" fill="${m.b}"/>`);if(st>1)s.push(tw(130,34,78+z*7,1));
+ const wh=30+z*3,s=[],back=[];if(st>4)back.push(tw(46,20,46+z*2),tw(214,20,46+z*2),`<rect x="46" y="${G-28}" width="168" height="28" fill="${m.b}"/>`);if(st>1)back.push(tw(130,34,78+z*7,1));
  s.push(`<rect x="82" y="${G-wh}" width="96" height="${wh}" fill="${m.a}"/>`,lines(96,G-wh,68,wh),teeth(96,68,G-wh),tw(82,26,56+z*6,1),tw(178,26,56+z*6,1),`<path d="M118 ${G}v-14a12 12 0 0124 0v14z" fill="${m.l}"/>`);
+ if(layer)return(layer==='back'?back:s).join('');s.unshift(...back);
  if(st===7)s.push([[70,120],[190,112],[130,84],[108,168],[226,150]].map(([x,y])=>`<path d="M${x} ${y-8}l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#fff"/>`).join(''));
  return s.join('')}
 
@@ -31,22 +32,26 @@ const sum=n=>NEED.slice(0,n).reduce((a,b)=>a+b,0);
 export function where(cp){let k=0;while(k<8&&cp>=sum(k+1))k++;const got=cp-sum(k);return k>7?{own:7,next:-1,k:7,got:NEED[7],need:NEED[7],f:1}:{own:k-1,next:k,k,got,need:NEED[k],f:got/NEED[k]}}
 // floors from the old opening towers become points, so that nobody loses the castle they had
 export function fromFloors(n){const p=STEPS.map((_,i)=>i?sum(i+1):0);if(n>=STEPS[7])return p[7];const i=stage(n);return Math.floor(p[i]+(p[i+1]-p[i])*(n-STEPS[i])/(STEPS[i+1]-STEPS[i]))}
-// the parts of a castle's drawing from the ground up: [x, y, width, height, is it a roof]
-export function parts(st){const z=st*5/7,G=216,wh=30+z*3,o=[],many=st===4||st>5,k=many?4:3,sh=56+z*6;
- const tw=(x,w,h,n,from=0)=>{const y=G-h,H=(h-from)/n;for(let i=0;i<n;i++)o.push([x-w/2,G-from-(i+1)*H,w,H]);o.push([x-w/2-3,y-w*1.15,w+6,w*1.15,1])};
- tw(82,26,sh,k);tw(178,26,sh,k);o.push([95,G-wh/2,21,wh/2],[95,G-wh,21,wh/2],[116,G-26,28,26],[116,G-wh,28,wh-26]);
- if(many)o.push([144,G-wh/2,21,wh/2],[144,G-wh,21,wh/2]);else o.push([144,G-wh,21,wh]);
- if(st>1)tw(130,34,78+z*7,many?3:2,wh);if(st>4){tw(46,20,46+z*2,1);tw(214,20,46+z*2,1)}
+// the chunks of a castle's drawing from the ground up: [x, y, width, height, kind, layer]. kind: '' a piece of wall or tower, 'roof', or 'top' for a wall with battlements
+export function parts(st){const z=st*5/7,G=216,wh=30+z*3,o=[],many=st===4||st>5,k=many?4:3,sh=56+z*6,put=(x,y,w,h,kind='',layer='front')=>o.push([x,y,w,h,kind,layer]);
+ const tw=(x,w,h,n,from=0,layer)=>{const y=G-h,top=n>1?Math.max(26,(h-from)/n):h,H=(h-from-top)/(n-1);put(x-w/2,y,w,top,'',layer);for(let i=0;i<n-1;i++)put(x-w/2,G-from-(i+1)*H,w,H,'',layer);put(x-w/2-5,y-w*1.15,w+10,w*1.15,'roof',layer)}; // the highest piece holds the window
+ tw(82,26,sh,k);tw(178,26,sh,k);for(const x of many?[95,144]:[95]){put(x,G-wh/2,21,wh/2);put(x,G-wh,21,wh/2,'top')}
+ if(many){put(116,G-26,28,26);put(116,G-wh,28,wh-26,'top');}else{put(116,G-wh,28,wh,'top');put(144,G-wh/2,21,wh/2);put(144,G-wh,21,wh/2,'top')}
+ if(st>1)tw(130,34,78+z*7,many?3:2,wh,'back');if(st>4){tw(46,20,46+z*2,1,0,'back');tw(214,20,46+z*2,1,0,'back')}
  return o.sort((a,b)=>(b[1]+b[3])-(a[1]+a[3])||a[0]-b[0])}
-// a castle as far as it is built, the same on its page and on the home screen. found: good climbs of each opening, in the order found
-function grown(st,found,id){const P=parts(st),R=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`;
- const clip=P.slice(0,found.length).map((p,i)=>{const c=Math.min(3,found[i]);return!c?'':c>2&&p[4]?R(p[0]-4,p[1]-17,p[2]+22,p[3]+17):R(p[0]-(p[4]?4:0),p[1]+p[3]*(1-c/3),p[2]+(p[4]?8:0),p[3]*c/3)}).join('');
- return`<defs><clipPath id="${id}">${clip}</clipPath></defs><g opacity=".2">${castle(st)}</g><g clip-path="url(#${id})">${castle(st)}</g>`}
-// a castle on its own page: tap a part to see its opening. whole: is it finished? on: the part that is open. grew: the part that was just built on
-export function inside(st,found,whole,on=-1,grew=-1){const P=parts(st),n=Math.min(found.length,P.length);
- const marks=whole?'':P.map((p,i)=>i<n?'':`<text x="${p[0]+p[2]/2}" y="${p[1]+p[3]/2+(p[4]?7.5:3.5)}" font-size="10" fill="#6b3a1c">?</text>`).join('');
- const taps=P.map((p,i)=>`<rect class="part${i===grew?' grew':''}" data-p="${i}" x="${p[0]}" y="${p[1]}" width="${p[2]}" height="${p[3]}" role="button" tabindex="0" aria-label="Part ${i+1}${i>=n?', not found yet':whole||found[i]>2?', built':`, ${found[i]} of 3 climbs`}" aria-pressed="${i===on}"/>`).join('');
- return`<svg viewBox="${st<2?'34 92 192 130':'24 42 212 180'}">${whole?castle(st):grown(st,found,'built')}<g text-anchor="middle" font-weight="600" aria-hidden="true">${marks}</g>${taps}</svg>`}
+const shape=([x,y,w,h,kind])=>kind==='roof'?`M${x} ${y+h}L${x+w/2} ${y}L${x+w} ${y+h}z`:`M${x} ${y}h${w}v${h}h${-w}z`;
+// what to cut out of the drawing for a chunk: a roof has its flag, a wall its battlements, a corner turret the low wall beside it
+const cutout=([x,y,w,h,kind,layer])=>{const e=kind==='roof'?17:kind==='top'?6:0,side=layer==='back'&&w===20?14:0;return`<rect x="${x-side}" y="${y-e}" width="${w+2*side+(kind==='roof'?2:0)}" height="${h+e}"/>`};
+const solid=(st,chunks,id)=>['back','front'].map(l=>{const c=chunks.filter(p=>p[5]===l);return c.length?`<clipPath id="${id}${l}">${c.map(cutout).join('')}</clipPath><g clip-path="url(#${id}${l})">${castle(st,l)}</g>`:''}).join('');
+// the chunks that stand. found: good climbs of each opening, in the order found. Three build a chunk; before that it isn't there
+const standing=(st,found)=>parts(st).filter((_,i)=>found[i]>2);
+// a castle on its own page: built chunks are solid, the others see-through with a question mark. Tap one to see its opening
+// whole: is it finished? on: the chunk that is open. grew: the chunk that was just worked on
+export function inside(st,found,whole,on=-1,grew=-1){const P=parts(st),n=Math.min(found.length,P.length),m=MAT[st],up=i=>whole||found[i]>2;
+ const ghost=whole?'':P.map((p,i)=>up(i)?'':`<path d="${shape(p)}" fill="#fff" fill-opacity=".16" stroke="${m.l}" stroke-opacity=".45" stroke-width=".7" stroke-dasharray="2.4 1.8"/><text x="${p[0]+p[2]/2}" y="${p[1]+p[3]/2+(p[4]==='roof'?8:4)}" font-size="11.5">?</text>`).join('');
+ const lift=on<0?'':`<g class="lift">${up(on)?solid(st,[P[on]],'lift'):''}<path d="${shape(P[on])}" fill="${up(on)?'none':'#fff3c4'}" fill-opacity=".75" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>${up(on)?'':`<text x="${P[on][0]+P[on][2]/2}" y="${P[on][1]+P[on][3]/2+(P[on][4]==='roof'?8:4)}" font-size="11.5">?</text>`}</g>`;
+ const taps=P.map((p,i)=>`<path class="part${i===grew?' grew':''}" data-p="${i}" d="${shape(p)}" role="button" tabindex="0" aria-label="Chunk ${i+1}${up(i)?', built':i<n?`, ${found[i]} of 3 climbs`:', not found yet'}" aria-pressed="${i===on}"/>`).join('');
+ return`<svg viewBox="${st<2?'34 92 192 130':'24 42 212 180'}">${whole?castle(st):`<g opacity=".16">${castle(st)}</g>${solid(st,standing(st,found),'built')}`}<g text-anchor="middle" font-weight="600" fill="${m.l}">${ghost}${lift}</g>${taps}</svg>`}
 export const picture=st=>`<svg viewBox="${st<2?'34 92 192 130':'24 42 212 180'}" width="100%" height="100%" aria-hidden="true">${castle(st)}</svg>`;
 
 /* ---------- the scene behind the home screen: woods, the newest whole castle, and the next one being built ---------- */
@@ -56,8 +61,8 @@ const woods=l=>l.slice().sort((a,b)=>a[1]-b[1]).map(tree).join('');
 const FAR=[[232,190,.6,1],[250,186,.55,1],[268,184,.62,2],[288,182,.55,1],[306,183,.6,1],[326,186,.62,2],[345,188,.7,1],[62,190,.6,1],[80,192,.55,2],[100,194,.6,1]],SIDE=[[-60,232,1.1,2],[-28,228,1,0],[4,232,1.1,1],[28,226,.95,0],[392,232,1.1,0],[418,228,1,2],[448,232,1.1,1]];
 const NEAR=[[52,222,1,0],[72,226,1.1,2],[95,221,.95,0],[118,228,1.15,1],[340,232,1.1,0],[358,228,1,2]],MID=[[142,222,1,0],[166,227,1.1,2],[190,221,.95,0],[212,227,1.1,0],[236,223,1,2],[258,229,1.15,0],[282,226,1,1],[304,231,1.1,2],[322,226,.95,0]];
 const TOP=[134,133,104,98,88,86,76,68]; // the highest point of each drawing
-// a building site: the castle as far as it is built, with scaffolding and a crane
-function site(st,found,x,y,k){const P=parts(st),cut=Math.min(216,...P.slice(0,found.length).filter((_,i)=>found[i]).map(p=>p[1])),L=st>4?36:66,R=st>4?224:194,up=Math.min(200,Math.max(TOP[st]+30,cut-20)),m=MAT[st];let s=grown(st,found,'site');
+// a building site: only the chunks that stand, with scaffolding and a crane
+function site(st,found,x,y,k){const S=standing(st,found),cut=Math.min(216,...S.map(p=>p[1])),L=st>4?36:66,R=st>4?224:194,up=Math.min(200,Math.max(TOP[st]+30,cut-20)),m=MAT[st];let s=solid(st,S,'site');
  for(let a=L;a<=R+1;a+=(R-L)/4)s+=`<path d="M${a} 216V${up}" stroke="#7a4a22" stroke-width="2.6"/>`;for(let a=200;a>=up;a-=17)s+=`<path d="M${L-4} ${a}H${R+4}" stroke="#a8713a" stroke-width="2.6"/>`;
  s+=`<path d="M${R+16} 216V${up-34}M${R+22} ${up-34}H${R-52}M${R+16} ${up-24}L${R-10} ${up-34}" stroke="#5a1a24" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M${R-46} ${up-34}v16" stroke="#5a1a24" stroke-width="1.6"/><rect x="${R-54}" y="${up-18}" width="16" height="10" fill="${m.a}" stroke="${m.l}"/>`;
  return`<g transform="translate(${x-130*k} ${y-216*k}) scale(${k})">${s}</g>`}
