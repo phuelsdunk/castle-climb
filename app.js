@@ -38,7 +38,7 @@ const SHOWN='o5 o30 o1 cw cd c50 g1 d7'.split(' ').map(k=>BADGE.find(b=>b[0]===k
 const floors=s=>Object.values(s.op).reduce((a,b)=>a+b,0);
 
 /* ---------- saved state ---------- */
-const FRESH=()=>({r:0,rd:0,cold:0,hot:0,last:'',peak:0,n:0,xp:0,ok:0,run:0,bestRun:0,day:'',days:0,bestDay:0,rush:0,fixed:0,pc:0,seen:{},miss:[],th:{},bd:[],daily:null,snd:true,op:{},om:[],ow:0,ol:0,of:0,era:0,at:0,gr:0,gn:0,gw:0,gl:0,gd:0,gk:{},game:null,cp:0,cv:1,cc:{},vd:{},own:0,lv:0,ln:{},bt:{}});
+const FRESH=()=>({r:0,rd:0,cold:0,hot:0,last:'',peak:0,n:0,xp:0,ok:0,run:0,bestRun:0,day:'',days:0,bestDay:0,rush:0,fixed:0,pc:0,seen:{},miss:[],th:{},bd:[],daily:null,snd:true,op:{},om:[],ow:0,ol:0,of:0,era:0,at:0,gr:0,gn:0,gw:0,gl:0,gd:0,gk:{},game:null,cp:0,cv:1,cc:{},vd:{},own:0,lv:0,ln:{},bt:{},hf:0});
 let S=FRESH();
 const adopt=o=>{const f=FRESH();for(const k in f)if(o&&typeof o[k]===typeof f[k]&&Array.isArray(o[k])===Array.isArray(f[k]))f[k]=o[k];
  if(f.game&&!Array.isArray(f.game.mv))f.game=null;if(f.daily&&!(Array.isArray(f.daily.ids)&&Array.isArray(f.daily.done)))f.daily=null;
@@ -84,7 +84,7 @@ function show(v){view=v;if(v!=='play')tab=v;for(const i of['home','openings','tr
 const ico={solve:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#2b8a8a"/><path d="M14 14h12v12H14zM26 26h12v12H26z" fill="#fffaf0"/><path d="M26 14h12v12H26zM14 26h12v12H14z" fill="#ffce4a"/>',versus:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#8b2b42"/><path d="M10 38h15l-2-3c-1-4-2-6-2-9h-7c0 3-1 5-2 9z" fill="#fffaf0"/><circle cx="17.500" cy="20" r="5.500" fill="#fffaf0"/><path d="M27 38h15l-2-3c-1-4-2-6-2-9h-7c0 3-1 5-2 9z" fill="#ffce4a"/><circle cx="34.500" cy="20" r="5.500" fill="#ffce4a"/>',flag:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#ffce4a"/><path d="M16 12h20M16 10v5M36 10v5" stroke="#3a2500" stroke-width="3" stroke-linecap="round"/><rect x="12" y="14" width="28" height="25" rx="5" fill="#fffaf0"/><path d="M19 27l5 5 9-10" stroke="#ff5b3e" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
  rush:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#ff5b3e"/><path d="M29 9L15 29h9l-2 14 15-21h-9z" fill="#ffe9b0"/>',fix:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#5fa9a6"/><path d="M37 21a12 12 0 10 1 8" stroke="#fffaf0" stroke-width="4.500" fill="none" stroke-linecap="round"/><path d="M39 12v11H28z" fill="#fffaf0"/>'};
 const svg=(k)=>`<svg viewBox="0 0 52 52" aria-hidden="true">${ico[k]}</svg>`;
-function home(){const L=level(S.xp),k=rank(),nx=RANK.find(r=>r[0]>k[0]),st=streak(),w=stand(S.own,(S.bt[S.own]||[]).length);
+function home(){const L=level(S.xp),k=rank(),nx=RANK.find(r=>r[0]>k[0]),st=streak(),w=stand(S.own,(S.bt[S.own]||[]).length,S.hf);
  $('cas').innerHTML=scene(w,S.own>0||Object.keys(S.ln).length>0);const hb=$('cas').closest('.hero').getBoundingClientRect();$('cas').ownerSVGElement.setAttribute('preserveAspectRatio',hb.width/hb.height>4/3?'xMidYMax meet':'xMidYMax slice');$('masc').innerHTML=piece(k[1],'w',1);$('sStreak').textContent=st?`${st}-day streak`:'Start a streak today';$('sRating').textContent=!S.r?'':S.n<PLACE?`Level check ${S.n}/${PLACE}`:`Rating ${S.r}`;
  $('rank').textContent=`${k[2]}, level ${L.l}`;$('xp').textContent=nx?`${nx[2]} at rating ${nx[0]}`:'Top rank';$('xpbar').style.width=100*L.x/L.n+'%';
  $('wait').hidden=!!S.r||known;$('start').hidden=!!S.r||!known;$('rows').hidden=!S.r||!P.length;if(!S.r||!P.length)return;

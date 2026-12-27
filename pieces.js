@@ -57,7 +57,7 @@ export function side(S,k,me){const been=new Set(),own=new Set(),M=new Map();for(
  const tips=[],seen=new Set(),leaf=new Set(),go=(id,p,path)=>{const key=id+' '+p;if(seen.has(key))return;seen.add(key);const l=next(id,p),r=see(id,p);
   if(!l.length){if(!leaf.has(id)){leaf.add(id);tips.push({id,ok:r.ok,path,me})}}else if(r.way)go(r.way.to,p,[...path,r.way.m]);else for(const e of l)go(e.to,e.p,[...path,e.m])};go(0,1,[]);
  return{see,tips,ok:see(0,1).ok}}
-// a whole castle. l: its pieces, first the built ones in the order you built them. left: the lines still missing in a piece. done of all: the replies answered
+// a whole castle. l: its pieces, first the built ones in the order you built them. half: how many come next that you have started. left: the lines still missing in a piece. done of all: the replies answered
 export function castleOf(S,k){const V={w:side(S,k,'w'),b:side(S,k,'b')},t=[...V.w.tips,...V.b.tips],l=names(k).map((name,i)=>({name,i,need:0,left:[],got:0,ok:false}));
  for(const x of t){const p=l[pieceOf(k,x.path)];p.need++;x.ok?p.got++:p.left.push(x)}
  for(const p of l)p.ok=p.need>0&&!p.left.length;
@@ -67,7 +67,7 @@ export function castleOf(S,k){const V={w:side(S,k,'w'),b:side(S,k,'b')},t=[...V.
   let q=1;for(let j=0;j<n;j++)if(mover(w[j])!==me)q*=kids(w[j]).find(e=>e.m===path[j]).p;if(V[me].see(w[n],q).ok)p.ok=true}}
  const old=S.bt[k]||[],built=[...old,...l.filter(p=>p.ok&&!old.includes(p.i)).map(p=>p.i)]; // a piece that stands keeps standing
  const at=p=>{const i=built.indexOf(p.i);return i<0?100+(p.got?0:50)+p.i:i};for(const p of l)p.ok=built.includes(p.i);l.sort((a,b)=>at(a)-at(b));
- return{V,l,built,all:t.length,done:t.filter(x=>x.ok).length,ok:V.w.ok&&V.b.ok}}
+ return{V,l,built,half:l.filter(p=>!p.ok&&p.got).length,all:t.length,done:t.filter(x=>x.ok).length,ok:V.w.ok&&V.b.ok}}
 // the replies that lead to something you haven't answered
 export const wanted=(k,id,p,V)=>theirs(k,id,p).filter(e=>!V.see(e.to,e.p).ok);
 // brings an older save up to date. Before S.lv 1 only the opening and castle of a climb are known: each one becomes a line of that opening, first as White, then as Black.
@@ -76,4 +76,4 @@ const OLD=[100,200,400,800,1500,3000,5000,10000];
 export function adoptClimbs(S){if(!S.lv)for(const[key,c]of Object.entries(S.cc)){const f=key.slice(2),lim=T/OLD[+key[0]];
   const all=me=>{const seen=new Set(),o=[],go=(id,path,in_)=>{if(seen.has(id))return;seen.add(id);in_||=fam(B.nameOf(id))===f;const l=(mover(id)===me?yours(id):kids(id)).filter(e=>e.n>=lim);if(!l.length){if(in_)o.push(path)}else for(const e of l)go(e.to,[...path,e.m],in_)};go(0,[],false);return o},left={w:all('w'),b:all('b')};
   let me='w';for(let n=0;n<c;n++){const p=left[me].find(p=>!S.ln[me+p.join('')]);if(p)S.ln[me+p.join('')]=1;me=me==='w'?'b':'w'}}
- const ln={};for(const l of Object.keys(S.ln)){const w=way(l);ln[l.endsWith('*')||!w.length||mover(w.at(-1))!==l[0]?l:l+'*']=1}S.ln=ln;S.lv=3}
+ const ln={};for(const l of Object.keys(S.ln)){const w=way(l);ln[l.endsWith('*')||!w.length||mover(w.at(-1))!==l[0]?l:l+'*']=1}S.ln=ln;S.lv=4}

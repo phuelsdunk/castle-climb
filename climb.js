@@ -15,16 +15,16 @@ const WHO={w:'White',b:'Black'},list=l=>[...new Set(l)];
 export function castles(x){const{$}=x;let B=null,M=null,look=null,at=-1,grew=null;const live=g=>g===x.G();
  const book=async()=>{if(!M){const m=await import('./pieces.js');B=await import('./book.js');M=m}settle()};
  // brings a save up to date: climbs from before the pieces, and the drawing of the castle being built
- function settle(){const S=x.S();if(S.lv>2&&(S.own>7||S.bt[S.own]))return;M.adoptClimbs(S);tally(S);x.save()}
+ function settle(){const S=x.S();if(S.lv>3&&(S.own>7||S.bt[S.own]))return;M.adoptClimbs(S);tally(S);x.save()}
   // up: a castle that is finished
- function tally(S){let up=-1;while(S.own<8){const c=M.castleOf(S,S.own);S.bt[S.own]=c.built;if(!c.ok)break;up=S.own++}return up}
- async function sync(){const S=x.S();if(!Object.keys(S.cc).length&&!Object.keys(S.ln).length){S.lv=3;return}if(S.lv>2&&(S.own>7||S.bt[S.own]))return;try{await book();return true}catch{}}
+ function tally(S){let up=-1;while(S.own<8){const c=M.castleOf(S,S.own);S.bt[S.own]=c.built;S.hf=c.half;if(!c.ok)break;up=S.own++}return up}
+ async function sync(){const S=x.S();if(!Object.keys(S.cc).length&&!Object.keys(S.ln).length){S.lv=4;return}if(S.lv>3&&(S.own>7||S.bt[S.own]))return;try{await book();return true}catch{}}
 
  /* the castle's page */
  function page(){const S=x.S(),w=where(S.own),top=w.k;if(look===null||look>top)look=top;const k=look,whole=k<S.own,m=MAT[k];
   if(!M)book().then(()=>{if(!$('openings').hidden)page()},()=>{});
-  const c=M&&M.castleOf(S,k),l=c?c.l:[],n=c?c.built.length:(S.bt[k]||[]).length;
-  $('ch').textContent=`${m.k} castle`;$('cprev').disabled=k<1;$('cnext').disabled=k>=top;let up=-1;if(grew&&grew.k===k&&c)up=at=l.findIndex(p=>p.i===grew.i);if(c)grew=null;$('cpic').innerHTML=inside(k,n,whole,at,up);
+  const c=M&&M.castleOf(S,k),l=c?c.l:[],n=c?c.built.length:(S.bt[k]||[]).length,h=c?c.half:k===S.own?S.hf:0;
+  $('ch').textContent=`${m.k} castle`;$('cprev').disabled=k<1;$('cnext').disabled=k>=top;let up=-1;if(grew&&grew.k===k&&c)up=at=l.findIndex(p=>p.i===grew.i);if(c)grew=null;$('cpic').innerHTML=inside(k,n,h,whole,at,up);
   $('cpt').textContent=whole?'This castle stands.':c?`${c.done} of ${c.all} replies answered`:'';$('cbar').hidden=whole;$('cbi').style.cssText=`width:${c?100*c.done/c.all:0}%;background:${m.a}`;
   $('crare').textContent=`What you meet in at least 1 of ${RARE[k]} games. ${whole?'Tap a piece to see its opening.':'The castle is finished when you have a good answer to everything your opponent can play, as White and as Black. Your own moves are up to you.'}`;
   const p=l[at];$('cl').hidden=!p;if(p)$('cl').innerHTML=bubble(p,whole,k,S);point();
