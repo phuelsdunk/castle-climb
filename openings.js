@@ -55,7 +55,7 @@ export function openings(x){ // x: what app.js lends: $, S(), G(), save, say, ac
   const top=Math.max(a.cp,b.cp),cost=fish.chance(top)-fish.chance(b.cp);return cost>=LIMIT?{cost,cp:top-b.cp,best:a.best?.slice(0,4)}:null}
  async function move(f,t){const g=x.G(),u=f+t;if(!g.on)return;
   if(g.ex){const m=push(g,u);x.sync(m);x.last(m);x.snd.move();g.read=null;return inside(g)}
-  g.on=false;const e=next(g).find(e=>e.m===u),other=!e&&!g.there&&B.kids(g.id).find(e=>e.m===u),name=san(g,u);g.note='';
+  g.on=false;const e=next(g).find(e=>e.m===u),other=!e&&!g.there&&B.kids(g.id).find(e=>e.m===u&&!weak(g,e)),name=san(g,u);g.note='';
   if(g.fix)return fixed(g,u,name);
   if(other){const n=B.nameOf(other.to);g.on=true;g.note=`${name} is a book move${n?` (${n})`:''}, but it doesn't lead to the ${g.t}. Try another.`;x.sync();return tell(g,'Different opening')}
   if(!e){x.mark('sel',f,t);x.say('Hmm, '+name+'…','That isn\'t in the book. Checking it with Stockfish.');x.acts()}
