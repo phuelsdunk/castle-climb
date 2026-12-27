@@ -1,5 +1,5 @@
 // Stores the whole game on the phone. Change the version when any file changes.
-const V='castle-climb-11',FILES=['./','index.html','app.js','chess.js','elo.js','openings.js','book.js','book-data.js','fish.js','explain.js','analysis.js','versus.js','castle.js','climb.js','cloud.js','stockfish-19-lite-single.js','stockfish-19-lite-single.wasm','puzzles.json','fredoka.woff2','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
+const V='castle-climb-12',FILES=['./','index.html','app.js','chess.js','elo.js','openings.js','book.js','book-data.js','fish.js','explain.js','analysis.js','versus.js','castle.js','climb.js','cloud.js','stockfish-19-lite-single.js','stockfish-19-lite-single.wasm','puzzles.json','fredoka.woff2','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('castle-climb-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method==='GET')e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request)))});
