@@ -28,7 +28,7 @@ const rank=l=>RANK.filter(r=>r[0]<=l).pop();
 const BADGE=[['first','p','First steps','Solve 1 puzzle',s=>s.ok>=1],['c50','n','Half century','Solve 50',s=>s.ok>=50],['c250','r','Grinder','Solve 250',s=>s.ok>=250],['c1000','k','Thousand club','Solve 1,000',s=>s.ok>=1000],['s5','b','On a roll','5 clean in a row',s=>s.bestRun>=5],['s15','q','Untouchable','15 clean in a row',s=>s.bestRun>=15],['d3','p','Regular','3-day streak',s=>s.bestDay>=3],['d7','n','Full week','7-day streak',s=>s.bestDay>=7],['d30','k','Whole month','30-day streak',s=>s.bestDay>=30],['r10','r','Quick hands','Score 10 in Rush',s=>s.rush>=10],['r20','q','Lightning','Score 20 in Rush',s=>s.rush>=20],['m1','b','Specialist','Master a theme',s=>Object.values(s.th).some(n=>n>=25)],['e1500','r','Sharp eye','Rating 1500',s=>s.peak>=1500],['e2000','q','Tactician','Rating 2000',s=>s.peak>=2000],['fix','n','Second chance','Fix 10 mistakes',s=>s.fixed>=10]];
 
 /* ---------- saved state ---------- */
-const FRESH=()=>({r:0,rd:0,cold:0,hot:0,last:'',peak:0,n:0,xp:0,ok:0,run:0,bestRun:0,day:'',days:0,bestDay:0,rush:0,fixed:0,seen:{},miss:[],th:{},bd:[],daily:null,snd:true});
+const FRESH=()=>({r:0,rd:0,cold:0,hot:0,last:'',peak:0,n:0,xp:0,ok:0,run:0,bestRun:0,day:'',days:0,bestDay:0,rush:0,fixed:0,pc:0,seen:{},miss:[],th:{},bd:[],daily:null,snd:true});
 let S=FRESH();
 const adopt=o=>{const f=FRESH();for(const k in f)if(o&&typeof o[k]===typeof f[k]&&Array.isArray(o[k])===Array.isArray(f[k]))f[k]=o[k];
  if(f.daily&&!(Array.isArray(f.daily.ids)&&Array.isArray(f.daily.done)))f.daily=null;
@@ -181,4 +181,4 @@ $('copy').onclick=()=>{const c=btoa(JSON.stringify(S));navigator.clipboard?.writ
 $('restore').onclick=()=>{try{const o=JSON.parse(atob($('code').value.trim()));if(typeof o.xp!=='number'||!o.seen)throw 0;S=adopt(o);save();trophies();$('code').value='';msg('Progress restored.')}catch{msg('That code doesn\'t look right. Copy it again in full.')}};
 let sure=0;$('reset').onclick=()=>{if(!sure){sure=1;$('reset').textContent='Tap again to erase everything';later(4000,()=>{sure=0;$('reset').textContent='Erase all progress'});return}S=FRESH();save();show('home')};
 show('home');
-loaded.then(()=>{if(view==='home')home()},()=>{$('go').hidden=$('start').hidden=true;toast('Puzzles didn\'t load. Reopen the game to try again.')});
+loaded.then(()=>{const n=P.length-S.pc;if(S.pc&&n>0)toast(`${n.toLocaleString('en')} new puzzles added`);$('pcount').textContent=`${P.length.toLocaleString('en')} puzzles on this device. New ones arrive about once a month when you open the game online.`;S.pc=P.length;save();if(view==='home')home()},()=>{$('go').hidden=$('start').hidden=true;toast('Puzzles didn\'t load. Reopen the game to try again.')});

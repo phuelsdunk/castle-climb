@@ -1,0 +1,33 @@
+name: New puzzles
+# Adds a fresh batch of Lichess puzzles every month, then refreshes the live site.
+on:
+  schedule:
+    - cron: "23 3 2 * *"   # the 2nd of each month, 03:23 UTC
+  workflow_dispatch:        # or press "Run workflow" in the Actions tab
+permissions:
+  contents: write
+  pages: write
+concurrency: new-puzzles
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - name: Download the Lichess puzzle database
+        run: curl -fsSL --retry 5 --retry-all-errors -C - -o "$RUNNER_TEMP/puzzles.csv.zst" https://database.lichess.org/lichess_db_puzzle.csv.zst
+      - name: Pick new puzzles
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q chess==2.1.0 zstandard==0.26.0
+          "$RUNNER_TEMP/venv/bin/python" tools/update_puzzles.py "$RUNNER_TEMP/puzzles.csv.zst"
+      - name: Save and refresh the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet; then echo "Nothing new"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qam "Add new puzzles"
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
