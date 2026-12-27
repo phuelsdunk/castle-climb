@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Castle Climb</title>
-<meta name="claude:search" content="A chess game with thousands of tactics puzzles that adapt to your rating and an opening trainer. Solve on a touch board, play openings to discover variants and build eight castles from wood to diamond, earn XP, climb from pawn to king, keep a daily streak, race a three-minute rush, train themes and replay mistakes. It has worded hints for each move, a Why not? button that shows what goes wrong after a mistake, an explorer that explains every move of a puzzle, opening or game, and games against Stockfish at the player's level. Illustrated sunset castle scene on teal, with friendly chess piece characters. Also known as a chess tactics and opening trainer.">
+<meta name="claude:search" content="A chess game with thousands of tactics puzzles that adapt to your rating and an opening trainer. Solve on a touch board, play openings to discover variants and build eight castles from wood to diamond, earn XP, climb from pawn to king, keep a daily streak, race a three-minute rush and replay mistakes. It has worded hints for each move, a Why not? button that shows what goes wrong after a mistake, an explorer that explains every move of a puzzle, opening or game, and games against Stockfish at the player's level. Illustrated sunset castle scene on teal, with friendly chess piece characters. Also known as a chess tactics and opening trainer.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffb870">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
@@ -39,8 +39,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline
 .row>svg{width:52px;height:52px}.row b{display:block;font-size:18px;font-weight:600}
 .row em{font-style:normal;font-weight:600;color:var(--sun);font-size:18px}
 #tocas{position:absolute;inset:0;width:100%}#tocas:focus-visible{outline-offset:-4px}
-#casb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 12px;align-items:center;width:100%;margin:12px 0 18px}#casb>[aria-hidden]{font-size:28px;line-height:1;color:var(--soft)}#castb{grid-column:1/-1;display:block}
-.big small{display:block;font-size:14px;font-weight:500;line-height:1.2}#rows .big{min-height:68px;text-align:center;line-height:1.2;margin-bottom:22px}
+.big small{display:block;font-size:14px;font-weight:500;line-height:1.2}#rows .big{min-height:68px;margin-top:18px;text-align:center;line-height:1.2;margin-bottom:22px}
 #start{margin:16px 0;background:var(--deep);border-radius:20px;padding:18px}
 #start div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 #start button{background:var(--sun);color:#3a2500;border-radius:14px;text-align:center;font-weight:600;padding:8px 4px;line-height:1.2}
@@ -65,16 +64,13 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline
   <div class="lvl"><b id="rank"></b><span class="soft" id="xp"></span></div><div class="bar"><i id="xpbar"></i></div>
   <section id="start" hidden><h2>How strong are you?</h2><p class="soft">A rough guess is fine. Your first 10 puzzles find your real level.</p><div><button data-r="700">New to chess</button><button data-r="1100">I play a bit</button><button data-r="1600">Club player</button></div></section>
   <section id="tip" hidden style="margin-top:14px;background:var(--sun);color:#3a2500;border-radius:18px;padding:14px 16px"><b id="tipt" style="font-size:18px;font-weight:600">Saving the game to your phone</b><p>iPhone: tap Share, then Add to Home Screen. Android: open the browser menu, then Add to Home screen or Install. Do this before you start, because progress stays with the icon.</p></section>
- <button id="casb"><span id="cast"></span><span aria-hidden="true">›</span><span class="bar" id="castb" hidden><i></i></span></button><p class="soft" id="wait" hidden>Looking for your saved progress…</p>
+ <p class="soft" id="wait" hidden>Looking for your saved progress…</p>
   <div id="rows"></div>
  </div>
 </main>
 <style>
 #train,#badges{padding-top:calc(var(--top) + 22px)}#openings{padding-top:calc(var(--top) + 10px)}
 #train h2,#badges h2{font-size:32px;margin-bottom:4px}
-#train h2.sub{font-size:24px}#themes h3{margin:20px 0 8px;font-size:18px;font-weight:600;color:var(--sun)}
-#themes .row{grid-template-columns:minmax(0,1fr) 84px}
-#themes .bar{height:10px}
 #blist{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:18px 10px;margin:18px 0 28px;text-align:center;line-height:1.2}
 #blist svg{width:76px;height:76px;display:block;margin:0 auto 6px}
 #blist .off svg{opacity:.35;filter:grayscale(1)}
@@ -98,7 +94,7 @@ textarea{width:100%;min-height:80px;border-radius:14px;border:2px solid var(--ca
 #act .pill{padding:0 6px;text-align:center}.fig{row-gap:12px}
 .fig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px}.fig b{display:block;font-size:30px;line-height:1.1;font-weight:600;color:var(--sun)}
 </style>
-<section id="train" class="wrap" hidden><h2>Puzzles</h2><div id="prow" style="margin:12px 0 26px"></div><h2 class="sub">Train a theme</h2><p class="soft">Solve 25 cleanly to master one. These don't change your rating.</p><div id="themes" style="margin-top:14px"></div></section>
+<section id="train" class="wrap" hidden><h2>Puzzles</h2><div id="prow" style="margin:12px 0 26px"></div></section>
 <section id="openings" hidden>
  <div class="wrap" id="chd"><button id="cprev" aria-label="Previous castle">‹</button><h2 id="ch"></h2><button id="cnext" aria-label="Next castle">›</button></div>
  <div id="cbox"><div id="cpic"></div><div id="cl" role="status" hidden></div></div>

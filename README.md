@@ -1,6 +1,6 @@
 # Castle Climb
 
-A chess game that works offline: over 11,000 rated puzzles, XP and ranks, daily streaks, a three-minute rush, theme training and mistake review.
+A chess game that works offline: over 11,000 rated puzzles, XP and ranks, daily streaks, a three-minute rush and mistake review.
 
 Eight castles, from wood to diamond: play any opening against the usual replies, discover variants and earn a point for each good move. Every castle adds rarer moves from the opening book. A climb ends when its known moves run out; moves outside are judged by Stockfish in the browser.
 

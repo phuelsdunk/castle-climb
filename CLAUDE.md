@@ -14,7 +14,7 @@ The player uses the website: https://phuelsdunk.github.io/castle-climb/ (GitHub 
 - Use simple, friendly wording that suits all ages, with piece names instead of notation in explanations.
 
 ## Files
-- `app.js`: state, home, puzzles, hints, trophies. Four tabs: Home (`home`), Castle (`openings`), Puzzles (`train`), Me (`badges`). Each activity has one place; the big button on Home is only a shortcut. Back returns to `tab`, the page it was started from. `index.html`: page and styles.
+- `app.js`: state, home, puzzles, hints, trophies. Four tabs: Home (`home`), Castle (`openings`), Puzzles (`train`), Me (`badges`). Each activity has one place; the big button on Home is only a shortcut. `S.th` counts clean solves per theme for a trophy; there is no theme page. Back returns to `tab`, the page it was started from. `index.html`: page and styles.
 - `explain.js`: hints and explanations, templates filled from Stockfish's output. If one sounds wrong, fix the rule, not the single case.
 - `analysis.js`: the explorer, shared by puzzles, openings and games. `versus.js`: games against Stockfish. `fish.js`: the engine.
 - `climb.js`: the castle page and the climbs. A castle holds the book moves of one rarity (`RARE`), each good move is a point (`S.cp`), points build the castles in order (`NEED`). `S.cc`: good climbs per castle and opening, in the order found; `S.vd`: discovered variants. Finding everything is not a goal: points alone open the next castle. No hints and no explanations during a climb: those belong in the explorer. After a mistake it says why.
