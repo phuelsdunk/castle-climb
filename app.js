@@ -1,7 +1,7 @@
 import {Chess} from './chess.js';
 import {PLACE,START,update,rest,aim} from './elo.js';
 import {openings} from './openings.js';
-import {tower,MAT,where as stand,fromFloors,scene} from './castle.js';
+import {MAT,where as stand,fromFloors,scene} from './castle.js';
 import {castles,found} from './climb.js';
 import {cloud} from './cloud.js';
 import {versus} from './versus.js';
@@ -45,7 +45,7 @@ const adopt=o=>{const f=FRESH();for(const k in f)if(o&&typeof o[k]===typeof f[k]
  if(f.r&&!f.rd){f.rd=Math.max(90,220-10*f.n);if(f.n<PLACE)f.peak=0}return f};
 try{S=adopt(JSON.parse(localStorage.getItem(KEY)))}catch{}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}},save=()=>{S.at=Date.now();keep();CL.push()};
-let known=false,where='wait';const CL=cloud({adopt,get:()=>S,set:m=>{S=adopt(m);keep();if(view==='home')home()},tell:s=>{where=s;known=true;if(view==='home')home();if(view==='badges')trophies()}});
+let known=false,where='wait';const CL=cloud({adopt,get:()=>S,set:m=>{S=adopt(m);keep();fresh()},tell:s=>{where=s;known=true;fresh()}});
 const streak=()=>S.day>=today(-1)?S.days:0;
 
 /* ---------- puzzles ---------- */
@@ -74,8 +74,9 @@ function gain(x){const a=level(S.xp).l;S.xp+=x;const b=level(S.xp).l;
 function badges(){for(const b of BADGE)if(!S.bd.includes(b[0])&&b[4](S)){S.bd.push(b[0]);toast(`Trophy won: ${b[2]}`)}}
 
 /* ---------- views ---------- */
-let view='home',G=null,R=null;
-function show(v){view=v;for(const i of['home','openings','train','badges','play'])$(i).hidden=i!==v;document.querySelector('nav').hidden=v==='play';
+let view='home',tab='home',G=null,R=null; // tab: the page a puzzle or game was started from, where Back leads
+const fresh=()=>({home,train,badges:trophies})[view]?.();
+function show(v){view=v;if(v!=='play')tab=v;for(const i of['home','openings','train','badges','play'])$(i).hidden=i!==v;document.querySelector('nav').hidden=v==='play';
  document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  if(v!=='play'){G=null;if(R){clearInterval(R.iv);R=null}}scrollTo(0,0);({home,openings:()=>CB.page(),train,badges:trophies})[v]?.()}
 const ico={solve:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#2b8a8a"/><path d="M14 14h12v12H14zM26 26h12v12H26z" fill="#fffaf0"/><path d="M26 14h12v12H26zM14 26h12v12H14z" fill="#ffce4a"/>',versus:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#8b2b42"/><path d="M10 38h15l-2-3c-1-4-2-6-2-9h-7c0 3-1 5-2 9z" fill="#fffaf0"/><circle cx="17.500" cy="20" r="5.500" fill="#fffaf0"/><path d="M27 38h15l-2-3c-1-4-2-6-2-9h-7c0 3-1 5-2 9z" fill="#ffce4a"/><circle cx="34.500" cy="20" r="5.500" fill="#ffce4a"/>',flag:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#ffce4a"/><path d="M16 12h20M16 10v5M36 10v5" stroke="#3a2500" stroke-width="3" stroke-linecap="round"/><rect x="12" y="14" width="28" height="25" rx="5" fill="#fffaf0"/><path d="M19 27l5 5 9-10" stroke="#ff5b3e" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -85,14 +86,18 @@ function home(){const L=level(S.xp),k=rank(),nx=RANK.find(r=>r[0]>k[0]),st=strea
  $('cas').innerHTML=scene(w,found(S,w.k).map(f=>f[1]));const hb=$('cas').closest('.hero').getBoundingClientRect();$('cas').ownerSVGElement.setAttribute('preserveAspectRatio',hb.width/hb.height>4/3?'xMidYMax meet':'xMidYMax slice');$('masc').innerHTML=piece(k[1],'w',1);$('sStreak').textContent=st?`${st}-day streak`:'Start a streak today';$('sRating').textContent=!S.r?'':S.n<PLACE?`Level check ${S.n}/${PLACE}`:`Rating ${S.r}`;
  $('rank').textContent=`${k[2]}, level ${L.l}`;$('xp').textContent=nx?`${nx[2]} at rating ${nx[0]}`:'Top rank';$('xpbar').style.width=100*L.x/L.n+'%';$('cast').textContent=w.next<0?'You own the diamond castle. The finest there is.':w.own<0&&!w.got?'Just woods here. Play an opening to start your wood castle.':`${w.own<0?'':`You own the ${nm(w.own)} castle. `}${MAT[w.next].k}${w.own<0?' castle':''}: ${w.got} of ${w.need} points.`;$('castb').hidden=w.next<0||w.own<0&&!w.got;if(w.next>=0)$('castb').firstChild.style.cssText=`width:${100*w.f}%;background:${MAT[w.next].a}`;
  $('wait').hidden=!!S.r||known;$('start').hidden=!!S.r||!known;$('rows').hidden=!S.r||!P.length;if(!S.r||!P.length)return;
- const d=daily(),m=S.miss.length,row=(g,i,b,s,e)=>`<button class="row" data-g="${g}">${i}<span><b>${b}</b><span class="soft">${s}</span></span><em>${e}</em></button>`;
- $('rows').innerHTML=row('openings',tower(3,3,w.k),'Build your castle','Play openings and discover variants',w.next<0?'Done':w.got||w.own>=0?Math.floor(100*w.f)+'%':'New')
+ // the big button: first find the level, then today's three, then more puzzles
+ const d=daily().done.length,[g,b,t]=S.n<PLACE?['rated','Find your level',`${S.n} of ${PLACE} puzzles done`]:d<3?['daily',"Today's three",`${d} of 3 done`]:['rated','Solve puzzles',`Today's three are done. Your rating is ${S.r}.`];
+ $('rows').innerHTML=`<button class="big" data-g="${g}"><span>${b}<small>${t}</small></span></button>`
+ +row('versus',svg('versus'),'Play Stockfish',S.game?'Your game is waiting':'At your level, in openings you don\'t know',S.game?'Go on':S.gr||'New')}
+const row=(g,i,b,s,e)=>`<button class="row" data-g="${g}">${i}<span><b>${b}</b><span class="soft">${s}</span></span><em>${e}</em></button>`;
+const GROUP=[['Checkmates','mateIn1 mateIn2 mateIn3 backRankMate smotheredMate'],['Win material','fork pin skewer discoveredAttack hangingPiece trappedPiece'],['Clever moves','sacrifice deflection quietMove promotion endgame']];
+function train(){const m=S.miss.length,d=S.r&&P.length?daily().done.length:0;
+ $('prow').innerHTML=row('daily',svg('flag'),"Today's three",d>2?'All done. New ones tomorrow.':'Bonus 30 XP for finishing all three',d+'/3')
  +row('rated',svg('solve'),'Solve puzzles',S.n<PLACE?'Ten puzzles find your level':'Always around your level',S.n<PLACE?`${S.n}/${PLACE}`:S.r)
- +row('versus',svg('versus'),'Play Stockfish',S.game?'Your game is waiting':'At your level, in openings you don\'t know',S.game?'Go on':S.gr||'New')
- +row('daily',svg('flag'),"Today's three",d.done.length>2?'All done. New ones tomorrow.':'Bonus 30 XP for finishing all three',d.done.length+'/3')
  +row('rush',svg('rush'),'Three-minute rush',"They get harder. Three misses and you're out.",S.rush?'Best '+S.rush:'New')
- +row('review',svg('fix'),'Fix mistakes',m?'Solve them cleanly to clear them':'Missed puzzles will wait for you here',m)}
-function train(){$('themes').innerHTML=Object.entries(TH).map(([k,[n,d]])=>{const c=Math.min(25,S.th[k]||0);return`<button class="row" data-t="${k}"><span><b>${n}</b><span class="soft">${d}</span></span><span><span class="soft">${c>24?'Mastered':c+' of 25'}</span><span class="bar" style="display:block"><i style="width:${c*4}%"></i></span></span></button>`}).join('')}
+ +(m?row('review',svg('fix'),'Fix puzzle mistakes','Solve them cleanly to clear them',m):'');
+ $('themes').innerHTML=GROUP.map(([h,l])=>`<h3>${h}</h3>`+l.split(' ').map(k=>{const[n,d]=TH[k],c=Math.min(25,S.th[k]||0);return`<button class="row" data-t="${k}"><span><b>${n}</b><span class="soft">${d}</span></span><span><span class="soft">${c>24?'Mastered':c+' of 25'}</span><span class="bar" style="display:block"><i style="width:${c*4}%"></i></span></span></button>`}).join('')).join('')}
 function trophies(){$('figs').innerHTML=[[S.ok,'solved'],[S.n<PLACE?'–':S.r,'puzzle rating'],[S.bestDay,'best streak'],[Object.keys(S.vd).length,'variants found'],[S.ow,'good climbs'],[S.gn?S.gr:'–','game rating'],[`${S.gw}–${S.gd}–${S.gl}`,'win, draw, loss']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('')+`<p class="soft" style="grid-column:1/-1;margin-top:12px">${S.n<PLACE?`Solve ${PLACE-S.n} more rated puzzles and I'll estimate your rating.`:`Your level is likely between ${range().join(' and ')}. Best so far: ${S.peak}. The range narrows as you play.`} This is a puzzle rating on the Lichess scale, usually higher than a rating from games.</p>`;
  $('blist').innerHTML=BADGE.map(b=>{const on=S.bd.includes(b[0]);return`<div class="${on?'':'off'}"><svg viewBox="0 0 76 76" aria-hidden="true"><path d="M22 44l-8 28 14-6 10 8 10-8 14 6-8-28z" fill="#ff5b3e"/><circle cx="38" cy="32" r="30" fill="#ffce4a"/><circle cx="38" cy="32" r="24" fill="#f3a93a"/><g transform="translate(17 10)">${piece(b[1],'w').replace('<svg','<svg width="42" height="42" style="width:42px;height:42px;opacity:1"')}</g></svg><b>${b[2]}</b><span>${b[3]}${on?'':' (locked)'}</span></div>`}).join('');
  $('sync').textContent={on:'Your progress is saved to your account.',off:'Your progress is saved on this device only. Copy your progress code now and then to keep it safe.',error:'Your account can\'t be reached right now. Progress is kept in this browser and saved later.',wait:'Looking for your saved progress…'}[where];
@@ -126,12 +131,12 @@ $('sq').addEventListener('pointerup',drop);$('sq').addEventListener('pointercanc
 $('sq').addEventListener('click',e=>{if(e.detail===0){const b=e.target.closest('button');b&&tap(b.dataset.s)}});
 
 /* ---------- playing ---------- */
-const NAMES={rated:'Puzzle',daily:"Today's three",review:'Fix mistakes',rush:'Rush'};
+const NAMES={rated:'Puzzle',daily:"Today's three",review:'Fix puzzle mistakes',rush:'Rush'};
 function say(a,b='',mood=1){$('s1').textContent=a;$('s2').textContent=b;$('sm').innerHTML=piece(rank()[1],'w',mood)}
 function acts(...l){$('act').innerHTML='';for(const[t,f,big,sub]of l){const b=document.createElement('button');b.className=big?'big':'pill';b.textContent=t;if(sub){const s=document.createElement('small');s.textContent=sub;b.append(s)}b.onclick=f;$('act').append(b)}}
 function next(mode,theme){let p,kind;
- if(mode==='daily'){const d=daily(),i=d.ids.find(i=>!d.done.includes(i));if(!i){show('home');toast('All three done. Come back tomorrow.');return}p=BY[i]}
- else if(mode==='review'){S.miss=S.miss.filter(i=>BY[i]);if(!S.miss.length){show('home');toast('No mistakes left to fix');return}const o=S.miss.filter(i=>i!==G?.p?.id);p=BY[pick(o.length?o:S.miss)]}
+ if(mode==='daily'){const d=daily(),i=d.ids.find(i=>!d.done.includes(i));if(!i){show(tab);toast('All three done. Come back tomorrow.');return}p=BY[i]}
+ else if(mode==='review'){S.miss=S.miss.filter(i=>BY[i]);if(!S.miss.length){show(tab);toast('No mistakes left to fix');return}const o=S.miss.filter(i=>i!==G?.p?.id);p=BY[pick(o.length?o:S.miss)]}
  else if(mode==='rush')p=near(600+R.score*55,x=>!R.used.has(x.id));
  else if(theme)p=near(S.r-100,x=>x.t.includes(theme));else{const a=aim(S);p=near(a.at);kind=a.kind}
  load(p,mode,theme,kind)}
@@ -187,17 +192,17 @@ async function why(){const g=G,w=G?.wrong;if(!g.on||!w)return;g.on=false;select(
  if(!f){g.on=true;base();say('No answer here','Stockfish can\'t run in this view.','sad');return}
  const go=m=>{n++;sync(m);last(m);snd.move()};go(put1(g.ch,w.u));mark('bad',w.u.slice(2,4));
  const l=(f.line||[]).slice(0,f.show+1);let i=0;const nx=()=>{if(g!==G)return;if(i<l.length){const m=l[i++];go(g.ch.move({from:m.from,to:m.to,promotion:m.promotion}));if(m.color!==f.me)draw([[m.from+m.to,'#ff5b3e']]);later(i<l.length?900:200,nx)}else{say('Here\'s why',words(f,g.p.id.charCodeAt(0)+g.p.id.charCodeAt(1)+g.i),'sad');acts(['Got it',back,1])}};later(600,nx)}
-function reveal(){if(!G.on)return;const g=G,{mode,theme}=G;G.on=false;select(null);fail();say('Here\'s the idea','It\'s saved under Fix mistakes so you can try again.');acts();
+function reveal(){if(!G.on)return;const g=G,{mode,theme}=G;G.on=false;select(null);fail();say('Here\'s the idea','It\'s saved under Fix puzzle mistakes so you can try again.');acts();
  if(mode==='daily'&&!S.daily.done.includes(G.p.id))S.daily.done.push(G.p.id);save();
  const go=()=>{if(g!==G)return;if(G.i<G.p.mv.length){step();later(850,go)}else{const t=G.p.t.find(t=>t!=='endgame')||G.p.t[0];if(t)say(TH[t][0],TH[t][1]);finish(g,()=>g.placed?placed(()=>next(mode,theme)):next(mode,theme))}};go()}
-const finish=(g,nx)=>acts(['Explore',()=>AN.open({fen:g.p.fen,main:g.p.mv,at:1,me:g.side,tries:g.tries,next:['Next puzzle',nx],home:g.theme?'train':'home'})],['Next',nx,1]);
+const finish=(g,nx)=>acts(['Explore',()=>AN.open({fen:g.p.fen,main:g.p.mv,at:1,me:g.side,tries:g.tries,next:['Next puzzle',nx]})],['Next',nx,1]);
 function placed(f){const[a,b]=range();confetti();snd.up();pop(piece(rank()[1],'w',1),`Your rating: ${S.r}`,`Most likely between ${a} and ${b}. From here, most puzzles sit just below your level, with a harder one every fifth.`,'Bring it on',f)}
 
 /* ---------- rush ---------- */
 function rush(){R={score:0,lives:3,used:new Set(),end:Date.now()+180000};show('play');R.iv=setInterval(()=>{hud();if(R&&Date.now()>R.end)endRush()},250);next('rush');hud()}
 function hud(){if(!R)return;const l=Math.max(0,R.end-Date.now()),s=Math.ceil(l/1000);$('hs').textContent=`${R.score} solved`;$('hm').textContent=`${R.lives} ${R.lives===1?'life':'lives'}`;$('ht').style.width=l/1800+'%';$('pr').textContent=`${s/60|0}:${String(s%60).padStart(2,'0')}`;if(G)R.used.add(G.p.id)}
-function endRush(){if(!R)return;clearInterval(R.iv);const n=R.score,best=n>S.rush;if(G)G.on=false;R=null;if(best)S.rush=n;const x=n*5;show('home');
- pop(piece('r','w',n?1:'sad'),`${n} solved`,`${best&&n?'New best! ':`Best: ${S.rush}. `}+${x} XP`,'Done',()=>{gain(x);badges();save();home()});if(best&&n){confetti();snd.up()}}
+function endRush(){if(!R)return;clearInterval(R.iv);const n=R.score,best=n>S.rush;if(G)G.on=false;R=null;if(best)S.rush=n;const x=n*5;show(tab);
+ pop(piece('r','w',n?1:'sad'),`${n} solved`,`${best&&n?'New best! ':`Best: ${S.rush}. `}+${x} XP`,'Done',()=>{gain(x);badges();save();fresh()});if(best&&n){confetti();snd.up()}}
 
 /* ---------- opening mistakes: openings.js plays them on this board ---------- */
 function draw(l){ // arrows: [['e2e4','#ffce4a'],...]
@@ -213,16 +218,17 @@ const VS=versus({castle:()=>show('openings'),$,S:()=>S,G:()=>G,begin,sync,last,s
 
 /* ---------- wiring ---------- */
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
-$('back').onclick=()=>{if(R)endRush();else show(G?.home?G.home:G?.theme?'train':'home')};
+$('back').onclick=()=>{if(R)endRush();else show(tab)};
 $('start').onclick=e=>{const r=+e.target.dataset?.r;if(r){S.r=r;S.rd=START;save();next('rated')}};
-$('rows').onclick=e=>{const g=e.target.closest('button')?.dataset.g;g==='rush'?rush():g==='openings'?show(g):g==='versus'?VS.start():g&&next(g)};
+$('rows').onclick=$('prow').onclick=$('themes').onclick=e=>{const{g,t}=e.target.closest('button')?.dataset||{};if(!g&&!t||!P.length)return;
+ if(!S.r){show('home');toast('Pick your strength first');return}t?next('rated',t):g==='rush'?rush():g==='versus'?VS.start():next(g)};
+$('tocas').onclick=$('casb').onclick=()=>show('openings');
 $('cfix').onclick=()=>OP.fix();
-$('themes').onclick=e=>{const t=e.target.closest('button')?.dataset.t;if(!t||!P.length)return;if(!S.r){show('home');toast('Pick your strength first');return}next('rated',t)};
 const msg=t=>$('setmsg').textContent=t;
 $('snd').onclick=()=>{S.snd=!S.snd;save();trophies();snd.good()};
 $('copy').onclick=()=>{const c=btoa(unescape(encodeURIComponent(JSON.stringify(S))));navigator.clipboard?.writeText(c).then(()=>msg('Copied. Paste it into the other copy.'),()=>{$('code').value=c;$('code').select();msg('Select the code above and copy it.')})};
 $('restore').onclick=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('code').value.trim()))));if(typeof o.xp!=='number'||!o.seen)throw 0;const era=S.era;S=adopt(o);S.era=era;save();trophies();$('code').value='';msg('Progress restored.')}catch{msg('That code doesn\'t look right. Copy it again in full.')}};
 let sure=0;$('reset').onclick=()=>{if(!sure){sure=1;$('reset').textContent='Tap again to erase everything';later(4000,()=>{sure=0;$('reset').textContent='Erase all progress'});return}const era=S.era+1;S=FRESH();S.era=era;save();show('home')};
 show('home');
-loaded.then(()=>{const n=P.length-S.pc;if(S.pc&&n>0)toast(`${n.toLocaleString('en')} new puzzles added`);$('pcount').textContent=`${P.length.toLocaleString('en')} puzzles on this device. New ones arrive about once a month when you open the game online.`;S.pc=P.length;save();if(view==='home')home()},()=>{$('start').hidden=true;toast('Puzzles didn\'t load. Reopen the game to try again.')});
+loaded.then(()=>{const n=P.length-S.pc;if(S.pc&&n>0)toast(`${n.toLocaleString('en')} new puzzles added`);$('pcount').textContent=`${P.length.toLocaleString('en')} puzzles on this device. New ones arrive about once a month when you open the game online.`;S.pc=P.length;save();fresh()},()=>{$('start').hidden=true;toast('Puzzles didn\'t load. Reopen the game to try again.')});
 setTimeout(()=>{if(!known){known=true;if(view==='home')home()}},9000);CL.connect();

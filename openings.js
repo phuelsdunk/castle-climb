@@ -33,7 +33,7 @@ export function openings(x){ // x: what app.js lends: $, S(), G(), save, say, ac
 
  /* mistakes to fix: find a good move in a position that was lost before */
  async function fix(){try{await book()}catch{return x.toast('The opening book didn\'t load. Reopen the game to try again.')}fish.start();const S=x.S(),o=pick(S.om);if(!o){x.show('openings');x.toast('No opening mistakes left');return}
-  const g=setup({op:true,fix:o,home:'openings'},o.w);replay(g,o.m);g.on=true;$('hud').hidden=true;$('pt').textContent='Fix opening mistakes';$('pr').textContent=`${S.om.length} left`;
+  const g=setup({op:true,fix:o},o.w);replay(g,o.m);g.on=true;$('hud').hidden=true;$('pt').textContent='Fix opening mistakes';$('pr').textContent=`${S.om.length} left`;
   x.say('You slipped here. What\'s better?',g.name);x.acts(['Show answer',()=>{answer(g);x.acts(['Next',fix,1])}],['Explore',()=>explore(g.mv)])}
  async function answer(g){g.on=false;const l=next(g).slice(0,4);if(l.length){x.draw(l.map(e=>[e.m,'#ffce4a']));x.say('Any of these','Book: '+l.map(e=>san(g,e.m)).join(', ')+'. This one stays on your list.');return}
   const a=await fish.ask(g.ch.fen(),700);if(!live(g))return;if(a?.best){x.draw([[a.best,'#ffce4a']]);x.say(san(g,a.best.slice(0,4)),'Stockfish\'s pick. This one stays on your list.')}else x.say('No answer here','Stockfish can\'t run in this view.')}
@@ -42,6 +42,6 @@ export function openings(x){ // x: what app.js lends: $, S(), G(), save, say, ac
   const m=push(g,u);x.sync(m);x.last(m);x.mark('good',u.slice(2));S.om=S.om.filter(o=>o.m.join()!==g.fix.m.join());S.of++;x.tick();x.snd.good();$('pr').textContent=`${S.om.length} left`;x.say('That\'s the one!',`+5 XP. ${name} is ${g.id<0?'sound':'a book move'}.`);x.acts(['Next',fix,1]);x.gain(5);x.badges();x.save()}
 
  /* the explorer, from a position in an opening */
- const explore=mv=>x.analyse({main:mv.slice(),at:mv.length,me:x.flipped()?'b':'w',next:['Next mistake',fix],home:'openings'});
- $('oex').onclick=async()=>{await book();x.analyse({main:[],at:0,me:'w',home:'openings'})};
+ const explore=mv=>x.analyse({main:mv.slice(),at:mv.length,me:x.flipped()?'b':'w',next:['Next mistake',fix]});
+ $('oex').onclick=async()=>{await book();x.analyse({main:[],at:0,me:'w'})};
  return{move,fix}}

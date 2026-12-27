@@ -8,7 +8,7 @@ export function versus(x){let B=null;const{$}=x,live=g=>g===x.G();
  const level=()=>{const S=x.S();return S.gr||Math.round(lim((S.r||900)-250,400,2600))}; // game ratings run lower than puzzle ratings
  async function start(){try{B??=await import('./book.js')}catch{}fish.start();const S=x.S();
   if(!S.game)S.game={mv:[],side:S.gn%2?'b':'w',elo:Math.round(level()/50)*50};x.save();const o=S.game;
-  const g=x.begin(new Chess(),o.side,{vs:true,me0:o.side,elo:o.elo,home:'home',mv:[],id:0,name:''});let m=null;for(const u of o.mv){try{m=push(g,u)}catch{break}}
+  const g=x.begin(new Chess(),o.side,{vs:true,me0:o.side,elo:o.elo,mv:[],id:0,name:''});let m=null;for(const u of o.mv){try{m=push(g,u)}catch{break}}
   x.sync();if(m)x.last(m);$('pt').textContent='Play Stockfish';$('pr').textContent=`About ${g.elo}`;$('hud').hidden=true;buttons();turn(g)}
  let sure=0;const buttons=()=>x.acts(['Give up',()=>{const g=x.G();if(!sure){sure=1;$('act').firstChild.textContent='Tap again to give up';setTimeout(()=>{sure=0;if(live(g)&&!g.done)$('act').firstChild.textContent='Give up'},3000);return}sure=0;end(g,0,'You gave up')}]);
  function push(g,u){const e=B&&g.id>=0&&B.kids(g.id).find(e=>e.m===u.slice(0,4)),m=play(g.ch,u);g.mv.push(u);g.id=e?e.to:-1;if(e)g.name=B.nameOf(e.to)||g.name;return m}
@@ -29,6 +29,6 @@ export function versus(x){let B=null;const{$}=x,live=g=>g===x.G();
  function end(g,s,why){g.on=false;g.done=true;const S=x.S(),old=level(),k=S.gn<10?48:24;S.gr=Math.round(lim(old+k*(s-1/(1+10**((g.elo-old)/400))),400,2900));S.gn++;s===1?S.gw++:s?S.gd++:S.gl++;S.game=null;
   const f=g.name&&fam(g.name),fresh=f&&!S.op[f]&&!climbs(S,f);if(f)S.gk[f]=(S.gk[f]||0)+1;const xp=g.mv.length<10&&!s?0:s===1?40:s?20:8;x.tick();s?x.snd.good():x.snd.bad();
   x.say(s===1?'You win!':s?'A draw':'You lose',`${why}. Game rating ${S.gr} (${S.gr>=old?'+':''}${S.gr-old})${xp?`, +${xp} XP`:''}.${g.name?` Opening: ${g.name}.${fresh?' This opening is new to you.':''}`:''}`,s?1:'sad');
-  const main=g.mv.slice(),again=['Play again',start];x.acts(['Explore',()=>x.analyse({main,at:0,me:g.me0,next:again,home:'home'})],...(fresh?[['To the castle',()=>x.castle()]]:[]),['Play again',start,1]);
+  const main=g.mv.slice(),again=['Play again',start];x.acts(['Explore',()=>x.analyse({main,at:0,me:g.me0,next:again})],...(fresh?[['To the castle',()=>x.castle()]]:[]),['Play again',start,1]);
   x.gain(xp);if(s===1)x.confetti();x.badges();x.save()}
  return{start,move,level}}

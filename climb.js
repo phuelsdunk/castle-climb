@@ -37,7 +37,7 @@ export function castles(x){const{$}=x;let B=null,T=0,look=null,at=-1,grew=null;c
 
  /* a climb. script: the moves of the last try, which the other side repeats as long as you do */
  async function start(me,script=[]){try{await book()}catch{return x.toast('The opening book didn\'t load. Reopen the game to try again.')}
-  fish.start();const w=where(x.S().cp),g=x.begin(new Chess(),me,{cl:true,k:w.k,me,script,id:0,mv:[],good:0,name:'',part:'',fresh:[],home:'openings'});look=null;at=-1;
+  fish.start();const w=where(x.S().cp),g=x.begin(new Chess(),me,{cl:true,k:w.k,me,script,id:0,mv:[],good:0,name:'',part:'',fresh:[]});look=null;at=-1;
   $('pt').textContent='Climb';$('pr').textContent=me==='w'?'White':'Black';$('hud').hidden=true;banner(`${MAT[g.k].k} castle`,'Play any opening');turn(g)}
  function banner(a,b,c=''){$('cb').hidden=false;$('cb').className=c;$('cb').innerHTML=`<small>${esc(a)}</small><b>${esc(b)}</b>`}
  function push(g,u,inside){const e=B.kids(g.id).find(e=>e.m===u.slice(0,4)),m=put(g.ch,u);g.mv.push(u);g.id=e?e.to:-1;const n=B.nameOf(g.id);
@@ -60,7 +60,7 @@ export function castles(x){const{$}=x;let B=null,T=0,look=null,at=-1,grew=null;c
  // points for the good moves, 5 more for something new, and a climb for the opening when it went all the way
  function pay(g,done){const S=x.S(),a=where(S.cp),pts=g.good+(g.good&&g.fresh.length?5:0);for(const n of g.fresh)S.vd[n]=1;S.cp+=pts;const key=`${g.k}|${g.part}`;let built=false;
   if(g.part&&(done||!STEP.has(g.part))&&(g.good||S.cc[key]!==undefined)){const c=S.cc[key]||0;S.cc[key]=c+(done?1:0);if(done){grew={k:g.k,n:g.part};look=g.k}built=done&&c===2}x.tick();const b=where(S.cp);return{pts,built,up:b.own>a.own?b.own:-1}}
- const game=(g,next)=>['Explore',()=>x.analyse({fen:new Chess().fen(),main:g.mv,at:g.mv.length,me:g.me,next,home:'openings'})];
+ const game=(g,next)=>['Explore',()=>x.analyse({fen:new Chess().fen(),main:g.mv,at:g.mv.length,me:g.me,next})];
  function after(g,r,again){x.acts(game(g,again),['Castle',()=>x.show('openings')],[...again,1]);x.gain(4+g.good+(g.fresh.length?4:0));
   if(r.up>=0){x.confetti();x.snd.up();x.pop(picture(r.up),`${MAT[r.up].k} castle built!`,r.up<7?`It stands whole on your home screen. Next comes ${MAT[r.up+1].k.toLowerCase()}, with rarer moves.`:'All eight castles stand. You made it to the very top.','Keep climbing')}
   else if(r.built)x.toast(`${g.part}: this chunk is built`);x.badges();x.save()}

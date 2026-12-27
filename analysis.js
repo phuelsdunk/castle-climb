@@ -8,11 +8,11 @@ const GOOD=/^(Best|Good|Checkmate)/,cap=s=>s[0].toUpperCase()+s.slice(1),GOLD='#
 const score=(cp,mate)=>mate?`M${Math.abs(mate)}`:(cp>0?'+':cp<0?'−':'')+(Math.abs(cp)/100).toFixed(1);
 export function analysis(x){ // x: what app.js lends
  const{$}=x;let A=null,B=null;const live=a=>a===A&&x.G()?.an===a;
- // o: {fen, main: moves, at: where to start, me: 'w' or 'b', tries: [{i,u}], next: [label, action], home, seen: positions already searched, [[fen, result]]}
+ // o: {fen, main: moves, at: where to start, me: 'w' or 'b', tries: [{i,u}], next: [label, action], seen: positions already searched, [[fen, result]]}
  function open(o){const fen=o.fen||START,g=new Chess(fen),main=[];for(const u of o.main){try{play(g,u);main.push(u)}catch{try{play(g,u+'q');main.push(u+'q')}catch{break}}}
   const a=A={...o,fen,tries:o.tries||[],main,line:main.slice(),i:0,seen:new Map((o.seen||[]).map(([f,r])=>[f,Promise.resolve(r)])),side:o.me,book:fen===START,tips:new Map()};fish.start();board();go(Math.min(o.at??0,main.length));
   if(a.book&&!B)import('./book.js').then(b=>{B=b;if(live(a))rows()},()=>{})}
- function board(){const a=A;x.begin(new Chess(a.fen),a.side,{an:a,home:a.home});$('pt').textContent='Explorer';$('hud').hidden=false;$('ht').style.width='50%';$('pr').textContent='';$('xl').innerHTML='';$('xw').innerHTML='';
+ function board(){const a=A;x.begin(new Chess(a.fen),a.side,{an:a});$('pt').textContent='Explorer';$('hud').hidden=false;$('ht').style.width='50%';$('pr').textContent='';$('xl').innerHTML='';$('xw').innerHTML='';
   $('xn').hidden=!a.next;if(a.next)$('xn').textContent=a.next[0]}
  function go(i,film){const a=A,g=x.G();if(!live(a)||i<0||i>a.line.length)return;if(!film)a.film=0;const one=i===a.i+1;a.i=i;
   const ch=new Chess(a.fen);let m=null,before=a.fen;for(const u of a.line.slice(0,i)){before=ch.fen();m=play(ch,u)}

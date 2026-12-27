@@ -38,6 +38,9 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline
 .row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;padding:14px 0;border-top:2px solid var(--card)}
 .row>svg{width:52px;height:52px}.row b{display:block;font-size:18px;font-weight:600}
 .row em{font-style:normal;font-weight:600;color:var(--sun);font-size:18px}
+#tocas{position:absolute;inset:0;width:100%}#tocas:focus-visible{outline-offset:-4px}
+#casb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 12px;align-items:center;width:100%;margin:12px 0 18px}#casb>[aria-hidden]{font-size:28px;line-height:1;color:var(--soft)}#castb{grid-column:1/-1;display:block}
+.big small{display:block;font-size:14px;font-weight:500;line-height:1.2}#rows .big{min-height:68px;text-align:center;line-height:1.2;margin-bottom:22px}
 #start{margin:16px 0;background:var(--deep);border-radius:20px;padding:18px}
 #start div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 #start button{background:var(--sun);color:#3a2500;border-radius:14px;text-align:center;font-weight:600;padding:8px 4px;line-height:1.2}
@@ -56,18 +59,20 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline
    <path fill="#17707a" d="M22 268l16-46 16 46zM352 266l18-54 18 54z"/><path fill="#0e5f69" d="M38 222l16 46H40zM370 212l18 54h-16z"/>
   </svg>
   <div class="wrap"><h1>Castle Climb</h1><div class="stats"><span id="sStreak"></span><span id="sRating"></span></div><div id="masc"></div></div>
+  <button id="tocas" aria-label="Open your castle"></button>
  </div>
  <div class="wrap body">
   <div class="lvl"><b id="rank"></b><span class="soft" id="xp"></span></div><div class="bar"><i id="xpbar"></i></div>
   <section id="start" hidden><h2>How strong are you?</h2><p class="soft">A rough guess is fine. Your first 10 puzzles find your real level.</p><div><button data-r="700">New to chess</button><button data-r="1100">I play a bit</button><button data-r="1600">Club player</button></div></section>
   <section id="tip" hidden style="margin-top:14px;background:var(--sun);color:#3a2500;border-radius:18px;padding:14px 16px"><b id="tipt" style="font-size:18px;font-weight:600">Saving the game to your phone</b><p>iPhone: tap Share, then Add to Home Screen. Android: open the browser menu, then Add to Home screen or Install. Do this before you start, because progress stays with the icon.</p></section>
- <p id="cast" style="margin:14px 0 7px"></p><div class="bar" id="castb" style="margin-bottom:18px" hidden><i></i></div><p class="soft" id="wait" hidden>Looking for your saved progress…</p>
+ <button id="casb"><span id="cast"></span><span aria-hidden="true">›</span><span class="bar" id="castb" hidden><i></i></span></button><p class="soft" id="wait" hidden>Looking for your saved progress…</p>
   <div id="rows"></div>
  </div>
 </main>
 <style>
 #train,#badges{padding-top:calc(var(--top) + 22px)}#openings{padding-top:calc(var(--top) + 10px)}
 #train h2,#badges h2{font-size:32px;margin-bottom:4px}
+#train h2.sub{font-size:24px}#themes h3{margin:20px 0 8px;font-size:18px;font-weight:600;color:var(--sun)}
 #themes .row{grid-template-columns:minmax(0,1fr) 84px}
 #themes .bar{height:10px}
 #blist{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:18px 10px;margin:18px 0 28px;text-align:center;line-height:1.2}
@@ -93,7 +98,7 @@ textarea{width:100%;min-height:80px;border-radius:14px;border:2px solid var(--ca
 #act .pill{padding:0 6px;text-align:center}.fig{row-gap:12px}
 .fig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px}.fig b{display:block;font-size:30px;line-height:1.1;font-weight:600;color:var(--sun)}
 </style>
-<section id="train" class="wrap" hidden><h2>Train a theme</h2><p class="soft">Solve 25 cleanly to master one. These don't change your rating.</p><div id="themes" style="margin-top:14px"></div></section>
+<section id="train" class="wrap" hidden><h2>Puzzles</h2><div id="prow" style="margin:12px 0 26px"></div><h2 class="sub">Train a theme</h2><p class="soft">Solve 25 cleanly to master one. These don't change your rating.</p><div id="themes" style="margin-top:14px"></div></section>
 <section id="openings" hidden>
  <div class="wrap" id="chd"><button id="cprev" aria-label="Previous castle">‹</button><h2 id="ch"></h2><button id="cnext" aria-label="Next castle">›</button></div>
  <div id="cbox"><div id="cpic"></div><div id="cl" role="status" hidden></div></div>
@@ -101,7 +106,7 @@ textarea{width:100%;min-height:80px;border-radius:14px;border:2px solid var(--ca
  <button class="row" id="cplay"><svg viewBox="0 0 52 52" aria-hidden="true"><rect x="4" y="4" width="44" height="44" rx="13" fill="#ff5b3e"/><path d="M20 15l18 11-18 11z" fill="#fffaf0"/></svg><span><b>Play an opening</b><span class="soft">White or Black at random</span></span><em></em></button>
  <button class="row" id="cfix" hidden><svg viewBox="0 0 52 52" aria-hidden="true"><rect x="4" y="4" width="44" height="44" rx="13" fill="#5fa9a6"/><path d="M37 21a12 12 0 10 1 8" stroke="#fffaf0" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M39 12v11H28z" fill="#fffaf0"/></svg><span><b>Fix opening mistakes</b><span class="soft">Find a good move to clear them</span></span><em id="cfixn"></em></button>
  <button class="row" id="oex"><svg viewBox="0 0 52 52" aria-hidden="true"><rect x="4" y="4" width="44" height="44" rx="13" fill="#2b8a8a"/><circle cx="23" cy="23" r="10" fill="none" stroke="#ffce4a" stroke-width="4"/><path d="M31 31l8 8" stroke="#ffce4a" stroke-width="5" stroke-linecap="round"/></svg><span><b>Explore openings</b><span class="soft">Try any move and see what it does</span></span><em></em></button></div></section>
-<section id="badges" class="wrap" hidden><h2>Trophies</h2><div class="fig" id="figs"></div><div id="blist"></div>
+<section id="badges" class="wrap" hidden><h2>Stats and trophies</h2><div class="fig" id="figs"></div><div id="blist"></div>
  <h2 style="font-size:24px">Settings</h2><p class="soft" id="sync"></p><div class="set"><button class="pill" id="snd"></button>
  <button class="pill" id="copy">Copy my progress code</button>
  <label class="soft" for="code">Moving from another copy of this game? Paste its code here.</label><textarea id="code" autocomplete="off" spellcheck="false"></textarea>
@@ -160,7 +165,7 @@ nav [aria-current]{color:var(--sun)}
 #pop h2{font-size:38px}#pop .m{width:170px;height:170px}#pop .big{width:240px}
 .cf{position:fixed;top:-12px;width:10px;height:14px;z-index:9;pointer-events:none;animation:fall 1.7s linear forwards}@keyframes fall{to{transform:translateY(105vh) rotate(700deg)}}
 </style>
-<nav><div><button data-v="home"><svg viewBox="0 0 24 24"><path d="M4 21V7h3v2h3V7h4v2h3V7h3v14h-6v-5a2 2 0 00-4 0v5zM11 7V2l5 2-3 1.500V7z"/></svg>Home</button><button data-v="openings"><svg viewBox="0 0 24 24"><path d="M5 2h4v2h2V2h2v2h2V2h4v6l-2 2v9h2v3H5v-3h2v-9L5 8zm5 13v4h4v-4a2 2 0 00-4 0z"/></svg>Openings</button><button data-v="train"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 3a7 7 0 110 14 7 7 0 010-14zm0 3.500a3.500 3.500 0 100 7 3.500 3.500 0 000-7z"/></svg>Themes</button><button data-v="badges"><svg viewBox="0 0 24 24"><path d="M6 3h12v2h4c0 5-2 7-5 7.500-1 2-2.500 3-4 3.300V18h4v3H7v-3h4v-2.200c-1.500-.3-3-1.300-4-3.300C4 12 2 10 2 5h4z"/></svg>Trophies</button></div></nav>
+<nav><div><button data-v="home"><svg viewBox="0 0 24 24"><path d="M4 21V7h3v2h3V7h4v2h3V7h3v14h-6v-5a2 2 0 00-4 0v5zM11 7V2l5 2-3 1.500V7z"/></svg>Home</button><button data-v="openings"><svg viewBox="0 0 24 24"><path d="M5 2h4v2h2V2h2v2h2V2h4v6l-2 2v9h2v3H5v-3h2v-9L5 8zm5 13v4h4v-4a2 2 0 00-4 0z"/></svg>Castle</button><button data-v="train"><svg viewBox="0 0 24 24"><path d="M3 7h5.200a3 3 0 115.600 0H19v5.200a3 3 0 110 5.600V22h-5.200a3 3 0 10-5.600 0H3v-5.200a3 3 0 100-5.600z"/></svg>Puzzles</button><button data-v="badges"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.500" r="5"/><path d="M2.500 22c0-5 4-8 9.500-8s9.500 3 9.500 8z"/></svg>Me</button></div></nav>
 <div id="toast" role="status" hidden></div><div id="pop" hidden></div>
 <script type="module" src="app.js"></script>
 <script>
