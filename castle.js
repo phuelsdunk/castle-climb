@@ -43,8 +43,8 @@ export function parts(st){const z=st*5/7,G=216,wh=30+z*3,o=[],many=st===4||st>5,
  return o.sort((a,b)=>(b[1]+b[3])-(a[1]+a[3])||a[0]-b[0])}
 const shape=([x,y,w,h,kind])=>kind==='roof'?`M${x} ${y+h}L${x+w/2} ${y}L${x+w} ${y+h}z`:`M${x} ${y}h${w}v${h}h${-w}z`;
 // what to cut out of the drawing for a chunk: a roof has its flag, a wall its battlements, a corner turret the low wall beside it
-// half: only its left half stands, so that nothing floats
-const cutout=([x,y,w,h,kind,layer,half])=>{if(half)w/=2;const e=kind==='roof'?17:kind==='top'?6:0,side=layer==='back'&&w===20&&!half?14:0;return`<rect x="${x-side}" y="${y-e}" width="${w+2*side+(kind==='roof'?2:0)}" height="${h+e}"/>`};
+// half: the wall stands to half its height
+const cutout=([x,y,w,h,kind,layer,half])=>{if(half){h/=2;y+=h}const e=half?0:kind==='roof'?17:kind==='top'?6:0,side=layer==='back'&&w===20?14:0;return`<rect x="${x-side}" y="${y-e}" width="${w+2*side+(kind==='roof'?2:0)}" height="${h+e}"/>`};
 const solid=(st,chunks,id)=>['back','front'].map(l=>{const c=chunks.filter(p=>p[5]===l);return c.length?`<clipPath id="${id}${l}">${c.map(cutout).join('')}</clipPath><g clip-path="url(#${id}${l})">${castle(st,l)}</g>`:''}).join('');
 // the pieces that stand, from the ground up. n: how many are built, h: how many after them are half built
 const standing=(st,n,h)=>parts(st).slice(0,n+h).map((p,i)=>i<n?p:[...p,1]);
@@ -65,7 +65,7 @@ const FAR=[[232,190,.6,1],[250,186,.55,1],[268,184,.62,2],[288,182,.55,1],[306,1
 const NEAR=[[52,222,1,0],[72,226,1.1,2],[95,221,.95,0],[118,228,1.15,1],[340,232,1.1,0],[358,228,1,2]],MID=[[142,222,1,0],[166,227,1.1,2],[190,221,.95,0],[212,227,1.1,0],[236,223,1,2],[258,229,1.15,0],[282,226,1,1],[304,231,1.1,2],[322,226,.95,0]];
 const TOP=[134,133,104,98,88,86,76,68]; // the highest point of each drawing
 // a building site: only the pieces that stand, with scaffolding and a crane
-function site(st,n,h,x,y,k){const S=standing(st,n,h),cut=Math.min(216,...S.map(p=>p[1])),L=st>4?36:66,R=st>4?224:194,up=Math.min(200,Math.max(TOP[st]+30,cut-20)),m=MAT[st];let s=solid(st,S,'site');
+function site(st,n,h,x,y,k){const S=standing(st,n,h),cut=Math.min(216,...S.map(p=>p[1]+(p[6]?p[3]/2:0))),L=st>4?36:66,R=st>4?224:194,up=Math.min(200,Math.max(TOP[st]+30,cut-20)),m=MAT[st];let s=solid(st,S,'site');
  for(let a=L;a<=R+1;a+=(R-L)/4)s+=`<path d="M${a} 216V${up}" stroke="#7a4a22" stroke-width="2.6"/>`;for(let a=200;a>=up;a-=17)s+=`<path d="M${L-4} ${a}H${R+4}" stroke="#a8713a" stroke-width="2.6"/>`;
  s+=`<path d="M${R+16} 216V${up-34}M${R+22} ${up-34}H${R-52}M${R+16} ${up-24}L${R-10} ${up-34}" stroke="#5a1a24" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M${R-46} ${up-34}v16" stroke="#5a1a24" stroke-width="1.6"/><rect x="${R-54}" y="${up-18}" width="16" height="10" fill="${m.a}" stroke="${m.l}"/>`;
  return`<g transform="translate(${x-130*k} ${y-216*k}) scale(${k})">${s}</g>`}
