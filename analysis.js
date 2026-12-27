@@ -6,11 +6,15 @@ import * as fish from './fish.js';
 import {play,explain,spoken} from './explain.js';
 const GOOD=/^(Best|Good|Checkmate)/,cap=s=>s[0].toUpperCase()+s.slice(1),GOLD='#ffce4a',START=new Chess().fen(),esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const score=(cp,mate)=>mate?`M${Math.abs(mate)}`:(cp>0?'+':cp<0?'−':'')+(Math.abs(cp)/100).toFixed(1);
+// A tree of marked moves for the explorer. lines: [{path: moves, tag: i => [rank, colour, words] for move i}]. Where lines share a move, the highest rank wins.
+// The explorer always shows the marked moves of a position, the highest rank first; rank 0 comes after the other good moves.
+export const treeOf=lines=>{const root={m:{}};for(const{path,tag}of lines){let n=root;path.forEach((u,i)=>{n=n.m[u]||={m:{}};const t=tag(i);if(t&&(!n.tag||t[0]>n.tag[0]))n.tag=t})}return root};
+const TONE={open:'#ff9a6b',ok:'#9be08c'};
 export function analysis(x){ // x: what app.js lends
  const{$}=x;let A=null,B=null;const live=a=>a===A&&x.G()?.an===a;
- // o: {fen, main: moves, at: where to start, me: 'w' or 'b', tries: [{i,u}], next: [label, action], seen: positions already searched, [[fen, result]]}
+ // o: {fen, main: moves, at: where to start, me: 'w' or 'b', tree: marked moves (treeOf), next: [label, action], back: what the main line is called, seen: positions already searched, [[fen, result]]}
  function open(o){const fen=o.fen||START,g=new Chess(fen),main=[];for(const u of o.main){try{play(g,u);main.push(u)}catch{try{play(g,u+'q');main.push(u+'q')}catch{break}}}
-  const a=A={...o,fen,tries:o.tries||[],main,line:main.slice(),i:0,seen:new Map((o.seen||[]).map(([f,r])=>[f,Promise.resolve(r)])),side:o.me,book:fen===START,tips:new Map()};fish.start();board();go(Math.min(o.at??0,main.length));
+  const a=A={...o,fen,main,line:main.slice(),i:0,seen:new Map((o.seen||[]).map(([f,r])=>[f,Promise.resolve(r)])),side:o.me,book:fen===START,tips:new Map()};fish.start();board();go(Math.min(o.at??0,main.length));
   if(a.book&&!B)import('./book.js').then(b=>{B=b;if(live(a))rows()},()=>{})}
  function board(){const a=A;x.begin(new Chess(a.fen),a.side,{an:a});$('pt').textContent='Explorer';$('hud').hidden=false;$('ht').style.width='50%';$('pr').textContent='';$('xl').innerHTML='';$('xw').innerHTML='';
   $('xn').hidden=!a.next;if(a.next)$('xn').textContent=a.next[0]}
@@ -21,25 +25,29 @@ export function analysis(x){ // x: what app.js lends
  const same=a=>a.line.join()===a.main.join();
  // where this line is in the opening book: id is -1 once it has left it, name is the last name it had
  function place(a){if(!a.book||!B)return null;let id=0,name='';for(const u of a.line.slice(0,a.i)){const e=id<0?null:B.kids(id).find(e=>e.m===u);id=e?e.to:-1;if(id>=0)name=B.nameOf(id)||name}return{id,name}}
+ // the marked moves here, while the line is in the tree. The book writes a promotion without its piece
+ const child=(n,u)=>n.m[u]||n.m[u.slice(0,4)],marks=a=>{let n=a.tree;for(const u of a.line.slice(0,a.i))n=n&&child(n,u);return n||{m:{}}};
+ const booked=(p,n)=>p&&p.id>=0?B.kids(p.id).filter((e,i)=>i<6||n.m[e.m]):[];
  // what a name adds to the name the position already has
  const brief=(n,now)=>{const f=now.split(': ')[0];if(now&&(n.startsWith(now+': ')||n.startsWith(now+', ')))n=n.slice(now.length+2);else if(n.startsWith(f+': '))n=n.slice(f.length+2);return n.replace(/(.) (Defense|Opening|Game)$/,'$1')};
- // the moves to choose from: book moves, other good moves, and what you tried here in the puzzle. {u, t: its search result, name, n: share of games, tried}
+ // the moves to choose from: book moves, other good moves, and what you tried here in the puzzle. {u, t: its search result, name, n: share of games, tag}
  function choices(a){const p=place(a),now=x.G().ch,fen=now.fen(),tip=a.tips.get(fen)||{},s=now.turn()==='w'?1:-1,l=p&&p.id>=0?B.kids(p.id):[],sum=l.reduce((q,e)=>q+e.n,0)||1,top=tip.all?.[0],o=[];
-  for(const e of l.slice(0,6)){const t=tip.book?.find(t=>t.u.startsWith(e.m));o.push({u:t?.u||e.m,t:t||{cp:s*B.evalOf(e.to),mate:0,pv:[e.m]},name:B.nameOf(e.to),n:e.n/sum})}
+  const mk=marks(a);for(const e of booked(p,mk)){const t=tip.book?.find(t=>t.u.startsWith(e.m));o.push({u:t?.u||e.m,t:t||{cp:s*B.evalOf(e.to),mate:0,pv:[e.m]},name:B.nameOf(e.to),n:e.n/sum})}
   for(const t of tip.all||[])if(!o.some(c=>c.u===t.u)&&(t===top||fish.chance(top.cp)-fish.chance(t.cp)<8))o.push({u:t.u,t});
-  const good=o.length;if(a.line.slice(0,a.i).join()===a.main.slice(0,a.i).join())for(const q of a.tries)if(q.i===a.i){const c=o.find(c=>c.u===q.u);if(c)c.tried=1;else if(tip.tries?.[q.u])o.push({u:q.u,t:tip.tries[q.u],tried:1})}
+  const good=o.length;for(const u in mk.m)if(!o.some(c=>c.u===u||c.u.slice(0,4)===u)&&tip.tree?.[u])o.push({u,t:tip.tree[u]});
+  for(const c of o)c.tag=child(mk,c.u)?.tag;o.sort((a,b)=>(b.tag?.[0]||0)-(a.tag?.[0]||0));
   return{o,p,fen,tip,top,s,now,only:!l.length&&good===1&&tip.all?.length>1,legal:tip.all?.length===1&&now.moves().length===1}}
  const sans=(fen,pv)=>{const c=new Chess(fen),l=[];for(const u of pv){try{l.push(play(c,u).san)}catch{break}}return l},more=(l,n)=>l.slice(0,n).join(' ')+(l.length>n?' …':'');
  function rows(){const a=A,c=choices(a),{o,p,fen,tip,s,now}=c,at=p?.name||'';$('pt').textContent=at||'Explorer';if(!a.next){$('xn').hidden=!at||!x.climb;$('xn').textContent='Climb'}
   const row=$('xl'),left=row.dataset.fen===fen?row.scrollLeft:0;row.dataset.fen=fen;
   if(now.isGameOver()||!o.length){row.innerHTML=`<span class="soft">${now.isCheckmate()?'Checkmate. The game is over.':now.isGameOver()?'A draw. The game is over.':tip.none?'No moves to show here. You can still move any piece.':'Looking for good moves…'}</span>`;$('xw').innerHTML=back(a);x.draw([]);return}
   const k=Math.max(0,o.findIndex(q=>q.u===a.pick)),sel=o[k];
-  row.innerHTML=o.map((q,i)=>{const l=sans(fen,q.t.pv),same=!q.name||q.name===at,sub=q.tried?'You tried this':same?q.name&&!i?'Main line':more(l.slice(1),4):brief(q.name,at);
-   return`<button class="mv" data-u="${q.u}" aria-pressed="${i===k}"><b>${sans(fen,[q.u])[0]}</b> <span>${score(s*q.t.cp,q.t.mate)}</span><small>${esc(sub)}</small></button>`}).join('')+(c.only&&o.length===1?'<span class="soft">The only good move</span>':c.legal?'<span class="soft">The only legal move</span>':'');row.scrollLeft=left;
+  row.innerHTML=o.map((q,i)=>{const l=sans(fen,q.t.pv),same=!q.name||q.name===at,sub=q.tag?q.tag[2]:same?q.name&&!i?'Main line':more(l.slice(1),4):brief(q.name,at);
+   return`<button class="mv" data-u="${q.u}" aria-pressed="${i===k}"><b>${sans(fen,[q.u])[0]}</b> <span>${score(s*q.t.cp,q.t.mate)}</span><small${q.tag?` class="${q.tag[1]}"`:''}>${esc(sub)}</small></button>`}).join('')+(c.only&&o.length===1?'<span class="soft">The only good move</span>':c.legal?'<span class="soft">The only legal move</span>':'');row.scrollLeft=left;
   const g=new Chess(fen),m=play(g,sel.u),e=explain(Chess,fen,sel.u,best2(tip,sel.t),after(sel.t),{mine:m.color===a.me,past:a.line.slice(0,a.i),seed:sel.u.charCodeAt(0)+sel.u.charCodeAt(3)}),bad=!GOOD.test(e.verdict),l=sans(fen,sel.t.pv);
   $('xw').innerHTML=`<div><b>${m.san}${sel.name?', '+esc(sel.name===at?at.split(': ').pop():brief(sel.name,at)):''}</b>${c.top?.u===sel.u?' <em>best</em>':bad?` <u>${e.verdict.toLowerCase()}</u>`:''}${sel.n?` <i>${sel.n<.01?'under 1':Math.round(100*sel.n)}% play it</i>`:''}<p>${esc(e.text||(tip.all?'A playable move.':'Looking…'))}</p></div><button id="xgo">Play it</button>${l.length>1?`<button id="xs">${sel.t.mate>0?'Forced line':'Best line'}: <q>${more(l,6)}</q></button>`:''}${back(a)}`;
-  x.draw([[sel.u,GOLD]])}
- const back=a=>same(a)||!a.main.length?'':'<button id="xm">Back to the game</button>';
+  x.draw([...o.filter(q=>q!==sel&&TONE[q.tag?.[1]]).map(q=>[q.u,TONE[q.tag[1]]]),[sel.u,GOLD]])}
+ const back=a=>same(a)||!a.main.length?'':`<button id="xm">Back to the ${a.back||'game'}</button>`;
  // a result for a move, turned into the position after it, as the other side sees it
  const after=t=>({cp:-t.cp,mate:t.mate>0?1-t.mate:-t.mate,pv:t.pv.slice(1)}),best2=(tip,t)=>{const l=[...(tip.all||[]),...(tip.book||[])];return l.length?l.reduce((a,b)=>b.cp>a.cp?b:a):{cp:t.cp,mate:0,pv:[]}};
  const over=fen=>{const c=new Chess(fen);return c.isGameOver()?{cp:c.isCheckmate()?-3000:0,mate:0,pv:[],over:true,won:c.isCheckmate()}:null};
@@ -52,8 +60,8 @@ export function analysis(x){ // x: what app.js lends
   tell(a,m,before,i,r0,r);
   if(r.over)return;
   // the moves to try from here: Stockfish's best three, and the book moves
-  if(!a.tips.has(fen)){a.deep=true;const all=await fish.many(fen,5,1100);if(!ok())return;const p=place(a),l=p&&p.id>=0?B.kids(p.id).slice(0,6).map(e=>e.m):[],book=l.length?await fish.many(fen,l.length,900,l):null;if(!ok())return;const tries={};for(const q of a.tries)if(all&&q.i===i&&!all.some(t=>t.u===q.u)&&a.line.slice(0,i).join()===a.main.slice(0,i).join()){const z=await fish.many(fen,1,700,[q.u]);if(!ok())return;if(z?.[0])tries[q.u]=z[0]}
-   a.deep=false;a.tips.set(fen,all?{all,book,tries}:{none:true});rows()}
+  if(!a.tips.has(fen)){a.deep=true;const all=await fish.many(fen,5,1100);if(!ok())return;const p=place(a),mk=marks(a),l=booked(p,mk).map(e=>e.m),book=l.length?await fish.many(fen,l.length,900,l):null;if(!ok())return;const more=Object.keys(mk.m).filter(u=>!l.includes(u)&&!all?.some(t=>t.u===u)),tree={};if(all&&more.length){const z=await fish.many(fen,more.length,700,more);if(!ok())return;for(const t of z||[])tree[t.u]=t}
+   a.deep=false;a.tips.set(fen,all?{all,book,tree}:{none:true});rows()}
   // then look longer, and say it again if the longer look knows better
   if(r.over||r.depth>=22)return;a.deep=true;const d=await fish.ask(fen,4000,undefined,24);if(ok())a.deep=false;if(!d||d.depth<=(r.depth||0))return;a.seen.set(fen,Promise.resolve(d));if(ok())tell(a,m,before,i,r0,d)}
  function note(b,v,t){$('xt').innerHTML=`<b>${esc(b)}</b>${v?` <u class="${GOOD.test(v)?'ok':''}">${v.toLowerCase()}</u>`:''}<p>${esc(t)}</p>`}

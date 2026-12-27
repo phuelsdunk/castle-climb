@@ -6,7 +6,7 @@ import {castles} from './climb.js';
 import {cloud} from './cloud.js';
 import {versus} from './versus.js';
 import * as fish from './fish.js';
-import {analysis} from './analysis.js';
+import {analysis,treeOf} from './analysis.js';
 import {facts,words,hints,play as put1} from './explain.js';
 const $=i=>document.getElementById(i), KEY='castle-climb-v1';
 const today=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.toLocaleDateString('sv')};
@@ -195,7 +195,9 @@ async function why(){const g=G,w=G?.wrong;if(!g.on||!w)return;g.on=false;select(
 function reveal(){if(!G.on)return;const g=G,{mode}=G;G.on=false;select(null);fail();say('Here\'s the idea','It\'s saved under Fix puzzle mistakes so you can try again.');acts();
  if(mode==='daily'&&!S.daily.done.includes(G.p.id))S.daily.done.push(G.p.id);save();
  const go=()=>{if(g!==G)return;if(G.i<G.p.mv.length){step();later(850,go)}else{const t=G.p.t.find(t=>t!=='endgame')||G.p.t[0];if(t)say(TH[t][0],TH[t][1]);finish(g,()=>g.placed?placed(()=>next(mode)):next(mode))}};go()}
-const finish=(g,nx)=>acts(['Explore',()=>AN.open({fen:g.p.fen,main:g.p.mv,at:1,me:g.side,tries:g.tries,next:['Next puzzle',nx]})],['Next',nx,1]);
+// a puzzle as a tree: the solution, and what you tried on the way
+const marked=g=>treeOf([{path:g.p.mv,tag:i=>i%2?[2,'ok','The solution']:[1,'ok','In the puzzle']},...(g.tries||[]).map(t=>({path:[...g.p.mv.slice(0,t.i),t.u],tag:i=>i===t.i?[0,'no','You tried this']:0}))]);
+const finish=(g,nx)=>acts(['Explore',()=>AN.open({fen:g.p.fen,main:g.p.mv,at:1,me:g.side,back:'puzzle',tree:marked(g),next:['Next puzzle',nx]})],['Next',nx,1]);
 function placed(f){const[a,b]=range();confetti();snd.up();pop(piece(rank()[1],'w',1),`Your rating: ${S.r}`,`Most likely between ${a} and ${b}. From here, most puzzles sit just below your level, with a harder one every fifth.`,'Bring it on',f)}
 
 /* ---------- rush ---------- */

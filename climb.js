@@ -4,6 +4,7 @@ import {Chess} from './chess.js';
 import * as fish from './fish.js';
 import {explain,spoken,play as put} from './explain.js';
 import {weigh} from './openings.js';
+import {treeOf} from './analysis.js';
 import {MAT,RARE,inside,where,picture} from './castle.js';
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),cap=s=>s[0].toUpperCase()+s.slice(1),short=n=>n.includes(': ')?n.split(': ')[1].split(', ').pop():n,num=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 export const fam=n=>n.split(': ')[0];
@@ -12,7 +13,7 @@ export const COST=8.5; // points of winning chance, about a pawn in an even game
 export const climbs=(S,f)=>Object.keys(S.cc).reduce((a,k)=>a+(k.slice(2)===f?S.cc[k]:0),0); // good climbs in an opening, in all castles
 
 const WHO={w:'White',b:'Black'},list=l=>[...new Set(l)];
-export function castles(x){const{$}=x;let B=null,M=null,look=null,at=-1,grew=null;const live=g=>g===x.G();
+export function castles(x){const{$}=x;let B=null,M=null,look=null,at=-1,grew=null,into=null;const live=g=>g===x.G();
  const book=async()=>{if(!M){const m=await import('./pieces.js');B=await import('./book.js');M=m}settle()};
  // brings a save up to date: climbs from before the pieces, and the drawing of the castle being built
  function settle(){const S=x.S();if(S.lv>3&&(S.own>7||S.bt[S.own]))return;M.adoptClimbs(S);tally(S);x.save()}
@@ -27,23 +28,27 @@ export function castles(x){const{$}=x;let B=null,M=null,look=null,at=-1,grew=nul
   $('ch').textContent=`${m.k} castle`;$('cprev').disabled=k<1;$('cnext').disabled=k>=top;let up=-1;if(grew&&grew.k===k&&c)up=at=l.findIndex(p=>p.i===grew.i);if(c)grew=null;$('cpic').innerHTML=inside(k,n,h,whole,at,up);
   $('cpt').textContent=whole?'This castle stands.':c?`${c.done} of ${c.all} replies answered`:'';$('cbar').hidden=whole;$('cbi').style.cssText=`width:${c?100*c.done/c.all:0}%;background:${m.a}`;
   $('crare').textContent=`What you meet in at least 1 of ${RARE[k]} games. ${whole?'Tap a piece to see its opening.':'The castle is finished when you have a good answer to everything your opponent can play, as White and as Black. Your own moves are up to you.'}`;
-  const p=l[at];$('cl').hidden=!p;if(p)$('cl').innerHTML=bubble(p,whole,k,S);point();
+  const p=l[at];$('cl').hidden=!p;const known=p&&(p.ok||p.got)?M.linesOf(S,k,c,p):[];into=known.length?()=>explore(known):null;$('cl').classList.toggle('go',!!into);if(p)$('cl').innerHTML=bubble(p,whole,k,S)+(into?'<button>Tap again to explore</button>':'');point();
   $('cfix').hidden=!S.om.length;$('cfixn').textContent=S.om.length}
  function bubble(p,whole,k,S){const h=`<b>${esc(p.name)}</b>`;
   if(p.ok){const v=list(Object.keys(S.vd).filter(z=>z.includes(': ')&&here(p,k,z)).map(short)).reverse();return h+(v.length?`<small>You found ${v.slice(0,4).map(esc).join(', ')}${v.length>4?` and ${v.length-4} more`:''}</small>`:'<small>Built</small>')}
   if(whole)return h+'<small>Your moves never needed it</small>';if(!p.got)return'<b>Not found yet</b><small>Play an opening to discover it</small>';
   const t=p.left[0];return h+(t?`<small>Still to answer as ${WHO[t.me]}: ${esc(what(k,t))}</small>`:'<small>Not everything in it is answered yet</small>')}
+ // a piece in the explorer: its lines as a tree, from where they part. The first unanswered one is the main line
+ function explore(l){const f=l.find(t=>!t.ok)||l[0];let n=0;while(n<f.path.length-1&&l.every(t=>t.path[n]===f.path[n]))n++;
+  const tag=t=>i=>{const mine=(i%2?'b':'w')===t.me;return t.ok?mine?[1,'ok','You played this']:[2,'ok','Answered']:mine?[3,'open','On the way']:[4,'open','Still to answer']};
+  x.analyse({main:f.path,at:n,me:f.me,back:'opening',tree:treeOf(l.map(t=>({path:t.path,tag:tag(t)}))),next:f.ok?null:['Climb',()=>start(f.me,f.path)]})}
  const here=(p,k,z)=>{const i=B.names.indexOf(z);return i>0&&M.pieceOf(k,B.pathTo(B.rootOf(z)))===p.i};
  // a missing line in words: the last replies where the opponent had a choice
  function what(k,t){const c=new Chess(),o=[];let id=0,p=1;for(const u of t.path){const my=M.mover(id)===t.me,l=my?M.yours(id):M.theirs(k,id,p),e=l.find(e=>e.m===u),m=put(c,u);if(!my){p=e.p;if(l.length>1)o.push(spoken(m))}id=e.to}return o.slice(-2).join(', then ')}
  // put the bubble above its chunk, or below where there is no room, with its tip on the chunk
  function point(){if(at<0)return;const t=$('cl'),o=$('cbox').getBoundingClientRect(),p=$('cpic').querySelector(`[data-p="${at}"]`).getBoundingClientRect(),w=t.offsetWidth,h=t.offsetHeight,x=p.left+p.width/2-o.left,left=Math.max(10,Math.min(o.width-w-10,x-w/2)),above=p.top-o.top-h-13;
-  t.className=above>=4?'':'low';t.style.left=left+'px';t.style.top=(above>=4?above:p.bottom-o.top+13)+'px';t.style.setProperty('--tip',Math.max(14,Math.min(w-14,x-left))+'px')}
+  t.classList.toggle('low',above<4);t.style.left=left+'px';t.style.top=(above>=4?above:p.bottom-o.top+13)+'px';t.style.setProperty('--tip',Math.max(14,Math.min(w-14,x-left))+'px')}
  addEventListener('resize',()=>{if(at>=0&&!$('openings').hidden)point()});
  const turnTo=d=>{look+=d;at=-1;page()};$('cprev').onclick=()=>turnTo(-1);$('cnext').onclick=()=>turnTo(1);
- const tap=e=>{const p=e.target.closest('[data-p]')?.dataset.p;if(p===undefined)return;at=at===+p?-1:+p;page();$('cpic').querySelector(`[data-p="${p}"]`).focus({preventScroll:true})};
+ const tap=e=>{const p=e.target.closest('[data-p]')?.dataset.p;if(p===undefined){at=-1;return page()}if(at===+p&&into)return into();at=at===+p?-1:+p;page();$('cpic').querySelector(`[data-p="${p}"]`).focus({preventScroll:true})};
  $('cpic').onclick=tap;$('cpic').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tap(e)}};
- const any=()=>start();$('cplay').onclick=any;
+ $('cl').onclick=()=>into?.();const any=()=>start();$('cplay').onclick=any;
 
  /* a climb. script: the moves of the last try, which the other side repeats as long as you do */
  async function start(me,script=[]){try{await book()}catch{return x.toast('The opening book didn\'t load. Reopen the game to try again.')}
