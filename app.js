@@ -1,4 +1,5 @@
 import {Chess} from './chess.js';
+import {PLACE,START,update,rest,aim} from './elo.js';
 const $=i=>document.getElementById(i), KEY='castle-climb-v1';
 const today=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.toLocaleDateString('sv')};
 const later=(ms,f)=>setTimeout(f,ms), pick=a=>a[Math.random()*a.length|0];
@@ -27,10 +28,11 @@ const rank=l=>RANK.filter(r=>r[0]<=l).pop();
 const BADGE=[['first','p','First steps','Solve 1 puzzle',s=>s.ok>=1],['c50','n','Half century','Solve 50',s=>s.ok>=50],['c250','r','Grinder','Solve 250',s=>s.ok>=250],['c1000','k','Thousand club','Solve 1,000',s=>s.ok>=1000],['s5','b','On a roll','5 clean in a row',s=>s.bestRun>=5],['s15','q','Untouchable','15 clean in a row',s=>s.bestRun>=15],['d3','p','Regular','3-day streak',s=>s.bestDay>=3],['d7','n','Full week','7-day streak',s=>s.bestDay>=7],['d30','k','Whole month','30-day streak',s=>s.bestDay>=30],['r10','r','Quick hands','Score 10 in Rush',s=>s.rush>=10],['r20','q','Lightning','Score 20 in Rush',s=>s.rush>=20],['m1','b','Specialist','Master a theme',s=>Object.values(s.th).some(n=>n>=25)],['e1500','r','Sharp eye','Rating 1500',s=>s.peak>=1500],['e2000','q','Tactician','Rating 2000',s=>s.peak>=2000],['fix','n','Second chance','Fix 10 mistakes',s=>s.fixed>=10]];
 
 /* ---------- saved state ---------- */
-const FRESH=()=>({r:0,peak:0,n:0,xp:0,ok:0,run:0,bestRun:0,day:'',days:0,bestDay:0,rush:0,fixed:0,seen:{},miss:[],th:{},bd:[],daily:null,snd:true});
+const FRESH=()=>({r:0,rd:0,cold:0,hot:0,last:'',peak:0,n:0,xp:0,ok:0,run:0,bestRun:0,day:'',days:0,bestDay:0,rush:0,fixed:0,seen:{},miss:[],th:{},bd:[],daily:null,snd:true});
 let S=FRESH();
 const adopt=o=>{const f=FRESH();for(const k in f)if(o&&typeof o[k]===typeof f[k]&&Array.isArray(o[k])===Array.isArray(f[k]))f[k]=o[k];
- if(f.daily&&!(Array.isArray(f.daily.ids)&&Array.isArray(f.daily.done)))f.daily=null;return f};
+ if(f.daily&&!(Array.isArray(f.daily.ids)&&Array.isArray(f.daily.done)))f.daily=null;
+ if(f.r&&!f.rd){f.rd=Math.max(90,220-10*f.n);if(f.n<PLACE)f.peak=0}return f};
 try{S=adopt(JSON.parse(localStorage.getItem(KEY)))}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const streak=()=>S.day>=today(-1)?S.days:0;
@@ -69,7 +71,7 @@ const ico={flag:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#ffce4a"
  rush:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#ff5b3e"/><path d="M29 9L15 29h9l-2 14 15-21h-9z" fill="#ffe9b0"/>',fix:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#5fa9a6"/><path d="M37 21a12 12 0 10 1 8" stroke="#fffaf0" stroke-width="4.500" fill="none" stroke-linecap="round"/><path d="M39 12v11H28z" fill="#fffaf0"/>'};
 const svg=(k)=>`<svg viewBox="0 0 52 52" aria-hidden="true">${ico[k]}</svg>`;
 function home(){const L=level(S.xp),k=rank(L.l),nx=RANK.find(r=>r[0]>L.l),st=streak();
- $('masc').innerHTML=piece(k[1],'w',1);$('sStreak').textContent=st?`${st}-day streak`:'Start a streak today';$('sRating').textContent=`Rating ${S.r||'–'}`;
+ $('masc').innerHTML=piece(k[1],'w',1);$('sStreak').textContent=st?`${st}-day streak`:'Start a streak today';$('sRating').textContent=!S.r?'':S.n<PLACE?`Level check ${S.n}/${PLACE}`:`Rating ${S.r}`;
  $('rank').textContent=`${k[2]}, level ${L.l}`;$('xp').textContent=nx?`${nx[2]} at level ${nx[0]}`:'Top rank';$('xpbar').style.width=100*L.x/L.n+'%';
  $('start').hidden=!!S.r;$('go').hidden=!S.r;$('rows').hidden=!S.r||!P.length;if(!S.r||!P.length)return;
  const d=daily(),m=S.miss.length;
@@ -77,7 +79,7 @@ function home(){const L=level(S.xp),k=rank(L.l),nx=RANK.find(r=>r[0]>L.l),st=str
  <button class="row" data-g="rush">${svg('rush')}<span><b>Three-minute rush</b><span class="soft">They get harder. Three misses and you're out.</span></span><em>${S.rush?'Best '+S.rush:'New'}</em></button>
  <button class="row" data-g="review">${svg('fix')}<span><b>Fix mistakes</b><span class="soft">${m?'Solve them cleanly to clear them':'Missed puzzles will wait for you here'}</span></span><em>${m}</em></button>`}
 function train(){$('themes').innerHTML=Object.entries(TH).map(([k,[n,d]])=>{const c=Math.min(25,S.th[k]||0);return`<button class="row" data-t="${k}"><span><b>${n}</b><span class="soft">${d}</span></span><span><span class="soft">${c>24?'Mastered':c+' of 25'}</span><span class="bar" style="display:block"><i style="width:${c*4}%"></i></span></span></button>`}).join('')}
-function trophies(){$('figs').innerHTML=[[S.ok,'solved'],[S.peak||'–','best rating'],[S.bestDay,'best streak']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');
+function trophies(){$('figs').innerHTML=[[S.ok,'solved'],[S.n<PLACE?'–':S.r,'puzzle rating'],[S.bestDay,'best streak']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('')+`<p class="soft" style="grid-column:1/-1;margin-top:12px">${S.n<PLACE?`Solve ${PLACE-S.n} more rated puzzles and I'll estimate your rating.`:`Your level is likely between ${range().join(' and ')}. Best so far: ${S.peak}. The range narrows as you play.`} This is a puzzle rating on the Lichess scale, usually higher than a rating from games.</p>`;
  $('blist').innerHTML=BADGE.map(b=>{const on=S.bd.includes(b[0]);return`<div class="${on?'':'off'}"><svg viewBox="0 0 76 76" aria-hidden="true"><path d="M22 44l-8 28 14-6 10 8 10-8 14 6-8-28z" fill="#ff5b3e"/><circle cx="38" cy="32" r="30" fill="#ffce4a"/><circle cx="38" cy="32" r="24" fill="#f3a93a"/><g transform="translate(17 10)">${piece(b[1],'w').replace('<svg','<svg width="42" height="42" style="width:42px;height:42px;opacity:1"')}</g></svg><b>${b[2]}</b><span>${b[3]}${on?'':' (locked)'}</span></div>`}).join('');
  $('snd').textContent=`Sound: ${S.snd?'on':'off'}`}
 
@@ -112,16 +114,16 @@ $('sq').addEventListener('click',e=>{if(e.detail===0){const b=e.target.closest('
 const NAMES={rated:'Puzzle',daily:"Today's three",review:'Fix mistakes',rush:'Rush'};
 function say(a,b='',mood=1){$('s1').textContent=a;$('s2').textContent=b;$('sm').innerHTML=piece(rank(level(S.xp).l)[1],'w',mood)}
 function acts(...l){$('act').innerHTML='';for(const[t,f,big]of l){const b=document.createElement('button');b.className=big?'big':'pill';b.textContent=t;b.onclick=f;$('act').append(b)}}
-function next(mode,theme){let p;
+function next(mode,theme){let p,kind;
  if(mode==='daily'){const d=daily(),i=d.ids.find(i=>!d.done.includes(i));if(!i){show('home');toast('All three done. Come back tomorrow.');return}p=BY[i]}
  else if(mode==='review'){S.miss=S.miss.filter(i=>BY[i]);if(!S.miss.length){show('home');toast('No mistakes left to fix');return}const o=S.miss.filter(i=>i!==G?.p.id);p=BY[pick(o.length?o:S.miss)]}
  else if(mode==='rush')p=near(600+R.score*55,x=>!R.used.has(x.id));
- else if(theme)p=near(S.r,x=>x.t.includes(theme));else p=near(S.r);
- load(p,mode,theme)}
-function load(p,mode,theme){if(view!=='play')show('play');const ch=new Chess(p.fen);
+ else if(theme)p=near(S.r-100,x=>x.t.includes(theme));else{const a=aim(S);p=near(a.at);kind=a.kind}
+ load(p,mode,theme,kind)}
+function load(p,mode,theme,kind){if(view!=='play')show('play');const ch=new Chess(p.fen);
  G={p,mode,theme,ch,side:ch.turn()==='w'?'b':'w',i:0,on:false,miss:false,help:0};const g=G;flip=G.side==='b';sel=null;drag=null;$('promo').hidden=true;build();sync();
- $('pt').textContent=theme?TH[theme][0]:NAMES[mode];$('pr').textContent=mode==='rush'?'':`Puzzle rating ${p.r}`;$('hud').hidden=mode!=='rush';
- say(G.side==='w'?'White to move':'Black to move','Watch their last move, then find the best reply.');
+ $('pt').textContent=theme?TH[theme][0]:kind==='place'?`Level check ${S.n+1} of ${PLACE}`:kind==='stretch'?'Stretch puzzle':NAMES[mode];$('pr').textContent=mode==='rush'?'':kind==='place'?p.r:`Rated ${p.r}`;$('hud').hidden=mode!=='rush';
+ say(G.side==='w'?'White to move':'Black to move',kind==='stretch'?'This one is above your level. Take your time.':'Watch their last move, then find the best reply.');
  mode==='rush'?acts():acts(['Hint',hint],['Show answer',reveal]);
  later(mode==='rush'?280:600,()=>{if(g===G){step();G.on=true}})}
 function step(){G.hs=0;const u=G.p.mv[G.i++],m=G.ch.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});sync(m);last(m);snd.move()}
@@ -135,26 +137,30 @@ function attempt(f,t,pr){const c=G.ch.moves({square:f,verbose:true}).filter(m=>m
  if(G.mode==='rush'){later(650,()=>{if(g===G&&R)R.lives?next('rush'):endRush()});return}
  say('Not that one','Take another look. You can still solve it.','sad');
  later(550,()=>{if(g!==G)return;G.ch.undo();clr('bad');const e=pcs[t];if(e){pcs[f]=e;delete pcs[t]}sync();G.on=true})}
-function rate(win){const e=1/(1+10**((G.p.r-S.r)/400)),k=S.n<20?48:20,d=Math.round(k*((win?1:0)-e));S.r=Math.max(400,S.r+d);S.n++;S.peak=Math.max(S.peak,S.r);return d}
+function rate(win){const old=S.r,t=today();if(S.last&&S.last<t)S.rd=rest(S.rd,Math.round((Date.parse(t)-Date.parse(S.last))/864e5));S.last=t;
+ const u=update(S.r,S.rd,G.p.r,win,win?S.hot:S.cold);S.r=u.r;S.rd=u.rd;S.n++;S.cold=win?0:S.cold+1;S.hot=win?S.hot+1:0;if(S.n>=PLACE)S.peak=Math.max(S.peak,S.r);if(S.n===PLACE)G.placed=1;return S.r-old}
+const range=()=>[Math.max(400,S.r-2*S.rd),S.r+2*S.rd].map(x=>Math.round(x/10)*10);
+const rated=()=>G.mode==='daily'||G.mode==='rated'&&!G.theme;
 function fail(){if(G.miss)return;G.miss=true;S.run=0;S.seen[G.p.id]=1;if(!S.miss.includes(G.p.id))S.miss.push(G.p.id);
- if(G.mode==='rush'){R.lives--;hud()}else if(!G.help&&(G.mode==='rated'&&!G.theme||G.mode==='daily'))G.d=rate(false);save()}
+ if(G.mode==='rush'){R.lives--;hud()}else if(!G.help&&rated())G.d=rate(false);save()}
 function solved(){const clean=!G.miss&&!G.help,p=G.p;S.seen[p.id]=1;S.ok++;
  const y=today();if(S.day!==y){S.days=S.day===today(-1)?S.days+1:1;S.day=y;S.bestDay=Math.max(S.bestDay,S.days);if(S.days>1)toast(`${S.days}-day streak!`)}
  if(clean){S.run++;S.bestRun=Math.max(S.bestRun,S.run);for(const t of p.t)S.th[t]=(S.th[t]||0)+1;if(G.mode==='review'){S.miss=S.miss.filter(i=>i!==p.id);S.fixed++}}
  snd.good();
  if(G.mode==='rush'){R.score++;hud();save();const g=G;later(320,()=>{if(g===G&&R)next('rush')});return}
- let d=G.d;if(clean&&(G.mode==='daily'||G.mode==='rated'&&!G.theme))d=rate(true);
+ let d=G.d;if(clean&&rated())d=rate(true);
  let x=clean?10+Math.round(p.r/200)+Math.min(10,S.run>2?S.run:0):3;
  if(G.mode==='daily'){const D=S.daily;if(!D.done.includes(p.id))D.done.push(p.id);if(D.done.length===3){x+=30;confetti()}}
  gain(x);badges();save();
  const t=p.t.find(t=>t!=='endgame')||p.t[0],bits=[`+${x} XP`];if(d)bits.push(`rating ${S.r} (${d>0?'+':''}${d})`);if(clean&&S.run>2)bits.push(`${S.run} in a row`);
  say(clean?pick(['Brilliant!','You saw it!','Clean finish!','Sharp!']):'Solved',bits.join(', ')+(t?`. ${TH[t][0]}: ${TH[t][1]}`:''));
- const{mode,theme}=G;acts(['Next',()=>next(mode,theme),1]);$('act').firstChild.focus({preventScroll:true})}
-function hint(){if(!G.on)return;const u=G.p.mv[G.i];select(null);clr('hint');G.help=1;G.hs++;S.run=0;mark('hint',u.slice(0,2));if(G.hs>1)mark('hint',u.slice(2,4));
- say(G.hs>1?'Move it here':'Use this piece',G.hs>1?'':'Tap Hint again to see where it goes.')}
+ const{mode,theme}=G,nx=()=>next(mode,theme),pl=G.placed;acts(['Next',()=>pl?placed(nx):nx(),1]);$('act').firstChild.focus({preventScroll:true})}
+function hint(){if(!G.on)return;const u=G.p.mv[G.i];select(null);clr('hint');if(!G.help&&!G.miss&&rated())G.d=rate(false);G.help=1;G.hs++;S.run=0;save();mark('hint',u.slice(0,2));if(G.hs>1)mark('hint',u.slice(2,4));
+ say(G.hs>1?'Move it here':'Use this piece',G.hs>1?'':'Tap Hint again to see where it goes.'+(rated()?' With a hint, this one counts as a miss for your rating.':''))}
 function reveal(){if(!G.on)return;const g=G,{mode,theme}=G;G.on=false;select(null);fail();say('Here\'s the idea','It\'s saved under Fix mistakes so you can try again.');acts();
  if(mode==='daily'&&!S.daily.done.includes(G.p.id))S.daily.done.push(G.p.id);save();
- const go=()=>{if(g!==G)return;if(G.i<G.p.mv.length){step();later(850,go)}else{const t=G.p.t.find(t=>t!=='endgame')||G.p.t[0];if(t)say(TH[t][0],TH[t][1]);acts(['Next',()=>next(mode,theme),1])}};go()}
+ const go=()=>{if(g!==G)return;if(G.i<G.p.mv.length){step();later(850,go)}else{const t=G.p.t.find(t=>t!=='endgame')||G.p.t[0];if(t)say(TH[t][0],TH[t][1]);acts(['Next',()=>g.placed?placed(()=>next(mode,theme)):next(mode,theme),1])}};go()}
+function placed(f){const[a,b]=range();confetti();snd.up();pop(piece(rank(level(S.xp).l)[1],'w',1),`Your rating: ${S.r}`,`Most likely between ${a} and ${b}. From here, most puzzles sit just below your level, with a harder one every fifth.`,'Bring it on',f)}
 
 /* ---------- rush ---------- */
 function rush(){R={score:0,lives:3,used:new Set(),end:Date.now()+180000};show('play');R.iv=setInterval(()=>{hud();if(R&&Date.now()>R.end)endRush()},250);next('rush');hud()}
@@ -165,7 +171,7 @@ function endRush(){if(!R)return;clearInterval(R.iv);const n=R.score,best=n>S.rus
 /* ---------- wiring ---------- */
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 $('back').onclick=()=>{if(R)endRush();else show(G?.theme?'train':'home')};
-$('start').onclick=e=>{const r=+e.target.dataset?.r;if(r){S.r=S.peak=r;save();next('rated')}};
+$('start').onclick=e=>{const r=+e.target.dataset?.r;if(r){S.r=r;S.rd=START;save();next('rated')}};
 $('go').onclick=()=>P.length&&next('rated');
 $('rows').onclick=e=>{const g=e.target.closest('button')?.dataset.g;g==='rush'?rush():g&&next(g)};
 $('themes').onclick=e=>{const t=e.target.closest('button')?.dataset.t;if(!t||!P.length)return;if(!S.r){show('home');toast('Pick your strength first');return}next('rated',t)};
