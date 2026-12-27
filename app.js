@@ -1,5 +1,6 @@
 import {Chess} from './chess.js';
 import {PLACE,START,update,rest,aim} from './elo.js';
+import {openings,tower} from './openings.js';
 const $=i=>document.getElementById(i), KEY='castle-climb-v1';
 const today=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.toLocaleDateString('sv')};
 const later=(ms,f)=>setTimeout(f,ms), pick=a=>a[Math.random()*a.length|0];
@@ -25,10 +26,11 @@ const RANK=[[1,'p','Pawn'],[4,'n','Knight'],[8,'b','Bishop'],[13,'r','Rook'],[20
 const need=l=>60+l*20;
 const level=x=>{let l=1;while(x>=need(l))x-=need(l++);return{l,x,n:need(l)}};
 const rank=l=>RANK.filter(r=>r[0]<=l).pop();
-const BADGE=[['first','p','First steps','Solve 1 puzzle',s=>s.ok>=1],['c50','n','Half century','Solve 50',s=>s.ok>=50],['c250','r','Grinder','Solve 250',s=>s.ok>=250],['c1000','k','Thousand club','Solve 1,000',s=>s.ok>=1000],['s5','b','On a roll','5 clean in a row',s=>s.bestRun>=5],['s15','q','Untouchable','15 clean in a row',s=>s.bestRun>=15],['d3','p','Regular','3-day streak',s=>s.bestDay>=3],['d7','n','Full week','7-day streak',s=>s.bestDay>=7],['d30','k','Whole month','30-day streak',s=>s.bestDay>=30],['r10','r','Quick hands','Score 10 in Rush',s=>s.rush>=10],['r20','q','Lightning','Score 20 in Rush',s=>s.rush>=20],['m1','b','Specialist','Master a theme',s=>Object.values(s.th).some(n=>n>=25)],['e1500','r','Sharp eye','Rating 1500',s=>s.peak>=1500],['e2000','q','Tactician','Rating 2000',s=>s.peak>=2000],['fix','n','Second chance','Fix 10 mistakes',s=>s.fixed>=10]];
+const BADGE=[['first','p','First steps','Solve 1 puzzle',s=>s.ok>=1],['c50','n','Half century','Solve 50',s=>s.ok>=50],['c250','r','Grinder','Solve 250',s=>s.ok>=250],['c1000','k','Thousand club','Solve 1,000',s=>s.ok>=1000],['s5','b','On a roll','5 clean in a row',s=>s.bestRun>=5],['s15','q','Untouchable','15 clean in a row',s=>s.bestRun>=15],['d3','p','Regular','3-day streak',s=>s.bestDay>=3],['d7','n','Full week','7-day streak',s=>s.bestDay>=7],['d30','k','Whole month','30-day streak',s=>s.bestDay>=30],['r10','r','Quick hands','Score 10 in Rush',s=>s.rush>=10],['r20','q','Lightning','Score 20 in Rush',s=>s.rush>=20],['m1','b','Specialist','Master a theme',s=>Object.values(s.th).some(n=>n>=25)],['e1500','r','Sharp eye','Rating 1500',s=>s.peak>=1500],['e2000','q','Tactician','Rating 2000',s=>s.peak>=2000],['fix','n','Second chance','Fix 10 mistakes',s=>s.fixed>=10],['o1','p','Builder','Build an opening floor',s=>floors(s)>=1],['o3','r','Tower complete','All 3 floors of an opening',s=>Object.values(s.op).some(n=>n>2)],['o5','b','Repertoire','Floors in 5 openings',s=>Object.keys(s.op).length>=5],['o30','q','Architect','Build 30 floors',s=>floors(s)>=30],['of','n','Theory student','Fix 10 opening mistakes',s=>s.of>=10]];
+const floors=s=>Object.values(s.op).reduce((a,b)=>a+b,0);
 
 /* ---------- saved state ---------- */
-const FRESH=()=>({r:0,rd:0,cold:0,hot:0,last:'',peak:0,n:0,xp:0,ok:0,run:0,bestRun:0,day:'',days:0,bestDay:0,rush:0,fixed:0,pc:0,seen:{},miss:[],th:{},bd:[],daily:null,snd:true});
+const FRESH=()=>({r:0,rd:0,cold:0,hot:0,last:'',peak:0,n:0,xp:0,ok:0,run:0,bestRun:0,day:'',days:0,bestDay:0,rush:0,fixed:0,pc:0,seen:{},miss:[],th:{},bd:[],daily:null,snd:true,op:{},om:[],ow:0,ol:0,of:0});
 let S=FRESH();
 const adopt=o=>{const f=FRESH();for(const k in f)if(o&&typeof o[k]===typeof f[k]&&Array.isArray(o[k])===Array.isArray(f[k]))f[k]=o[k];
  if(f.daily&&!(Array.isArray(f.daily.ids)&&Array.isArray(f.daily.done)))f.daily=null;
@@ -64,9 +66,9 @@ function badges(){for(const b of BADGE)if(!S.bd.includes(b[0])&&b[4](S)){S.bd.pu
 
 /* ---------- views ---------- */
 let view='home',G=null,R=null;
-function show(v){view=v;for(const i of['home','train','badges','play'])$(i).hidden=i!==v;document.querySelector('nav').hidden=v==='play';
+function show(v){view=v;for(const i of['home','openings','train','badges','play'])$(i).hidden=i!==v;document.querySelector('nav').hidden=v==='play';
  document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
- if(v!=='play'){G=null;if(R){clearInterval(R.iv);R=null}}scrollTo(0,0);({home,train,badges:trophies})[v]?.()}
+ if(v!=='play'){G=null;if(R){clearInterval(R.iv);R=null}}scrollTo(0,0);({home,openings:()=>OP.list(),train,badges:trophies})[v]?.()}
 const ico={flag:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#ffce4a"/><path d="M16 12h20M16 10v5M36 10v5" stroke="#3a2500" stroke-width="3" stroke-linecap="round"/><rect x="12" y="14" width="28" height="25" rx="5" fill="#fffaf0"/><path d="M19 27l5 5 9-10" stroke="#ff5b3e" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
  rush:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#ff5b3e"/><path d="M29 9L15 29h9l-2 14 15-21h-9z" fill="#ffe9b0"/>',fix:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#5fa9a6"/><path d="M37 21a12 12 0 10 1 8" stroke="#fffaf0" stroke-width="4.500" fill="none" stroke-linecap="round"/><path d="M39 12v11H28z" fill="#fffaf0"/>'};
 const svg=(k)=>`<svg viewBox="0 0 52 52" aria-hidden="true">${ico[k]}</svg>`;
@@ -75,11 +77,12 @@ function home(){const L=level(S.xp),k=rank(L.l),nx=RANK.find(r=>r[0]>L.l),st=str
  $('rank').textContent=`${k[2]}, level ${L.l}`;$('xp').textContent=nx?`${nx[2]} at level ${nx[0]}`:'Top rank';$('xpbar').style.width=100*L.x/L.n+'%';
  $('start').hidden=!!S.r;$('go').hidden=!S.r;$('rows').hidden=!S.r||!P.length;if(!S.r||!P.length)return;
  const d=daily(),m=S.miss.length;
- $('rows').innerHTML=`<button class="row" data-g="daily">${svg('flag')}<span><b>Today's three</b><span class="soft">${d.done.length>2?'All done. New ones tomorrow.':'Bonus 30 XP for finishing all three'}</span></span><em>${d.done.length}/3</em></button>
+ $('rows').innerHTML=`<button class="row" data-g="openings">${tower(Math.min(3,floors(S)))}<span><b>Opening towers</b><span class="soft">Play the book, build the floors</span></span><em>${floors(S)||'New'}</em></button>
+ <button class="row" data-g="daily">${svg('flag')}<span><b>Today's three</b><span class="soft">${d.done.length>2?'All done. New ones tomorrow.':'Bonus 30 XP for finishing all three'}</span></span><em>${d.done.length}/3</em></button>
  <button class="row" data-g="rush">${svg('rush')}<span><b>Three-minute rush</b><span class="soft">They get harder. Three misses and you're out.</span></span><em>${S.rush?'Best '+S.rush:'New'}</em></button>
  <button class="row" data-g="review">${svg('fix')}<span><b>Fix mistakes</b><span class="soft">${m?'Solve them cleanly to clear them':'Missed puzzles will wait for you here'}</span></span><em>${m}</em></button>`}
 function train(){$('themes').innerHTML=Object.entries(TH).map(([k,[n,d]])=>{const c=Math.min(25,S.th[k]||0);return`<button class="row" data-t="${k}"><span><b>${n}</b><span class="soft">${d}</span></span><span><span class="soft">${c>24?'Mastered':c+' of 25'}</span><span class="bar" style="display:block"><i style="width:${c*4}%"></i></span></span></button>`}).join('')}
-function trophies(){$('figs').innerHTML=[[S.ok,'solved'],[S.n<PLACE?'–':S.r,'puzzle rating'],[S.bestDay,'best streak']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('')+`<p class="soft" style="grid-column:1/-1;margin-top:12px">${S.n<PLACE?`Solve ${PLACE-S.n} more rated puzzles and I'll estimate your rating.`:`Your level is likely between ${range().join(' and ')}. Best so far: ${S.peak}. The range narrows as you play.`} This is a puzzle rating on the Lichess scale, usually higher than a rating from games.</p>`;
+function trophies(){$('figs').innerHTML=[[S.ok,'solved'],[S.n<PLACE?'–':S.r,'puzzle rating'],[S.bestDay,'best streak'],[floors(S),'floors built'],[S.ow,'openings won'],[S.ol,'openings lost']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('')+`<p class="soft" style="grid-column:1/-1;margin-top:12px">${S.n<PLACE?`Solve ${PLACE-S.n} more rated puzzles and I'll estimate your rating.`:`Your level is likely between ${range().join(' and ')}. Best so far: ${S.peak}. The range narrows as you play.`} This is a puzzle rating on the Lichess scale, usually higher than a rating from games.</p>`;
  $('blist').innerHTML=BADGE.map(b=>{const on=S.bd.includes(b[0]);return`<div class="${on?'':'off'}"><svg viewBox="0 0 76 76" aria-hidden="true"><path d="M22 44l-8 28 14-6 10 8 10-8 14 6-8-28z" fill="#ff5b3e"/><circle cx="38" cy="32" r="30" fill="#ffce4a"/><circle cx="38" cy="32" r="24" fill="#f3a93a"/><g transform="translate(17 10)">${piece(b[1],'w').replace('<svg','<svg width="42" height="42" style="width:42px;height:42px;opacity:1"')}</g></svg><b>${b[2]}</b><span>${b[3]}${on?'':' (locked)'}</span></div>`}).join('');
  $('snd').textContent=`Sound: ${S.snd?'on':'off'}`}
 
@@ -87,7 +90,7 @@ function trophies(){$('figs').innerHTML=[[S.ok,'solved'],[S.n<PLACE?'–':S.r,'p
 let flip=false,sel=null,pcs={},cells={},drag=null;
 const FL='abcdefgh',xy=s=>{const x=FL.indexOf(s[0]),y=8-s[1];return flip?[7-x,7-y]:[x,y]};
 const put=(e,s)=>{const[x,y]=xy(s);e.style.transform=`translate(${x*100}%,${y*100}%)`};
-function build(){const c=$('sq');c.innerHTML='';cells={};for(let y=0;y<8;y++)for(let x=0;x<8;x++){const X=flip?7-x:x,Y=flip?7-y:y,s=FL[X]+(8-Y),b=document.createElement('button');b.dataset.s=s;if((X+Y)%2)b.className='d';if(y===7)b.innerHTML+=`<small>${s[0]}</small>`;if(x===0)b.innerHTML+=`<small class="r">${s[1]}</small>`;c.append(b);cells[s]=b}$('pcs').innerHTML='';pcs={}}
+function build(){const c=$('sq');c.innerHTML='';cells={};for(let y=0;y<8;y++)for(let x=0;x<8;x++){const X=flip?7-x:x,Y=flip?7-y:y,s=FL[X]+(8-Y),b=document.createElement('button');b.dataset.s=s;if((X+Y)%2)b.className='d';if(y===7)b.innerHTML+=`<small>${s[0]}</small>`;if(x===0)b.innerHTML+=`<small class="r">${s[1]}</small>`;c.append(b);cells[s]=b}$('pcs').innerHTML='';pcs={};draw([]);$('orows').innerHTML=''}
 const NM={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'};
 function sync(mv){ // move one element, then reconcile the rest with the position
  if(mv&&pcs[mv.from]){pcs[mv.to]?.remove();pcs[mv.to]=pcs[mv.from];delete pcs[mv.from]}
@@ -97,7 +100,7 @@ function sync(mv){ // move one element, then reconcile the rest with the positio
  for(const s in cells)cells[s].setAttribute('aria-label',s+(now[s]?` ${now[s][0]==='w'?'white':'black'} ${NM[now[s][1]]}`:' empty'))}
 const clr=(...k)=>{for(const s in cells)cells[s].classList.remove(...k)};
 const mark=(k,...ss)=>ss.forEach(s=>cells[s]?.classList.add(k));
-function last(m){clr('last','chk','hint','good','bad');mark('last',m.from,m.to);if(G.ch.inCheck()){const t=G.ch.turn();for(const s in pcs)if(pcs[s].dataset.k===t+'k')mark('chk',s)}}
+function last(m){draw([]);clr('last','chk','hint','good','bad');mark('last',m.from,m.to);if(G.ch.inCheck()){const t=G.ch.turn();for(const s in pcs)if(pcs[s].dataset.k===t+'k')mark('chk',s)}}
 function select(s){clr('sel','to','cap');sel=s;if(!s)return;mark('sel',s);for(const m of G.ch.moves({square:s,verbose:true}))mark('to',m.to),m.captured&&mark('cap',m.to)}
 const mine=s=>G.ch.get(s)?.color===G.side;
 function tap(s){if(!G||!G.on)return;if(sel&&s!==sel&&!mine(s)){const f=sel;select(null);attempt(f,s)}else if(mine(s))select(s===sel?null:s);else select(null)}
@@ -127,7 +130,7 @@ function load(p,mode,theme,kind){if(view!=='play')show('play');const ch=new Ches
  mode==='rush'?acts():acts(['Hint',hint],['Show answer',reveal]);
  later(mode==='rush'?280:600,()=>{if(g===G){step();G.on=true}})}
 function step(){G.hs=0;const u=G.p.mv[G.i++],m=G.ch.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});sync(m);last(m);snd.move()}
-function attempt(f,t,pr){const c=G.ch.moves({square:f,verbose:true}).filter(m=>m.to===t);if(!c.length)return;
+function attempt(f,t,pr){const c=G.ch.moves({square:f,verbose:true}).filter(m=>m.to===t);if(!c.length)return;if(G.op)return OP.move(f,t);
  if(c[0].promotion&&!pr){const g=G,box=$('promo');box.innerHTML='';for(const k of'qnrb'){const b=document.createElement('button');b.innerHTML=piece(k,G.side);b.setAttribute('aria-label','Promote to '+NM[k]);b.onclick=()=>{box.hidden=true;if(g===G)attempt(f,t,k)};box.append(b)}box.hidden=false;return}
  const m=G.ch.move({from:f,to:t,promotion:pr}),u=f+t+(pr||''),g=G;sync(m);G.on=false;
  if(u===G.p.mv[G.i]||G.ch.isCheckmate()){last(m);mark('good',t);G.i++;
@@ -143,8 +146,9 @@ const range=()=>[Math.max(400,S.r-2*S.rd),S.r+2*S.rd].map(x=>Math.round(x/10)*10
 const rated=()=>G.mode==='daily'||G.mode==='rated'&&!G.theme;
 function fail(){if(G.miss)return;G.miss=true;S.run=0;S.seen[G.p.id]=1;if(!S.miss.includes(G.p.id))S.miss.push(G.p.id);
  if(G.mode==='rush'){R.lives--;hud()}else if(!G.help&&rated())G.d=rate(false);save()}
+function tick(){const y=today();if(S.day!==y){S.days=S.day===today(-1)?S.days+1:1;S.day=y;S.bestDay=Math.max(S.bestDay,S.days);if(S.days>1)toast(`${S.days}-day streak!`)}}
 function solved(){const clean=!G.miss&&!G.help,p=G.p;S.seen[p.id]=1;S.ok++;
- const y=today();if(S.day!==y){S.days=S.day===today(-1)?S.days+1:1;S.day=y;S.bestDay=Math.max(S.bestDay,S.days);if(S.days>1)toast(`${S.days}-day streak!`)}
+ tick();
  if(clean){S.run++;S.bestRun=Math.max(S.bestRun,S.run);for(const t of p.t)S.th[t]=(S.th[t]||0)+1;if(G.mode==='review'){S.miss=S.miss.filter(i=>i!==p.id);S.fixed++}}
  snd.good();
  if(G.mode==='rush'){R.score++;hud();save();const g=G;later(320,()=>{if(g===G&&R)next('rush')});return}
@@ -168,17 +172,25 @@ function hud(){if(!R)return;const l=Math.max(0,R.end-Date.now()),s=Math.ceil(l/1
 function endRush(){if(!R)return;clearInterval(R.iv);const n=R.score,best=n>S.rush;if(G)G.on=false;R=null;if(best)S.rush=n;const x=n*5;show('home');
  pop(piece('r','w',n?1:'sad'),`${n} solved`,`${best&&n?'New best! ':`Best: ${S.rush}. `}+${x} XP`,'Done',()=>{gain(x);badges();save();home()});if(best&&n){confetti();snd.up()}}
 
+/* ---------- opening towers: openings.js plays them on this board ---------- */
+function draw(l){ // arrows: [['e2e4','#ffce4a'],...]
+ $('arr').innerHTML=l.map(([u,c])=>{const[a,b]=xy(u.slice(0,2)),[p,q]=xy(u.slice(2,4)),d=Math.hypot(p-a,q-b),e=(p-a)/d,f=(q-b)/d,P=(l,s)=>`${(a+.5+e*l-f*s).toFixed(3)} ${(b+.5+f*l+e*s).toFixed(3)}`,h=d-.42;
+  return`<path fill="${c}" stroke="#3a2430" stroke-width=".04" stroke-linejoin="round" opacity=".94" d="M${P(.25,.09)}L${P(h,.09)}L${P(h,.24)}L${P(d-.06,0)}L${P(h,-.24)}L${P(h,-.09)}L${P(.25,-.09)}z"/>`}).join('')}
+const OP=openings({$,S:()=>S,G:()=>G,save,say,acts,sync,last,mark,clr,snd,gain,tick,badges,confetti,pop,show,toast,draw,fixIcon:svg('fix'),flipped:()=>flip,turn:()=>{flip=!flip},
+ shake:()=>{$('board').classList.add('shake');later(380,()=>$('board').classList.remove('shake'))},
+ begin:(ch,side,o)=>{if(view!=='play')show('play');G={ch,side,on:false,...o};flip=side==='b';sel=null;drag=null;$('promo').hidden=true;build();sync();return G}});
+
 /* ---------- wiring ---------- */
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
-$('back').onclick=()=>{if(R)endRush();else show(G?.theme?'train':'home')};
+$('back').onclick=()=>{if(R)endRush();else show(G?.op?'openings':G?.theme?'train':'home')};
 $('start').onclick=e=>{const r=+e.target.dataset?.r;if(r){S.r=r;S.rd=START;save();next('rated')}};
 $('go').onclick=()=>P.length&&next('rated');
-$('rows').onclick=e=>{const g=e.target.closest('button')?.dataset.g;g==='rush'?rush():g&&next(g)};
+$('rows').onclick=e=>{const g=e.target.closest('button')?.dataset.g;g==='rush'?rush():g==='openings'?show(g):g&&next(g)};
 $('themes').onclick=e=>{const t=e.target.closest('button')?.dataset.t;if(!t||!P.length)return;if(!S.r){show('home');toast('Pick your strength first');return}next('rated',t)};
 const msg=t=>$('setmsg').textContent=t;
 $('snd').onclick=()=>{S.snd=!S.snd;save();trophies();snd.good()};
-$('copy').onclick=()=>{const c=btoa(JSON.stringify(S));navigator.clipboard?.writeText(c).then(()=>msg('Copied. Paste it into the other copy.'),()=>{$('code').value=c;$('code').select();msg('Select the code above and copy it.')})};
-$('restore').onclick=()=>{try{const o=JSON.parse(atob($('code').value.trim()));if(typeof o.xp!=='number'||!o.seen)throw 0;S=adopt(o);save();trophies();$('code').value='';msg('Progress restored.')}catch{msg('That code doesn\'t look right. Copy it again in full.')}};
+$('copy').onclick=()=>{const c=btoa(unescape(encodeURIComponent(JSON.stringify(S))));navigator.clipboard?.writeText(c).then(()=>msg('Copied. Paste it into the other copy.'),()=>{$('code').value=c;$('code').select();msg('Select the code above and copy it.')})};
+$('restore').onclick=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('code').value.trim()))));if(typeof o.xp!=='number'||!o.seen)throw 0;S=adopt(o);save();trophies();$('code').value='';msg('Progress restored.')}catch{msg('That code doesn\'t look right. Copy it again in full.')}};
 let sure=0;$('reset').onclick=()=>{if(!sure){sure=1;$('reset').textContent='Tap again to erase everything';later(4000,()=>{sure=0;$('reset').textContent='Erase all progress'});return}S=FRESH();save();show('home')};
 show('home');
 loaded.then(()=>{const n=P.length-S.pc;if(S.pc&&n>0)toast(`${n.toLocaleString('en')} new puzzles added`);$('pcount').textContent=`${P.length.toLocaleString('en')} puzzles on this device. New ones arrive about once a month when you open the game online.`;S.pc=P.length;save();if(view==='home')home()},()=>{$('go').hidden=$('start').hidden=true;toast('Puzzles didn\'t load. Reopen the game to try again.')});
