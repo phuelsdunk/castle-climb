@@ -32,7 +32,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline
 .stats{display:flex;gap:18px;margin-top:6px;color:#5a1a24;font-weight:600;font-size:16px}
 #masc{position:absolute;right:30px;bottom:4px;width:98px;height:98px;animation:bob 2.6s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-5px)}}
-#home .wrap.body,#train,#badges,#openings,#oldt{padding-bottom:calc(96px + var(--bot))}
+#home .wrap.body,#train,#badges,#openings{padding-bottom:calc(96px + var(--bot))}
 .lvl{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 6px}
 .lvl b{font-size:20px;font-weight:600}
 .row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;padding:14px 0;border-top:2px solid var(--card)}
@@ -66,8 +66,8 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline
  </div>
 </main>
 <style>
-#train,#badges,#oldt{padding-top:calc(var(--top) + 22px)}#openings{padding-top:calc(var(--top) + 10px)}
-#train h2,#badges h2,#oldt h2{font-size:32px;margin-bottom:4px}
+#train,#badges{padding-top:calc(var(--top) + 22px)}#openings{padding-top:calc(var(--top) + 10px)}
+#train h2,#badges h2{font-size:32px;margin-bottom:4px}
 #themes .row{grid-template-columns:minmax(0,1fr) 84px}
 #themes .bar{height:10px}
 #blist{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:18px 10px;margin:18px 0 28px;text-align:center;line-height:1.2}
@@ -78,10 +78,8 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline
 textarea{width:100%;min-height:80px;border-radius:14px;border:2px solid var(--card);background:var(--deep);color:#fff;font:16px/1.3 ui-monospace,monospace;padding:10px}
 #chd{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;text-align:center;padding-bottom:8px}#chd h2{font-size:26px}#chd button{font-size:34px;line-height:1;text-align:center}#chd button:disabled{opacity:.25;cursor:default}
 #cpic{background:linear-gradient(#ffb870,#ffe0a0 93%,#2b8a8a 93%)}#cpic svg{display:block;width:100%;max-width:560px;max-height:44vh;margin:auto}
-#cplay{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}#cplay button{min-height:54px;font-size:18px}#cplay .hot{background:var(--hot);color:#2b0700}
-#cl{margin-bottom:18px}.found{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:start;width:100%;padding:9px 0;min-height:44px}.found i{width:26px;height:26px;border-radius:13px;background:var(--deep);display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:600}.found.n i{background:var(--sun);color:#2a1c00}.found b{display:block;font-weight:500;font-size:17px}.found em{font-style:normal;color:var(--sun);font-size:14.5px;padding-top:2px}
+.part{fill:transparent;cursor:pointer;outline:none}.part[aria-pressed=true]{stroke:#ffce4a;stroke-width:2.5}.part:focus-visible{stroke:#fff;stroke-width:2.5}#cl{padding-top:12px;padding-bottom:14px;min-height:64px}.found{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:start;width:100%;padding:9px 0;min-height:44px}.found i{width:26px;height:26px;border-radius:13px;background:var(--deep);display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:600}.found b{display:block;font-weight:500;font-size:17px}.found em{font-style:normal;color:var(--sun);font-size:14.5px;padding-top:2px}
 #cb{margin:0 0 8px;padding:6px 12px;border-block:0;background:var(--card);text-align:center;line-height:1.15;min-height:50px}#cb small{display:block;font-size:13px;color:var(--soft)}#cb b{font-size:19px;font-weight:600}#cb.new{background:var(--sun);color:#2a1c00}#cb.new small{color:#7a4b00}#cb.no{background:#5a1a24}
- #oq{width:100%;min-height:48px;margin:14px 0 12px;border-radius:14px;border:2px solid var(--card);background:var(--deep);color:#fff;font:500 17px Fredoka,ui-rounded,system-ui,sans-serif;padding:0 14px}#oq::placeholder{color:var(--soft)}#oq:focus-visible{outline:3px solid var(--sun)}
 #arr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 #ex,#xflip,#xn{display:none!important}.ex #ex{display:block!important}.ex #xflip{display:grid!important}.ex #xn:not([hidden]){display:block!important}.ex #say,.ex #act,.ex #pr{display:none}
 .ex #hud{padding:0;height:7px}.ex #hud span{display:none}.ex #hud .bar{height:7px;border-radius:0}.ex #hud .bar i{border-radius:0}.ex #ph{padding-bottom:6px;gap:8px}.ex #pt{font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -99,13 +97,11 @@ textarea{width:100%;min-height:80px;border-radius:14px;border:2px solid var(--ca
 <section id="openings" hidden>
  <div class="wrap" id="chd"><button id="cprev" aria-label="Previous castle">‹</button><h2 id="ch"></h2><button id="cnext" aria-label="Next castle">›</button></div>
  <div id="cpic"></div>
+ <div class="wrap" id="cl" aria-live="polite"></div>
  <div class="wrap"><div class="lvl"><b id="cpt"></b></div><div class="bar" id="cbar"><i id="cbi"></i></div><p class="soft" id="crare" style="margin:8px 0 14px"></p>
- <div id="cplay" role="group" aria-label="Play as"><button class="pill" data-s="w">White</button><button class="pill" data-s="b">Black</button><button class="pill hot" data-s="r">Random</button></div>
- <div id="cl"></div>
+ <button class="row" id="cplay"><svg viewBox="0 0 52 52" aria-hidden="true"><rect x="4" y="4" width="44" height="44" rx="13" fill="#ff5b3e"/><path d="M20 15l18 11-18 11z" fill="#fffaf0"/></svg><span><b>Play an opening</b><span class="soft">White or Black at random</span></span><em></em></button>
  <button class="row" id="cfix" hidden><svg viewBox="0 0 52 52" aria-hidden="true"><rect x="4" y="4" width="44" height="44" rx="13" fill="#5fa9a6"/><path d="M37 21a12 12 0 10 1 8" stroke="#fffaf0" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M39 12v11H28z" fill="#fffaf0"/></svg><span><b>Fix opening mistakes</b><span class="soft">Find a good move to clear them</span></span><em id="cfixn"></em></button>
- <button class="row" id="oex"><svg viewBox="0 0 52 52" aria-hidden="true"><rect x="4" y="4" width="44" height="44" rx="13" fill="#2b8a8a"/><circle cx="23" cy="23" r="10" fill="none" stroke="#ffce4a" stroke-width="4"/><path d="M31 31l8 8" stroke="#ffce4a" stroke-width="5" stroke-linecap="round"/></svg><span><b>Explore openings</b><span class="soft">Try any move and see what it does</span></span><em></em></button>
- <button class="row" id="cold"><svg viewBox="0 0 52 52" aria-hidden="true"><rect x="4" y="4" width="44" height="44" rx="13" fill="#8b2b42"/><path d="M17 40V14h5v4h3v-4h4v4h3v-4h5v26z" fill="#fffaf0"/></svg><span><b>Opening towers</b><span class="soft">The old towers, with one opening each</span></span><em></em></button></div></section>
-<section id="oldt" class="wrap" hidden><button id="oback" class="pill" style="margin-bottom:14px">‹ Castle</button><h2>Opening towers</h2><p class="soft" id="osum"></p><input id="oq" type="search" placeholder="Search openings and variations" autocomplete="off" aria-label="Search openings"><div id="towers"></div></section>
+ <button class="row" id="oex"><svg viewBox="0 0 52 52" aria-hidden="true"><rect x="4" y="4" width="44" height="44" rx="13" fill="#2b8a8a"/><circle cx="23" cy="23" r="10" fill="none" stroke="#ffce4a" stroke-width="4"/><path d="M31 31l8 8" stroke="#ffce4a" stroke-width="5" stroke-linecap="round"/></svg><span><b>Explore openings</b><span class="soft">Try any move and see what it does</span></span><em></em></button></div></section>
 <section id="badges" class="wrap" hidden><h2>Trophies</h2><div class="fig" id="figs"></div><div id="blist"></div>
  <h2 style="font-size:24px">Settings</h2><p class="soft" id="sync"></p><div class="set"><button class="pill" id="snd"></button>
  <button class="pill" id="copy">Copy my progress code</button>
@@ -138,8 +134,6 @@ textarea{width:100%;min-height:80px;border-radius:14px;border:2px solid var(--ca
 #s2{white-space:pre-line}
 #act{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;padding:8px 14px 0}#act button{min-height:54px}
 #act .big{font-size:19px}#act .pill{flex-wrap:wrap;align-content:center;row-gap:0}#act small{flex-basis:100%;font-size:12px;line-height:1.1;font-weight:500;color:var(--soft)}#act button:disabled{opacity:.4;cursor:default}
-#towers h3{font-size:19px;font-weight:600;margin:20px 0 8px}.sub{padding-inline-start:22px}.grp{color:var(--sun);font-weight:600;padding-inline-start:66px;width:100%}
-.mat{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;margin-top:22px;padding:12px 16px;border-radius:16px;background:var(--deep)}.mat i{height:40px;border-radius:4px}.mat b{display:block;font-size:19px;font-weight:600}.mat em{font-style:normal;font-size:26px;color:var(--sun)}
 .shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 #hud{display:flex;gap:14px;justify-content:space-between;align-items:center;padding:0 14px 8px;font-size:18px;font-weight:600}
 #hud .bar{flex:1}

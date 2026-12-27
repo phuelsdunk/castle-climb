@@ -2,7 +2,7 @@ import {Chess} from './chess.js';
 import {PLACE,START,update,rest,aim} from './elo.js';
 import {openings} from './openings.js';
 import {tower,MAT,where as stand,fromFloors,scene} from './castle.js';
-import {castles} from './climb.js';
+import {castles,found} from './climb.js';
 import {cloud} from './cloud.js';
 import {versus} from './versus.js';
 import * as fish from './fish.js';
@@ -75,14 +75,14 @@ function badges(){for(const b of BADGE)if(!S.bd.includes(b[0])&&b[4](S)){S.bd.pu
 
 /* ---------- views ---------- */
 let view='home',G=null,R=null;
-function show(v){view=v;for(const i of['home','openings','oldt','train','badges','play'])$(i).hidden=i!==v;document.querySelector('nav').hidden=v==='play';
- document.querySelectorAll('nav button').forEach(b=>b.dataset.v===(v==='oldt'?'openings':v)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
- if(v!=='play'){G=null;if(R){clearInterval(R.iv);R=null}}scrollTo(0,0);({home,openings:()=>CB.page(),oldt:()=>OP.list(),train,badges:trophies})[v]?.()}
+function show(v){view=v;for(const i of['home','openings','train','badges','play'])$(i).hidden=i!==v;document.querySelector('nav').hidden=v==='play';
+ document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ if(v!=='play'){G=null;if(R){clearInterval(R.iv);R=null}}scrollTo(0,0);({home,openings:()=>CB.page(),train,badges:trophies})[v]?.()}
 const ico={solve:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#2b8a8a"/><path d="M14 14h12v12H14zM26 26h12v12H26z" fill="#fffaf0"/><path d="M26 14h12v12H26zM14 26h12v12H14z" fill="#ffce4a"/>',versus:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#8b2b42"/><path d="M10 38h15l-2-3c-1-4-2-6-2-9h-7c0 3-1 5-2 9z" fill="#fffaf0"/><circle cx="17.500" cy="20" r="5.500" fill="#fffaf0"/><path d="M27 38h15l-2-3c-1-4-2-6-2-9h-7c0 3-1 5-2 9z" fill="#ffce4a"/><circle cx="34.500" cy="20" r="5.500" fill="#ffce4a"/>',flag:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#ffce4a"/><path d="M16 12h20M16 10v5M36 10v5" stroke="#3a2500" stroke-width="3" stroke-linecap="round"/><rect x="12" y="14" width="28" height="25" rx="5" fill="#fffaf0"/><path d="M19 27l5 5 9-10" stroke="#ff5b3e" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
  rush:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#ff5b3e"/><path d="M29 9L15 29h9l-2 14 15-21h-9z" fill="#ffe9b0"/>',fix:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#5fa9a6"/><path d="M37 21a12 12 0 10 1 8" stroke="#fffaf0" stroke-width="4.500" fill="none" stroke-linecap="round"/><path d="M39 12v11H28z" fill="#fffaf0"/>'};
 const svg=(k)=>`<svg viewBox="0 0 52 52" aria-hidden="true">${ico[k]}</svg>`;
 function home(){const L=level(S.xp),k=rank(),nx=RANK.find(r=>r[0]>k[0]),st=streak(),w=stand(S.cp),nm=i=>MAT[i].k.toLowerCase();
- $('cas').innerHTML=scene(w);const hb=$('cas').closest('.hero').getBoundingClientRect();$('cas').ownerSVGElement.setAttribute('preserveAspectRatio',hb.width/hb.height>4/3?'xMidYMax meet':'xMidYMax slice');$('masc').innerHTML=piece(k[1],'w',1);$('sStreak').textContent=st?`${st}-day streak`:'Start a streak today';$('sRating').textContent=!S.r?'':S.n<PLACE?`Level check ${S.n}/${PLACE}`:`Rating ${S.r}`;
+ $('cas').innerHTML=scene(w,found(S,w.k).map(f=>f[1]));const hb=$('cas').closest('.hero').getBoundingClientRect();$('cas').ownerSVGElement.setAttribute('preserveAspectRatio',hb.width/hb.height>4/3?'xMidYMax meet':'xMidYMax slice');$('masc').innerHTML=piece(k[1],'w',1);$('sStreak').textContent=st?`${st}-day streak`:'Start a streak today';$('sRating').textContent=!S.r?'':S.n<PLACE?`Level check ${S.n}/${PLACE}`:`Rating ${S.r}`;
  $('rank').textContent=`${k[2]}, level ${L.l}`;$('xp').textContent=nx?`${nx[2]} at rating ${nx[0]}`:'Top rank';$('xpbar').style.width=100*L.x/L.n+'%';$('cast').textContent=w.next<0?'You own the diamond castle. The finest there is.':w.own<0&&!w.got?'Just woods here. Play an opening to start your wood castle.':`${w.own<0?'':`You own the ${nm(w.own)} castle. `}${MAT[w.next].k}${w.own<0?' castle':''}: ${w.got} of ${w.need} points.`;$('castb').hidden=w.next<0||w.own<0&&!w.got;if(w.next>=0)$('castb').firstChild.style.cssText=`width:${100*w.f}%;background:${MAT[w.next].a}`;
  $('wait').hidden=!!S.r||known;$('start').hidden=!!S.r||!known;$('rows').hidden=!S.r||!P.length;if(!S.r||!P.length)return;
  const d=daily(),m=S.miss.length,row=(g,i,b,s,e)=>`<button class="row" data-g="${g}">${i}<span><b>${b}</b><span class="soft">${s}</span></span><em>${e}</em></button>`;
@@ -199,24 +199,24 @@ function hud(){if(!R)return;const l=Math.max(0,R.end-Date.now()),s=Math.ceil(l/1
 function endRush(){if(!R)return;clearInterval(R.iv);const n=R.score,best=n>S.rush;if(G)G.on=false;R=null;if(best)S.rush=n;const x=n*5;show('home');
  pop(piece('r','w',n?1:'sad'),`${n} solved`,`${best&&n?'New best! ':`Best: ${S.rush}. `}+${x} XP`,'Done',()=>{gain(x);badges();save();home()});if(best&&n){confetti();snd.up()}}
 
-/* ---------- opening towers: openings.js plays them on this board ---------- */
+/* ---------- opening mistakes: openings.js plays them on this board ---------- */
 function draw(l){ // arrows: [['e2e4','#ffce4a'],...]
  $('arr').innerHTML=l.map(([u,c])=>{const[a,b]=xy(u.slice(0,2)),[p,q]=xy(u.slice(2,4)),d=Math.hypot(p-a,q-b),e=(p-a)/d,f=(q-b)/d,P=(l,s)=>`${(a+.5+e*l-f*s).toFixed(3)} ${(b+.5+f*l+e*s).toFixed(3)}`,h=d-.42;
   return`<path fill="${c}" stroke="#3a2430" stroke-width=".04" stroke-linejoin="round" opacity=".94" d="M${P(.25,.09)}L${P(h,.09)}L${P(h,.24)}L${P(d-.06,0)}L${P(h,-.24)}L${P(h,-.09)}L${P(.25,-.09)}z"/>`}).join('')}
 const begin=(ch,side,o)=>{if(view!=='play')show('play');G={ch,side,on:false,...o};flip=side==='b';sel=null;drag=null;$('promo').hidden=true;build();sync();return G};
-const AN=analysis({climb:n=>OP.climb(n),$,G:()=>G,say,acts,begin,sync,last,select,clr,draw,snd});
+const AN=analysis({$,G:()=>G,say,acts,begin,sync,last,select,clr,draw,snd});
 const OP=openings({analyse:o=>AN.open(o),$,S:()=>S,G:()=>G,save,say,acts,sync,last,mark,clr,snd,gain,tick,badges,confetti,pop,show,toast,draw,fixIcon:svg('fix'),flipped:()=>flip,turn:()=>{flip=!flip},
  shake:()=>{$('board').classList.add('shake');later(380,()=>$('board').classList.remove('shake'))},
  begin});
 const CB=castles({$,S:()=>S,G:()=>G,begin,sync,last,select,mark,clr,draw,snd,say,acts,show,save,gain,tick,badges,confetti,pop,toast,analyse:o=>AN.open(o),shake:()=>{$('board').classList.add('shake');later(380,()=>$('board').classList.remove('shake'))}});
-const VS=versus({castle:()=>show('openings'),$,S:()=>S,G:()=>G,begin,sync,last,snd,say,acts,save,gain,tick,badges,confetti,analyse:o=>AN.open(o),climb:n=>OP.climb(n)});
+const VS=versus({castle:()=>show('openings'),$,S:()=>S,G:()=>G,begin,sync,last,snd,say,acts,save,gain,tick,badges,confetti,analyse:o=>AN.open(o)});
 
 /* ---------- wiring ---------- */
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
-$('back').onclick=()=>{if(R)endRush();else show(G?.home?G.home:G?.op?G.fix?'openings':'oldt':G?.theme?'train':'home')};
+$('back').onclick=()=>{if(R)endRush();else show(G?.home?G.home:G?.theme?'train':'home')};
 $('start').onclick=e=>{const r=+e.target.dataset?.r;if(r){S.r=r;S.rd=START;save();next('rated')}};
 $('rows').onclick=e=>{const g=e.target.closest('button')?.dataset.g;g==='rush'?rush():g==='openings'?show(g):g==='versus'?VS.start():g&&next(g)};
-$('cfix').onclick=()=>OP.fix();$('cold').onclick=()=>show('oldt');$('oback').onclick=()=>show('openings');
+$('cfix').onclick=()=>OP.fix();
 $('themes').onclick=e=>{const t=e.target.closest('button')?.dataset.t;if(!t||!P.length)return;if(!S.r){show('home');toast('Pick your strength first');return}next('rated',t)};
 const msg=t=>$('setmsg').textContent=t;
 $('snd').onclick=()=>{S.snd=!S.snd;save();trophies();snd.good()};

@@ -4,32 +4,35 @@ import {Chess} from './chess.js';
 import * as fish from './fish.js';
 import {explain,spoken,play as put} from './explain.js';
 import {weigh} from './openings.js';
-import {MAT,RARE,inside,where,picture} from './castle.js';
+import {MAT,RARE,parts,inside,where,picture} from './castle.js';
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),cap=s=>s[0].toUpperCase()+s.slice(1),fam=n=>n.split(': ')[0],short=n=>n.includes(': ')?n.split(': ')[1].split(', ').pop():n,num=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 const STEP=new Set(["King's Pawn Game","Queen's Pawn Game","King's Knight Opening",'Indian Defense',"King's Knight Opening: Normal Variation",'Indian Defense: Normal Variation']); // names that are only on the way to an opening
 const COST=8.5,TIP=4.5; // points of winning chance: 8.5 is about a pawn in an even game
 export const climbs=(S,f)=>Object.keys(S.cc).reduce((a,k)=>a+(k.slice(2)===f?S.cc[k]:0),0); // good climbs in an opening, in all castles
 
-export function castles(x){const{$}=x;let B=null,T=0,look=null,open='';const book=async()=>{if(!B){B=await import('./book.js');T=B.kids(0).reduce((a,e)=>a+e.n,0)}return B},live=g=>g===x.G();
+export const found=(S,k)=>Object.keys(S.cc).filter(c=>+c[0]===k).map(c=>[c.slice(2),S.cc[c]]); // the openings found in a castle, in that order
+
+export function castles(x){const{$}=x;let B=null,T=0,look=null,at=-1;const book=async()=>{if(!B){B=await import('./book.js');T=B.kids(0).reduce((a,e)=>a+e.n,0)}return B},live=g=>g===x.G();
  const level=(g,k=g.k)=>B.kids(g.id).filter(e=>e.n>=T/RARE[k]);
  // a book move that costs a pawn or more is still a mistake
  const trap=(g,e)=>{const s=g.ch.turn()==='w'?1:-1;return fish.chance(s*B.evalOf(g.id))-fish.chance(s*B.evalOf(e.to))>=COST};
- const found=(S,k)=>Object.keys(S.cc).filter(c=>+c[0]===k).map(c=>[c.slice(2),S.cc[c]]);
 
  /* the castle's page */
  function page(){const S=x.S(),w=where(S.cp),top=w.next<0?7:w.k;if(look===null||look>top)look=top;const k=look,whole=k<=w.own,l=found(S,k),m=MAT[k],all=Object.keys(S.vd);
-  $('ch').textContent=`${m.k} castle`;$('cprev').disabled=k<1;$('cnext').disabled=k>=top;$('cpic').innerHTML=inside(k,l.map(c=>c[1]),whole);
+  $('ch').textContent=`${m.k} castle`;$('cprev').disabled=k<1;$('cnext').disabled=k>=top;$('cpic').innerHTML=inside(k,l.map(c=>c[1]),whole,at);
   $('cpt').textContent=whole?'This castle stands.':`${w.got} of ${w.need} points`;$('cbar').hidden=whole;$('cbi').style.cssText=`width:${100*w.f}%;background:${m.a}`;
-  $('crare').textContent=`Moves seen in at least 1 of ${RARE[k].toLocaleString('en')} games.`;$('cplay').hidden=k!==top;
-  $('cl').innerHTML=l.length?`<p class="soft">Found here, newest on top. Tap one to see its variants.</p>`+l.map(([n,c],i)=>{const v=all.filter(z=>fam(z)===n&&z!==n).map(z=>z.split(': ')[1]);return`<button class="found${i===l.length-1&&!whole?' n':''}" data-f="${esc(n)}" aria-expanded="${open===n}"><i>${i+1}</i><span><b>${esc(n)}</b>${open===n?`<span class="soft">${v.length?v.map(esc).join('<br>'):'No variants found yet.'}</span>`:''}</span><em>${c>2?'built':`${c} of 3 climbs`}</em></button>`}).reverse().join(''):'<p class="soft">Nothing found here yet. Each ? is an opening to discover. Play what you like, and it fills from the ground up.</p>';
+  $('crare').textContent=`Moves seen in at least 1 of ${RARE[k].toLocaleString('en')} games.`;
+  const N=parts(k).length,here=l.map((o,i)=>[...o,i]).filter(o=>o[2]%N===at); // more openings than parts: they share
+  $('cl').innerHTML=at<0?`<p class="soft">${l.length?'Tap a part to see its opening and variants.':'Each ? is an opening to discover. Play what you like, and the castle fills from the ground up.'}</p>`:here.length?here.map(([n,c,i])=>{const v=all.filter(z=>fam(z)===n&&z!==n).map(z=>z.split(': ')[1]);return`<div class="found"><i>${i+1}</i><span><b>${esc(n)}</b><span class="soft">${v.length?v.map(esc).join('<br>'):'No variants found yet.'}</span></span><em>${c>2?'built':`${c} of 3 climbs`}</em></div>`}).join(''):'<p class="soft">Not found yet. Play an opening to discover what goes here.</p>';
   $('cfix').hidden=!S.om.length;$('cfixn').textContent=S.om.length}
- $('cprev').onclick=()=>{look--;page()};$('cnext').onclick=()=>{look++;page()};
- $('cl').onclick=e=>{const f=e.target.closest('[data-f]')?.dataset.f;if(f){open=open===f?'':f;page()}};
- $('cplay').onclick=e=>{const s=e.target.closest('button')?.dataset.s;if(s)start(s==='r'?(Math.random()<.5?'w':'b'):s)};
+ const turnTo=d=>{look+=d;at=-1;page()};$('cprev').onclick=()=>turnTo(-1);$('cnext').onclick=()=>turnTo(1);
+ const tap=e=>{const p=e.target.closest('[data-p]')?.dataset.p;if(p===undefined)return;at=at===+p?-1:+p;page();$('cpic').querySelector(`[data-p="${p}"]`).focus({preventScroll:true})};
+ $('cpic').onclick=tap;$('cpic').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tap(e)}};
+ const any=()=>start(Math.random()<.5?'w':'b');$('cplay').onclick=any;
 
  /* a climb. script: the moves of the last try, which the other side repeats as long as you do */
  async function start(me,script=[]){try{await book()}catch{return x.toast('The opening book didn\'t load. Reopen the game to try again.')}
-  fish.start();const w=where(x.S().cp),g=x.begin(new Chess(),me,{cl:true,k:w.k,me,script,id:0,mv:[],good:0,name:'',part:'',fresh:[],home:'openings'});look=null;
+  fish.start();const w=where(x.S().cp),g=x.begin(new Chess(),me,{cl:true,k:w.k,me,script,id:0,mv:[],good:0,name:'',part:'',fresh:[],home:'openings'});look=null;at=-1;
   $('pt').textContent='Climb';$('pr').textContent=me==='w'?'White':'Black';$('hud').hidden=true;banner(`${MAT[g.k].k} castle`,'Play any opening');turn(g)}
  function banner(a,b,c=''){$('cb').hidden=false;$('cb').className=c;$('cb').innerHTML=`<small>${esc(a)}</small><b>${esc(b)}</b>`}
  function push(g,u,inside){const e=B.kids(g.id).find(e=>e.m===u.slice(0,4)),m=put(g.ch,u);g.mv.push(u);g.id=e?e.to:-1;const n=B.nameOf(g.id);
@@ -66,7 +69,7 @@ export function castles(x){const{$}=x;let B=null,T=0,look=null,open='';const boo
   else if(r.built)x.toast(`${g.part}: this part is built`);x.badges();x.save()}
  async function end(g,done,m,v,note=''){g.on=false;const S=x.S(),r=pay(g,done);if(done)S.ow++;x.snd.good();if(m)x.mark('good',m.to);const n=g.fresh.length;
   banner(g.name?short(g.name):'Climb done',r.pts?`+${num(r.pts,'point')}`:'No points',r.pts?'new':'');const why=!g.good?'Moves from a hint don\'t earn points.':`${num(g.good,'good move')}${n?`, and 5 extra for ${n===1?'a discovery':'discoveries'}`:''}.`,tip=v&&v.cost>=TIP&&v.best?` There was something a bit better: ${v.better}.`:'';
-  x.say(m?`${cap(spoken(m))}. Good move!`:'You made it to the end!',[done&&!v?'You made it to the end of the known moves.':'',v?.text&&!tip?v.text:'',tip.trim(),note,why].filter(Boolean).join(' '));after(g,r,['Play again',()=>start(g.me)])}
+  x.say(m?`${cap(spoken(m))}. Good move!`:'You made it to the end!',[done&&!v?'You made it to the end of the known moves.':'',v?.text&&!tip?v.text:'',tip.trim(),note,why].filter(Boolean).join(' '));after(g,r,['Play again',any])}
  function lose(g,m,v){g.on=false;const S=x.S(),r=pay(g,false),mv=g.mv.slice(0,-1);S.ol++;if(!S.om.some(o=>o.m.join()===mv.join()))S.om=[...S.om,{t:'',w:g.me,m:mv}].slice(-60);x.snd.bad();x.shake();x.mark('bad',m.to);if(v.reply)x.draw([[v.reply,'#ff5b3e']]);
   banner('Climb over',r.pts?`+${num(r.pts,'point')}`:'No points','no');x.say(`${cap(spoken(m))} is a mistake`,`${v.text||'It costs about a pawn or more.'}${v.better?` Better was ${v.better}.`:''}`,'sad');after(g,r,['Try again',()=>start(g.me,mv)])}
  return{page,start,move}}
