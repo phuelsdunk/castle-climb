@@ -43,21 +43,19 @@ export function parts(st){const z=st*5/7,G=216,wh=30+z*3,o=[],many=st===4||st>5,
  return o.sort((a,b)=>(b[1]+b[3])-(a[1]+a[3])||a[0]-b[0])}
 const shape=([x,y,w,h,kind])=>kind==='roof'?`M${x} ${y+h}L${x+w/2} ${y}L${x+w} ${y+h}z`:`M${x} ${y}h${w}v${h}h${-w}z`;
 // what to cut out of the drawing for a chunk: a roof has its flag, a wall its battlements, a corner turret the low wall beside it
-const cutout=([x,y,w,h,kind,layer])=>{const e=kind==='roof'?17:kind==='top'?6:0,side=layer==='back'&&w===20?14:0;return`<rect x="${x-side}" y="${y-e}" width="${w+2*side+(kind==='roof'?2:0)}" height="${h+e}"/>`};
-// a started chunk: whole rows of bricks at the bottom, and a row on top that is only half laid
-const laid=(st,[x,y,w,h,kind])=>{const m=MAT[st],R=Math.max(3,Math.round(h/5)),H=h/R,full=Math.ceil(R/2)-1,n=Math.max(3,Math.round(w/8)),tower=w!==21&&w!==28;let s='';
- for(let i=0;i<=full;i++){const e=kind==='roof'?w/2*(i+1)/R:0,l=x+e,W=w-2*e,u=W/n,end=i<full?l+W:l+W*(i%2?.5:Math.floor(n/2)/n)+(i%2&&n%2===0?u/2:0);
-  for(let a=i%2?l-u/2:l;a<end-.1;a+=u){const f=Math.max(a,l),t=Math.min(a+u,l+W);s+=`<rect x="${f.toFixed(1)}" y="${(y+h-(i+1)*H).toFixed(1)}" width="${(t-f).toFixed(1)}" height="${H.toFixed(1)}" fill="${kind==='roof'?m.r:tower&&(f+t)/2>x+w*.68?m.b:m.a}" stroke="${m.l}" stroke-width=".7"/>`}}
- return s};
-const solid=(st,all,id)=>['back','front'].map(l=>{const c=all.filter(p=>p[5]===l&&!p[6]),b=all.filter(p=>p[5]===l&&p[6]).map(p=>laid(st,p)).join('');return b+(c.length?`<clipPath id="${id}${l}">${c.map(cutout).join('')}</clipPath><g clip-path="url(#${id}${l})">${castle(st,l)}</g>`:'')}).join('');
-// the pieces that stand, from the ground up. n: how many are built, h: how many after them are half built
-const standing=(st,n,h)=>parts(st).slice(0,n+h).map((p,i)=>i<n?p:[...p,1]);
+// half: a started chunk, cut to a full row at the bottom and half a row on top
+const cutout=([x,y,w,h,kind,layer,half])=>{if(half){const t=h/3;return`<path d="M${x} ${y+h}v${-2*t}h${w/2}v${t}h${w/2}v${t}z"/>`}const e=kind==='roof'?17:kind==='top'?6:0,side=layer==='back'&&w===20?14:0;return`<rect x="${x-side}" y="${y-e}" width="${w+2*side+(kind==='roof'?2:0)}" height="${h+e}"/>`};
+const solid=(st,chunks,id)=>['back','front'].map(l=>{const c=chunks.filter(p=>p[5]===l);return c.length?`<clipPath id="${id}${l}">${c.map(cutout).join('')}</clipPath><g clip-path="url(#${id}${l})">${castle(st,l)}</g>`:''}).join('');
+// can work start on chunk i when n are built? Only on the ground or on built chunks, so that half ones never sit on top of each other
+const rests=(P,i,n)=>P.every((q,j)=>j<n||j===i||Math.abs(q[1]-P[i][1]-P[i][3])>.1||q[0]>=P[i][0]+P[i][2]||q[0]+q[2]<=P[i][0]);
+// the pieces that stand, from the ground up. n: how many are built, h: how many after them are started
+const standing=(st,n,h)=>{const P=parts(st);return P.slice(0,n+h).map((p,i)=>i<n?p:[...p,1]).filter((p,i)=>i<n||rests(P,i,n))};
 // a castle on its own page: built pieces are solid, started ones half solid, the others see-through with a question mark. Tap one to see its opening
 // n: how many are built, h: how many are started. whole: is it finished? on: the piece that is open. grew: the piece that was just worked on
-export function inside(st,n,h,whole,on=-1,grew=-1){const P=parts(st),m=MAT[st],up=i=>whole||i<n,some=i=>!up(i)&&i<n+h,mark=p=>`<text x="${p[0]+p[2]/2}" y="${p[1]+p[3]/2+(p[4]==='roof'?8:4)}" font-size="11.5">?</text>`;
- const ghost=P.map((p,i)=>up(i)?'':`<path d="${shape(p)}" fill="#fff" fill-opacity=".16" stroke="${m.l}" stroke-opacity=".45" stroke-width=".7" stroke-dasharray="2.4 1.8"/>${some(i)?'':mark(p)}`).join('');
- const lift=on<0?'':`<g class="lift">${up(on)||some(on)?solid(st,[some(on)?[...P[on],1]:P[on]],'lift'):''}<path d="${shape(P[on])}" fill="${up(on)||some(on)?'none':'#fff3c4'}" fill-opacity=".75" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>${up(on)||some(on)?'':mark(P[on])}</g>`;
- const taps=P.map((p,i)=>`<path class="part${i===grew?' grew':''}" data-p="${i}" d="${shape(p)}" role="button" tabindex="0" aria-label="Piece ${i+1}, ${up(i)?'built':some(i)?'half built':'not found yet'}" aria-pressed="${i===on}"/>`).join('');
+export function inside(st,n,h,whole,on=-1,grew=-1){const P=parts(st),m=MAT[st],up=i=>whole||i<n,begun=i=>!up(i)&&i<n+h,some=i=>begun(i)&&rests(P,i,n),mark=p=>`<text x="${p[0]+p[2]/2}" y="${p[1]+p[3]/2+(p[4]==='roof'?8:4)}" font-size="11.5">?</text>`;
+ const ghost=P.map((p,i)=>up(i)?'':`<path d="${shape(p)}" fill="#fff" fill-opacity=".16" stroke="${m.l}" stroke-opacity=".45" stroke-width=".7" stroke-dasharray="2.4 1.8"/>${begun(i)?'':mark(p)}`).join('');
+ const lift=on<0?'':`<g class="lift">${up(on)||some(on)?solid(st,[some(on)?[...P[on],1]:P[on]],'lift'):''}<path d="${shape(P[on])}" fill="${up(on)||some(on)?'none':'#fff3c4'}" fill-opacity=".75" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>${up(on)||begun(on)?'':mark(P[on])}</g>`;
+ const taps=P.map((p,i)=>`<path class="part${i===grew?' grew':''}" data-p="${i}" d="${shape(p)}" role="button" tabindex="0" aria-label="Piece ${i+1}, ${up(i)?'built':some(i)?'half built':begun(i)?'started':'not found yet'}" aria-pressed="${i===on}"/>`).join('');
  return`<svg viewBox="${st<2?'34 92 192 130':'24 42 212 180'}">${whole?castle(st):`<g opacity=".16">${castle(st)}</g>${solid(st,standing(st,n,h),'built')}`}<g text-anchor="middle" font-weight="600" fill="${m.l}">${ghost}${lift}</g>${taps}</svg>`}
 export const picture=st=>`<svg viewBox="${st<2?'34 92 192 130':'24 42 212 180'}" width="100%" height="100%" aria-hidden="true">${castle(st)}</svg>`;
 
@@ -69,7 +67,7 @@ const FAR=[[232,190,.6,1],[250,186,.55,1],[268,184,.62,2],[288,182,.55,1],[306,1
 const NEAR=[[52,222,1,0],[72,226,1.1,2],[95,221,.95,0],[118,228,1.15,1],[340,232,1.1,0],[358,228,1,2]],MID=[[142,222,1,0],[166,227,1.1,2],[190,221,.95,0],[212,227,1.1,0],[236,223,1,2],[258,229,1.15,0],[282,226,1,1],[304,231,1.1,2],[322,226,.95,0]];
 const TOP=[134,133,104,98,88,86,76,68]; // the highest point of each drawing
 // a building site: only the pieces that stand, with scaffolding and a crane
-function site(st,n,h,x,y,k){const S=standing(st,n,h),cut=Math.min(216,...S.map(p=>p[1]+(p[6]?p[3]/2:0))),L=st>4?36:66,R=st>4?224:194,up=Math.min(200,Math.max(TOP[st]+30,cut-20)),m=MAT[st];let s=solid(st,S,'site');
+function site(st,n,h,x,y,k){const S=standing(st,n,h),cut=Math.min(216,...S.map(p=>p[1]+(p[6]?p[3]/3:0))),L=st>4?36:66,R=st>4?224:194,up=Math.min(200,Math.max(TOP[st]+30,cut-20)),m=MAT[st];let s=solid(st,S,'site');
  for(let a=L;a<=R+1;a+=(R-L)/4)s+=`<path d="M${a} 216V${up}" stroke="#7a4a22" stroke-width="2.6"/>`;for(let a=200;a>=up;a-=17)s+=`<path d="M${L-4} ${a}H${R+4}" stroke="#a8713a" stroke-width="2.6"/>`;
  s+=`<path d="M${R+16} 216V${up-34}M${R+22} ${up-34}H${R-52}M${R+16} ${up-24}L${R-10} ${up-34}" stroke="#5a1a24" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M${R-46} ${up-34}v16" stroke="#5a1a24" stroke-width="1.6"/><rect x="${R-54}" y="${up-18}" width="16" height="10" fill="${m.a}" stroke="${m.l}"/>`;
  return`<g transform="translate(${x-130*k} ${y-216*k}) scale(${k})">${s}</g>`}

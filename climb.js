@@ -48,7 +48,7 @@ export function castles(x){const{$}=x;let B=null,M=null,look=null,at=-1,grew=nul
  /* a climb. script: the moves of the last try, which the other side repeats as long as you do */
  async function start(me,script=[]){try{await book()}catch{return x.toast('The opening book didn\'t load. Reopen the game to try again.')}
   fish.start();const S=x.S(),k=where(S.own).k,C=M.castleOf(S,k);
-  if(!me){const n=s=>C.V[s].tips.filter(t=>!t.ok).length,w=n('w'),b=n('b');me=Math.random()*(w+b||1)<(w+b?w:.5)?'w':'b'} // the side with more to do comes up more
+  if(!me){const n=M.todo(C),w=n('w'),b=n('b');me=Math.random()*(w+b||1)<(w+b?w:.5)?'w':'b'} // the side with more to do comes up more
   const g=x.begin(new Chess(),me,{cl:true,k,C,me,script,id:0,p:1,mv:[],kn:0,good:0,name:'',part:'',fresh:[]});look=null;at=-1;
   $('pt').textContent='Climb';$('pr').textContent=me==='w'?'White':'Black';$('hud').hidden=true;banner(`${MAT[g.k].k} castle`,'Play any opening');turn(g)}
  function banner(a,b,c=''){$('cb').hidden=false;$('cb').className=c;$('cb').innerHTML=`<small>${esc(a)}</small><b>${esc(b)}</b>`}
@@ -60,7 +60,7 @@ export function castles(x){const{$}=x;let B=null,M=null,look=null,at=-1,grew=nul
  async function turn(g){if(g.ch.isGameOver())return end(g,true);const l=g.ch.turn()===g.me?M.yours(g.id):M.theirs(g.k,g.id,g.p);
   if(g.ch.turn()===g.me){g.on=true;g.last=!l.length;const o=g.lm;x.say(o?`They played ${spoken(o)}`:`You start as White`,g.last?'The known moves end here. Finish with a good move of your own.':o?'What do you play?':'Play what you like. Your opponent answers with usual moves.');x.acts();return}
   g.on=false;if(!l.length)return g.kn>(g.me==='w'?1:0)?end(g,true,g.mine):end(g,false,g.mine,'The book knows no replies to it. Try a known first move.');x.acts();g.mv.length?x.say('They\'re thinking…',''):x.say('They start as White','Watch their first move.');await wait(g.mv.length?650:900);if(!live(g))return;
-  let u=g.script[g.mv.length];if(!u||!g.mv.every((m,i)=>m===g.script[i])||!l.some(e=>e.m===u)){const S=x.S(),to=M.wanted(g.k,g.id,g.p,g.C.V[g.me]),o=to.length?to:l,v=o.map(e=>{const n=B.nameOf(e.to);return e.n**.7*(n&&!S.vd[n]?1.6:1)});let r=Math.random()*v.reduce((a,b)=>a+b,0),i=0;while(i<o.length-1&&(r-=v[i])>0)i++;u=o[i].m} // towards what is missing
+  let u=g.script[g.mv.length];if(!u||!g.mv.every((m,i)=>m===g.script[i])||!l.some(e=>e.m===u)){const S=x.S(),to=M.steer(g.k,g.id,g.p,g.C,g.me),o=to.length?to:l,v=o.map(e=>{const n=B.nameOf(e.to);return e.n**.7*(n&&!S.vd[n]?1.6:1)});let r=Math.random()*v.reduce((a,b)=>a+b,0),i=0;while(i<o.length-1&&(r-=v[i])>0)i++;u=o[i].m} // towards what is missing
   g.p=l.find(e=>e.m===u).p;  g.lm=push(g,u,true);show(g.lm);x.snd.move();turn(g)}
  async function move(u){const g=x.G();if(!g.on)return;g.on=false;const fen=g.ch.fen(),b=B.kids(g.id).find(e=>e.m===u.slice(0,4)),bad=b&&M.trap(g.id,b);
   if(b&&!bad){g.good++;show(g.mine=push(g,u,true));x.snd.move();x.mark('good',u.slice(2,4));return turn(g)} // any sound book move will do, however rare

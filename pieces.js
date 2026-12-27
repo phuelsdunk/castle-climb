@@ -70,6 +70,11 @@ export function castleOf(S,k){const V={w:side(S,k,'w'),b:side(S,k,'b')},t=[...V.
  return{V,l,built,half:l.filter(p=>!p.ok&&p.got).length,all:t.length,done:t.filter(x=>x.ok).length,ok:V.w.ok&&V.b.ok}}
 // the replies that lead to something you haven't answered
 export const wanted=(k,id,p,V)=>theirs(k,id,p).filter(e=>!V.see(e.to,e.p).ok);
+// started pieces first, the one with the least left in front, so that the castle grows from the ground up
+const begun=(C,me)=>C.l.filter(p=>!p.ok&&p.got&&p.left.some(t=>!me||t.me===me)).sort((a,b)=>a.left.length-b.left.length);
+export const steer=(k,id,p,C,me)=>{const o=wanted(k,id,p,C.V[me]);for(const b of begun(C,me)){const on=new Set(b.left.filter(t=>t.me===me).flatMap(t=>way(me+t.path.join('')))),f=o.filter(e=>on.has(e.to));if(f.length)return f}return o};
+// what is left to do as White and as Black: in the piece to finish first, or in the whole castle when nothing is started
+export const todo=C=>{const b=begun(C)[0],l=b?b.left:[...C.V.w.tips,...C.V.b.tips].filter(t=>!t.ok);return s=>l.filter(t=>t.me===s).length};
 // brings an older save up to date. Before S.lv 1 only the opening and castle of a climb are known: each one becomes a line of that opening, first as White, then as Black.
 // Before S.lv 3 a line that stopped on your turn didn't say that you ended it with a good move of your own
 const OLD=[100,200,400,800,1500,3000,5000,10000];
