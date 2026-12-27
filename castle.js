@@ -42,11 +42,11 @@ export function parts(st){const z=st*5/7,G=216,wh=30+z*3,o=[],many=st===4||st>5,
 function grown(st,found,id){const P=parts(st),R=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`;
  const clip=P.slice(0,found.length).map((p,i)=>{const c=Math.min(3,found[i]);return!c?'':c>2&&p[4]?R(p[0]-4,p[1]-17,p[2]+22,p[3]+17):R(p[0]-(p[4]?4:0),p[1]+p[3]*(1-c/3),p[2]+(p[4]?8:0),p[3]*c/3)}).join('');
  return`<defs><clipPath id="${id}">${clip}</clipPath></defs><g opacity=".2">${castle(st)}</g><g clip-path="url(#${id})">${castle(st)}</g>`}
-// a castle on its own page: tap a part to see its opening. whole: is it finished? on: the part that is open
-export function inside(st,found,whole,on=-1){const P=parts(st),n=Math.min(found.length,P.length);
- const labels=P.map((p,i)=>{const x=p[0]+p[2]/2,y=p[1]+p[3]/2+(p[4]?4:0),hot=i===on;return i<n?`<circle cx="${x}" cy="${y}" r="5.6" fill="${hot?'#ffce4a':'#083f48'}" stroke="#fff" stroke-width=".8"/><text x="${x}" y="${y+2.6}" font-size="7.4" fill="${hot?'#2a1c00':'#fff'}">${i+1}</text>`:whole?'':`<text x="${x}" y="${y+3.5}" font-size="10" fill="#6b3a1c">?</text>`}).join('');
- const taps=P.map((p,i)=>`<rect class="part" data-p="${i}" x="${p[0]}" y="${p[1]}" width="${p[2]}" height="${p[3]}" role="button" tabindex="0" aria-label="Part ${i+1}${i<n?'':', not found yet'}" aria-pressed="${i===on}"/>`).join('');
- return`<svg viewBox="${st<2?'34 92 192 130':'24 42 212 180'}">${whole?castle(st):grown(st,found,'built')}<g text-anchor="middle" font-weight="600" aria-hidden="true">${labels}</g>${taps}</svg>`}
+// a castle on its own page: tap a part to see its opening. whole: is it finished? on: the part that is open. grew: the part that was just built on
+export function inside(st,found,whole,on=-1,grew=-1){const P=parts(st),n=Math.min(found.length,P.length);
+ const marks=whole?'':P.map((p,i)=>i<n?'':`<text x="${p[0]+p[2]/2}" y="${p[1]+p[3]/2+(p[4]?7.5:3.5)}" font-size="10" fill="#6b3a1c">?</text>`).join('');
+ const taps=P.map((p,i)=>`<rect class="part${i===grew?' grew':''}" data-p="${i}" x="${p[0]}" y="${p[1]}" width="${p[2]}" height="${p[3]}" role="button" tabindex="0" aria-label="Part ${i+1}${i>=n?', not found yet':whole||found[i]>2?', built':`, ${found[i]} of 3 climbs`}" aria-pressed="${i===on}"/>`).join('');
+ return`<svg viewBox="${st<2?'34 92 192 130':'24 42 212 180'}">${whole?castle(st):grown(st,found,'built')}<g text-anchor="middle" font-weight="600" aria-hidden="true">${marks}</g>${taps}</svg>`}
 export const picture=st=>`<svg viewBox="${st<2?'34 92 192 130':'24 42 212 180'}" width="100%" height="100%" aria-hidden="true">${castle(st)}</svg>`;
 
 /* ---------- the scene behind the home screen: woods, the newest whole castle, and the next one being built ---------- */

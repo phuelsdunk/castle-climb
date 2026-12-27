@@ -12,18 +12,19 @@ export const climbs=(S,f)=>Object.keys(S.cc).reduce((a,k)=>a+(k.slice(2)===f?S.c
 
 export const found=(S,k)=>Object.keys(S.cc).filter(c=>+c[0]===k).map(c=>[c.slice(2),S.cc[c]]); // the openings found in a castle, in that order
 
-export function castles(x){const{$}=x;let B=null,T=0,look=null,at=-1;const book=async()=>{if(!B){B=await import('./book.js');T=B.kids(0).reduce((a,e)=>a+e.n,0)}return B},live=g=>g===x.G();
+export function castles(x){const{$}=x;let B=null,T=0,look=null,at=-1,grew=null;const book=async()=>{if(!B){B=await import('./book.js');T=B.kids(0).reduce((a,e)=>a+e.n,0)}return B},live=g=>g===x.G();
  const level=(g,k=g.k)=>B.kids(g.id).filter(e=>e.n>=T/RARE[k]);
  // a book move that costs a pawn or more is still a mistake
  const trap=(g,e)=>{const s=g.ch.turn()==='w'?1:-1;return fish.chance(s*B.evalOf(g.id))-fish.chance(s*B.evalOf(e.to))>=COST};
 
  /* the castle's page */
  function page(){const S=x.S(),w=where(S.cp),top=w.next<0?7:w.k;if(look===null||look>top)look=top;const k=look,whole=k<=w.own,l=found(S,k),m=MAT[k],all=Object.keys(S.vd);
-  $('ch').textContent=`${m.k} castle`;$('cprev').disabled=k<1;$('cnext').disabled=k>=top;$('cpic').innerHTML=inside(k,l.map(c=>c[1]),whole,at);
+  $('ch').textContent=`${m.k} castle`;$('cprev').disabled=k<1;$('cnext').disabled=k>=top;const P=parts(k);let up=-1;if(grew&&grew.k===k){up=at=l.findIndex(c=>c[0]===grew.n)%P.length}grew=null;$('cpic').innerHTML=inside(k,l.map(c=>c[1]),whole,at,up);
   $('cpt').textContent=whole?'This castle stands.':`${w.got} of ${w.need} points`;$('cbar').hidden=whole;$('cbi').style.cssText=`width:${100*w.f}%;background:${m.a}`;
-  $('crare').textContent=`Moves seen in at least 1 of ${RARE[k].toLocaleString('en')} games.`;
-  const N=parts(k).length,here=l.map((o,i)=>[...o,i]).filter(o=>o[2]%N===at); // more openings than parts: they share
-  $('cl').innerHTML=at<0?`<p class="soft">${l.length?'Tap a part to see its opening and variants.':'Each ? is an opening to discover. Play what you like, and the castle fills from the ground up.'}</p>`:here.length?here.map(([n,c,i])=>{const v=all.filter(z=>fam(z)===n&&z!==n).map(z=>z.split(': ')[1]);return`<div class="found"><i>${i+1}</i><span><b>${esc(n)}</b><span class="soft">${v.length?v.map(esc).join('<br>'):'No variants found yet.'}</span></span><em>${c>2?'built':`${c} of 3 climbs`}</em></div>`}).join(''):'<p class="soft">Not found yet. Play an opening to discover what goes here.</p>';
+  $('crare').textContent=`Moves seen in at least 1 of ${RARE[k].toLocaleString('en')} games. Tap a part of the castle to see its opening.`;
+  // the label on the picture, away from the part it is about. More openings than parts: they share
+  const here=l.map((o,i)=>[...o,i]).filter(o=>o[2]%P.length===at),p=P[at],few=here.length>1?2:4;$('cl').hidden=at<0;$('cl').className=p&&p[1]+p[3]/2<(k<2?160:135)?'low':'';
+  $('cl').innerHTML=here.length?here.slice(0,3).map(([n,c])=>{const v=[...new Set(all.filter(z=>fam(z)===n&&z!==n).map(short))].reverse();return`<b>${esc(n)}</b><small>${c>2||whole?'Built':`${c} of 3 climbs`}${v.length?`. ${v.slice(0,few).map(esc).join(', ')}${v.length>few?` and ${v.length-few} more`:''}`:''}</small>`}).join(''):whole?'<b>Built</b><small>With points, not with an opening</small>':'<b>Not found yet</b>';
   $('cfix').hidden=!S.om.length;$('cfixn').textContent=S.om.length}
  const turnTo=d=>{look+=d;at=-1;page()};$('cprev').onclick=()=>turnTo(-1);$('cnext').onclick=()=>turnTo(1);
  const tap=e=>{const p=e.target.closest('[data-p]')?.dataset.p;if(p===undefined)return;at=at===+p?-1:+p;page();$('cpic').querySelector(`[data-p="${p}"]`).focus({preventScroll:true})};
@@ -62,7 +63,7 @@ export function castles(x){const{$}=x;let B=null,T=0,look=null,at=-1;const book=
  function score(g){if(!g.helped)g.good++;g.helped=false}
  // points for the good moves, 5 more for something new, and a climb for the opening when it went all the way
  function pay(g,done){const S=x.S(),a=where(S.cp),pts=g.good+(g.good&&g.fresh.length?5:0);for(const n of g.fresh)S.vd[n]=1;S.cp+=pts;const key=`${g.k}|${g.part}`;let built=false;
-  if(g.part&&(done||!STEP.has(g.part))&&(g.good||S.cc[key]!==undefined)){const c=S.cc[key]||0;S.cc[key]=c+(done?1:0);built=done&&c===2}x.tick();const b=where(S.cp);return{pts,built,up:b.own>a.own?b.own:-1}}
+  if(g.part&&(done||!STEP.has(g.part))&&(g.good||S.cc[key]!==undefined)){const c=S.cc[key]||0;S.cc[key]=c+(done?1:0);if(done){grew={k:g.k,n:g.part};look=g.k}built=done&&c===2}x.tick();const b=where(S.cp);return{pts,built,up:b.own>a.own?b.own:-1}}
  const game=(g,next)=>['Explore',()=>x.analyse({fen:new Chess().fen(),main:g.mv,at:g.mv.length,me:g.me,next,home:'openings'})];
  function after(g,r,again){x.acts(game(g,again),['Castle',()=>x.show('openings')],[...again,1]);x.gain(4+g.good+(g.fresh.length?4:0));
   if(r.up>=0){x.confetti();x.snd.up();x.pop(picture(r.up),`${MAT[r.up].k} castle built!`,r.up<7?`It stands whole on your home screen. Next comes ${MAT[r.up+1].k.toLowerCase()}, with rarer moves.`:'All eight castles stand. You made it to the very top.','Keep climbing')}
