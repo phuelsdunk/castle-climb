@@ -43,9 +43,13 @@ export function parts(st){const z=st*5/7,G=216,wh=30+z*3,o=[],many=st===4||st>5,
  return o.sort((a,b)=>(b[1]+b[3])-(a[1]+a[3])||a[0]-b[0])}
 const shape=([x,y,w,h,kind])=>kind==='roof'?`M${x} ${y+h}L${x+w/2} ${y}L${x+w} ${y+h}z`:`M${x} ${y}h${w}v${h}h${-w}z`;
 // what to cut out of the drawing for a chunk: a roof has its flag, a wall its battlements, a corner turret the low wall beside it
-// half: the wall stands to half its height
-const cutout=([x,y,w,h,kind,layer,half])=>{if(half){h/=2;y+=h}const e=half?0:kind==='roof'?17:kind==='top'?6:0,side=layer==='back'&&w===20?14:0;return`<rect x="${x-side}" y="${y-e}" width="${w+2*side+(kind==='roof'?2:0)}" height="${h+e}"/>`};
-const solid=(st,chunks,id)=>['back','front'].map(l=>{const c=chunks.filter(p=>p[5]===l);return c.length?`<clipPath id="${id}${l}">${c.map(cutout).join('')}</clipPath><g clip-path="url(#${id}${l})">${castle(st,l)}</g>`:''}).join('');
+const cutout=([x,y,w,h,kind,layer])=>{const e=kind==='roof'?17:kind==='top'?6:0,side=layer==='back'&&w===20?14:0;return`<rect x="${x-side}" y="${y-e}" width="${w+2*side+(kind==='roof'?2:0)}" height="${h+e}"/>`};
+// a started chunk: whole rows of bricks at the bottom, and a row on top that is only half laid
+const laid=(st,[x,y,w,h,kind])=>{const m=MAT[st],R=Math.max(3,Math.round(h/5)),H=h/R,full=Math.ceil(R/2)-1,n=Math.max(3,Math.round(w/8)),tower=w!==21&&w!==28;let s='';
+ for(let i=0;i<=full;i++){const e=kind==='roof'?w/2*(i+1)/R:0,l=x+e,W=w-2*e,u=W/n,end=i<full?l+W:l+W*(i%2?.5:Math.floor(n/2)/n)+(i%2&&n%2===0?u/2:0);
+  for(let a=i%2?l-u/2:l;a<end-.1;a+=u){const f=Math.max(a,l),t=Math.min(a+u,l+W);s+=`<rect x="${f.toFixed(1)}" y="${(y+h-(i+1)*H).toFixed(1)}" width="${(t-f).toFixed(1)}" height="${H.toFixed(1)}" fill="${kind==='roof'?m.r:tower&&(f+t)/2>x+w*.68?m.b:m.a}" stroke="${m.l}" stroke-width=".7"/>`}}
+ return s};
+const solid=(st,all,id)=>['back','front'].map(l=>{const c=all.filter(p=>p[5]===l&&!p[6]),b=all.filter(p=>p[5]===l&&p[6]).map(p=>laid(st,p)).join('');return b+(c.length?`<clipPath id="${id}${l}">${c.map(cutout).join('')}</clipPath><g clip-path="url(#${id}${l})">${castle(st,l)}</g>`:'')}).join('');
 // the pieces that stand, from the ground up. n: how many are built, h: how many after them are half built
 const standing=(st,n,h)=>parts(st).slice(0,n+h).map((p,i)=>i<n?p:[...p,1]);
 // a castle on its own page: built pieces are solid, started ones half solid, the others see-through with a question mark. Tap one to see its opening
