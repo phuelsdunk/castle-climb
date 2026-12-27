@@ -2,7 +2,7 @@
 
 A chess game that works offline: over 11,000 rated puzzles, XP and ranks, daily streaks, a three-minute rush and mistake review.
 
-Eight castles, from wood to diamond: play any opening against the usual replies, discover variants and earn a point for each good move. Every castle adds rarer moves from the opening book. A climb ends when its known moves run out; moves outside are judged by Stockfish in the browser.
+Eight castles, from wood to diamond: play any opening against the usual replies, discover variants and build the castle piece by piece. A piece is a chunk of the opening book, built when you have a good answer to every reply in it, as White and as Black. Every castle adds rarer moves from the opening book. A climb ends when its known moves run out; moves outside are judged by Stockfish in the browser.
 
 Hints in three steps, a reason for every wrong move, an explorer that rates and explains any move, and games against Stockfish at the player's level. The explanations are templates filled in from Stockfish's analysis and the board; no AI runs in the app.
 

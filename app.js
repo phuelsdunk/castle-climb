@@ -1,8 +1,8 @@
 import {Chess} from './chess.js';
 import {PLACE,START,update,rest,aim} from './elo.js';
 import {openings} from './openings.js';
-import {where as stand,fromFloors,scene} from './castle.js';
-import {castles,found} from './climb.js';
+import {where as stand,fromFloors,fromPoints,scene} from './castle.js';
+import {castles} from './climb.js';
 import {cloud} from './cloud.js';
 import {versus} from './versus.js';
 import * as fish from './fish.js';
@@ -33,20 +33,21 @@ const RANK=[[0,'p','Pawn'],[900,'n','Knight'],[1200,'b','Bishop'],[1500,'r','Roo
 const need=l=>60+l*20;
 const level=x=>{let l=1;while(x>=need(l))x-=need(l++);return{l,x,n:need(l)}};
 const rankOf=x=>RANK.filter(r=>r[0]<=x).pop(),rank=()=>rankOf(S.n<PLACE?S.r:S.peak);
-const BADGE=[['first','p','First steps','Solve 1 puzzle',s=>s.ok>=1],['c50','n','Half century','Solve 50',s=>s.ok>=50],['c250','r','Grinder','Solve 250',s=>s.ok>=250],['c1000','k','Thousand club','Solve 1,000',s=>s.ok>=1000],['s5','b','On a roll','5 clean in a row',s=>s.bestRun>=5],['s15','q','Untouchable','15 clean in a row',s=>s.bestRun>=15],['d3','p','Regular','3-day streak',s=>s.bestDay>=3],['d7','n','Full week','7-day streak',s=>s.bestDay>=7],['d30','k','Whole month','30-day streak',s=>s.bestDay>=30],['r10','r','Quick hands','Score 10 in Rush',s=>s.rush>=10],['r20','q','Lightning','Score 20 in Rush',s=>s.rush>=20],['m1','b','Specialist','Solve 25 of one kind cleanly',s=>Object.values(s.th).some(n=>n>=25)],['e1500','r','Sharp eye','Rating 1500',s=>s.peak>=1500],['e2000','q','Tactician','Rating 2000',s=>s.peak>=2000],['fix','n','Second chance','Fix 10 mistakes',s=>s.fixed>=10],['o1','p','Builder','Earn your first castle points',s=>s.cp>0],['o3','r','Solid ground','Build one part of a castle',s=>Object.values(s.cc).some(n=>n>2)||Object.values(s.op).some(n=>n>2)],['o5','b','Repertoire','Find 5 openings',s=>new Set([...Object.keys(s.cc).map(k=>k.slice(2)),...Object.keys(s.op)]).size>=5],['o30','q','Explorer','Discover 30 variants',s=>Object.keys(s.vd).length>=30],['cw','n','Out of the woods','Finish the wood castle',s=>stand(s.cp).own>=0],['g1','p','First win','Beat Stockfish once',s=>s.gw>=1],['g10','r','Giant slayer','Beat Stockfish 10 times',s=>s.gw>=10],['cs','r','Stone mason','Finish the stone castle',s=>stand(s.cp).own>=2],['cd','k','Diamond castle','Finish all eight castles',s=>stand(s.cp).own>=7],['of','n','Theory student','Fix 10 opening mistakes',s=>s.of>=10]];
+const BADGE=[['first','p','First steps','Solve 1 puzzle',s=>s.ok>=1],['c50','n','Half century','Solve 50',s=>s.ok>=50],['c250','r','Grinder','Solve 250',s=>s.ok>=250],['c1000','k','Thousand club','Solve 1,000',s=>s.ok>=1000],['s5','b','On a roll','5 clean in a row',s=>s.bestRun>=5],['s15','q','Untouchable','15 clean in a row',s=>s.bestRun>=15],['d3','p','Regular','3-day streak',s=>s.bestDay>=3],['d7','n','Full week','7-day streak',s=>s.bestDay>=7],['d30','k','Whole month','30-day streak',s=>s.bestDay>=30],['r10','r','Quick hands','Score 10 in Rush',s=>s.rush>=10],['r20','q','Lightning','Score 20 in Rush',s=>s.rush>=20],['m1','b','Specialist','Solve 25 of one kind cleanly',s=>Object.values(s.th).some(n=>n>=25)],['e1500','r','Sharp eye','Rating 1500',s=>s.peak>=1500],['e2000','q','Tactician','Rating 2000',s=>s.peak>=2000],['fix','n','Second chance','Fix 10 mistakes',s=>s.fixed>=10],['o1','p','Builder','Build your first piece',s=>s.own>0||Object.values(s.pb).some(l=>l.some(f=>f>=1))],['o3','r','Solid ground','Build one part of a castle',s=>Object.values(s.cc).some(n=>n>2)||Object.values(s.op).some(n=>n>2)],['o5','b','Repertoire','Find 5 openings',s=>new Set([...Object.keys(s.cc).map(k=>k.slice(2)),...Object.keys(s.op)]).size>=5],['o30','q','Explorer','Discover 30 variants',s=>Object.keys(s.vd).length>=30],['cw','n','Out of the woods','Finish the wood castle',s=>s.own>=1],['g1','p','First win','Beat Stockfish once',s=>s.gw>=1],['g10','r','Giant slayer','Beat Stockfish 10 times',s=>s.gw>=10],['cs','r','Stone mason','Finish the stone castle',s=>s.own>=3],['cd','k','Diamond castle','Finish all eight castles',s=>s.own>=8],['of','n','Theory student','Fix 10 opening mistakes',s=>s.of>=10]];
 const SHOWN='o5 o30 o1 cw cd c50 g1 d7'.split(' ').map(k=>BADGE.find(b=>b[0]===k)); // the trophies on the page. The others are still counted, silently, so that they can come back
 const floors=s=>Object.values(s.op).reduce((a,b)=>a+b,0);
 
 /* ---------- saved state ---------- */
-const FRESH=()=>({r:0,rd:0,cold:0,hot:0,last:'',peak:0,n:0,xp:0,ok:0,run:0,bestRun:0,day:'',days:0,bestDay:0,rush:0,fixed:0,pc:0,seen:{},miss:[],th:{},bd:[],daily:null,snd:true,op:{},om:[],ow:0,ol:0,of:0,era:0,at:0,gr:0,gn:0,gw:0,gl:0,gd:0,gk:{},game:null,cp:0,cv:1,cc:{},vd:{}});
+const FRESH=()=>({r:0,rd:0,cold:0,hot:0,last:'',peak:0,n:0,xp:0,ok:0,run:0,bestRun:0,day:'',days:0,bestDay:0,rush:0,fixed:0,pc:0,seen:{},miss:[],th:{},bd:[],daily:null,snd:true,op:{},om:[],ow:0,ol:0,of:0,era:0,at:0,gr:0,gn:0,gw:0,gl:0,gd:0,gk:{},game:null,cp:0,cv:1,cc:{},vd:{},own:0,lv:0,ln:{},pb:{}});
 let S=FRESH();
 const adopt=o=>{const f=FRESH();for(const k in f)if(o&&typeof o[k]===typeof f[k]&&Array.isArray(o[k])===Array.isArray(f[k]))f[k]=o[k];
  if(f.game&&!Array.isArray(f.game.mv))f.game=null;if(f.daily&&!(Array.isArray(f.daily.ids)&&Array.isArray(f.daily.done)))f.daily=null;
  if(o&&!o.cv)f.cp=Math.max(f.cp,fromFloors(floors(f))); // saves from before the castles
+ if(o&&o.own===undefined)f.own=fromPoints(f.cp); // and from when points built them: a finished castle stays finished
  if(f.r&&!f.rd){f.rd=Math.max(90,220-10*f.n);if(f.n<PLACE)f.peak=0}return f};
 try{S=adopt(JSON.parse(localStorage.getItem(KEY)))}catch{}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}},save=()=>{S.at=Date.now();keep();CL.push()};
-let known=false,where='wait';const CL=cloud({adopt,get:()=>S,set:m=>{S=adopt(m);keep();fresh()},tell:s=>{where=s;known=true;fresh()}});
+let known=false,where='wait';const CL=cloud({adopt,get:()=>S,set:m=>{S=adopt(m);keep();fresh();settle()},tell:s=>{where=s;known=true;fresh()}});
 const streak=()=>S.day>=today(-1)?S.days:0;
 
 /* ---------- puzzles ---------- */
@@ -83,8 +84,8 @@ function show(v){view=v;if(v!=='play')tab=v;for(const i of['home','openings','tr
 const ico={solve:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#2b8a8a"/><path d="M14 14h12v12H14zM26 26h12v12H26z" fill="#fffaf0"/><path d="M26 14h12v12H26zM14 26h12v12H14z" fill="#ffce4a"/>',versus:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#8b2b42"/><path d="M10 38h15l-2-3c-1-4-2-6-2-9h-7c0 3-1 5-2 9z" fill="#fffaf0"/><circle cx="17.500" cy="20" r="5.500" fill="#fffaf0"/><path d="M27 38h15l-2-3c-1-4-2-6-2-9h-7c0 3-1 5-2 9z" fill="#ffce4a"/><circle cx="34.500" cy="20" r="5.500" fill="#ffce4a"/>',flag:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#ffce4a"/><path d="M16 12h20M16 10v5M36 10v5" stroke="#3a2500" stroke-width="3" stroke-linecap="round"/><rect x="12" y="14" width="28" height="25" rx="5" fill="#fffaf0"/><path d="M19 27l5 5 9-10" stroke="#ff5b3e" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
  rush:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#ff5b3e"/><path d="M29 9L15 29h9l-2 14 15-21h-9z" fill="#ffe9b0"/>',fix:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#5fa9a6"/><path d="M37 21a12 12 0 10 1 8" stroke="#fffaf0" stroke-width="4.500" fill="none" stroke-linecap="round"/><path d="M39 12v11H28z" fill="#fffaf0"/>'};
 const svg=(k)=>`<svg viewBox="0 0 52 52" aria-hidden="true">${ico[k]}</svg>`;
-function home(){const L=level(S.xp),k=rank(),nx=RANK.find(r=>r[0]>k[0]),st=streak(),w=stand(S.cp);
- $('cas').innerHTML=scene(w,found(S,w.k).map(f=>f[1]));const hb=$('cas').closest('.hero').getBoundingClientRect();$('cas').ownerSVGElement.setAttribute('preserveAspectRatio',hb.width/hb.height>4/3?'xMidYMax meet':'xMidYMax slice');$('masc').innerHTML=piece(k[1],'w',1);$('sStreak').textContent=st?`${st}-day streak`:'Start a streak today';$('sRating').textContent=!S.r?'':S.n<PLACE?`Level check ${S.n}/${PLACE}`:`Rating ${S.r}`;
+function home(){const L=level(S.xp),k=rank(),nx=RANK.find(r=>r[0]>k[0]),st=streak(),F=S.pb[S.own]||[],w=stand(S.own,F);
+ $('cas').innerHTML=scene(w,F);const hb=$('cas').closest('.hero').getBoundingClientRect();$('cas').ownerSVGElement.setAttribute('preserveAspectRatio',hb.width/hb.height>4/3?'xMidYMax meet':'xMidYMax slice');$('masc').innerHTML=piece(k[1],'w',1);$('sStreak').textContent=st?`${st}-day streak`:'Start a streak today';$('sRating').textContent=!S.r?'':S.n<PLACE?`Level check ${S.n}/${PLACE}`:`Rating ${S.r}`;
  $('rank').textContent=`${k[2]}, level ${L.l}`;$('xp').textContent=nx?`${nx[2]} at rating ${nx[0]}`:'Top rank';$('xpbar').style.width=100*L.x/L.n+'%';
  $('wait').hidden=!!S.r||known;$('start').hidden=!!S.r||!known;$('rows').hidden=!S.r||!P.length;if(!S.r||!P.length)return;
  // the big button: first find the level, then today's three, then more puzzles
@@ -215,6 +216,8 @@ const OP=openings({analyse:o=>AN.open(o),$,S:()=>S,G:()=>G,save,say,acts,sync,la
 const CB=castles({$,S:()=>S,G:()=>G,begin,sync,last,select,mark,clr,draw,snd,say,acts,show,save,gain,tick,badges,confetti,pop,toast,analyse:o=>AN.open(o),shake:()=>{$('board').classList.add('shake');later(380,()=>$('board').classList.remove('shake'))}});
 const VS=versus({castle:()=>show('openings'),$,S:()=>S,G:()=>G,begin,sync,last,snd,say,acts,save,gain,tick,badges,confetti,analyse:o=>AN.open(o)});
 
+const settle=()=>CB.sync().then(ok=>ok&&fresh()); // the castle of an older save
+
 /* ---------- wiring ---------- */
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 $('back').onclick=()=>{if(R)endRush();else show(tab)};
@@ -226,8 +229,8 @@ $('cfix').onclick=()=>OP.fix();
 const msg=t=>$('setmsg').textContent=t;
 $('snd').onclick=()=>{S.snd=!S.snd;save();trophies();snd.good()};
 $('copy').onclick=()=>{const c=btoa(unescape(encodeURIComponent(JSON.stringify(S))));navigator.clipboard?.writeText(c).then(()=>msg('Copied. Paste it into the other copy.'),()=>{$('code').value=c;$('code').select();msg('Select the code above and copy it.')})};
-$('restore').onclick=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('code').value.trim()))));if(typeof o.xp!=='number'||!o.seen)throw 0;const era=S.era;S=adopt(o);S.era=era;save();trophies();$('code').value='';msg('Progress restored.')}catch{msg('That code doesn\'t look right. Copy it again in full.')}};
+$('restore').onclick=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('code').value.trim()))));if(typeof o.xp!=='number'||!o.seen)throw 0;const era=S.era;S=adopt(o);S.era=era;save();trophies();settle();$('code').value='';msg('Progress restored.')}catch{msg('That code doesn\'t look right. Copy it again in full.')}};
 let sure=0;$('reset').onclick=()=>{if(!sure){sure=1;$('reset').textContent='Tap again to erase everything';later(4000,()=>{sure=0;$('reset').textContent='Erase all progress'});return}const era=S.era+1;S=FRESH();S.era=era;save();show('home')};
-show('home');
+show('home');settle();
 loaded.then(()=>{const n=P.length-S.pc;if(S.pc&&n>0)toast(`${n.toLocaleString('en')} new puzzles added`);$('pcount').textContent=`${P.length.toLocaleString('en')} puzzles on this device. New ones arrive about once a month when you open the game online.`;S.pc=P.length;save();fresh()},()=>{$('start').hidden=true;toast('Puzzles didn\'t load. Reopen the game to try again.')});
 setTimeout(()=>{if(!known){known=true;if(view==='home')home()}},9000);CL.connect();
