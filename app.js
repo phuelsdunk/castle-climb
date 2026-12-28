@@ -5,6 +5,7 @@ import {where as stand,fromFloors,fromPoints,scene} from './castle.js';
 import {castles} from './climb.js';
 import {cloud} from './cloud.js';
 import {versus,SPEEDS} from './versus.js';
+import {taken,takenRow} from './taken.js';
 import {dress,worn} from './gear.js';
 import * as fish from './fish.js';
 import {analysis,treeOf} from './analysis.js';
@@ -117,7 +118,8 @@ function sync(mv){ // move one element, then reconcile the rest with the positio
  const now={};for(const row of G.ch.board())for(const q of row)if(q)now[q.square]=q.color+q.type;
  for(const s in pcs)if(!now[s]){pcs[s].remove();delete pcs[s]}
  for(const s in now){let e=pcs[s];if(!e){e=pcs[s]=document.createElement('div');$('pcs').append(e)}if(e.dataset.k!==now[s]){e.dataset.k=now[s];e.innerHTML=piece(now[s][1],now[s][0])}put(e,s)}
- for(const s in cells)cells[s].setAttribute('aria-label',s+(now[s]?` ${now[s][0]==='w'?'white':'black'} ${NM[now[s][1]]}`:' empty'))}
+ for(const s in cells)cells[s].setAttribute('aria-label',s+(now[s]?` ${now[s][0]==='w'?'white':'black'} ${NM[now[s][1]]}`:' empty'));
+ const t=taken(G.ch),me=flip?'b':'w';for(const[i,c]of[['ca',flip?'w':'b'],['cz',me]]){const h=takenRow(t,c,piece);$(i==='ca'?'ta':'tz').innerHTML=G.tc?'':h;const e=G.tc&&$(i).querySelector('.tw');if(e)e.innerHTML=h}}
 const clr=(...k)=>{for(const s in cells)cells[s].classList.remove(...k)};
 const mark=(k,...ss)=>ss.forEach(s=>cells[s]?.classList.add(k));
 function last(m){draw([]);clr('last','chk','hint','good','bad');mark('last',m.from,m.to);if(G.ch.inCheck()){const t=G.ch.turn();for(const s in pcs)if(pcs[s].dataset.k===t+'k')mark('chk',s)}}

@@ -7,6 +7,7 @@ import * as fish from './fish.js';
 import {play} from './explain.js';
 import {climbs} from './climb.js';
 import {playedTree} from './analysis.js';
+import {taken,takenRow} from './taken.js';
 import {metal,nameOf} from './gear.js';
 import {features,chances,habits,mix,table,think,hopeOf} from './human.js';
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),fam=n=>n.split(': ')[0],lim=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -47,7 +48,7 @@ export function versus(x){let B=null,H=null,F=null,tab={},W={},iv=0,sure=0;const
   $('gsp').innerHTML=fav.map(k=>{const s=SPEEDS[k],t=s.d?s.d+(s.d>1?' days':' day'):s.s;return`<button data-sp="${k}" aria-label="New game: ${s.n} ${s.l}, your rating ${level(s.k)}"><b${t.length>4?' class="sm"':''}>${t}</b><small>${s.n}</small><em>${level(s.k)}</em></button>`}).join('')+'<button data-more aria-haspopup="dialog"><b>+</b><small>More</small><em>speeds</em></button>';
   const l=S.games.slice().sort((a,b)=>!!SPEEDS[b.sp].t-!!SPEEDS[a.sp].t||(b.id-a.id));$('gh').hidden=!l.length;
   $('gl').innerHTML=l.map(o=>{const p=SPEEDS[o.sp],[c,b]=mini(o),z=out(o),fin=z||c.isGameOver(),mine=p.t?clock(o).mine:turnOf(o)===o.side;
-   return`<button class="g" data-id="${o.id}"${z?' data-x="1"':''}>${b}<span><b>Stockfish ${o.elo}</b><span class="soft">${p.t?p.n+' '+p.l:p.d?p.l:'No clock'}, you play ${o.side==='w'?'White':'Black'}</span><em class="${p.t?'live':''}">${z<0?'Your time ran out':z>0?'Their time ran out':fin?'Finished. See how it ended':p.t&&o.at?'Clock is running':mine?'Your move'+(p.d?`, ${span(o.at+p.d*DAY-Date.now())} left`:''):'They\'re thinking…'}</em></span><span class="c${p.t?' live':''}">${p.t&&!fin?show(clock(o).me):'›'}</span></button>`}).join('');
+   return`<button class="g" data-id="${o.id}"${z?' data-x="1"':''}>${b}<span><b>Stockfish ${o.elo}</b><span class="soft">${p.t?p.n+' '+p.l:p.d?p.l:'No clock'}, you play ${o.side==='w'?'White':'Black'}</span>${takenRow(taken(c),o.side,x.piece,true)}<em class="${p.t?'live':''}">${z<0?'Your time ran out':z>0?'Their time ran out':fin?'Finished. See how it ended':p.t&&o.at?'Clock is running':mine?'Your move'+(p.d?`, ${span(o.at+p.d*DAY-Date.now())} left`:''):'They\'re thinking…'}</em></span><span class="c${p.t?' live':''}">${p.t&&!fin?show(clock(o).me):'›'}</span></button>`}).join('');
   if(timed())run()}
  const groups=[['bullet','under 3 minutes'],['blitz','minutes'],['rapid','minutes'],['no','days for each move']];
  function more(){const l=Object.entries(SPEEDS);$('gall').innerHTML=groups.map(([k,t])=>{const m=l.filter(([,s])=>s.k===k&&(s.t||s.d));return`<div class="gr"><p><b>${m[0][1].n}</b><span>${t}</span><em>${level(k)}</em></p><div>${m.map(([id,s])=>`<button data-sp="${id}" aria-label="${s.n} ${s.l}">${s.s}</button>`).join('')}</div></div>`}).join('')+'<div class="gr"><div><button data-sp="no">No clock</button></div></div>';$('gmore').showModal()}
@@ -57,13 +58,13 @@ export function versus(x){let B=null,H=null,F=null,tab={},W={},iv=0,sure=0;const
  async function open(o){const p=SPEEDS[o.sp],id=o.id;delete jobs[id];
   const g=x.begin(new Chess(),o.side,{vs:true,oid:id,sp:o.sp,tc:p.t||0,me0:o.side,elo:o.elo,mv:[],id:-1,name:''});let m=null;
   $('pt').textContent=p.t?`${p.n} ${p.l}`:p.d?'Daily':'Play Stockfish';$('pr').textContent=p.t?'':`About ${g.elo}`;$('hud').hidden=true;buttons();x.say('One moment…');
-  if(p.t){row('ca',x.piece('b',other(o.side),1),'Stockfish',o.elo);row('cz',x.piece(x.rank(),o.side,1),'You','');paint(g,clock(o))}
+  if(p.t){row('ca',x.piece('b',other(o.side),1),`Stockfish <u>${o.elo}</u>`);row('cz',x.piece(x.rank(),o.side,1),'You');paint(g,clock(o))}
   for(const u of o.mv){try{m=push(g,u)}catch{break}}x.sync();if(m)x.last(m);
   await load();if(p.t&&!o.mv.length)await fish.start();if(!on(g)||!rec(id))return;
   // names of the openings, for the count of openings met
   if(B){g.id=0;for(const u of g.mv){const e=B.kids(g.id).find(e=>e.m===u.slice(0,4));g.id=e?e.to:-1;if(!e)break;g.name=B.nameOf(e.to)||g.name}}
   if(p.t)run();if(out(o))return timeout(g);turn(g)}
- const row=(i,a,n,s)=>$(i).innerHTML=`<div class="a">${a}</div><b>${n}<small>${s}</small></b><span class="ck"></span>`;
+ const row=(i,a,n)=>$(i).innerHTML=`<div class="a">${a}</div><b>${n}<span class="tw"></span><small></small></b><span class="ck"></span>`;
  const buttons=()=>{sure=0;x.acts(['Give up',()=>{const g=x.G();if(!sure){sure=1;$('act').firstChild.textContent='Tap again to give up';setTimeout(()=>{if(sure&&on(g)&&!g.done)$('act').firstChild.textContent='Give up';sure=0},3000);return}sure=0;end(g,0,'You gave up')}])};
  function push(g,u){const e=B&&g.id>=0&&B.kids(g.id).find(e=>e.m===u.slice(0,4)),m=play(g.ch,u);g.mv.push(u);g.id=e?e.to:-1;if(e)g.name=B.nameOf(e.to)||g.name;return m}
  // how well you know what a book move leads to: floors built there, on the way there, and games met there
