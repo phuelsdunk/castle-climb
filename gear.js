@@ -16,3 +16,9 @@ const armour=(t,[,c,l])=>{const[y,w]=AT[t],W=t==='p'?9:10,h=35.5-y;return`<path 
 export function dress(svg,t,best={}){const m=k=>METAL[metal(best[k])],on=(k,d)=>m(k)?d(t,m(k)):'';
  return svg.replace('viewBox="0 0 45 45"','viewBox="-6.5 -7 53 53"').replace('<g fill',on('rapid',cape)+'<g fill').replace(/<\/svg>$/,on('no',armour)+on('blitz',shield)+on('bullet',sword)+'</svg>')}
 export const worn=(best={})=>GEAR.filter(([k])=>best[k]).map(([k])=>nameOf(k,metal(best[k])));
+// one item by itself, for lists. i: its metal
+const cloak=(t,[,c,l])=>`<path d="M13 6Q7 20 4 34Q9 37.500 14.500 34.500Q20 38 25.500 34.500Q31 37.500 36 34Q33 20 27 6Q20 10 13 6z" fill="${c}" stroke="#3a2430" stroke-width="1.800" stroke-linejoin="round"/><path d="M15.500 13Q13.500 24 14.500 32M24.500 13Q26.500 24 25.500 32" stroke="${l}" stroke-width="1.700" fill="none" stroke-linecap="round"/><circle cx="20" cy="8.500" r="2.500" fill="#8b2b42" stroke="#3a2430" stroke-width="1.300"/>`;
+const ONE={bullet:[sword,'-3 2 25 33'],blitz:[shield,'22 20 22 21'],rapid:[cloak,'1 2 38 37'],no:[armour,'8 19 29 25']};
+export const item=(k,i)=>`<svg viewBox="${ONE[k][1]}" aria-hidden="true">${ONE[k][0]('p',METAL[Math.max(i,0)])}</svg>`;
+// what you have for a group, and the rating for the next metal
+export const goal=(k,best)=>{const i=metal(best),n=METAL[i+1],up=s=>s[0].toUpperCase()+s.slice(1);return i<0?`Finish a game to earn the ${GEAR.find(g=>g[0]===k)[1]}`:up(nameOf(k,i))+(n?`. ${up(n[0])} at ${n[3]}`:', the highest')};

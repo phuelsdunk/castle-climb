@@ -30,7 +30,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline
 .hero .wrap{position:relative;height:100%;padding-top:calc(var(--top) + 12px)}
 .hero h1{font-size:34px;line-height:1.05;font-weight:700;color:#5a1a24}
 .stats{display:flex;gap:18px;margin-top:6px;color:#5a1a24;font-weight:600;font-size:16px}
-#masc{position:absolute;right:16px;bottom:-2px;width:122px;height:122px;animation:bob 2.6s ease-in-out infinite}
+#masc{position:absolute;z-index:3;right:16px;bottom:-2px;width:122px;height:122px;animation:bob 2.6s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-5px)}}
 #home .wrap.body,#train,#badges,#openings{padding-bottom:calc(96px + var(--bot))}
 .lvl{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 6px}
@@ -57,7 +57,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline
    <path fill="#0c5560" d="M-2000 336V284H-300c220-40 380-22 500-22s280-20 500 14H2400V336z"/>
    <path fill="#17707a" d="M22 268l16-46 16 46zM352 266l18-54 18 54z"/><path fill="#0e5f69" d="M38 222l16 46H40zM370 212l18 54h-16z"/>
   </svg>
-  <div class="wrap"><h1>Castle Climb</h1><div class="stats"><span id="sStreak"></span><span id="sRating"></span></div><div id="masc" role="img"></div></div>
+  <div class="wrap"><h1>Castle Climb</h1><div class="stats"><span id="sStreak"></span><span id="sRating"></span></div><button id="masc" aria-haspopup="dialog"></button></div>
   <button id="tocas" aria-label="Open your castle"></button>
  </div>
  <div class="wrap body">
@@ -102,7 +102,7 @@ textarea{width:100%;min-height:80px;border-radius:14px;border:2px solid var(--ca
  <button class="row" id="cplay"><svg viewBox="0 0 52 52" aria-hidden="true"><rect x="4" y="4" width="44" height="44" rx="13" fill="#ff5b3e"/><path d="M20 15l18 11-18 11z" fill="#fffaf0"/></svg><span><b>Play an opening</b><span class="soft">White or Black, whichever needs it more</span></span><em></em></button>
  <button class="row" id="cfix" hidden><svg viewBox="0 0 52 52" aria-hidden="true"><rect x="4" y="4" width="44" height="44" rx="13" fill="#5fa9a6"/><path d="M37 21a12 12 0 10 1 8" stroke="#fffaf0" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M39 12v11H28z" fill="#fffaf0"/></svg><span><b>Fix opening mistakes</b><span class="soft">Find a good move to clear them</span></span><em id="cfixn"></em></button>
  <button class="row" id="oex"><svg viewBox="0 0 52 52" aria-hidden="true"><rect x="4" y="4" width="44" height="44" rx="13" fill="#2b8a8a"/><circle cx="23" cy="23" r="10" fill="none" stroke="#ffce4a" stroke-width="4"/><path d="M31 31l8 8" stroke="#ffce4a" stroke-width="5" stroke-linecap="round"/></svg><span><b>Explore openings</b><span class="soft">Try any move and see what it does</span></span><em></em></button></div></section>
-<section id="badges" class="wrap" hidden><h2>Stats and trophies</h2><div class="fig" id="figs"></div><div id="blist"></div>
+<section id="badges" class="wrap" hidden><h2>Stats and trophies</h2><h3 class="rh">Your ratings</h3><div id="rts"></div><div class="fig" id="figs"></div><div id="blist"></div>
  <h2 style="font-size:24px">Settings</h2><p class="soft" id="sync"></p><div class="set"><button class="pill" id="snd"></button>
  <button class="pill" id="copy">Copy my progress code</button>
  <label class="soft" for="code">Moving from another copy of this game? Paste its code here.</label><textarea id="code" autocomplete="off" spellcheck="false"></textarea>
@@ -210,7 +210,14 @@ nav [aria-current]{color:var(--sun)}
 .cf{position:fixed;top:-12px;width:10px;height:14px;z-index:9;pointer-events:none;animation:fall 1.7s linear forwards}@keyframes fall{to{transform:translateY(105vh) rotate(700deg)}}
 </style>
 <nav><div><button data-v="home"><svg viewBox="0 0 24 24"><path d="M4 21V7h3v2h3V7h4v2h3V7h3v14h-6v-5a2 2 0 00-4 0v5zM11 7V2l5 2-3 1.500V7z"/></svg>Home</button><button data-v="openings"><svg viewBox="0 0 24 24"><path d="M5 2h4v2h2V2h2v2h2V2h4v6l-2 2v9h2v3H5v-3h2v-9L5 8zm5 13v4h4v-4a2 2 0 00-4 0z"/></svg>Castle</button><button data-v="train"><svg viewBox="0 0 24 24"><path d="M3 7h5.200a3 3 0 115.600 0H19v5.200a3 3 0 110 5.600V22h-5.200a3 3 0 10-5.600 0H3v-5.200a3 3 0 100-5.600z"/></svg>Puzzles</button><button data-v="badges"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.500" r="5"/><path d="M2.500 22c0-5 4-8 9.500-8s9.500 3 9.500 8z"/></svg>Me</button></div></nav>
-<div id="toast" role="status" hidden></div><div id="pop" hidden></div>
+<style>
+/* your piece on Home answers a tap with your ratings, and Me lists them with the next step */
+.rh{font-size:19px;font-weight:600;margin:14px 0 6px}#rts div{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 0;border-top:1px solid #ffffff1c}#rts svg{width:38px;height:38px;display:block}#rts b{display:block;font-size:17px;font-weight:600;line-height:1.25}#rts small{display:block;color:var(--soft);font-size:14px;line-height:1.25}#rts em{font-style:normal;font-weight:600;font-size:23px;color:var(--sun)}#rts .no>*,#mr .no>*{opacity:.6}
+#mine{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;overflow:hidden}#mine::backdrop{background:#083f48b8}#mine i{position:absolute;width:122px;height:122px}#mine i svg{width:100%;height:100%;display:block}
+#mine .by::before{display:none}#mine div{position:absolute;width:calc(100% - 32px);max-width:420px;background:#fffaf0;color:#3a2430;border-radius:20px;padding:14px 16px 16px}#mine div::before{content:"";position:absolute;top:-11px;right:49px;border:12px solid transparent;border-top:0;border-bottom-color:#fffaf0}#mine h2{font-size:22px;margin:0 0 10px;color:inherit}
+#mr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;text-align:center;margin:0}#mr span{background:#f0e4cc;border-radius:12px;padding:8px 1px 7px}#mr svg{width:32px;height:32px;display:block;margin:0 auto 3px}#mr b{display:block;font-size:18px;line-height:1.2;font-weight:600}#mr small{display:block;font-size:12px;color:#6b4a58}#mgo{margin-top:12px;width:100%;text-align:center}
+</style>
+<dialog id="mine" aria-labelledby="mh"><i></i><div><h2 id="mh"></h2><p id="mr"></p><button id="mgo" class="big">See all my stats</button></div></dialog><div id="toast" role="status" hidden></div><div id="pop" hidden></div>
 <script type="module" src="app.js"></script>
 <script>
 {const tip=document.getElementById('tip'),t=document.getElementById('tipt');
