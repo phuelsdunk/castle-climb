@@ -23,20 +23,25 @@ export function facts(Chess,fen,u,r,{sol=[],themes=[],first=false}={}){
  if(g.isInsufficientMaterial())return{...f,tag:'draw'};
  if(!r||!r.pv?.length)return null;
  f.cp=-r.cp;const line=[],bal=[material(g,me)-m0],pos=[];
- for(const x of r.pv.slice(0,14)){let y;try{y=play(g,x)}catch{break}line.push(y);bal.push(material(g,me)-m0);pos.push(g.fen())}
+ for(const x of r.pv.slice(0,20)){let y;try{y=play(g,x)}catch{break}line.push(y);bal.push(material(g,me)-m0);pos.push(g.fen())}
  if(!line.length)return null;
  const a=line[0],after=new Chess(pos[0]);Object.assign(f,{line,reply:a,by:NAME[a.piece],at:a.to,hit:a.captured&&NAME[a.captured]});
  if(r.mate>0){f.n=r.mate;const end=line[2*f.n-2],e=end&&new Chess(pos[2*f.n-2]);
   if(e?.isCheckmate()){f.show=2*f.n-2;f.end=end;f.endBy=NAME[end.piece];if(backRank(e,end))return{...f,tag:f.n===1?'back rank':'back rank soon'}}
   return{...f,tag:f.n===1?'mated':'mated soon'}}
  // follow the line until the captures stop: a capture, a check, an answer to a check, or a threat that is carried out
- let i=0;while(i<8&&i+1<line.length){const n=line[i+1],nn=line[i+2];if(n.captured||n.promotion||/[+]/.test(n.san)||/[+]/.test(line[i].san)||n.color===me&&nn&&(nn.captured||nn.promotion))i++;else break}
+ // after eight moves only a trade that is under way is read to its end
+ let i=0;while(i+1<line.length){const n=line[i+1],nn=line[i+2];if(i<8?n.captured||n.promotion||/[+]/.test(n.san)||/[+]/.test(line[i].san)||n.color===me&&nn&&(nn.captured||nn.promotion):n.captured&&line[i].captured&&n.to===line[i].to)i++;else break}
  const settled=i+1<line.length;f.net=bal[i+1];f.settled=settled;
+ // a pawn that comes back a few moves later was never lost
+ const gone=Math.max(...bal.slice(i+1))<0;f.pawn=settled&&gone&&f.net===-1;
+ // trades on the square of their answer. swap: they take there, and you take back. again: you took there, and they take back. sum: what all the captures there bring you
+ f.swap=!!(a.captured&&line[1]?.captured&&line[1].to===a.to);f.again=!!(a.captured&&m.captured&&a.to===m.to);f.sum=f.again?VAL[m.captured]:0;for(const x of line){if(!x.captured||x.to!==a.to)break;f.sum+=(x.color===me?1:-1)*VAL[x.captured]}
  const part=line.slice(0,i+1),lost=part.map((x,j)=>({x,j})).filter(({x,j})=>x.color===opp&&x.captured&&!(j&&part[j-1].captured&&part[j-1].to===x.to&&VAL[part[j-1].captured]>=VAL[x.captured])),got=part.filter(x=>x.color===me&&x.captured);
  if(settled&&f.net<=-2){
   const pr=part.findIndex(x=>x.color===opp&&x.promotion);if(pr>=0&&bal[pr]>-2){f.show=pr;f.pawnTo=part[pr].to;f.becomes=NAME[part[pr].promotion];return{...f,tag:'promotes'}}
   if(lost.length>1&&lost.every(o=>o.x.captured==='p')){f.show=lost[lost.length-1].j;f.count=lost.length;return{...f,tag:'pawns fall'}}
-  if(lost.length){const big=lost.reduce((p,o)=>VAL[o.x.captured]>VAL[p.x.captured]?o:p),c=big.x;
+  if(lost.some(o=>o.j<9)){const big=lost.filter(o=>o.j<9).reduce((p,o)=>VAL[o.x.captured]>VAL[p.x.captured]?o:p),c=big.x;
    f.show=big.j;f.lose=NAME[c.captured];f.loseAt=c.to;f.taker=NAME[c.piece];f.same=c.from===a.to;
    const back=part[big.j+1];f.back=back&&back.color===me&&back.captured&&back.to===c.to?NAME[back.captured]:null;
    if(big.j===0){
@@ -69,6 +74,8 @@ const nudge=f=>{const t=f.themes.find(t=>NUDGE[t]);return f.mateGoal?'Look for a
 // how the game stands after the move, said only when it is clear
 const stands=f=>f.cp>=250?'You\'re still doing well, but there was something much stronger.':Math.abs(f.cp)<=80?'The game stays about even, and you had a chance for more.':'It isn\'t enough here.';
 const an=n=>'a '+n;
+// names of pieces, two of a kind together: 'two rooks', 'queen and rook'
+const names=l=>list([...new Set(l)].map(n=>{const k=l.filter(x=>x===n).length;return k>1?`${['','','two','three','four'][k]||'many'} ${n}s`:n}));
 const T={
  stalemate:f=>['That\'s stalemate! They have no legal move and aren\'t in check, so the game is a draw.','Oh no, a draw! Their king isn\'t in check, but they can\'t move anything. That\'s stalemate.'],
  draw:f=>['Now nobody has enough pieces left to give checkmate, so it\'s a draw.'],
@@ -83,7 +90,7 @@ const T={
  'opened line':f=>[`Moving your ${f.piece} lets their ${f.taker} take your ${f.lose} on ${f.loseAt}.`,`Now their ${f.taker} can reach your ${f.lose} on ${f.loseAt}, and takes it.`],
  'left guard':f=>[`Your ${f.piece} was guarding your ${f.lose} on ${f.loseAt}. Now their ${f.taker} can take it.`],
  'still hanging':f=>[`Their ${f.taker} takes your ${f.lose} on ${f.loseAt}. It was in danger, and this move didn't help it.`,`Don't forget your ${f.lose} on ${f.loseAt}! Their ${f.taker} was attacking it, and now takes it.`,`Your ${f.lose} on ${f.loseAt} was already under attack. Their ${f.taker} takes it.`],
- forked:f=>[`Their ${f.by} goes to ${f.at} and attacks your ${list(f.fork)} at once. You can't save everything.`,`Watch out for a fork: from ${f.at}, their ${f.by} hits your ${list(f.fork)} together.`],
+ forked:f=>[`Their ${f.by} goes to ${f.at} and attacks your ${names(f.fork)} at once. You can't save everything.`,`Watch out for a fork: from ${f.at}, their ${f.by} hits your ${names(f.fork)} together.`],
  line:f=>[`It starts with their ${f.by} going to ${f.at}. A few moves later, you lose your ${f.lose} on ${f.loseAt}.`,`Their ${f.by} goes to ${f.at}, and soon ${f.same?'it':(f.taker===f.by?'another ':'their ')+f.taker} takes your ${f.lose} on ${f.loseAt}.`],
  'pawns fall':f=>[`Your pawns start to fall: their ${f.by} goes to ${f.at}, and you lose ${f.count} of them.`],
  'slow mate':f=>['This still wins, but there\'s a quicker checkmate.','You\'re still winning! But you can finish the game faster.'],
@@ -173,47 +180,104 @@ export function explain(Chess,fen,u,before,after,{mine=true,past=[],seed=0,bad=n
  if(!wrong)return{verdict,text:praise(Chess,fen,m,g,after,mine,seed)};
  const f=facts(Chess,fen,u,after,{sol:before?.pv?.slice(0,1)}),better=best&&!same?mine?`Better was ${spoken(best)}.`:`They should have played ${spoken(best)}.`:'';
  if(!f)return{verdict,text:'',better};
- const text=mine?HARM.test(f.tag)?words(f,seed):missed?`There was a forced checkmate here${before.mate>1?`, in ${before.mate} moves`:''}.`:quiet(Chess,fen,f,past,cost>=10):punish(f);
- return{verdict,text,better,tag:f.tag}}
+ const text=mine?HARM.test(f.tag)?words(f,seed):missed?`There was a forced checkmate here${before.mate>1?`, in ${before.mate} moves`:''}.`:quiet(Chess,fen,f,past,cost>=10,was,best):punish(f,Chess,g,after);
+ // what the better move does, if there is room for it: the box under the arrows holds three lines
+ const why=better&&!missed&&point(Chess,fen,before,best,f,mine),full=why&&`${better.slice(0,-1)}: ${why}.`;
+ return{verdict,text,better:full&&text.length+full.length<ROOM?full:better,tag:f.tag}}
+const ROOM=126;
+// a result for a position, turned into the one after its best move
+const next=r=>({cp:-r.cp,mate:r.mate>0?1-r.mate:-r.mate,pv:r.pv.slice(1)});
+// the main point of the move that was better, in a few words, or nothing
+// true of many moves, so never given as the reason why one is better than another
+const SOFT=/way out|out of check|more squares|opens a|it guards (your|their) pawn|takes space/;
+function point(Chess,fen,before,best,f,mine){if(before.mate||best.san.startsWith('O-O'))return'';const g=new Chess(fen),a=f.reply;play(g,before.pv[0]);const mate=g.isCheckmate();if(mate)return'';
+ const now=new Chess(fen);play(now,f.move.from+f.move.to+(f.move.promotion||''));
+ // it would have covered the square that the answer goes to
+ if(!a.captured&&a.piece!=='k'&&a.piece!=='p'&&!now.attackers(a.to,f.me).length&&g.attackers(a.to,f.me).includes(best.to)&&g.get(a.from)?.type===a.piece&&(VAL[best.piece]<=VAL[a.piece]||g.attackers(a.to,other(f.me)).length<2))return`it keeps ${mine?'their':'your'} ${NAME[a.piece]} away from ${a.to}`;
+ return points(Chess,fen,best,g,next(before),mine).map(x=>x.replace(/^it takes \w+ \w+, and (nothing can)/,'$1')).find(x=>!/^it takes (their|your) \w+$/.test(x)&&!SOFT.test(x)&&!(best.from===f.move.from&&/out of danger/.test(x)))||''}
 // the other side went wrong: what it gives you
-function punish(f){const b=NAME[f.reply?.piece]||'',cap=f.lose||f.hit;
+function punish(f,Chess,g,after){const b=NAME[f.reply?.piece]||'',cap=f.lose||f.hit;
  switch(f.tag){
  case'stalemate':case'draw':return'That makes it a draw.';
  case'back rank':case'mated':return`Now your ${b} can go to ${f.at}, and that's checkmate.`;
  case'back rank soon':case'mated soon':return`Now you can force checkmate in ${f.n} moves, starting with your ${b} to ${f.at}.`;
  case'promotes':return`Now your pawn can reach ${f.pawnTo} and become a ${f.becomes}.`;
- case'forked':return`Now your ${b} can go to ${f.at} and attack their ${list(f.fork)} at once.`;
+ case'forked':return`Now your ${b} can go to ${f.at} and attack their ${names(f.fork)} at once.`;
  case'line':return`Now you can win their ${f.lose}. It starts with your ${b} going to ${f.at}.`;
  case'pawns fall':return`Now you can win ${f.count} pawns, starting with your ${b} to ${f.at}.`;
  case'left guard':return`Their ${f.piece} was guarding the ${f.lose} on ${f.loseAt}. Now your ${b} can take it.`;}
- return f.hit?`Now your ${b} can take their ${cap} on ${f.at}.`:`Your best answer is ${b} to ${f.at}.`}
+ if(f.again)return`Your ${b} takes back on ${f.at}, and the trade is good for you.`;
+ if(f.swap)return`Your ${b} can take their ${f.hit} on ${f.at}. They take back, but ${f.sum<0?'you win something':'the trade is good for you'}.`;
+ if(f.hit)return`Now your ${b} can take their ${cap} on ${f.at}.`;
+ const h=new Chess(g.fen()),m=play(h,after.pv[0]),why=points(Chess,g.fen(),m,h,next(after),true).find(x=>!SOFT.test(x));
+ return`Your best answer is ${spoken(m)}${why?': '+why:''}.`}
+// ---- what the board shows about a square or a piece
+const pawns=(g,c)=>all(g,c).filter(q=>q.type==='p'),col=s=>s.charCodeAt(0),row=(s,c)=>c==='w'?+s[1]:9-s[1]; // row: 1 is c's own first row
+const openFile=(g,s)=>!g.board().flat().some(q=>q?.type==='p'&&q.square[0]===s[0]);
+// no pawn of the other side can stop it / can ever attack a piece here
+const passed=(g,s,c)=>!pawns(g,other(c)).some(q=>Math.abs(col(q.square)-col(s))<2&&row(q.square,c)>row(s,c));
+const firm=(g,s,c)=>row(s,c)>3&&row(s,c)<7&&g.attackers(s,c).some(x=>g.get(x).type==='p')&&!pawns(g,other(c)).some(q=>Math.abs(col(q.square)-col(s))===1&&row(q.square,c)>row(s,c));
+const SQ=[...'abcdefgh'].flatMap(f=>[...'12345678'].map(r=>f+r));
+const reach=(g,s)=>{const p=g.get(s);return p?SQ.filter(x=>g.get(x)?.color!==p.color&&g.attackers(x,p.color).includes(s)).length:0};
+// can the piece on s go anywhere, or take something, without being lost for less? g: its side is to move
+const safeMoves=(g,s)=>{const c=g.turn(),v=VAL[g.get(s).type];return g.moves({square:s,verbose:true}).filter(m=>{if(m.captured&&VAL[m.captured]>=v)return true;g.move(m);const by=g.attackers(m.to,other(c)),ok=!by.length||by.every(x=>g.get(x).type!=='k'&&VAL[g.get(x).type]>=v)&&g.attackers(m.to,c).length>0;g.undo();return ok}).length};
+const doubled=(g,c)=>{const l=pawns(g,c).map(q=>q.square[0]);return l.filter((x,i)=>l.indexOf(x)!==i)};
+// what their answer gets out of the move: reasons that people give when they comment on games, each one checked
+function reasonWhy(was,mid,g,f,best){const m=f.move,a=f.reply,me=f.me,opp=other(me),p=f.piece,by=f.by,go=`Their ${by} goes to ${a.to}`;
+ if('nbrq'.includes(m.piece)&&g.get(m.to)?.color===me&&!g.inCheck()&&!safeMoves(g,m.to)&&safeMoves(was,m.from))return`${a.captured?`Their ${by} takes on ${a.to}`:go}, and now your ${p} on ${m.to} has no safe move.`;
+ if(!mid.attackers(a.to,me).length&&was.attackers(a.to,me).includes(m.from)&&a.piece!=='k')return a.captured?`Your ${p} was guarding your ${f.hit} on ${a.to}. Now their ${by} takes it.`:`Your ${p} was guarding ${a.to}. Now their ${by} can go there.`;
+ if(a.captured)return'';
+ const safe=!g.attackers(a.to,me).some(s=>g.get(s).type!=='k'&&VAL[g.get(s).type]<=VAL[a.piece])&&(g.attackers(a.to,opp).length||!g.attackers(a.to,me).length);
+ const hit=targets(g,a.to,me).filter(q=>q.type!=='k'&&!mid.attackers(q.square,opp).includes(a.from));
+ if(g.inCheck())return`Their ${by} gives check from ${a.to}${hit.length&&safe?` and also attacks your ${NAME[hit[0].type]}`:', and your king comes under pressure'}.`;
+ if(hit.length===1&&safe)return`${go} and attacks your ${NAME[hit[0].type]} on ${hit[0].square}.`;
+ if(f.line.slice(0,8).filter(x=>x.color===opp&&/[+#]/.test(x.san)).length>1)return`${go}, and soon your king has to face checks.`;
+ if(best&&best.to===a.to&&best.from!==m.from)return`${go}. You wanted that square for your own ${NAME[best.piece]}.`;
+ if(a.piece==='p'&&passed(g,a.to,opp)&&row(a.to,opp)>4)return`Their pawn goes to ${a.to}, and none of your pawns can stop it any more.`;
+ if(a.piece==='r'&&a.from[0]!==a.to[0]&&openFile(g,a.to))return`Their rook takes the open ${a.to[0]}-file, where no pawn is in its way.`;
+ if(a.piece==='n'&&firm(g,a.to,opp))return`${go}, and none of your pawns can chase it away.`;
+ if('nbrq'.includes(m.piece)){const x=reach(was,m.from),y=reach(mid,m.to);if(y<=4&&x-y>=4)return`Your ${p} can do less from ${m.to}: it reaches ${y} ${y===1?'square':'squares'} there, and ${x} before.`}
+ if(m.piece==='p'&&m.captured){const o=doubled(was,me),n=doubled(mid,me);if(n.length>o.length&&mid.attackers(m.to,opp).length===0)return`This leaves two of your pawns on the ${m.to[0]}-file, one behind the other.`}
+ return''}
+// how the game stands when nothing better can be said
+const drift=(was,now,big)=>was>=250&&now>=120?'You\'re still ahead, but you give some of it back.':was<=-250?'You were in trouble already, and now it gets harder.':big?'Your position gets much worse.':'Your position gets a bit worse.';
 // nothing falls, yet the move costs something: the usual reasons, each checked on the board
-function quiet(Chess,fen,f,past,big){const was=new Chess(fen),m=f.move,a=f.reply,me=f.me,g=new Chess(fen);play(g,m.from+m.to+(m.promotion||''));play(g,a.from+a.to+(a.promotion||''));
+function quiet(Chess,fen,f,past,big,stood=0,best=null){const was=new Chess(fen),m=f.move,a=f.reply,me=f.me,g=new Chess(fen);play(g,m.from+m.to+(m.promotion||''));play(g,a.from+a.to+(a.promotion||''));
  const nr=+fen.split(' ')[5],r=me==='w'?['1','2','3']:['8','7','6'],rights=fen.split(' ')[2],early=nr<=12,home=atHome(g,me),castles=m.san.startsWith('O-O');
- const hits=targets(g,a.to,me).filter(q=>q.type!=='k');if(hits.length>1&&a.piece!=='k'&&!g.attackers(a.to,me).some(s=>g.get(s).type!=='k'&&VAL[g.get(s).type]<=VAL[a.piece]))return`Their ${f.by} ${a.captured?'takes':'goes to'} ${a.captured?`your ${f.hit} on ${f.at}`:f.at} and attacks your ${list([...new Set(hits.map(q=>NAME[q.type]))])} at once.${g.attackers(a.to,me).some(s=>g.get(s).type==='k')?' If your king takes it, it gets pulled out into the open.':''}`;
- if(a.captured==='p'&&f.settled&&f.net===-1)return`You lose a pawn: their ${f.by} takes it on ${f.at}.`;
+ const hits=targets(g,a.to,me).filter(q=>q.type!=='k');if(hits.length>1&&a.piece!=='k'&&!g.attackers(a.to,me).some(s=>g.get(s).type!=='k'&&VAL[g.get(s).type]<=VAL[a.piece]))return`Their ${f.by} ${a.captured?'takes':'goes to'} ${a.captured?`your ${f.hit} on ${f.at}`:f.at} and attacks your ${names(hits.map(q=>NAME[q.type]))} at once.${g.attackers(a.to,me).some(s=>g.get(s).type==='k')?' If your king takes it, it gets pulled out into the open.':''}`;
+ if(a.captured==='p'&&f.pawn&&!(f.took&&a.to===m.to)&&!f.swap)return`You lose a pawn: their ${f.by} takes it on ${f.at}.`;
  if(m.piece==='k'&&!castles&&(me==='w'?/[KQ]/:/[kq]/).test(rights)&&!was.inCheck())return'Your king has moved, so you can\'t castle any more.';
  if(m.piece!=='p'&&m.piece!=='k'&&VAL[a.piece]<VAL[m.piece]&&g.attackers(m.to,other(me)).includes(a.to))return`Their ${f.by} goes to ${f.at} and chases your ${f.piece}, so you lose time.`;
- if(big)return a.captured?`Their ${f.by} takes your ${f.hit} on ${f.at}, and your position gets much worse.`:`Their ${f.by} goes to ${f.at}, and your position gets much worse.`;
+ const mid=new Chess(fen);play(mid,m.from+m.to+(m.promotion||''));
+ if(f.swap||f.again){const how=f.sum>0?`They give up more, but ${f.cp<0?'they stand better':'it works for them'}.`:f.sum===0?'The trade helps them more than you.':f.sum===-1&&f.pawn?'In the end you\'re a pawn short.':'What you get for it isn\'t enough.';
+  return f.again?`You take a ${f.took} on ${f.at}, and their ${f.by} takes back. ${how}`:`Their ${f.by} takes your ${f.hit} on ${f.at}, and you take back. ${how}`}
+ const why=reasonWhy(was,mid,g,f,best);if(why)return why;
+ const fall=`Their ${f.by} ${a.captured?`takes your ${f.hit} on`:'goes to'} ${f.at}. ${drift(stood,f.cp,big)}`;if(big)return fall;
  if(early&&m.piece!=='p'&&'de'.includes(m.to[0])&&m.to[1]===r[2]){const q=g.get(m.to[0]+r[1]);if(q?.type==='p'&&q.color===me)return`Your ${f.piece} stands in front of your own ${m.to[0]}-pawn and holds up your other pieces.`}
  if(early&&'nbq'.includes(m.piece)&&home>=2&&past.some(p=>p.slice(2,4)===m.from))return`You moved the same ${f.piece} again while other pieces are still waiting at home.`;
  if(early&&m.piece==='p'&&m.from[0]==='f'&&m.from[1]===r[1]&&'eg'.includes(kingOf(g,me)[0])&&kingOf(g,me)[1]===r[0])return'Moving this pawn takes away some cover from your king.';
  if(early&&a.piece==='p'&&/[de][45]/.test(a.to)&&!a.captured)return`This lets their pawn go to ${a.to} and take space in the centre.`;
  if(early&&m.piece==='n'&&'ah'.includes(m.to[0]))return'A knight on the edge of the board reaches fewer squares.';
  if(early&&m.piece==='p'&&'abgh'.includes(m.from[0])&&home>=3)return'This pawn move doesn\'t help your pieces get out, and most of them are still at home.';
- return a.captured?`Their ${f.by} takes your ${f.hit} on ${f.at}, and your position gets a bit worse.`:`Nothing is lost right away, but after their ${f.by} goes to ${f.at} your position is a bit worse.`}
+ return fall}
 // what a good move does: up to two things that the board shows
-function praise(Chess,fen,m,g,after,mine,seed){const was=new Chess(fen),me=m.color,opp=other(me),own=mine?'your':'their',their=mine?'their':'your',p=NAME[m.piece],l=[],early=+fen.split(' ')[5]<=12;
- const back=after?.pv?.[0]?.slice(2,4)===m.to;
+function praise(Chess,fen,m,g,after,mine,seed){const p=NAME[m.piece],back=after?.pv?.[0]?.slice(2,4)===m.to;
  if(after?.mate<0)return`${g.inCheck()?'It gives check, and checkmate':'Checkmate'} ${after.mate===-1?'comes on the next move':`can't be stopped: ${-after.mate} more moves`}${back&&m.piece!=='p'?`, even though it gives up the ${p}`:''}.`;
  if(m.san.startsWith('O-O'))return`The king gets to safety, and the rook joins the game.`;
+ const l=points(Chess,fen,m,g,after,mine);
+ if(!l.length)return m.piece==='k'?'A useful step with the king.':['A quiet move. Nothing big changes.','A calm move: no threat yet, and nothing goes wrong.','A small, steady move.'][seed%3];
+ const s=l.slice(0,2).join(', and ').replace(', and nothing can take back, and',', nothing can take back, and');return s[0].toUpperCase()+s.slice(1)+'.'}
+// the things a move does, the most telling ones first
+function points(Chess,fen,m,g,after,mine){const was=new Chess(fen),me=m.color,opp=other(me),own=mine?'your':'their',their=mine?'their':'your',p=NAME[m.piece],l=[],early=+fen.split(' ')[5]<=12;
+ const back=after?.pv?.[0]?.slice(2,4)===m.to;
+ if(m.san.startsWith('O-O'))return l;
  const t=targets(g,m.to,opp).filter(q=>q.type!=='k'),two=t.length>1&&!g.inCheck(),lure=after?.pv?.[0]&&back&&g.get(after.pv[0].slice(0,2))?.type==='k'&&m.piece!=='p',safe=!g.attackers(m.to,opp).some(s=>g.get(s).type!=='k'&&VAL[g.get(s).type]<VAL[m.piece]),danger=was.attackers(m.from,opp).some(s=>VAL[was.get(s).type]<VAL[m.piece])||was.attackers(m.from,opp).length&&!was.attackers(m.from,me).length;
- if(two&&safe)l.push(`it attacks ${their} ${list([...new Set(t.map(q=>NAME[q.type]))])} at once`);if(lure&&two)l.push(`if ${their} king takes the ${p}, it gets pulled out into the open`);
+ if(two&&safe)l.push(`it attacks ${their} ${names(t.map(q=>NAME[q.type]))} at once`);if(lure&&two)l.push(`if ${their} king takes the ${p}, it gets pulled out into the open`);
  if(m.promotion)l.push(`the pawn becomes a ${NAME[m.promotion]}`);
  if(m.captured)l.push(`it takes ${their} ${NAME[m.captured]}${g.attackers(m.to,opp).length?'':', and nothing can take back'}`);
  if(g.inCheck())l.push('it gives check');
  if(g.inCheck()&&early&&!g.attackers(m.to,opp).length&&kingOf(g,opp)[1]!==(opp==='w'?'1':'8'))l.push(`${their} king is out in the open`);
- if(t.length&&safe&&!two)l.push(`it attacks ${their} ${list([...new Set(t.map(q=>NAME[q.type]))])}`);
+ if(t.length&&safe&&!two)l.push(`it attacks ${their} ${names(t.map(q=>NAME[q.type]))}`);
  if(was.inCheck())l.push('it gets out of check');else if(danger&&m.piece!=='p'&&m.piece!=='k'&&!m.captured)l.push(`${own} ${p} gets out of danger`);
  const saved=all(g,me).find(q=>q.square!==m.to&&q.type!=='k'&&g.attackers(q.square,opp).length&&was.attackers(q.square,opp).length&&!was.attackers(q.square,me).length&&g.attackers(q.square,me).includes(m.to));
  if(saved)l.push(`it guards ${own} ${NAME[saved.type]} on ${saved.square}`);
@@ -229,5 +293,19 @@ function praise(Chess,fen,m,g,after,mine,seed){const was=new Chess(fen),me=m.col
   const shut=all(was,me).filter(q=>q.type==='b'&&!near(q.square).some(s=>s[0]!==q.square[0]&&s[1]!==q.square[1]&&!was.get(s))&&near(q.square).some(s=>s===m.from&&s[0]!==q.square[0]&&s[1]!==q.square[1]));if(shut.length)l.push(`it opens a path for ${own} bishop`)}
  if(m.piece==='p'&&!m.promotion&&!early){const x=m.to[0],y=+m.to[1],free=!all(g,opp).some(q=>q.type==='p'&&Math.abs(q.square.charCodeAt(0)-x.charCodeAt(0))<2&&(me==='w'?+q.square[1]>y:+q.square[1]<y));if(free)l.push('this pawn has no enemy pawns in its way')}
  if(back&&!m.captured&&'nbrq'.includes(m.piece)&&after.pv[1]?.slice(2,4)!==m.to&&after.cp<150)l.push(`the ${p} is given up on purpose`);
- if(!l.length)return m.piece==='k'?'A useful step with the king.':['A quiet move. Nothing big changes.','A calm move: no threat yet, and nothing goes wrong.','A small, steady move.'][seed%3];
- const s=l.slice(0,2).join(', and ').replace(', and nothing can take back, and',', nothing can take back, and');return s[0].toUpperCase()+s.slice(1)+'.'}
+ // quieter things, only when there is nothing louder to say
+ if(l.length<2&&!g.inCheck()&&!m.captured){const c=me,y=row(m.to,c),low=[],mob=()=>reach(g,m.to)-reach(was,m.from),guarded=g.attackers(m.to,c).length>0,quiet=!g.attackers(m.to,opp).some(s=>g.get(s).type==='p');
+  if(m.piece==='r'&&m.from[0]!==m.to[0]&&openFile(g,m.to))low.push(`it takes the open ${m.to[0]}-file`);
+  if(m.piece==='r'&&y===7&&pawns(g,opp).some(q=>q.square[1]===m.to[1]))low.push(`it gets in among ${their} pawns`);
+  if('nb'.includes(m.piece)&&firm(g,m.to,c))low.push(`no pawn can chase it away from ${m.to}`);
+  const ahead=pawns(g,opp).find(q=>q.square[0]===m.to[0]&&row(q.square,c)===y+1&&passed(g,q.square,opp));if(ahead&&m.piece!=='p')low.push(`it stands in the way of ${their} pawn on ${ahead.square}`);
+  if('qrbn'.includes(m.piece)&&guarded&&quiet){const q=all(g,opp).find(q=>q.type===m.piece&&g.attackers(q.square,c).includes(m.to)&&!was.attackers(q.square,c).includes(m.from)&&g.attackers(q.square,opp).length);if(q)low.push(`it offers to trade ${NAME[m.piece]}s`)}
+  if(m.piece==='p'){const k=kingOf(g,c),flee=near(k).includes(m.from)&&row(k,c)===1&&!g.attackers(m.from,opp).length&&!near(k).some(s=>row(s,c)===2&&!was.get(s)&&!was.attackers(s,opp).length);if(flee)low.push(`it gives ${own} king a way out`);
+   if(passed(g,m.to,c)&&early)low.push('this pawn has no enemy pawns in its way');
+   const ban=SQ.find(s=>row(s,c)<=5&&!g.get(s)&&g.attackers(s,c).includes(m.to)&&!was.attackers(s,c).length&&g.attackers(s,opp).some(x=>'nb'.includes(g.get(x).type)));if(ban&&!l.some(x=>/pieces off/.test(x)))low.push(`it keeps ${their} ${NAME[g.get(g.attackers(ban,opp).find(x=>'nb'.includes(g.get(x).type))).type]} away from ${ban}`);
+   else if(y===5&&!early)low.push(`it takes space ${m.to[0]<'d'?'on the queen\'s side':m.to[0]>'e'?'on the king\'s side':'in the centre'}`)}
+  const wide=all(g,c).filter(q=>'brq'.includes(q.type)&&q.square!==m.to&&was.get(q.square)?.type===q.type).map(q=>[reach(g,q.square)-reach(was,q.square),q]).sort((a,b)=>b[0]-a[0])[0];if(wide?.[0]>=3)low.push(`it opens a line for ${own} ${NAME[wide[1].type]} on ${wide[1].square}`);
+  if(m.piece==='k'&&[me,opp].every(z=>all(g,z).filter(q=>q.type!=='p').reduce((n,q)=>n+VAL[q.type],0)<=13)){const d=s=>Math.max(Math.abs(col(s)-100.5),Math.abs(s[1]-4.5));if(d(m.to)<d(m.from))low.push('the king comes closer to the middle, where it helps in an endgame')}
+  if('nbrq'.includes(m.piece)&&mob()>=3)low.push(`${own} ${NAME[m.piece]} reaches more squares from ${m.to}`);
+  l.push(...low)}
+ return l}
