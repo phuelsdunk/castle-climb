@@ -39,5 +39,5 @@ export function openings(x){ // x: what app.js lends: $, S(), G(), save, say, ac
 
  /* the explorer, from a position in an opening */
  const explore=mv=>x.analyse({main:mv.slice(),at:mv.length,me:x.flipped()?'b':'w',next:['Next mistake',fix]});
- $('oex').onclick=async()=>{await book();x.analyse({main:[],at:0,me:'w'})};
+ $('oex').onclick=async()=>{try{await book()}catch{return x.toast('The opening book didn\'t load. Reopen the game to try again.')}x.analyse({main:[],at:0,me:'w'})};
  return{move,fix}}

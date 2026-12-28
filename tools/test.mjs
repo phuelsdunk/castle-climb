@@ -27,6 +27,13 @@ const now=adopt({...old,at:5,seen:{a:1,b:1},ok:41}),was=adopt({...old,at:2,ok:1,
 for(const m of[merge(now,was),merge(was,now)]){assert.equal(m.ok,41);assert.equal(m.peak,1500);assert.equal(m.r,1500);assert.deepEqual(Object.keys(m.seen).sort(),['a','b','c'])}
 assert.equal(merge(now,{...FRESH(),era:1,at:6}).ok,0); // erased on purpose stays erased
 
+assert.equal(adopt({...old,om:[null,{w:'w'},{w:'w',m:['e2e4']}]}).om.length,1); // damaged opening mistakes are left out, the good one stays
+
+// an older castle: finished lines become climbs, and castles that stood keep standing
+const {settle}=await import('../pieces.js');
+const s=adopt({...old,lv:5,ln:{'we2e4c7c5g1f3d7d6':1},pl:{},gc:{}});settle(s);
+assert.equal(s.lv,6);assert.equal(s.own,2);assert.deepEqual(s.gc.e2e4c7c5,[1,0]);assert.equal(Object.keys(s.ln).length,1);
+
 // sw.js: every file of the app is stored, and the marks of the big ones are right
 const sw=read('sw.js').toString(),FILES=JSON.parse(/FILES=(\[.*?\])/.exec(sw)[1].replaceAll("'",'"')),DATA=JSON.parse(/DATA=(\{.*?\})/.exec(sw)[1].replaceAll("'",'"'));
 const app=fs.readdirSync(root).filter(f=>/\.(js|json|html|wasm|woff2|png|webmanifest)$/.test(f)&&f!=='sw.js');

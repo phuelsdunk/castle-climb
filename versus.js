@@ -110,6 +110,6 @@ export function versus(x){let B=null,H=null,F=null,tab={},W={},iv=0,sure=0;const
   const main=g.mv.slice(),go=()=>pick(g.sp),again=['Play again',go];x.acts(['Explore',()=>x.analyse({main,at:0,me:g.me0,hunt:true,next:again,tree:playedTree(main,g.me0)})],['Play again',go,1]);
   x.gain(xp);if(s===1)x.confetti();x.badges();x.save()}
  $('gsp').onclick=e=>{const d=e.target.closest('button')?.dataset;if(d?.sp)pick(d.sp);else if(d)more()};
- $('gmore').onclick=e=>{const k=e.target.closest('button')?.dataset.sp;if(k||e.target===$('gmore'))$('gmore').close();if(k)pick(k)};
+ $('gmore').onclick=e=>{const k=e.target.closest('button')?.dataset.sp;if(k||e.target===$('gmore')||e.target.closest('.x'))$('gmore').close();if(k)pick(k)};
  $('gl').onclick=e=>{const o=rec(+e.target.closest('button')?.dataset.id);if(o)open(o)};
  return{list,move,level}}
