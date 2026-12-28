@@ -30,7 +30,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline
 .hero .wrap{position:relative;height:100%;padding-top:calc(var(--top) + 12px)}
 .hero h1{font-size:34px;line-height:1.05;font-weight:700;color:#5a1a24}
 .stats{display:flex;gap:18px;margin-top:6px;color:#5a1a24;font-weight:600;font-size:16px}
-#masc{position:absolute;right:30px;bottom:4px;width:98px;height:98px;animation:bob 2.6s ease-in-out infinite}
+#masc{position:absolute;right:16px;bottom:-2px;width:122px;height:122px;animation:bob 2.6s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-5px)}}
 #home .wrap.body,#train,#badges,#openings{padding-bottom:calc(96px + var(--bot))}
 .lvl{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 6px}
@@ -57,7 +57,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline
    <path fill="#0c5560" d="M-2000 336V284H-300c220-40 380-22 500-22s280-20 500 14H2400V336z"/>
    <path fill="#17707a" d="M22 268l16-46 16 46zM352 266l18-54 18 54z"/><path fill="#0e5f69" d="M38 222l16 46H40zM370 212l18 54h-16z"/>
   </svg>
-  <div class="wrap"><h1>Castle Climb</h1><div class="stats"><span id="sStreak"></span><span id="sRating"></span></div><div id="masc"></div></div>
+  <div class="wrap"><h1>Castle Climb</h1><div class="stats"><span id="sStreak"></span><span id="sRating"></span></div><div id="masc" role="img"></div></div>
   <button id="tocas" aria-label="Open your castle"></button>
  </div>
  <div class="wrap body">
