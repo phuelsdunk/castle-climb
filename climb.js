@@ -5,6 +5,7 @@ import * as fish from './fish.js';
 import {explain,spoken,play as put} from './explain.js';
 import {weigh} from './openings.js';
 import {treeOf,playedTree} from './analysis.js';
+import {thumb} from './thumb.js';
 import {MAT,RARE,inside,where,picture} from './castle.js';
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),cap=s=>s[0].toUpperCase()+s.slice(1),short=n=>n.includes(': ')?n.split(': ')[1].split(', ').pop():n,num=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 export const fam=n=>n.split(': ')[0];
@@ -13,7 +14,7 @@ export const COST=8.5; // points of winning chance, about a pawn in an even game
 export const climbs=(S,f)=>Object.keys(S.cc).reduce((a,k)=>a+(k.slice(2)===f?S.cc[k]:0),0); // good climbs in an opening, in all castles
 
 const WHO={w:'White',b:'Black'},list=l=>[...new Set(l)];
-export function castles(x){const{$}=x;let B=null,M=null,look=null,at=-1,grew=null,into=null;const live=g=>g===x.G();
+export function castles(x){const{$}=x;let B=null,M=null,look=null,at=-1,grew=null,into=null,redo=null;const live=g=>g===x.G();
  const book=async()=>{if(!M){const m=await import('./pieces.js');B=await import('./book.js');M=m}settle()};
  // brings a save up to date: climbs from before the pieces, and the drawing of the castle being built
  function settle(){const S=x.S();if(S.lv>3&&(S.own>7||S.bt[S.own]))return;M.adoptClimbs(S);tally(S);x.save()}
@@ -28,12 +29,16 @@ export function castles(x){const{$}=x;let B=null,M=null,look=null,at=-1,grew=nul
   $('ch').textContent=`${m.k} castle`;$('cprev').disabled=k<1;$('cnext').disabled=k>=top;let up=-1;if(grew&&grew.k===k&&c)up=at=l.findIndex(p=>p.i===grew.i);if(c)grew=null;$('cpic').innerHTML=inside(k,n,h,whole,at,up);
   $('cpt').textContent=whole?'This castle stands.':c?`${c.done} of ${c.all} replies answered`:'';$('cbar').hidden=whole;$('cbi').style.cssText=`width:${c?100*c.done/c.all:0}%;background:${m.a}`;
   $('crare').textContent=`What you meet in at least 1 of ${RARE[k]} games. ${whole?'Tap a piece to see its opening.':'The castle is finished when you have a good answer to everything your opponent can play, as White and as Black. Your own moves are up to you.'}`;
-  const p=l[at];$('cl').hidden=!p;const known=p&&(p.ok||p.got)?M.linesOf(S,k,c,p):[];into=known.length?()=>explore(known):null;$('cl').classList.toggle('go',!!into);if(p)$('cl').innerHTML=bubble(p,whole,k,S)+(into?'<button>Tap again to explore</button>':'');point();
+  const p=l[at];$('cl').hidden=!p;const known=p&&(p.ok||p.got)?M.linesOf(S,k,c,p):[];into=known.length?()=>explore(known):null;redo=p&&!p.ok&&!whole?lost(S,k,p):null;$('cl').classList.toggle('go',!!(into||redo));$('cl').classList.toggle('re',!!redo);if(p)$('cl').innerHTML=(redo?again(p,redo):bubble(p,whole,k,S))+(into?'<button>Tap again to explore</button>':'');point();
   $('cfix').hidden=!S.om.length;$('cfixn').textContent=S.om.length}
  function bubble(p,whole,k,S){const h=`<b>${esc(p.name)}</b>`;
   if(p.ok){const v=list(Object.keys(S.vd).filter(z=>z.includes(': ')&&here(p,k,z)).map(short)).reverse();return h+(v.length?`<small>You found ${v.slice(0,4).map(esc).join(', ')}${v.length>4?` and ${v.length-4} more`:''}</small>`:'<small>Built</small>')}
   if(whole)return h+'<small>Your moves never needed it</small>';if(!p.got)return'<b>Not found yet</b><small>Play an opening to discover it</small>';
   const t=p.left[0];return h+(t?`<small>Still to answer as ${WHO[t.me]}: ${esc(what(k,t))}</small>`:'<small>Not everything in it is answered yet</small>')}
+ // the last climb you lost in a piece that isn't built. One that ended on the first move belongs to no piece yet
+ const lost=(S,k,p)=>S.lo.findLast(o=>o.m.length>1&&M.pieceOf(k,o.m)===p.i);
+ function again(p,o){const c=new Chess();let m=null;for(const u of o.m)m=put(c,u);
+  return`<div>${thumb(c,m,o.w==='b',x.piece)}<span><b>${esc(p.name)}</b><small>What's better for ${WHO[o.w]}?</small><button data-re>Try again</button></span></div>`}
  // a piece in the explorer: its lines as a tree, from where they part. The first unanswered one is the main line
  function explore(l){const f=l.find(t=>!t.ok)||l[0];let n=0;while(n<f.path.length-1&&l.every(t=>t.path[n]===f.path[n]))n++;
   const tag=t=>i=>{const mine=(i%2?'b':'w')===t.me;return t.ok?mine?[1,'ok','You played this']:[2,'ok','Answered']:mine?[3,'open','On the way']:[4,'open','Still to answer']};
@@ -48,7 +53,7 @@ export function castles(x){const{$}=x;let B=null,M=null,look=null,at=-1,grew=nul
  const turnTo=d=>{look+=d;at=-1;page()};$('cprev').onclick=()=>turnTo(-1);$('cnext').onclick=()=>turnTo(1);
  const tap=e=>{const p=e.target.closest('[data-p]')?.dataset.p;if(p===undefined){at=-1;return page()}if(at===+p&&into)return into();at=at===+p?-1:+p;page();$('cpic').querySelector(`[data-p="${p}"]`).focus({preventScroll:true})};
  $('cpic').onclick=tap;$('cpic').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tap(e)}};
- $('cl').onclick=()=>into?.();const any=()=>start();$('cplay').onclick=any;
+ $('cl').onclick=e=>{if(redo&&e.target.closest('[data-re]'))return start(redo.w,redo.m);into?.()};const any=()=>start();$('cplay').onclick=any;
 
  /* a climb. script: the moves of the last try, which the other side repeats as long as you do */
  async function start(me,script=[]){try{await book()}catch{return x.toast('The opening book didn\'t load. Reopen the game to try again.')}
@@ -75,7 +80,7 @@ export function castles(x){const{$}=x;let B=null,M=null,look=null,at=-1,grew=nul
   if(!v.blind&&(bad||v.cost>=COST)||v.blind&&bad)return lose(g,m,v);
   g.good++;g.own=true;const met=g.kn>(g.me==='w'?1:0);end(g,met,m,g.last?'':met?'It isn\'t in the book, so the climb ends here.':'It isn\'t in the book, so there are no known replies to meet. Try a known first move.')}
  // a climb that went all the way answers its line. p: its piece, news: was the line new, built: does the piece stand now, up: a castle that is finished
- function pay(g,done){const S=x.S();for(const n of g.fresh)S.vd[n]=1;x.tick();if(!done)return{up:-1};
+ function pay(g,done){const S=x.S();for(const n of g.fresh)S.vd[n]=1;x.tick();if(!done)return{up:-1};S.lo=S.lo.filter(o=>o.w!==g.me||!o.m.every((u,i)=>u===g.mv[i])); // went past the mistake and to the end
   if(g.part){const key=`${g.k}|${g.part}`;S.cc[key]=(S.cc[key]||0)+1}
   const mv=g.mv.slice(0,g.kn).map(u=>u.slice(0,4));let id=0;for(const u of mv)id=B.kids(id).find(e=>e.m===u).to;
   const news=!g.C.V[g.me].see(id,g.p).ok;if(news)S.ln[g.me+mv.join('')+(g.own?'*':'')]=1;const c=M.castleOf(S,g.k),p=c.l.find(p=>p.i===M.pieceOf(g.k,mv)),built=p.ok&&!g.C.built.includes(p.i);S.bt[g.k]=c.built;
@@ -87,6 +92,6 @@ export function castles(x){const{$}=x;let B=null,M=null,look=null,at=-1,grew=nul
  function end(g,done,m,note=''){g.on=false;const S=x.S(),r=pay(g,done);if(done)S.ow++;x.snd.good();if(m)x.mark('good',m.to);const n=g.fresh.length;
   r.p?banner(`${r.p.name}, as ${WHO[g.me]}`,r.built?'Piece built!':r.news?'Reply answered!':'You had answered this one',r.news?'new':''):banner(g.name?short(g.name):'Climb done','Not a known line');const why=`${num(g.good,'good move')}${n?` and ${num(n,'discovery').replace('discoverys','discoveries')}`:''}.`;
   x.say(m?`${cap(spoken(m))}. Good move!`:'You made it to the end!',[done&&m&&(g.last||!g.own)?'You made it to the end of the known moves.':'',note,why].filter(Boolean).join(' '));after(g,r,['Play again',any])}
- function lose(g,m,v){g.on=false;const S=x.S(),r=pay(g,false),mv=g.mv.slice(0,-1);S.ol++;if(!S.om.some(o=>o.m.join()===mv.join()))S.om=[...S.om,{t:'',w:g.me,m:mv}].slice(-60);x.snd.bad();x.shake();x.mark('bad',m.to);if(v.reply)x.draw([[v.reply,'#ff5b3e']]);
+ function lose(g,m,v){g.on=false;const S=x.S(),r=pay(g,false),mv=g.mv.slice(0,-1);S.ol++;S.lo=[...S.lo.filter(o=>o.w!==g.me||!o.m.every((u,i)=>u===mv[i])),{w:g.me,m:mv}].slice(-60);if(!S.om.some(o=>o.m.join()===mv.join()))S.om=[...S.om,{t:'',w:g.me,m:mv}].slice(-60);x.snd.bad();x.shake();x.mark('bad',m.to);if(v.reply)x.draw([[v.reply,'#ff5b3e']]);
   banner('Climb over','Try this line again','no');x.say(`${cap(spoken(m))} is a mistake`,`${v.text||'It costs about a pawn or more.'}${v.better?` Better was ${v.better}.`:''}`,'sad');after(g,r,['Try again',()=>start(g.me,mv)])}
  return{page,start,move,sync}}
