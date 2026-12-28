@@ -233,6 +233,13 @@ $('snd').onclick=()=>{S.snd=!S.snd;save();trophies();snd.good()};
 $('copy').onclick=()=>{const c=btoa(unescape(encodeURIComponent(JSON.stringify(S))));navigator.clipboard?.writeText(c).then(()=>msg('Copied. Paste it into the other copy.'),()=>{$('code').value=c;$('code').select();msg('Select the code above and copy it.')})};
 $('restore').onclick=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('code').value.trim()))));if(typeof o.xp!=='number'||!o.seen)throw 0;const era=S.era;S=adopt(o);S.era=era;save();trophies();settle();$('code').value='';msg('Progress restored.')}catch{msg('That code doesn\'t look right. Copy it again in full.')}};
 let sure=0;$('reset').onclick=()=>{if(!sure){sure=1;$('reset').textContent='Tap again to erase everything';later(4000,()=>{sure=0;$('reset').textContent='Erase all progress'});return}const era=S.era+1;S=FRESH();S.era=era;save();show('home')};
-show('home');settle();
+{let t='home';try{t=sessionStorage.getItem('tab')||t;sessionStorage.removeItem('tab')}catch{}show(['openings','train','badges'].includes(t)?t:'home')}settle(); // after an update: the page you were on
 loaded.then(()=>{const n=P.length-S.pc;if(S.pc&&n>0)toast(`${n.toLocaleString('en')} new puzzles added`);$('pcount').textContent=`${P.length.toLocaleString('en')} puzzles on this device. New ones arrive about once a month when you open the game online.`;S.pc=P.length;save();fresh()},()=>{$('start').hidden=true;toast('Puzzles didn\'t load. Reopen the game to try again.')});
 setTimeout(()=>{if(!known){known=true;if(view==='home')home()}},9000);CL.connect();
+
+/* ---------- updates: the app looks for a new version when it opens and when you come back to it, and changes over by itself, but never during a puzzle or game ---------- */
+if('serviceWorker'in navigator){const sw=navigator.serviceWorker,had=sw.controller;let iv=0;
+ sw.ready.then(r=>{const c=new MessageChannel();c.port1.onmessage=e=>$('ver').textContent='Version '+String(e.data).split('-').pop();(had||r.active).postMessage(0,[c.port2]);
+  const look=()=>{if(!document.hidden)r.update().catch(()=>{})};document.addEventListener('visibilitychange',look);addEventListener('online',look)});
+ const turn=()=>{if(view!=='play'&&$('pop').hidden&&!$('code').value){clearInterval(iv);try{sessionStorage.setItem('tab',tab)}catch{}location.reload()}};
+ if(had)sw.addEventListener('controllerchange',()=>{if(!iv){iv=setInterval(turn,1500);turn()}})}
