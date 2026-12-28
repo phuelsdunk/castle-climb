@@ -1,4 +1,4 @@
-// How likely a player of some rating is to choose each move. The weights were fitted on rated Lichess games (tools/fit_human.md says how).
+// How likely a player of some rating is to choose each move. The weights were fitted on rated Lichess games (tools/human says how).
 // A move is described by what Stockfish thinks of it, at a glance and after a longer look, and by how easy it is for a person to see.
 const VAL={p:1,n:3,b:3.2,r:5,q:9,k:0},win=cp=>1/(1+Math.exp(-.00368208*Math.max(-2000,Math.min(2000,cp)))),pawns=cp=>Math.max(-15,Math.min(15,cp/100)),sq=s=>[s.charCodeAt(0)-97,+s[1]-1],mid=([a,b])=>3.5-Math.max(Math.abs(a-3.5),Math.abs(b-3.5));
 export const FEATS='loss1 loss3 loss5 loss8 pawns1 pawns8 best1 best8 mate1 mated capture victim recapture trade_up check castle queen under knight bishop rook queen_move king pawn king_end pawn_end forward back far centre fled hang_to pawn_hits undefended_to same_piece undo attacks_up near'.split(' ');

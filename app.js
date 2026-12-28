@@ -91,7 +91,7 @@ function home(){const L=level(S.xp),k=rank(),nx=RANK.find(r=>r[0]>k[0]),st=strea
  // the big button: first find the level, then today's three, then more puzzles
  const d=daily().done.length,[g,b,t]=S.n<PLACE?['rated','Find your level',`${S.n} of ${PLACE} puzzles done`]:d<3?['daily',"Today's three",`${d} of 3 done`]:['rated','Solve puzzles',`Today's three are done. Your rating is ${S.r}.`];
  $('rows').innerHTML=`<button class="big" data-g="${g}"><span>${b}<small>${t}</small></span></button>`
- +row('versus',svg('versus'),'Play Stockfish',S.game?'Your game is waiting':'At your level, in openings you don\'t know',S.game?'Go on':S.gr||'New')}
+ +row('versus',svg('versus'),'Play Stockfish',S.game?'Your game is waiting':'They play like people at your level',S.game?'Go on':S.gr||'New')}
 const row=(g,i,b,s,e)=>`<button class="row" data-g="${g}">${i}<span><b>${b}</b><span class="soft">${s}</span></span><em>${e}</em></button>`;
 function train(){const m=S.miss.length,d=S.r&&P.length?daily().done.length:0;
  $('prow').innerHTML=row('daily',svg('flag'),"Today's three",d>2?'All done. New ones tomorrow.':'Bonus 30 XP for finishing all three',d+'/3')
