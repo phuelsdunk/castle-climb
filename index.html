@@ -138,11 +138,26 @@ textarea{width:100%;min-height:80px;border-radius:14px;border:2px solid var(--ca
 #hud{display:flex;gap:14px;justify-content:space-between;align-items:center;padding:0 14px 8px;font-size:18px;font-weight:600}
 #hud .bar{flex:1}
 </style>
+<style>
+#games{padding-top:calc(var(--top) + 8px);padding-bottom:calc(24px + var(--bot))}
+#games header{display:flex;align-items:center;gap:6px;margin:0 -4px 6px}#games header button{width:44px;display:grid;place-items:center}#games header svg{width:26px}#games h2{font-size:28px}
+#games h3{font-size:15px;color:var(--soft);margin:0 0 8px;font-weight:600}#gh{margin-top:22px!important}
+#gsp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}#gsp button{background:var(--card);border-radius:14px;text-align:center;padding:10px 0 9px;line-height:1.15}#gsp button:active{background:var(--sun);color:#2a1c00}#gsp b{display:block;font-size:19px;font-weight:600}#gsp small{font-size:12px;color:var(--soft)}#gsp em{display:block;font-style:normal;font-size:14px;font-weight:600;color:var(--sun);margin-top:4px}#gsp button:active :is(small,em){color:#5a3a00}
+.g{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;padding:12px 0;border-top:2px solid var(--card)}.g b{display:block;font-size:18px;font-weight:600}.g em{display:block;font-style:normal;color:var(--sun);font-weight:600;font-size:15px}.g .c{font-size:19px;font-weight:600;color:var(--sun);font-variant-numeric:tabular-nums}.g .live{color:#ff9a80}
+.mb{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border-radius:7px;overflow:hidden}.mb i{background:var(--ls);aspect-ratio:1;display:block}.mb .d{background:var(--ds)}.mb .l{background:#ffdf85}.mb .d.l{background:#e6b84a}.mb svg{width:100%;height:100%;display:block}
+.pl{display:none}.tc .pl{display:flex;align-items:center;gap:10px;padding:7px 12px;height:58px}.pl .a{width:42px;height:42px;border-radius:12px;background:var(--card);padding:3px}.pl b{font-size:18px;font-weight:600;flex:1;line-height:1.15}.pl b small{display:block;font-size:13.5px;font-weight:500;color:var(--soft)}
+.ck{font-size:25px;line-height:1.4;font-weight:600;font-variant-numeric:tabular-nums;border-radius:12px;background:var(--deep);padding:4px 14px;color:var(--soft);min-width:88px;text-align:center}.ck.on{background:var(--ls);color:#083f48}.ck.lo{background:var(--hot);color:#2b0700}
+.tc:not(.fin) #say{display:none}@media(max-height:740px){.tc.fin #cz{display:none}}
+</style>
+<section id="games" class="wrap" hidden><header><button id="gback" aria-label="Back to home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg></button><h2>Play Stockfish</h2></header>
+ <h3>New game</h3><div id="gsp"></div><h3 id="gh">Your games</h3><div id="gl"></div></section>
 <section id="play" hidden>
  <div id="ph"><button id="back" aria-label="Back to home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg></button><h2 id="pt"></h2><span id="pr"></span><button id="xflip" aria-label="Turn the board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20V5M4 9l4-4 4 4M16 4v15M12 15l4 4 4-4"/></svg></button><button id="xn"></button></div>
  <div id="hud" hidden><span id="hs"></span><div class="bar"><i id="ht"></i></div><span id="hm"></span></div>
  <div id="cb" role="status" hidden></div>
+ <div id="ca" class="pl"></div>
  <div id="board"><div id="sq"></div><div id="pcs"></div><svg id="arr" viewBox="0 0 8 8" aria-hidden="true"></svg><div id="promo" hidden></div></div>
+ <div id="cz" class="pl"></div>
  <div id="say"><div id="sm"></div><div role="status"><b id="s1"></b><span class="soft" id="s2"></span></div></div>
  <div id="act"></div>
  <div id="ex">

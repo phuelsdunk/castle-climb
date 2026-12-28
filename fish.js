@@ -15,7 +15,7 @@ export const sure=(fen,ms,only,deep=18,least=14)=>queue(async()=>{const r=one(aw
 // the best few moves, or the given ones, each with its own rating: [{u, cp, mate, pv, depth}], best first
 export const many=(fen,n,ms,only)=>queue(async()=>{const r=await go(fen,`go depth 16 movetime ${ms}`+(only?' searchmoves '+only.join(' '):''),ms,['MultiPV value '+n],['MultiPV value 1']);return r&&r.all.filter(x=>x.pv[0]).sort((a,b)=>a.k-b.k).map(x=>({...x,u:x.pv[0]}))});
 // every legal move with its score at each depth, {e2e4: [after depth 1, 2, ...]}: what it looks like at a glance and what is behind it. The memory is cleared, so a glance stays a glance
-export const depths=fen=>queue(async()=>{const s={};w.postMessage('ucinewgame');const r=await go(fen,'go depth 8 movetime 1500',1500,['MultiPV value 256'],['MultiPV value 1'],r=>{if(r.pv[0]&&r.depth)(s[r.pv[0]]||=[])[r.depth-1]=r.mate>0?30000-r.mate:r.cp===-3000||r.mate<0?-30000-r.mate:r.cp});return r&&s});
+export const depths=(fen,ms=1500)=>queue(async()=>{const s={};w.postMessage('ucinewgame');const r=await go(fen,`go depth 8 movetime ${ms}`,ms,['MultiPV value 256'],['MultiPV value 1'],r=>{if(r.pv[0]&&r.depth)(s[r.pv[0]]||=[])[r.depth-1]=r.mate>0?30000-r.mate:r.cp===-3000||r.mate<0?-30000-r.mate:r.cp});return r&&s});
 // cut the running search short, when nobody waits for it any more
 export const halt=()=>w?.postMessage('stop');
 // the chance to win, 0 to 100, from an evaluation (the formula of Lichess)

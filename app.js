@@ -4,7 +4,7 @@ import {openings} from './openings.js';
 import {where as stand,fromFloors,fromPoints,scene} from './castle.js';
 import {castles} from './climb.js';
 import {cloud} from './cloud.js';
-import {versus} from './versus.js';
+import {versus,SPEEDS} from './versus.js';
 import * as fish from './fish.js';
 import {analysis,treeOf} from './analysis.js';
 import {facts,words,hints,play as put1} from './explain.js';
@@ -38,10 +38,11 @@ const SHOWN='o5 o30 o1 cw cd c50 g1 d7'.split(' ').map(k=>BADGE.find(b=>b[0]===k
 const floors=s=>Object.values(s.op).reduce((a,b)=>a+b,0);
 
 /* ---------- saved state ---------- */
-const FRESH=()=>({r:0,rd:0,cold:0,hot:0,last:'',peak:0,n:0,xp:0,ok:0,run:0,bestRun:0,day:'',days:0,bestDay:0,rush:0,fixed:0,pc:0,seen:{},miss:[],th:{},bd:[],daily:null,snd:true,op:{},om:[],ow:0,ol:0,of:0,era:0,at:0,gr:0,gn:0,gw:0,gl:0,gd:0,gk:{},game:null,cp:0,cv:1,cc:{},vd:{},own:0,lv:0,ln:{},bt:{},hf:0});
+const FRESH=()=>({r:0,rd:0,cold:0,hot:0,last:'',peak:0,n:0,xp:0,ok:0,run:0,bestRun:0,day:'',days:0,bestDay:0,rush:0,fixed:0,pc:0,seen:{},miss:[],th:{},bd:[],daily:null,snd:true,op:{},om:[],ow:0,ol:0,of:0,era:0,at:0,gr:0,gn:0,gw:0,gl:0,gd:0,gk:{},gs:{},games:[],game:null,cp:0,cv:1,cc:{},vd:{},own:0,lv:0,ln:{},bt:{},hf:0});
 let S=FRESH();
 const adopt=o=>{const f=FRESH();for(const k in f)if(o&&typeof o[k]===typeof f[k]&&Array.isArray(o[k])===Array.isArray(f[k]))f[k]=o[k];
- if(f.game&&!Array.isArray(f.game.mv))f.game=null;if(f.daily&&!(Array.isArray(f.daily.ids)&&Array.isArray(f.daily.done)))f.daily=null;
+ f.games=f.games.filter(g=>g&&Array.isArray(g.mv)&&SPEEDS[g.sp]&&(!SPEEDS[g.sp].t||Array.isArray(g.c)));if(Array.isArray(f.game?.mv)&&!f.games.some(g=>g.id===1))f.games.push({id:1,sp:'no',mv:f.game.mv,side:f.game.side,elo:f.game.elo});f.game=null; // game: from when there was only one
+ if(f.daily&&!(Array.isArray(f.daily.ids)&&Array.isArray(f.daily.done)))f.daily=null;
  if(o&&!o.cv)f.cp=Math.max(f.cp,fromFloors(floors(f))); // saves from before the castles
  if(o&&o.own===undefined)f.own=fromPoints(f.cp); // and from when points built them: a finished castle stays finished
  if(f.r&&!f.rd){f.rd=Math.max(90,220-10*f.n);if(f.n<PLACE)f.peak=0}return f};
@@ -78,9 +79,9 @@ function badges(){for(const b of BADGE)if(!S.bd.includes(b[0])&&b[4](S)){S.bd.pu
 /* ---------- views ---------- */
 let view='home',tab='home',G=null,R=null; // tab: the page a puzzle or game was started from, where Back leads
 const fresh=()=>({home,train,badges:trophies})[view]?.();
-function show(v){view=v;if(v!=='play')tab=v;for(const i of['home','openings','train','badges','play'])$(i).hidden=i!==v;document.querySelector('nav').hidden=v==='play';
+function show(v){view=v;if(v!=='play')tab=v;for(const i of['home','openings','train','badges','games','play'])$(i).hidden=i!==v;document.querySelector('nav').hidden=v==='play'||v==='games';
  document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
- if(v!=='play'){G=null;if(R){clearInterval(R.iv);R=null}}scrollTo(0,0);({home,openings:()=>CB.page(),train,badges:trophies})[v]?.()}
+ if(v!=='play'){G=null;if(R){clearInterval(R.iv);R=null}}scrollTo(0,0);({home,openings:()=>CB.page(),train,badges:trophies,games:()=>VS.list()})[v]?.()}
 const ico={solve:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#2b8a8a"/><path d="M14 14h12v12H14zM26 26h12v12H26z" fill="#fffaf0"/><path d="M26 14h12v12H26zM14 26h12v12H14z" fill="#ffce4a"/>',versus:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#8b2b42"/><path d="M10 38h15l-2-3c-1-4-2-6-2-9h-7c0 3-1 5-2 9z" fill="#fffaf0"/><circle cx="17.500" cy="20" r="5.500" fill="#fffaf0"/><path d="M27 38h15l-2-3c-1-4-2-6-2-9h-7c0 3-1 5-2 9z" fill="#ffce4a"/><circle cx="34.500" cy="20" r="5.500" fill="#ffce4a"/>',flag:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#ffce4a"/><path d="M16 12h20M16 10v5M36 10v5" stroke="#3a2500" stroke-width="3" stroke-linecap="round"/><rect x="12" y="14" width="28" height="25" rx="5" fill="#fffaf0"/><path d="M19 27l5 5 9-10" stroke="#ff5b3e" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
  rush:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#ff5b3e"/><path d="M29 9L15 29h9l-2 14 15-21h-9z" fill="#ffe9b0"/>',fix:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#5fa9a6"/><path d="M37 21a12 12 0 10 1 8" stroke="#fffaf0" stroke-width="4.500" fill="none" stroke-linecap="round"/><path d="M39 12v11H28z" fill="#fffaf0"/>'};
 const svg=(k)=>`<svg viewBox="0 0 52 52" aria-hidden="true">${ico[k]}</svg>`;
@@ -91,7 +92,7 @@ function home(){const L=level(S.xp),k=rank(),nx=RANK.find(r=>r[0]>k[0]),st=strea
  // the big button: first find the level, then today's three, then more puzzles
  const d=daily().done.length,[g,b,t]=S.n<PLACE?['rated','Find your level',`${S.n} of ${PLACE} puzzles done`]:d<3?['daily',"Today's three",`${d} of 3 done`]:['rated','Solve puzzles',`Today's three are done. Your rating is ${S.r}.`];
  $('rows').innerHTML=`<button class="big" data-g="${g}"><span>${b}<small>${t}</small></span></button>`
- +row('versus',svg('versus'),'Play Stockfish',S.game?'Your game is waiting':'They play like people at your level',S.game?'Go on':S.gr||'New')}
+ +row('versus',svg('versus'),'Play Stockfish',S.games.length?S.games.length>1?`${S.games.length} games are waiting`:'Your game is waiting':'Bullet, blitz, rapid or no clock',S.games.length?'Go on':S.gr||'New')}
 const row=(g,i,b,s,e)=>`<button class="row" data-g="${g}">${i}<span><b>${b}</b><span class="soft">${s}</span></span><em>${e}</em></button>`;
 function train(){const m=S.miss.length,d=S.r&&P.length?daily().done.length:0;
  $('prow').innerHTML=row('daily',svg('flag'),"Today's three",d>2?'All done. New ones tomorrow.':'Bonus 30 XP for finishing all three',d+'/3')
@@ -107,7 +108,7 @@ function trophies(){$('figs').innerHTML=[[S.ok,'solved'],[S.n<PLACE?'–':S.r,'p
 let flip=false,sel=null,pcs={},cells={},drag=null;
 const FL='abcdefgh',xy=s=>{const x=FL.indexOf(s[0]),y=8-s[1];return flip?[7-x,7-y]:[x,y]};
 const put=(e,s)=>{const[x,y]=xy(s);e.style.transform=`translate(${x*100}%,${y*100}%)`};
-function build(){const c=$('sq');c.innerHTML='';cells={};for(let y=0;y<8;y++)for(let x=0;x<8;x++){const X=flip?7-x:x,Y=flip?7-y:y,s=FL[X]+(8-Y),b=document.createElement('button');b.dataset.s=s;if((X+Y)%2)b.className='d';if(y===7)b.innerHTML+=`<small>${s[0]}</small>`;if(x===0)b.innerHTML+=`<small class="r">${s[1]}</small>`;c.append(b);cells[s]=b}$('pcs').innerHTML='';pcs={};draw([]);$('play').classList.toggle('ex',!!G.an);$('cb').hidden=true}
+function build(){const c=$('sq');c.innerHTML='';cells={};for(let y=0;y<8;y++)for(let x=0;x<8;x++){const X=flip?7-x:x,Y=flip?7-y:y,s=FL[X]+(8-Y),b=document.createElement('button');b.dataset.s=s;if((X+Y)%2)b.className='d';if(y===7)b.innerHTML+=`<small>${s[0]}</small>`;if(x===0)b.innerHTML+=`<small class="r">${s[1]}</small>`;c.append(b);cells[s]=b}$('pcs').innerHTML='';pcs={};draw([]);$('play').classList.toggle('ex',!!G.an);$('play').classList.toggle('tc',!!G.tc);$('play').classList.remove('fin');$('cb').hidden=true}
 const NM={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'};
 function sync(mv){ // move one element, then reconcile the rest with the position
  if(mv&&pcs[mv.from]){pcs[mv.to]?.remove();pcs[mv.to]=pcs[mv.from];delete pcs[mv.from]}
@@ -216,7 +217,7 @@ const OP=openings({analyse:o=>AN.open(o),$,S:()=>S,G:()=>G,save,say,acts,sync,la
  shake:()=>{$('board').classList.add('shake');later(380,()=>$('board').classList.remove('shake'))},
  begin});
 const CB=castles({$,S:()=>S,G:()=>G,begin,sync,last,select,mark,clr,draw,snd,say,acts,show,save,gain,tick,badges,confetti,pop,toast,analyse:o=>AN.open(o),shake:()=>{$('board').classList.add('shake');later(380,()=>$('board').classList.remove('shake'))}});
-const VS=versus({$,S:()=>S,G:()=>G,begin,sync,last,snd,say,acts,save,gain,tick,badges,confetti,analyse:o=>AN.open(o)});
+const VS=versus({$,S:()=>S,G:()=>G,begin,sync,last,snd,say,acts,save,gain,tick,badges,confetti,analyse:o=>AN.open(o),piece,toast,rank:()=>rank()[1],view:()=>view,stop:()=>$('play').classList.add('fin')});
 
 const settle=()=>CB.sync().then(ok=>ok&&fresh()); // the castle of an older save
 
@@ -225,7 +226,8 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.
 $('back').onclick=()=>{if(R)endRush();else show(tab)};
 $('start').onclick=e=>{const r=+e.target.dataset?.r;if(r){S.r=r;S.rd=START;save();next('rated')}};
 $('rows').onclick=$('prow').onclick=e=>{const g=e.target.closest('button')?.dataset.g;if(!g||!P.length)return;
- if(!S.r){show('home');toast('Pick your strength first');return}g==='rush'?rush():g==='versus'?VS.start():next(g)};
+ if(!S.r){show('home');toast('Pick your strength first');return}g==='rush'?rush():g==='versus'?show('games'):next(g)};
+$('gback').onclick=()=>show('home');
 $('tocas').onclick=()=>show('openings');
 $('cfix').onclick=()=>OP.fix();
 const msg=t=>$('setmsg').textContent=t;
@@ -233,7 +235,7 @@ $('snd').onclick=()=>{S.snd=!S.snd;save();trophies();snd.good()};
 $('copy').onclick=()=>{const c=btoa(unescape(encodeURIComponent(JSON.stringify(S))));navigator.clipboard?.writeText(c).then(()=>msg('Copied. Paste it into the other copy.'),()=>{$('code').value=c;$('code').select();msg('Select the code above and copy it.')})};
 $('restore').onclick=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('code').value.trim()))));if(typeof o.xp!=='number'||!o.seen)throw 0;const era=S.era;S=adopt(o);S.era=era;save();trophies();settle();$('code').value='';msg('Progress restored.')}catch{msg('That code doesn\'t look right. Copy it again in full.')}};
 let sure=0;$('reset').onclick=()=>{if(!sure){sure=1;$('reset').textContent='Tap again to erase everything';later(4000,()=>{sure=0;$('reset').textContent='Erase all progress'});return}const era=S.era+1;S=FRESH();S.era=era;save();show('home')};
-{let t='home';try{t=sessionStorage.getItem('tab')||t;sessionStorage.removeItem('tab')}catch{}show(['openings','train','badges'].includes(t)?t:'home')}settle(); // after an update: the page you were on
+{let t='home';try{t=sessionStorage.getItem('tab')||t;sessionStorage.removeItem('tab')}catch{}show(['openings','train','badges','games'].includes(t)?t:'home')}settle(); // after an update: the page you were on
 loaded.then(()=>{const n=P.length-S.pc;if(S.pc&&n>0)toast(`${n.toLocaleString('en')} new puzzles added`);$('pcount').textContent=`${P.length.toLocaleString('en')} puzzles on this device. New ones arrive about once a month when you open the game online.`;S.pc=P.length;save();fresh()},()=>{$('start').hidden=true;toast('Puzzles didn\'t load. Reopen the game to try again.')});
 setTimeout(()=>{if(!known){known=true;if(view==='home')home()}},9000);CL.connect();
 

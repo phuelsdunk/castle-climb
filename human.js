@@ -16,7 +16,12 @@ export function features(ch,scores,last='',mine=''){
    threat/9,Math.max(0,risk-vic)/9,F(low===1&&P!=='p'),F(hit.length&&!own),F(mine.slice(2,4)===m.from),F(mine.slice(2,4)===m.from&&mine.slice(0,2)===m.to),F(foes.length)*my/9,last?(7-Math.max(Math.abs(b[0]-sq(last.slice(2,4))[0]),Math.abs(b[1]-sq(last.slice(2,4))[1])))/7:0]}})}
 export const basis=elo=>{const z=(Math.max(400,Math.min(2600,elo))-1400)/600;return[1,z,z*z]};
 // the chance of each move, from the weights: one row per feature, for the three terms of basis()
-export function chances(l,elo,W){const b=basis(elo),w=W.map(r=>r[0]*b[0]+r[1]*b[1]+r[2]*b[2]),s=l.map(o=>o.x.reduce((a,x,i)=>a+x*w[i],0)),t=Math.max(...s),e=s.map(x=>Math.exp(x-t)),z=e.reduce((a,x)=>a+x,0);return l.map((o,i)=>({u:o.u,p:e[i]/z}))}
+// Fast games have a fourth term, for how little time is left on the clock, in seconds
+export const LOW=40,low=sec=>Math.max(0,1-Math.log1p(sec)/Math.log1p(LOW));
+export function chances(l,elo,W,sec=1e9){const b=[...basis(elo),low(sec)],w=W.map(r=>r.reduce((a,v,i)=>a+v*b[i],0)),s=l.map(o=>o.x.reduce((a,x,i)=>a+x*w[i],0)),t=Math.max(...s),e=s.map(x=>Math.exp(x-t)),z=e.reduce((a,x)=>a+x,0);return l.map((o,i)=>({u:o.u,p:e[i]/z}))}
+// How long people think, in seconds, or null: they run out of time. T: from tools/human/think.py, for the part of the clock that is left, then for the part of the game
+export function think(T,left,start,ply){const n=(l,v)=>{const i=l.findIndex(y=>v<y);return i<0?l.length:i};if(!T)return Math.min(left*.1,1+Math.random()*3);
+ const t=T[n([.03,.08,.17,.33,.6,.85],left/start)][n([12,24,44],ply)][Math.random()*20|0];return t===9999?null:Math.min(left*.8,Math.max(.15,t+Math.random()-.5))}
 // ---- the opening: what players of this rating really played in a position, from human-book.js
 const AB='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',num=c=>{const n=AB.indexOf(c);return n<32?n:32*1.33**(n-32)},cell=c=>{const n=AB.indexOf(c);return'abcdefgh'[n&7]+((n>>3)+1)};
 export const nameKey=ch=>{let x=2166136261;for(const c of ch.fen().split(' ').slice(0,4).join(' '))x=Math.imul(x^c.charCodeAt(0),16777619)>>>0;return[0,1,2,3,4].map(i=>AB[x>>>6*i&63]).join('')};

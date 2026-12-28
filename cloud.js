@@ -7,6 +7,7 @@ export function merge(a,b){if(!b)return a;if(!a)return b;if((a.era||0)!==(b.era|
  for(const k of['seen','th','op','gk','cc','vd','ln'])m[k]=union(a[k],b[k]);m.bd=[...new Set([...(a.bd||[]),...(b.bd||[])])];
  const r=(n.n||0)>=(o.n||0)?n:o;for(const k of['r','rd','n','cold','hot','last'])if(k in r)m[k]=r[k]; // the rating of whoever has solved more
  const g=(n.gn||0)>=(o.gn||0)?n:o;for(const k of['gr','gn'])if(k in g)m[k]=g[k];
+ m.gs={...o.gs,...n.gs};for(const k in o.gs)if(o.gs[k].n>(n.gs?.[k]?.n||0))m.gs[k]=o.gs[k];
  const d=(n.day||'')===(o.day||'')?(n.days||0)>=(o.days||0)?n:o:(n.day||'')>(o.day||'')?n:o;m.day=d.day||'';m.days=d.days||0;
  // a mistake that the newer copy has cleared stays cleared; one that only the older copy knows is kept if the newer never saw it
  m.miss=[...new Set([...(n.miss||[]),...(o.miss||[]).filter(i=>!n.seen?.[i])])];return m}
