@@ -225,8 +225,8 @@ function draw(l){ // arrows: [['e2e4','#ffce4a'],...], with a third colour for t
  $('arr').innerHTML=l.map(([u,c,o])=>{const[a,b]=xy(u.slice(0,2)),[p,q]=xy(u.slice(2,4)),d=Math.hypot(p-a,q-b),e=(p-a)/d,f=(q-b)/d,P=(l,s)=>`${(a+.5+e*l-f*s).toFixed(3)} ${(b+.5+f*l+e*s).toFixed(3)}`,h=d-.42;
   const D=`M${P(.25,.09)}L${P(h,.09)}L${P(h,.24)}L${P(d-.06,0)}L${P(h,-.24)}L${P(h,-.09)}L${P(.25,-.09)}z`,path=(c,s,w)=>`<path fill="${c}" stroke="${s}" stroke-width="${w}" stroke-linejoin="round" opacity=".94" d="${D}"/>`;
   return o?tip(a+.5,b+.5,d,Math.atan2(q-b,p-a)*180/Math.PI,c,o):path(c,'#3a2430',.04)}).join('')}
-// the explorer's arrow: a rounded arrow in the colour of the card (c), a coloured front edge (o) and a hairline around it
-function tip(x,y,d,turn,c,o){const t=d-.11,b=t-.33,k='#210a18',bar=(c,g)=>`<rect x="${.25-g}" y="${-.085-g}" width="${b-.19+g}" height="${.17+2*g}" rx="${.05+g}" fill="${c}"/>`,tri=(x,h,t,c,w)=>`<path d="M${x} ${h}L${t} 0L${x} ${-h}z" fill="${c}" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`;
+// the explorer's arrow: a rounded arrow in the colour of the card (c), a coloured front edge (o) and a hairline around it. It stops early, so that the back of the head never lies on the line between two squares
+function tip(x,y,d,turn,c,o){const t=d-(d<1.2?.19:.27),b=t-.33,k='#210a18',bar=(c,g)=>`<rect x="${.25-g}" y="${-.085-g}" width="${b-.19+g}" height="${.17+2*g}" rx="${.05+g}" fill="${c}"/>`,tri=(x,h,t,c,w)=>`<path d="M${x} ${h}L${t} 0L${x} ${-h}z" fill="${c}" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`;
   return`<g transform="translate(${x} ${y}) rotate(${turn})">${bar(k,.013)}${tri(b,.24,t,k,.126)}${tri(b,.24,t,o,.1)}${bar(c,0)}${tri(b-.015,.149,t-.102,c,.07)}</g>`}
 const begin=(ch,side,o)=>{if(view!=='play')show('play');G={ch,side,on:false,...o};flip=side==='b';sel=null;drag=null;$('promo').hidden=true;build();sync();return G};
 const AN=analysis({$,G:()=>G,say,acts,begin,sync,last,select,clr,draw,snd});
