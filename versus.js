@@ -7,7 +7,7 @@ import * as fish from './fish.js';
 import {play} from './explain.js';
 import {climbs} from './climb.js';
 import {playedTree} from './analysis.js';
-import {features,chances,habits,mix,table,think} from './human.js';
+import {features,chances,habits,mix,table,think,hopeOf} from './human.js';
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),fam=n=>n.split(': ')[0],lim=(v,a,b)=>Math.min(b,Math.max(a,v));
 // k: which rating and which fit, s and l: the name, short and long, t: seconds for each player, inc: extra seconds per move, d: days for each move,
 // as: the clock whose thinking times it uses, by: how much longer or shorter they are (only where too few real games have this clock)
@@ -70,7 +70,7 @@ export function versus(x){let B=null,H=null,F=null,tab={},W={},iv=0,sure=0;const
   for(const t in S.op)if(t&&S.op[t]&&B.names.some(z=>z===t||z.startsWith(t+',')||z.startsWith(t+':'))&&B.pathTo(B.rootOf(t)).join().startsWith(line))k+=S.op[t]*.5;return k}
  // the chance of each move, or null where Stockfish can't run and no game is known. Where many games are known they are enough
  async function odds(g,ms,left){const k=SPEEDS[g.sp].k,T=F?.HABITS?.[k]?tab[k]??=table(F.HABITS[k]):H,h=T?habits(T,g.ch,g.elo):{},n=Object.values(h).reduce((a,b)=>a+b,0);if(n>=300)return Object.entries(h).map(([u,c])=>({u,p:c/n}));
-  const w=W[k]||W.no,s=w&&await fish.depths(g.ch.fen(),ms);if(!s||!Object.keys(s).length)return n?Object.entries(h).map(([u,c])=>({u,p:c/n})):null;return mix(chances(features(g.ch,s,g.mv.at(-1),g.mv.at(-2)),g.elo,w,left),h)}
+  const w=W[k]||W.no,s=w&&await fish.depths(g.ch.fen(),ms);if(!s||!Object.keys(s).length)return n?Object.entries(h).map(([u,c])=>({u,p:c/n})):null;g.hope=hopeOf(s);return mix(chances(features(g.ch,s,g.mv.at(-1),g.mv.at(-2)),g.elo,w,left),h)}
  async function choose(g,ms,left){const l=await odds(g,ms,left);if(!l?.length)return null;const k=B&&g.id>=0?B.kids(g.id):[];
   const w=l.map(o=>{const e=o.p>=.08&&k.find(e=>e.m===o.u);return o.p/(e?1+.25*Math.min(4,known(g,e)):1)});let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while(i<l.length-1&&(r-=w[i])>0)i++;return l[i].u}
  async function turn(g){if(g.ch.isGameOver())return over(g);const o=rec(g.oid),p=SPEEDS[g.sp],mine=g.ch.turn()===g.me0,yours=`Your move as ${g.me0==='w'?'White':'Black'}`;
@@ -78,7 +78,7 @@ export function versus(x){let B=null,H=null,F=null,tab={},W={},iv=0,sure=0;const
   g.on=false;const job=jobs[g.oid]={hid:false},t=Date.now();let left=0,ms=1500,plan=550;
   if(p.t){left=o.c[ix(other(o.side))]/1000;
    if(!o.at)await fish.start(); // the clocks start after the first two moves, with Stockfish ready
-   else{if(o.due)job.hid=o.due<t;else{const s=think(F?.TIMES?.[p.as],left,p.t,g.mv.length,p.by);o.flag=s===null?1:0;o.due=o.at+Math.round(1000*(s??left));x.save()}
+   else{if(o.due)job.hid=o.due<t;else{const s=think(F?.TIMES?.[p.as],left,p.t,g.mv.length,p.by,g.hope);o.flag=s===null?1:0;o.due=o.at+Math.round(1000*(s??left));x.save()}
     plan=o.due-o.at;ms=lim(plan,350,1500)}}
   let u=o.flag?null:await choose(g,ms,left);
   if(jobs[g.oid]!==job)return;
