@@ -4,10 +4,10 @@
 import {Chess} from './chess.js';
 import * as fish from './fish.js';
 import {play,explain,spoken,skipped} from './explain.js';
-const GOOD=/^(Best|Good|Checkmate)/,MISS=/^(Blunder|Mistake|Missed)/,cap=s=>s[0].toUpperCase()+s.slice(1),GOLD='#ffce4a',CARD='#136a76',EDGE='#2f8894',START=new Chess().fen(),esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const GOOD=/^(Best|Good|Checkmate)/,MISS=/^(Blunder|Mistake|Missed)/,cap=s=>s[0].toUpperCase()+s.slice(1),GOLD='#ffce4a',CARD='#136a76',START=new Chess().fen(),esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const score=(cp,mate)=>mate?`M${Math.abs(mate)}`:(cp>0?'+':cp<0?'−':'')+(Math.abs(cp)/100).toFixed(1);
 // A tree of marked moves for the explorer. lines: [{path: moves, tag: i => [rank, colour, text, words] for move i}]. Where lines share a move, the highest rank wins.
-// colour: the edge of the card and of the arrow, which is filled like the card, a name from TONE or any colour. '' is the default edge, without an arrow. text: stands on the card, '' for none. words: what a screen reader says when there is no text.
+// colour: the edge of the card and of the arrow, which is filled like the card, a name from TONE or any colour. '' is no edge, and no arrow unless it is selected. text: stands on the card, '' for none. words: what a screen reader says when there is no text.
 // Whoever opens the explorer decides what they mean. Colour alone for what is seen often, a text for what needs explaining.
 // The explorer always shows the marked moves of a position, the highest rank first; rank 0 comes after the other good moves.
 // note on a move (a castle piece has it) is a function that gives a sentence for the selected move.
@@ -69,7 +69,7 @@ export function analysis(x){ // x: what app.js lends
    return`<button class="mv" data-u="${q.u}" aria-pressed="${i===k}"${e?` style="--e:${e}"`:''}><b>${sans(fen,[q.u])[0]}</b> <span>${q.wait?'':score(s*q.t.cp,q.t.mate)}</span>${sub?`<small${text?' class="nm"':''}>${esc(q.tag?sub.replace(/ Variation$/,''):sub)}</small>`:''}${text?`<small class="tx">${esc(text)}</small>`:q.tag?.[3]?`<span class="sr">${q.tag[3]}</span>`:''}</button>`}).join('')+(c.only&&o.length===1?'<span class="soft">The only good move</span>':c.legal?'<span class="soft">The only legal move</span>':'');row.scrollLeft=left;
   const g=new Chess(fen),m=play(g,sel.u),e=sel.wait?{verdict:'Good',text:tip.none?'The engine can\'t run in this view, so there\'s no explanation.':'Looking…'}:explain(Chess,fen,sel.u,best2(tip,sel.t),after(sel.t),{mine:m.color===a.me,past:a.line.slice(0,a.i),seed:sel.u.charCodeAt(0)+sel.u.charCodeAt(3)}),bad=!GOOD.test(e.verdict),l=sans(fen,sel.t.pv);
   $('xw').innerHTML=`<div><b>${m.san}${sel.name?', '+esc(sel.name===at?at.split(': ').pop():brief(sel.name,at)):''}</b>${c.top?.u===sel.u?' <em>best</em>':bad?` <u>${e.verdict.toLowerCase()}</u>`:''}${sel.n?` <i>${sel.n<.01?'under 1':Math.round(100*sel.n)}% play it</i>`:''}${sel.note?`<p class="${sel.tag[1]} nt">${esc(sel.note())}</p>`:''}<p>${esc(e.text||(tip.all?'A playable move.':'Looking…'))}</p></div>${l.length>1?`<button id="xs">${sel.t.mate>0?'Forced line':'Best line'}: <q>${more(l,6)}</q></button>`:''}${back(a)}`;
-  x.draw([...o.filter((q,i)=>q!==sel&&tone(q.tag)&&(i<7||q.tag[1]!=='new')).map(q=>[q.u,CARD,tone(q.tag)]),[sel.u,GOLD,tone(sel.tag)||EDGE]])}
+  x.draw([...o.filter((q,i)=>q!==sel&&tone(q.tag)&&(i<7||q.tag[1]!=='new')).map(q=>[q.u,CARD,tone(q.tag)]),[sel.u,GOLD,tone(sel.tag)||GOLD]])}
  const back=a=>same(a)||!a.main.length?'':`<button id="xm">Back to the ${a.back||'game'}</button>`;
  // a result for a move, turned into the position after it, as the other side sees it
  const after=t=>({cp:-t.cp,mate:t.mate>0?1-t.mate:-t.mate,pv:t.pv.slice(1)}),best2=(tip,t)=>{const l=[...(tip.all||[]),...(tip.book||[])];return l.length?l.reduce((a,b)=>b.cp>a.cp?b:a):{cp:t.cp,mate:0,pv:[]}};
