@@ -11,7 +11,7 @@ const out=new Map(),into=new Map(),add=(m,k,x)=>m.has(k)?m.get(k).push(x):m.set(
 for(let i=0;i<LINKS.length;i+=10){const a=v3(LINKS,i),to=v3(LINKS,i+5);add(out,a,{m:uci(LINKS,i+3),to,n:games(LINKS,i+8),link:true});add(into,to,a)}
 const move=i=>uci(TREE,i*6-6);
 // the book moves in a position, the most played first. m: 'e2e4', to: the position after it, n: in how many games
-export function kids(i){if(i<0)return[];const l=[...(out.get(i)||[])];for(let c=i+1;c<end[i];c=end[c])l.push({m:move(c),to:c,n:games(TREE,c*6-3)});return l.sort((a,b)=>b.n-a.n)}
+export function kids(i){if(i<0)return[];if(i<0)return[];const l=[...(out.get(i)||[])];for(let c=i+1;c<end[i];c=end[c])l.push({m:move(c),to:c,n:games(TREE,c*6-3)});return l.sort((a,b)=>b.n-a.n)}
 export const evalOf=i=>{if(!i)return 30;const x=v(TREE,i*6-1)-31,a=Math.abs(x);return Math.sign(x)*(a<=15?a*10:150+(a-15)*30)}; // for White, in hundredths of a pawn
 export const names=['',...NAMES.map(s=>{const[f,r]=s.split('~');return FAMS[+f]+(r?': '+r:'')})];
 const tag=new Map(),at=names.map(()=>0);

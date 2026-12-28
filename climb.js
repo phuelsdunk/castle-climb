@@ -1,5 +1,5 @@
 // The castle: tap a free block, choose an opening and build it there. A piece is built after MIN good climbs as White and MIN as Black (pieces.js).
-// A climb shows the moves to the piece's board, then you play on to the end of the book. A mistake ends it. A good move from outside the book ends it too and counts, once you have made MIN good moves; before that you take it back.
+// A climb shows the moves to the piece's board, then you play on to the end of the book. A mistake ends it. A good move from outside the book is fine: with MIN good moves the climb ends there and counts, before that Stockfish plays on for the other side until you have them.
 import {Chess} from './chess.js';
 import * as fish from './fish.js';
 import {explain,spoken,play as put} from './explain.js';
@@ -92,13 +92,17 @@ export function castles(x){const{$}=x;let B=null,M=null,look=null,at=-1,grew=nul
  // d: how many moves have been played since the piece's board
  const since=g=>g.mv.length-g.p.path.length;
  function turn(g){if(g.ch.isGameOver())return end(g,g.mine);if(g.ch.turn()!==g.me)return reply(g);
+  if(g.off){g.on=true;x.say(`They played ${spoken(g.lm)}`,`You are outside the book now. ${num(M.MIN-g.good,'more good move')} to finish the climb.`);return x.acts()}
   g.last=!M.mine(g.p,since(g),g.id).length;if(g.last&&g.good)return end(g,null,'The known moves end here.');
   g.on=true;const o=g.lm,mine=!since(g)&&o&&o.color===g.me;
   x.say(o&&!mine?`They played ${spoken(o)}`:'Your turn',g.last?'The known moves end here. Finish with a good move of your own.':g.p.rest&&since(g)<2?'Play something that has no block of its own.':'What do you play?');x.acts()}
  // the other side: the script, else a book move, sooner one that you haven't met
- async function reply(g){g.on=false;const l=M.theirs(g.p,since(g),g.id);if(!l.length)return end(g,g.mine,'You made it to the end of the known moves.');x.acts();x.say('They\'re thinking…','');await wait(650);if(!live(g))return;
+ async function reply(g){g.on=false;if(g.off)return answer(g);const l=M.theirs(g.p,since(g),g.id);if(!l.length)return end(g,g.mine,'You made it to the end of the known moves.');x.acts();x.say('They\'re thinking…','');await wait(650);if(!live(g))return;
   const n=g.mv.length,u=(g.mv.every((m,i)=>m.slice(0,4)===g.script[i]?.slice(0,4))&&l.find(e=>e.m===g.script[n]?.slice(0,4))||M.pick(l,g.seen)).m;
   g.lm=push(g,u,true);show(g.lm);x.snd.move();turn(g)}
+ // outside the book: Stockfish answers. Where it can't run, the climb ends and counts
+ async function answer(g){x.acts();const[a]=await Promise.all([fish.ask(g.ch.fen(),600),wait(900)]);if(!live(g))return;const n=g.mv.length,u=g.mv.every((m,i)=>m===g.script[i])&&g.script[n]||a?.best;if(!u)return end(g,g.mine,'It isn\'t in the book. It counts.');
+  g.lm=push(g,u,false);show(g.lm);x.snd.move();turn(g)}
  // a good move that can't stay: back to the position before it
  function back(g,m,o,why){g.ch.undo();g.mv.pop();Object.assign(g,o);x.sync();if(g.lm)x.last(g.lm);else x.clr('last');banner(`${MAT[g.k].k} castle`,g.p.name);x.say(`${cap(spoken(m))} is good, but…`,why);g.on=true;x.acts()}
  async function move(u){const g=x.G();if(!g.on)return;g.on=false;const fen=g.ch.fen(),b=B.kids(g.id).find(e=>e.m===u.slice(0,4)),bad=b&&M.trap(g.id,b);
@@ -109,8 +113,8 @@ export function castles(x){const{$}=x;let B=null,M=null,look=null,at=-1,grew=nul
   const m=push(g,u,false);show(m);x.snd.move();x.acts();x.say(`${cap(spoken(m))}…`,'Checking it with Stockfish.');
   const kid=bad&&B.kids(g.id)[0]?.m,v=await weigh(fen,u,g.mv.slice(0,-1),bad?0:LIMIT,kid);if(!live(g))return;
   if(!v.blind&&(bad||v.cost>=LIMIT)||v.blind&&bad)return lose(g,m,v);
-  if(!g.last&&g.good+1<M.MIN)return back(g,m,o,'It isn\'t in the book, so nobody knows the replies. Try another move.');
-  g.good++;g.own=true;end(g,m,g.last?'You made it to the end of the known moves.':'It isn\'t in the book, so your climb ends here. It counts.')}
+  g.good++;g.own=true;g.mine=m;if(g.last||g.good>=M.MIN)return end(g,m,g.last?'You made it to the end of the known moves.':g.off?'You found your own way outside the book. It counts.':'It isn\'t in the book, so your climb ends here. It counts.');
+  g.off=true;x.mark('good',m.to);x.say(`${cap(spoken(m))}. Good move!`,'It isn\'t in the book, so Stockfish plays on.');turn(g)}
  // a climb that went all the way counts for its piece. p: its piece now, news: did it bring the piece on, built: the pieces that stand now, up: a castle that is finished
  function pay(g,done){const S=x.S();for(const n of g.fresh)S.vd[n]=1;x.tick();look=g.k;if(!done)return{up:-1,built:[]};S.lo=S.lo.filter(o=>o.w!==g.me||!o.m.every((u,i)=>u===g.mv[i])); // went past the mistake and to the end
   if(g.part){const key=`${g.k}|${g.part}`;S.cc[key]=(S.cc[key]||0)+1}

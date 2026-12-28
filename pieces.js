@@ -1,6 +1,6 @@
 // What a castle asks for, and its pieces. A piece is one opening (pieces-data.js): it starts on the board of its name.
 // It is built after MIN good climbs as White and MIN as Black. A climb goes on from its board to the end of the book, through the pieces that branch off as well, and counts for the piece it started from.
-// Your own moves are free: any sound move counts. A good move from outside the book ends the climb, once you have made MIN good moves.
+// Your own moves are free: any sound move counts. A good move from outside the book is fine too: the climb goes on until you have made MIN good moves.
 // S.gc: the good climbs in a piece, {key: [as White, as Black]}.
 // S.ln holds the climbs that went all the way: 'w' or 'b' for your side, then the book moves from the first move of the game, then * if you ended it with a good move of your own that isn't in the book. The value is when you last finished it (1 in older saves).
 // S.pl: which piece stands on which block of a castle, {castle: {block: key}}. S.up: the pieces that are built, {castle: [key]}. The key of a piece is its moves.
