@@ -4,7 +4,7 @@
 import {Chess} from './chess.js';
 import * as fish from './fish.js';
 import {play,explain,spoken} from './explain.js';
-const GOOD=/^(Best|Good|Checkmate)/,cap=s=>s[0].toUpperCase()+s.slice(1),GOLD='#ffce4a',START=new Chess().fen(),esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const GOOD=/^(Best|Good|Checkmate)/,MISS=/^(Blunder|Mistake|Missed)/,cap=s=>s[0].toUpperCase()+s.slice(1),GOLD='#ffce4a',START=new Chess().fen(),esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const score=(cp,mate)=>mate?`M${Math.abs(mate)}`:(cp>0?'+':cp<0?'−':'')+(Math.abs(cp)/100).toFixed(1);
 // A tree of marked moves for the explorer. lines: [{path: moves, tag: i => [rank, colour, words] for move i}]. Where lines share a move, the highest rank wins.
 // The explorer always shows the marked moves of a position, the highest rank first; rank 0 comes after the other good moves.
@@ -14,17 +14,31 @@ export const playedTree=(main,me)=>treeOf([{path:main,tag:i=>[1,'no',(i%2?'b':'w
 const TONE={open:'#ff9a6b',ok:'#9be08c'};
 export function analysis(x){ // x: what app.js lends
  const{$}=x;let A=null,B=null;const live=a=>a===A&&x.G()?.an===a;
- // o: {fen, main: moves, at: where to start, me: 'w' or 'b', tree: marked moves (treeOf), next: [label, action], back: what the main line is called, seen: positions already searched, [[fen, result]]}
+ // o: {fen, main: moves, at: where to start, me: 'w' or 'b', tree: marked moves (treeOf), next: [label, action], back: what the main line is called, seen: positions already searched, [[fen, result]], hunt: look for the player's mistakes, to jump to}
  function open(o){const fen=o.fen||START,g=new Chess(fen),main=[];for(const u of o.main){try{play(g,u);main.push(u)}catch{try{play(g,u+'q');main.push(u+'q')}catch{break}}}
-  const a=A={...o,fen,main,line:main.slice(),i:0,seen:new Map((o.seen||[]).map(([f,r])=>[f,Promise.resolve(r)])),side:o.me,book:fen===START,tips:new Map()};fish.start();board();go(Math.min(o.at??0,main.length));
+  const a=A={...o,fen,main,line:main.slice(),i:0,seen:new Map((o.seen||[]).map(([f,r])=>[f,Promise.resolve(r)])),side:o.me,book:fen===START,tips:new Map(),miss:new Map()};fish.start();$('xh').classList.toggle('hunt',!!a.hunt);board();go(Math.min(o.at??0,main.length));if(a.hunt)a.busy=hunt(a);
   if(a.book&&!B)import('./book.js').then(b=>{B=b;if(live(a))rows()},()=>{})}
  function board(){const a=A;x.begin(new Chess(a.fen),a.side,{an:a});$('pt').textContent='Explorer';$('hud').hidden=false;$('ht').style.width='50%';$('pr').textContent='';$('xl').innerHTML='';$('xw').innerHTML='';
   $('xn').hidden=!a.next;if(a.next)$('xn').textContent=a.next[0]}
  function go(i,film){const a=A,g=x.G();if(!live(a)||i<0||i>a.line.length)return;if(!film)a.film=0;const one=i===a.i+1;a.i=i;
   const ch=new Chess(a.fen);let m=null,before=a.fen;for(const u of a.line.slice(0,i)){before=ch.fen();m=play(ch,u)}
   g.ch=ch;g.side=ch.turn();g.on=!ch.isGameOver();x.select(null);x.sync(one?m:null);if(m){x.last(m);if(one)x.snd.move()}else{x.clr('last','chk','hint','good','bad');x.draw([])}
-  $('xb').disabled=!i;$('xf').disabled=i===a.line.length;a.pick=null;a.quiet=!!film;rows();think(a,m,before)}
+  $('xb').disabled=!i;$('xf').disabled=i===a.line.length;spots(a);a.pick=null;a.quiet=!!film;rows();think(a,m,before)}
  const same=a=>a.line.join()===a.main.join();
+ // ---- jumping between the player's own mistakes. a.miss: for each of their moves (counted from 1) whether it was one, once that is known
+ const own=(a,i)=>i>0&&i<=a.main.length&&(a.fen.split(' ')[1]==='w')===(i%2>0)===(a.me==='w');
+ // the next mistake in one direction, or 0. Nothing is skipped: it waits for moves that are not checked yet. After trying other moves it counts from where the game was left
+ function spot(a,d){let c=0;while(c<a.i&&a.line[c]===a.main[c])c++;for(let i=d<0&&c<a.i?c:c+d;i>0&&i<=a.main.length;i+=d)if(own(a,i)){if(!a.miss.has(i))return 0;if(a.miss.get(i))return i}return 0}
+ function spots(a){if(a.hunt)for(const[id,d]of[['xpm',-1],['xnm',1]])$(id).disabled=!spot(a,d)}
+ // a quick look at the whole game, from where it was opened. What looks wrong gets the same look as on screen, so both always agree
+ async function hunt(a){const ch=new Chess(a.fen),fens=[ch.fen()],quick=new Map(),s=Math.min(a.at??0,a.main.length),l=[];for(const u of a.main){play(ch,u);fens.push(ch.fen())}
+  const see=async i=>{if(!quick.has(i)){let r=over(fens[i]);for(let n=0;!r&&n<3&&A===a&&x.G()?.an===a;n++){const q=await fish.ask(fens[i],350,undefined,14);if(!q)return null;if(q.depth>=9||q.mate||n>1)r=q}quick.set(i,r)}return quick.get(i)}; // a look that was cut short is done again
+  const judge=(i,p,q)=>explain(Chess,fens[i-1],a.main[i-1],p,q.over?null:q,{past:a.main.slice(0,i-1)}).verdict;
+  for(let i=s+1;i<fens.length;i++)l.push(i);for(let i=s;i>0;i--)l.push(i);
+  for(const i of l){if(!own(a,i)||a.miss.has(i))continue;if(!live(a))return;let p=await see(i-1),q=p&&await see(i);if(!live(a))return;if(!q){a.hunt=false;$('xh').classList.remove('hunt');return}
+   let v=judge(i,p,q);if(!GOOD.test(v)){p=await look(a,fens[i-1]);q=p&&await look(a,fens[i]);if(!live(a))return;if(q)v=judge(i,p,q)}
+   if(!a.miss.has(i))a.miss.set(i,MISS.test(v));spots(a)}}
+ function jump(a,d){const i=spot(a,d);if(!i)return;a.line=a.main.slice();go(i)}
  // where this line is in the opening book: id is -1 once it has left it, name is the last name it had
  function place(a){if(!a.book||!B)return null;let id=0,name='';for(const u of a.line.slice(0,a.i)){const e=id<0?null:B.kids(id).find(e=>e.m===u);id=e?e.to:-1;if(id>=0)name=B.nameOf(id)||name}return{id,name}}
  // the marked moves here, while the line is in the tree. The book writes a promotion without its piece
@@ -66,17 +80,18 @@ export function analysis(x){ // x: what app.js lends
   // the moves to try from here: Stockfish's best three, and the book moves
   if(!a.tips.has(fen)){a.deep=true;const all=await fish.many(fen,5,1100);if(!ok())return;const p=place(a),mk=marks(a),l=booked(p,mk).map(e=>e.m),book=l.length?await fish.many(fen,l.length,900,l):null;if(!ok())return;const more=Object.keys(mk.m).map(u=>full(x.G().ch,u)).filter(u=>!l.includes(u.slice(0,4))&&!all?.some(t=>t.u===u)),tree={};if(all&&more.length){const z=await fish.many(fen,more.length,700,more);if(!ok())return;for(const t of z||[])tree[t.u]=t}
    a.deep=false;a.tips.set(fen,all?{all,book,tree}:{none:true});rows()}
-  // then look longer, and say it again if the longer look knows better
-  if(r.over||r.depth>=22)return;a.deep=true;const d=await fish.ask(fen,4000,undefined,24);if(ok())a.deep=false;if(!d||d.depth<=(r.depth||0))return;a.seen.set(fen,Promise.resolve(d));if(ok())tell(a,m,before,i,r0,d)}
+  // then look longer, and say it again if the longer look knows better. The search for mistakes goes first
+  if(r.over||r.depth>=22)return;await a.busy;if(!ok())return;a.deep=true;const d=await fish.ask(fen,4000,undefined,24);if(ok())a.deep=false;if(!d||d.depth<=(r.depth||0))return;a.seen.set(fen,Promise.resolve(d));if(ok())tell(a,m,before,i,r0,d)}
  function note(b,v,t){$('xt').innerHTML=`<b>${esc(b)}</b>${v?` <u class="${GOOD.test(v)?'ok':''}">${v.toLowerCase()}</u>`:''}<p>${esc(t)}</p>`}
  function tell(a,m,before,i,r0,r){const cp=x.G().side==='w'?r.cp:-r.cp;$('ht').style.width=fish.chance(cp)+'%';$('hud').setAttribute('aria-label',r.over?'The game is over':`Rating ${score(cp,r.mate)}, plus is good for White`);if(!m)return;
-  const e=explain(Chess,before,a.line[i-1],r0,r.over?null:r,{mine:m.color===a.me,past:a.line.slice(0,i-1),seed:i+a.fen.length});note(cap(spoken(m)),e.verdict,[e.text,e.better].filter(Boolean).join(' '))}
+  const e=explain(Chess,before,a.line[i-1],r0,r.over?null:r,{mine:m.color===a.me,past:a.line.slice(0,i-1),seed:i+a.fen.length});note(cap(spoken(m)),e.verdict,[e.text,e.better].filter(Boolean).join(' '));
+  if(a.hunt&&own(a,i)&&a.line.slice(0,i).join()===a.main.slice(0,i).join()){a.miss.set(i,MISS.test(e.verdict));spots(a)}} // what the screen says counts
  function move(u){const a=A;if(a.line[a.i]!==u)a.line=[...a.line.slice(0,a.i),u];go(a.i+1)}
  // play a line out on the board, one move at a time, until something else is tapped
  async function film(u,pv){const a=A,t=a.film=Math.random(),ln=sans(x.G().ch.fen(),pv).length,end=a.i+Math.min(6,ln);a.line=[...a.line.slice(0,a.i),...pv.slice(0,Math.min(6,ln))];
   while(live(a)&&a.film===t&&a.i<end){go(a.i+1,a.i+1<end);if(a.i<end){a.film=t;await new Promise(r=>setTimeout(r,900))}}}
  const on=(id,f)=>$(id).addEventListener('click',e=>{if(live(A))f(e,A)});
- on('xb',(e,a)=>go(a.i-1));on('xf',(e,a)=>go(a.i+1));on('xn',(e,a)=>a.next?a.next[1]():x.climb(place(a).name));
+ on('xb',(e,a)=>go(a.i-1));on('xf',(e,a)=>go(a.i+1));on('xpm',(e,a)=>jump(a,-1));on('xnm',(e,a)=>jump(a,1));on('xn',(e,a)=>a.next?a.next[1]():x.climb(place(a).name));
  on('xflip',(e,a)=>{const i=a.i;a.side=a.side==='w'?'b':'w';board();a.i=i;go(i)});
  on('xl',(e,a)=>{const b=e.target.closest('.mv');if(!b)return;if(b.getAttribute('aria-pressed')==='true')return move(b.dataset.u);a.pick=b.dataset.u;rows()});
  on('xw',(e,a)=>{const b=e.target.closest('button');if(!b)return;if(b.id==='xm'){let i=0;while(i<a.i&&a.line[i]===a.main[i])i++;a.line=a.main.slice();return go(i)}const o=choices(a).o,q=o.find(q=>q.u===a.pick)||o[0];film(q.u,q.t.pv)});

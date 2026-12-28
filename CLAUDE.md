@@ -19,6 +19,7 @@ The explorer is for looking back at something finished: a puzzle, a climb, a gam
 - Whoever opens it hands over a tree: the solution and the tries, the lines of a piece, or the moves played (`playedTree`).
 - It starts where there are marked moves to see. They show at once, with labels and arrows, and can be played. Never hide them behind a wait for Stockfish.
 - Ratings, explanations and Stockfish's other good moves fill in afterwards. The marked moves keep their place.
+- After a game or a climb (`hunt`), the double arrows jump between the player's own mistakes and blunders. Stockfish looks through the game in the background; the buttons are grey until it is sure there is one that way. They follow the verdict on screen.
 
 ## Files
 - `app.js`: state, home, puzzles, hints, trophies. Four tabs: Home (`home`), Castle (`openings`), Puzzles (`train`), Me (`badges`). Each activity has one place; the big button on Home is only a shortcut. `S.th` counts clean solves per theme for a trophy; there is no theme page. `SHOWN` picks the eight trophies on the page, the rest of `BADGE` is counted silently. Back returns to `tab`, the page it was started from. `index.html`: page and styles.

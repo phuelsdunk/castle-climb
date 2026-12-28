@@ -105,7 +105,7 @@ export function versus(x){let B=null,H=null,F=null,tab={},W={},iv=0,sure=0;const
   if(p.t){const c=clock(o);paint(g,c);$('cz').querySelector('small').textContent=''}S.games=S.games.filter(q=>q!==o);s===1?S.gw++:s?S.gd++:S.gl++;
   const f=g.name&&fam(g.name);if(f)S.gk[f]=(S.gk[f]||0)+1;const xp=g.mv.length<10&&!s?0:s===1?40:s?20:8;x.tick();s?x.snd.good():x.snd.bad();
   x.say(s===1?'You win!':s?'A draw':'You lose',`${why}. ${p.k!=='no'?p.n:'Game'} rating ${now} (${now>=old?'+':''}${now-old})${xp?`, +${xp} XP`:''}.`,s?1:'sad');
-  const main=g.mv.slice(),go=()=>pick(g.sp),again=['Play again',go];x.acts(['Explore',()=>x.analyse({main,at:0,me:g.me0,next:again,tree:playedTree(main,g.me0)})],['Play again',go,1]);
+  const main=g.mv.slice(),go=()=>pick(g.sp),again=['Play again',go];x.acts(['Explore',()=>x.analyse({main,at:0,me:g.me0,hunt:true,next:again,tree:playedTree(main,g.me0)})],['Play again',go,1]);
   x.gain(xp);if(s===1)x.confetti();x.badges();x.save()}
  $('gsp').onclick=e=>{const d=e.target.closest('button')?.dataset;if(d?.sp)pick(d.sp);else if(d)more()};
  $('gmore').onclick=e=>{const k=e.target.closest('button')?.dataset.sp;if(k||e.target===$('gmore'))$('gmore').close();if(k)pick(k)};
