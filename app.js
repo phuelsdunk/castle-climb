@@ -221,9 +221,10 @@ function endRush(){if(!R)return;clearInterval(R.iv);const n=R.score,best=n>S.rus
  pop(piece('r','w',n?1:'sad'),`${n} solved`,`${best&&n?'New best! ':`Best: ${S.rush}. `}+${x} XP`,'Done',()=>{gain(x);badges();save();fresh()});if(best&&n){confetti();snd.up()}}
 
 /* ---------- opening mistakes: openings.js plays them on this board ---------- */
-function draw(l){ // arrows: [['e2e4','#ffce4a'],...]
- $('arr').innerHTML=l.map(([u,c])=>{const[a,b]=xy(u.slice(0,2)),[p,q]=xy(u.slice(2,4)),d=Math.hypot(p-a,q-b),e=(p-a)/d,f=(q-b)/d,P=(l,s)=>`${(a+.5+e*l-f*s).toFixed(3)} ${(b+.5+f*l+e*s).toFixed(3)}`,h=d-.42;
-  return`<path fill="${c}" stroke="#3a2430" stroke-width=".04" stroke-linejoin="round" opacity=".94" d="M${P(.25,.09)}L${P(h,.09)}L${P(h,.24)}L${P(d-.06,0)}L${P(h,-.24)}L${P(h,-.09)}L${P(.25,-.09)}z"/>`}).join('')}
+function draw(l){ // arrows: [['e2e4','#ffce4a'],...], with a third colour for the edge in the explorer, where an arrow looks like its card
+ $('arr').innerHTML=l.map(([u,c,o])=>{const[a,b]=xy(u.slice(0,2)),[p,q]=xy(u.slice(2,4)),d=Math.hypot(p-a,q-b),e=(p-a)/d,f=(q-b)/d,P=(l,s)=>`${(a+.5+e*l-f*s).toFixed(3)} ${(b+.5+f*l+e*s).toFixed(3)}`,h=d-.42;
+  const D=`M${P(.25,.09)}L${P(h,.09)}L${P(h,.24)}L${P(d-.06,0)}L${P(h,-.24)}L${P(h,-.09)}L${P(.25,-.09)}z`,path=(c,s,w)=>`<path fill="${c}" stroke="${s}" stroke-width="${w}" stroke-linejoin="round" opacity=".94" d="${D}"/>`;
+  return o?path('none','#210a18',.125)+path(c,o,.075):path(c,'#3a2430',.04)}).join('')}
 const begin=(ch,side,o)=>{if(view!=='play')show('play');G={ch,side,on:false,...o};flip=side==='b';sel=null;drag=null;$('promo').hidden=true;build();sync();return G};
 const AN=analysis({$,G:()=>G,say,acts,begin,sync,last,select,clr,draw,snd});
 const OP=openings({analyse:o=>AN.open(o),$,S:()=>S,G:()=>G,save,say,acts,sync,last,mark,clr,snd,gain,tick,badges,confetti,pop,show,toast,draw,fixIcon:svg('fix'),flipped:()=>flip,turn:()=>{flip=!flip},

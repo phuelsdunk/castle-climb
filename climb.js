@@ -37,13 +37,13 @@ export function castles(x){const{$}=x;let B=null,M=null,look=null,at=-1,grew=nul
  // nothing in it was ever played: a question mark, which has no popup
  const unknown=(S,k,p)=>!p.ok&&!p.got&&!lost(S,k,p);
  // what Climb plays in a piece: the line you lost, else one that is still missing, else the one you haven't repeated for the longest. at: how far the small board goes, all: its lines, for the explorer
- function plan(S,k,c,p){const all=M.linesOf(S,k,c,p),o=lost(S,k,p),r=p.ok&&all.length?{all,k,p}:{};if(o)return{...r,me:o.w,path:o.m,at:o.m.length,say:`What's better for ${WHO[o.w]}?`,go:'Try again'};
+ function plan(S,k,c,p){const all=M.linesOf(S,k,c,p),o=lost(S,k,p),r=p.ok&&all.length?{all,k,p}:{};if(o)return{...r,me:o.w,path:o.m,at:o.m.length,say:`What's better for ${WHO[o.w]}?`};
   const my=me=>all.filter(t=>t.key&&t.me===me).map(t=>t.path),from=t=>{let n=t.path.length;while(n>2&&M.pieceOf(k,t.path.slice(0,n-1))===p.i)n--;return n},turn=(t,n)=>Math.min(t.path.length,n%2===(t.me==='w'?0:1)?n:n+1);
-  if(!p.ok&&p.left.length){const t=p.left[0];let n=0;for(const l of my(t.me)){let i=0;while(i<t.path.length&&l[i]===t.path[i])i++;n=Math.max(n,i)}return{me:t.me,path:t.path,at:turn(t,Math.max(n+1,from(t))),say:`Still to answer as ${WHO[t.me]}`,go:'Climb'}}
+  if(!p.ok&&p.left.length){const t=p.left[0];let n=0;for(const l of my(t.me)){let i=0;while(i<t.path.length&&l[i]===t.path[i])i++;n=Math.max(n,i)}return{me:t.me,path:t.path,at:turn(t,Math.max(n+1,from(t))),say:`Still to answer as ${WHO[t.me]}`}}
   const t=all.filter(t=>t.key).sort((a,b)=>S.ln[a.key]-S.ln[b.key])[0]||all[0];if(!t)return null;
-  return{...r,me:t.me,path:p.ok?t.path:t.path.slice(0,from(t)),key:p.ok&&t.key,at:turn(t,from(t)),say:p.ok?`Built. Play it again as ${WHO[t.me]}`:'Not everything in it is answered yet',go:'Climb'}}
+  return{...r,me:t.me,path:p.ok?t.path:t.path.slice(0,from(t)),key:p.ok&&t.key,at:turn(t,from(t)),say:p.ok?`Built. Play it again as ${WHO[t.me]}`:'Not everything in it is answered yet'}}
  function popup(p,t){const c=new Chess();let m=null;for(const u of t.path.slice(0,t.at))m=put(c,u);
-  return`<div>${thumb(c,m,t.me==='b',x.piece)}<span><b>${esc(p.name)}</b><small>${t.say}</small><span class="cgo">${t.all?`<button data-ex aria-label="Explore">${GLASS}</button>`:''}<button data-go>${t.go}</button></span></span></div>`}
+  return`<div>${thumb(c,m,t.me==='b',x.piece)}<span><b>${esc(p.name)}</b><small>${t.say}</small><span class="cgo">${t.all?`<button data-ex aria-label="Explore">${GLASS}</button>`:''}<button data-go>Climb</button></span></span></div>`}
  // a piece in the explorer: every variation that can come up in it, and what you did with it. l: its lines. It starts where the opening does, or earlier if your lines part before that
  function explore(k,p,l){const S=x.S(),f=l.find(t=>!t.ok)||l[0];let n=0;while(n<f.path.length-1&&l.every(t=>t.path[n]===f.path[n]))n++;let o=f.path.length;while(o>2&&M.pieceOf(k,f.path.slice(0,o-1))===p.i)o--;
   x.analyse({main:f.path,at:Math.min(n,o),me:f.me,back:'opening',tree:chart(S,k,p,l),next:f.ok?null:['Climb',()=>start(f.me,f.path)]})}
