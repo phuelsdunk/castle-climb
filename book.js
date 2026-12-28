@@ -17,6 +17,7 @@ export const names=['',...NAMES.map(s=>{const[f,r]=s.split('~');return FAMS[+f]+
 const tag=new Map(),at=names.map(()=>0);
 for(let i=0;i<TAGS.length;i+=5){const id=v3(TAGS,i),n=v(TAGS,i+3)*64+v(TAGS,i+4);tag.set(id,n);if(!at[n]||depth[id]<depth[at[n]])at[n]=id}
 export const nameOf=i=>names[tag.get(i)||0];
+export const parent=i=>up[i];
 export const pathTo=id=>{const p=[];for(;id>0;id=up[id])p.unshift(move(id));return p};
 const within=(n,t)=>n===t||n.startsWith(t+':')||n.startsWith(t+',');
 const hits=t=>{const ok=names.map(n=>n!==''&&within(n,t));return[...tag].filter(([,n])=>ok[n]).map(([id])=>id)};
