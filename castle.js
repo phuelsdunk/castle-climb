@@ -50,12 +50,12 @@ const solid=(st,chunks,id)=>['back','front'].map(l=>{const c=chunks.filter(p=>p[
 const rests=(P,i,n)=>P.every((q,j)=>j<n||j===i||Math.abs(q[1]-P[i][1]-P[i][3])>.1||q[0]>=P[i][0]+P[i][2]||q[0]+q[2]<=P[i][0]);
 // the pieces that stand, from the ground up. n: how many are built, h: how many after them are started
 const standing=(st,n,h)=>{const P=parts(st);return P.slice(0,n+h).map((p,i)=>i<n?p:[...p,1]).filter((p,i)=>i<n||rests(P,i,n))};
-// a castle on its own page: built pieces are solid, started ones half solid, the others see-through with a question mark. Tap one to see its opening
-// n: how many are built, h: how many are started. whole: is it finished? on: the piece that is open. grew: the piece that was just worked on
-export function inside(st,n,h,whole,on=-1,grew=-1){const P=parts(st),m=MAT[st],up=i=>whole||i<n,begun=i=>!up(i)&&i<n+h,some=i=>begun(i)&&rests(P,i,n),mark=p=>`<text x="${p[0]+p[2]/2}" y="${p[1]+p[3]/2+(p[4]==='roof'?8:4)}" font-size="11.5">?</text>`;
- const ghost=P.map((p,i)=>up(i)?'':`<path d="${shape(p)}" fill="#fff" fill-opacity=".16" stroke="${m.l}" stroke-opacity=".45" stroke-width=".7" stroke-dasharray="2.4 1.8"/>${begun(i)?'':mark(p)}`).join('');
- const lift=on<0?'':`<g class="lift">${up(on)||some(on)?solid(st,[some(on)?[...P[on],1]:P[on]],'lift'):''}<path d="${shape(P[on])}" fill="${up(on)||some(on)?'none':'#fff3c4'}" fill-opacity=".75" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>${up(on)||begun(on)?'':mark(P[on])}</g>`;
- const taps=P.map((p,i)=>`<path class="part${i===grew?' grew':''}" data-p="${i}" d="${shape(p)}" role="button" tabindex="0" aria-label="Piece ${i+1}, ${up(i)?'built':some(i)?'half built':begun(i)?'started':'not found yet'}" aria-pressed="${i===on}"/>`).join('');
+// a castle on its own page: built pieces are solid, started ones half solid, the others see-through with a question mark. Tap one you know to climb it
+// n: how many are built, h: how many are started. whole: is it finished? on: the piece that is open. grew: the piece that was just worked on. no: which pieces have a question mark; without it, all that aren't started
+export function inside(st,n,h,whole,on=-1,grew=-1,no=null){const P=parts(st),q=i=>!begun(i)&&(!no||no[i]),m=MAT[st],up=i=>whole||i<n,begun=i=>!up(i)&&i<n+h,some=i=>begun(i)&&rests(P,i,n),mark=p=>`<text x="${p[0]+p[2]/2}" y="${p[1]+p[3]/2+(p[4]==='roof'?8:4)}" font-size="11.5">?</text>`;
+ const ghost=P.map((p,i)=>up(i)?'':`<path d="${shape(p)}" fill="#fff" fill-opacity=".16" stroke="${m.l}" stroke-opacity=".45" stroke-width=".7" stroke-dasharray="2.4 1.8"/>${q(i)?mark(p):''}`).join('');
+ const lift=on<0?'':`<g class="lift">${up(on)||some(on)?solid(st,[some(on)?[...P[on],1]:P[on]],'lift'):''}<path d="${shape(P[on])}" fill="${up(on)||some(on)?'none':'#fff3c4'}" fill-opacity=".75" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>${!up(on)&&q(on)?mark(P[on]):''}</g>`;
+ const taps=P.map((p,i)=>`<path class="part${i===grew?' grew':''}" data-p="${i}" d="${shape(p)}" role="button" tabindex="0" aria-label="Piece ${i+1}, ${up(i)?'built':some(i)?'half built':begun(i)?'started':q(i)?'not found yet':'a climb to try again'}" aria-pressed="${i===on}"/>`).join('');
  return`<svg viewBox="${st<2?'34 92 192 130':'24 42 212 180'}">${whole?castle(st):`<g opacity=".16">${castle(st)}</g>${solid(st,standing(st,n,h),'built')}`}<g text-anchor="middle" font-weight="600" fill="${m.l}">${ghost}${lift}</g>${taps}</svg>`}
 export const picture=st=>`<svg viewBox="${st<2?'34 92 192 130':'24 42 212 180'}" width="100%" height="100%" aria-hidden="true">${castle(st)}</svg>`;
 

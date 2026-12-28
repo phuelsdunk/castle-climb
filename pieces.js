@@ -1,7 +1,7 @@
 // What a castle asks for, and its pieces.
 // A castle holds the situations you meet in at least 1 of so many games (RARE) when you play your own moves. Only the opponent's choices make a position rarer, never yours.
 // It is finished when you have a good answer to everything the opponent can play there, as White and as Black. One good move in a position is enough, and what you never let happen isn't asked.
-// S.ln holds the climbs that went all the way: 'w' or 'b' for your side, then the book moves, then * if you ended it with a good move of your own that isn't in the book.
+// S.ln holds the climbs that went all the way: 'w' or 'b' for your side, then the book moves, then * if you ended it with a good move of your own that isn't in the book. The value is when you last finished or repeated it (1 in older saves).
 // The pieces are the openings, cut by hand into chunks of about the same size. S.bt: the pieces built in each castle, in that order.
 import * as B from './book.js';
 import {chance} from './fish.js';
@@ -15,7 +15,7 @@ const kids=id=>id<0?[]:memo(KIDS,id,()=>{const l=B.kids(id),all=l.reduce((a,e)=>
 // your moves in a position: the whole book without the mistakes
 export const yours=id=>kids(id).filter(e=>!trap(id,e));
 // the opponent's replies in a castle. p: how often you get to this position. Each reply has its own p
-export const theirs=(k,id,p)=>kids(id).map(e=>({...e,p:p*e.p})).filter(e=>e.p*RARE[k]>=1);
+export const replies=(id,p)=>kids(id).map(e=>({...e,p:p*e.p})),theirs=(k,id,p)=>replies(id,p).filter(e=>e.p*RARE[k]>=1);
 
 /* ---------- the pieces ---------- */
 // the smallest groups, by first moves
@@ -75,8 +75,8 @@ const begun=(C,me)=>C.l.filter(p=>!p.ok&&p.got&&p.left.some(t=>!me||t.me===me)).
 export const steer=(k,id,p,C,me)=>{const o=wanted(k,id,p,C.V[me]);for(const b of begun(C,me)){const on=new Set(b.left.filter(t=>t.me===me).flatMap(t=>way(me+t.path.join('')))),f=o.filter(e=>on.has(e.to));if(f.length)return f}return o};
 // what is left to do as White and as Black: in the piece to finish first, or in the whole castle when nothing is started
 export const todo=C=>{const b=begun(C)[0],l=b?b.left:[...C.V.w.tips,...C.V.b.tips].filter(t=>!t.ok);return s=>l.filter(t=>t.me===s).length};
-// everything known about a piece: the lines it asks for, and those you finished. {path, me, ok}
-export const linesOf=(S,k,C,p)=>[...[...C.V.w.tips,...C.V.b.tips].filter(t=>pieceOf(k,t.path)===p.i),...Object.keys(S.ln).map(l=>({path:cutLine(l),me:l[0],ok:true})).filter(t=>way(t.me+t.path.join('')).length&&pieceOf(k,t.path)===p.i)];
+// everything known about a piece: the lines it asks for, and those you finished. {path, me, ok, key: where it is in S.ln}
+export const linesOf=(S,k,C,p)=>[...[...C.V.w.tips,...C.V.b.tips].filter(t=>pieceOf(k,t.path)===p.i),...Object.keys(S.ln).map(l=>({path:cutLine(l),me:l[0],ok:true,key:l})).filter(t=>way(t.me+t.path.join('')).length&&pieceOf(k,t.path)===p.i)];
 // brings an older save up to date. Before S.lv 1 only the opening and castle of a climb are known: each one becomes a line of that opening, first as White, then as Black.
 // Before S.lv 3 a line that stopped on your turn didn't say that you ended it with a good move of your own
 const OLD=[100,200,400,800,1500,3000,5000,10000];
