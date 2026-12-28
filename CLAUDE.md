@@ -7,6 +7,7 @@ The player uses the website: https://phuelsdunk.github.io/castle-climb/ (GitHub 
 ## Rules for every change
 - Raise the number of `V` in `sw.js`, or phones keep the old version. Add every new file to `FILES` in `sw.js`, or the app breaks offline.
 - The app updates by itself: it looks for a new version when it opens and when the player comes back to it, and reloads on a main page, never during a puzzle or game (end of `app.js`). The number of `V` is shown at the bottom of Me.
+- Design changes need approval first. Before changing how a screen looks or adding a new one, draw mockups in the app's own style, show them to the player and wait for a yes. If there are several good ideas, show them side by side and say which one you would pick.
 - Never lose progress. It lives in `localStorage` under `castle-climb-v1`. Keep that key, keep old saves loading (`adopt()` in `app.js`), and test with a save from the previous version.
 - The game must work offline and without a build step: plain ES modules, no outside requests.
 - `.github/workflows/new-puzzles.yml` commits new puzzles every month, so pull before you start.
