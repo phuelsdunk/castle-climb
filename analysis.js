@@ -12,7 +12,7 @@ const score=(cp,mate)=>mate?`M${Math.abs(mate)}`:(cp>0?'+':cp<0?'−':'')+(Math.
 // The explorer always shows the marked moves of a position, the highest rank first; rank 0 comes after the other good moves.
 // note on a move (a castle piece has it) is a function that gives a sentence for the selected move.
 export const treeOf=lines=>{const root={m:{}};for(const{path,tag}of lines){let n=root;path.forEach((u,i)=>{n=n.m[u]||={m:{}};const t=tag(i);if(t&&(!n.tag||t[0]>n.tag[0]))n.tag=t})}return root};
-// a finished game or climb as a tree: every move that was played
+// a finished game as a tree: every move that was played
 export const playedTree=(main,me)=>treeOf([{path:main,tag:i=>[1,'',(i%2?'b':'w')===me?'You played':'They played']}]);
 const TONE={open:'#ff9a6b',ok:'#5fd07a',lost:'#ff5b3e',new:'#6ec6ff'},tone=t=>t&&(TONE[t[1]]||t[1]);
 export function analysis(x){ // x: what app.js lends
