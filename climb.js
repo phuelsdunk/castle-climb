@@ -4,7 +4,7 @@ import {Chess} from './chess.js';
 import * as fish from './fish.js';
 import {explain,spoken,play as put} from './explain.js';
 import {weigh,LIMIT} from './openings.js';
-import {treeOf,playedTree} from './analysis.js';
+import {playedTree} from './analysis.js';
 import {thumb} from './thumb.js';
 import {MAT,RARE,inside,where,picture} from './castle.js';
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),cap=s=>s[0].toUpperCase()+s.slice(1),short=n=>n.includes(': ')?n.split(': ')[1].split(', ').pop():n,num=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
@@ -37,17 +37,28 @@ export function castles(x){const{$}=x;let B=null,M=null,look=null,at=-1,grew=nul
  // nothing in it was ever played: a question mark, which has no popup
  const unknown=(S,k,p)=>!p.ok&&!p.got&&!lost(S,k,p);
  // what Climb plays in a piece: the line you lost, else one that is still missing, else the one you haven't repeated for the longest. at: how far the small board goes, all: its lines, for the explorer
- function plan(S,k,c,p){const all=M.linesOf(S,k,c,p),o=lost(S,k,p),r=p.ok&&all.length?{all}:{};if(o)return{...r,me:o.w,path:o.m,at:o.m.length,say:`What's better for ${WHO[o.w]}?`,go:'Try again'};
+ function plan(S,k,c,p){const all=M.linesOf(S,k,c,p),o=lost(S,k,p),r=p.ok&&all.length?{all,k,p}:{};if(o)return{...r,me:o.w,path:o.m,at:o.m.length,say:`What's better for ${WHO[o.w]}?`,go:'Try again'};
   const my=me=>all.filter(t=>t.key&&t.me===me).map(t=>t.path),from=t=>{let n=t.path.length;while(n>2&&M.pieceOf(k,t.path.slice(0,n-1))===p.i)n--;return n},turn=(t,n)=>Math.min(t.path.length,n%2===(t.me==='w'?0:1)?n:n+1);
   if(!p.ok&&p.left.length){const t=p.left[0];let n=0;for(const l of my(t.me)){let i=0;while(i<t.path.length&&l[i]===t.path[i])i++;n=Math.max(n,i)}return{me:t.me,path:t.path,at:turn(t,Math.max(n+1,from(t))),say:`Still to answer as ${WHO[t.me]}`,go:'Climb'}}
   const t=all.filter(t=>t.key).sort((a,b)=>S.ln[a.key]-S.ln[b.key])[0]||all[0];if(!t)return null;
   return{...r,me:t.me,path:p.ok?t.path:t.path.slice(0,from(t)),key:p.ok&&t.key,at:turn(t,from(t)),say:p.ok?`Built. Play it again as ${WHO[t.me]}`:'Not everything in it is answered yet',go:'Climb'}}
  function popup(p,t){const c=new Chess();let m=null;for(const u of t.path.slice(0,t.at))m=put(c,u);
   return`<div>${thumb(c,m,t.me==='b',x.piece)}<span><b>${esc(p.name)}</b><small>${t.say}</small><span class="cgo">${t.all?`<button data-ex aria-label="Explore">${GLASS}</button>`:''}<button data-go>${t.go}</button></span></span></div>`}
- // a piece in the explorer: its lines as a tree, from where they part. The first unanswered one is the main line
- function explore(l){const f=l.find(t=>!t.ok)||l[0];let n=0;while(n<f.path.length-1&&l.every(t=>t.path[n]===f.path[n]))n++;
-  const tag=t=>i=>{const mine=(i%2?'b':'w')===t.me;return t.ok?mine?[1,'ok','You played this']:[2,'ok','Answered']:mine?[3,'open','On the way']:[4,'open','Still to answer']};
-  x.analyse({main:f.path,at:n,me:f.me,back:'opening',tree:treeOf(l.map(t=>({path:t.path,tag:tag(t)}))),next:f.ok?null:['Climb',()=>start(f.me,f.path)]})}
+ // a piece in the explorer: every variation that can come up in it, and what you did with it. l: its lines. It starts where the opening does, or earlier if your lines part before that
+ function explore(k,p,l){const S=x.S(),f=l.find(t=>!t.ok)||l[0];let n=0;while(n<f.path.length-1&&l.every(t=>t.path[n]===f.path[n]))n++;let o=f.path.length;while(o>2&&M.pieceOf(k,f.path.slice(0,o-1))===p.i)o--;
+  x.analyse({main:f.path,at:Math.min(n,o),me:f.me,back:'opening',tree:chart(S,k,p,l),next:f.ok?null:['Climb',()=>start(f.me,f.path)]})}
+ // the tree for it. A position has one node, however you get there. tag: the status, note: a sentence with your side and how many variations are behind the move
+ function chart(S,k,p,l){const{next,on}=M.atlas(k,p.i),N=new Map(),L=new Map(),got=new Set(),node=id=>N.get(id)||N.set(id,{m:{},did:{}}).get(id),name=id=>on.has(id)&&!STEP.has(B.nameOf(id))?B.nameOf(id):'';
+  const fresh=(id,to)=>name(to)&&name(to)!==B.nameOf(id)||leads(to),leads=id=>{if(!L.has(id)){L.set(id,false);L.set(id,Object.values(next.get(id)||{}).some(to=>fresh(id,to)))}return L.get(id)};
+  for(const[id,m]of next)for(const u in m)if(fresh(id,m[u]))(node(id).m[u]=node(m[u])).tag=[.5,'new','Not yet'];
+  const walk=(path,f)=>{let id=0;path.forEach((u,i)=>{const to=B.kids(id).find(e=>e.m===u)?.to;if(!to)return id=-1;f(node(id).m[u]=node(to),i,to);id=to})},put=(n,t,me)=>{if(!n.tag||t[0]>n.tag[0])n.tag=t;(n.did[t[2]]??=new Set()).add(WHO[me])};
+  for(const t of l)walk(t.path,(n,i,id)=>{const mine=(i%2?'b':'w')===t.me;if(t.ok)got.add(name(id));put(n,t.ok?mine?[3,'ok','Played']:[4,'ok','Answered']:mine?[5,'open','On the way']:[6,'open','To answer'],t.me)});
+  for(const o of S.lo)if(o.m.length>1&&M.pieceOf(k,o.m)===p.i)walk(o.m,(n,i)=>{if(i===o.m.length-1||n.tag?.[1]!=='ok')put(n,[7,'lost','Lost here'],o.w)});
+  const SAY={'Lost here':'You made a mistake after this as','To answer':'Still to answer as','On the way':'Leads to a line you still miss as',Played:'Played as',Answered:'Answered as'};
+  for(const[id,n]of N)n.note=()=>{const all=new Set(),seen=new Set([n]),go=(id)=>{if(name(id))all.add(name(id));for(const u in N.get(id)?.m){const e=B.kids(id).find(e=>e.m===u),c=N.get(e?.to);if(c&&!seen.has(c)){seen.add(c);go(e.to)}}};go(id);
+   const w=n.tag?.[2],say=w in SAY?[w,...w==='Played'&&n.did.Answered?['Answered']:w==='Answered'&&n.did.Played?['Played']:[]].map((w,i)=>`${i?SAY[w].toLowerCase():SAY[w]} ${[...n.did[w]].join(' and ')}`).join(', '):'Not played yet';
+   return`${say}.${all.size>1?` ${[...all].filter(z=>S.vd[z]||got.has(z)).length} of ${all.size} variations found.`:''}`};
+  return{...node(0),names:true}}
  // put the bubble above its chunk, or below where there is no room, with its tip on the chunk
  function point(){if(at<0)return;const t=$('cl'),o=$('cbox').getBoundingClientRect(),p=$('cpic').querySelector(`[data-p="${at}"]`).getBoundingClientRect(),w=t.offsetWidth,h=t.offsetHeight,x=p.left+p.width/2-o.left,left=Math.max(10,Math.min(o.width-w-10,x-w/2)),above=p.top-o.top-h-13;
   t.classList.toggle('low',above<4);t.style.left=left+'px';t.style.top=(above>=4?above:p.bottom-o.top+13)+'px';t.style.setProperty('--tip',Math.max(14,Math.min(w-14,x-left))+'px')}
@@ -55,7 +66,7 @@ export function castles(x){const{$}=x;let B=null,M=null,look=null,at=-1,grew=nul
  const turnTo=d=>{look+=d;at=-1;page()};$('cprev').onclick=()=>turnTo(-1);$('cnext').onclick=()=>turnTo(1);
  const tap=e=>{const p=e.target.closest('[data-p]')?.dataset.p,S=x.S(),q=M&&p!==undefined&&M.castleOf(S,look).l[p];if(!q||look>=S.own&&unknown(S,look,q)){at=-1;return page()}at=at===+p?-1:+p;page();$('cpic').querySelector(`[data-p="${p}"]`).focus({preventScroll:true})};
  $('cpic').onclick=tap;$('cpic').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tap(e)}};
- $('cl').onclick=e=>{const t=todo;if(!t)return;if(e.target.closest('[data-ex]'))return explore(t.all);if(e.target.closest('[data-go]')){if(t.key){x.S().ln[t.key]=Date.now();x.save()}start(t.me,t.path)}};const any=()=>start();$('cplay').onclick=any;
+ $('cl').onclick=e=>{const t=todo;if(!t)return;if(e.target.closest('[data-ex]'))return explore(t.k,t.p,t.all);if(e.target.closest('[data-go]')){if(t.key){x.S().ln[t.key]=Date.now();x.save()}start(t.me,t.path)}};const any=()=>start();$('cplay').onclick=any;
 
  /* a climb. script: the moves of the last try, which the other side repeats as long as you do */
  async function start(me,script=[]){try{await book()}catch{return x.toast('The opening book didn\'t load. Reopen the game to try again.')}

@@ -77,6 +77,14 @@ export const steer=(k,id,p,C,me)=>{const o=wanted(k,id,p,C.V[me]);for(const b of
 export const todo=C=>{const b=begun(C)[0],l=b?b.left:[...C.V.w.tips,...C.V.b.tips].filter(t=>!t.ok);return s=>l.filter(t=>t.me===s).length};
 // everything known about a piece: the lines it asks for, and those you finished. {path, me, ok, key: where it is in S.ln}
 export const linesOf=(S,k,C,p)=>[...[...C.V.w.tips,...C.V.b.tips].filter(t=>pieceOf(k,t.path)===p.i),...Object.keys(S.ln).map(l=>({path:cutLine(l),me:l[0],ok:true,key:l})).filter(t=>way(t.me+t.path.join('')).length&&pieceOf(k,t.path)===p.i)];
+// every move that can come up in a piece of a castle, whichever moves you choose. next: position => {move: position after it}, on: the positions in the piece itself
+export function atlas(k,i){const next=new Map(),on=new Set(),late=PIECES[k>>1][i].g.includes('najdorf');
+ for(const me of['w','b']){const best=new Map([[0,1]]);let now=new Map([[0,{p:1,path:[]}]]);
+  while(now.size){const then=new Map();for(const[id,{p,path}]of now)for(const e of mover(id)===me?yours(id).map(e=>({...e,p})):theirs(k,id,p)){const q=[...path,e.m],here=pieceOf(k,q)===i;
+    if(q.length>5&&!here&&!(late&&group(q)==='sicd6'))continue; // from here on it stays in another piece
+    if(!next.has(id))next.set(id,{});next.get(id)[e.m]=e.to;if(here)on.add(e.to);if(e.p>(best.get(e.to)||0)){best.set(e.to,e.p);then.set(e.to,{p:e.p,path:q})}}
+   now=then}}
+ return{next,on}}
 // brings an older save up to date. Before S.lv 1 only the opening and castle of a climb are known: each one becomes a line of that opening, first as White, then as Black.
 // Before S.lv 3 a line that stopped on your turn didn't say that you ended it with a good move of your own
 const OLD=[100,200,400,800,1500,3000,5000,10000];

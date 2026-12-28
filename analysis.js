@@ -8,10 +8,11 @@ const GOOD=/^(Best|Good|Checkmate)/,MISS=/^(Blunder|Mistake|Missed)/,cap=s=>s[0]
 const score=(cp,mate)=>mate?`M${Math.abs(mate)}`:(cp>0?'+':cp<0?'−':'')+(Math.abs(cp)/100).toFixed(1);
 // A tree of marked moves for the explorer. lines: [{path: moves, tag: i => [rank, colour, words] for move i}]. Where lines share a move, the highest rank wins.
 // The explorer always shows the marked moves of a position, the highest rank first; rank 0 comes after the other good moves.
+// Two more things a tree can say (a castle piece does): names on the root shows the name of a variation above the words, note on a move is a function that gives a sentence for the selected move.
 export const treeOf=lines=>{const root={m:{}};for(const{path,tag}of lines){let n=root;path.forEach((u,i)=>{n=n.m[u]||={m:{}};const t=tag(i);if(t&&(!n.tag||t[0]>n.tag[0]))n.tag=t})}return root};
 // a finished game or climb as a tree: every move that was played
 export const playedTree=(main,me)=>treeOf([{path:main,tag:i=>[1,'no',(i%2?'b':'w')===me?'You played':'They played']}]);
-const TONE={open:'#ff9a6b',ok:'#9be08c'};
+const TONE={open:'#ff9a6b',ok:'#9be08c',lost:'#ff5b3e',new:'#8fc4c4'};
 export function analysis(x){ // x: what app.js lends
  const{$}=x;let A=null,B=null;const live=a=>a===A&&x.G()?.an===a;
  // o: {fen, main: moves, at: where to start, me: 'w' or 'b', tree: marked moves (treeOf), next: [label, action], back: what the main line is called, seen: positions already searched, [[fen, result]], hunt: look for the player's mistakes, to jump to, tries: or the wrong moves tried in a puzzle, [{i: after how many moves, u}]}
@@ -55,18 +56,18 @@ export function analysis(x){ // x: what app.js lends
   for(const t of tip.all||[])if(!o.some(c=>c.u===t.u)&&(t===top||fish.chance(top.cp)-fish.chance(t.cp)<8))o.push({u:t.u,t});
   // marked moves never wait for Stockfish: until it has rated them they are shown without a rating (wait)
   const good=o.length;for(const k in mk.m)if(!o.some(c=>c.u===k||c.u.slice(0,4)===k)){const u=full(now,k),t=tip.tree?.[u];o.push({u,t:t||{cp:0,mate:0,pv:[u]},wait:!t})}
-  for(const c of o)c.tag=child(mk,c.u)?.tag;o.sort((a,b)=>(b.tag?.[0]||0)-(a.tag?.[0]||0));
+  for(const c of o){const n=child(mk,c.u);c.tag=n?.tag;c.note=n?.note}o.sort((a,b)=>(b.tag?.[0]||0)-(a.tag?.[0]||0));
   return{o,p,fen,tip,top,s,now,only:!l.length&&good===1&&tip.all?.length>1,legal:tip.all?.length===1&&now.moves().length===1}}
  const sans=(fen,pv)=>{const c=new Chess(fen),l=[];for(const u of pv){try{l.push(play(c,u).san)}catch{break}}return l},more=(l,n)=>l.slice(0,n).join(' ')+(l.length>n?' …':'');
  function rows(){const a=A,c=choices(a),{o,p,fen,tip,s,now}=c,at=p?.name||'';{const f=at.split(': ')[0],v=at.slice(f.length+2);$('pt').innerHTML=v?`${esc(f)}<small>${esc(v)}</small>`:esc(at||'Explorer')}if(!a.next){$('xn').hidden=!at||!x.climb;$('xn').textContent='Climb'}
   const row=$('xl'),left=row.dataset.fen===fen?row.scrollLeft:0;row.dataset.fen=fen;
   if(now.isGameOver()||!o.length){row.innerHTML=`<span class="soft">${now.isCheckmate()?'Checkmate. The game is over.':now.isGameOver()?'A draw. The game is over.':tip.none?'No moves to show here. You can still move any piece.':'Looking for good moves…'}</span>`;$('xw').innerHTML=back(a);x.draw([]);return}
   const k=Math.max(0,o.findIndex(q=>q.u===a.pick)),sel=o[k];
-  row.innerHTML=o.map((q,i)=>{const l=sans(fen,q.t.pv),same=!q.name||q.name===at,sub=q.tag?q.tag[2]:same?q.name&&!i?'Main line':more(l.slice(1),4):brief(q.name,at);
-   return`<button class="mv" data-u="${q.u}" aria-pressed="${i===k}"><b>${sans(fen,[q.u])[0]}</b> <span>${q.wait?'':score(s*q.t.cp,q.t.mate)}</span><small${q.tag?` class="${q.tag[1]}"`:''}>${esc(sub)}</small></button>`}).join('')+(c.only&&o.length===1?'<span class="soft">The only good move</span>':c.legal?'<span class="soft">The only legal move</span>':'');row.scrollLeft=left;
+  row.innerHTML=o.map((q,i)=>{const l=sans(fen,q.t.pv),same=!q.name||q.name===at,two=a.tree?.names&&q.tag,sub=q.tag&&!two?q.tag[2]:same?q.name&&!i&&!two?'Main line':more(l.slice(1),4):brief(q.name,at);
+   return`<button class="mv" data-u="${q.u}" aria-pressed="${i===k}"><b>${sans(fen,[q.u])[0]}</b> <span>${q.wait?'':score(s*q.t.cp,q.t.mate)}</span>${two?`<small class="nm">${esc(sub.replace(/ Variation$/,''))}</small>`:''}<small${q.tag?` class="${q.tag[1]}"`:''}>${esc(two?q.tag[2]:sub)}</small></button>`}).join('')+(c.only&&o.length===1?'<span class="soft">The only good move</span>':c.legal?'<span class="soft">The only legal move</span>':'');row.scrollLeft=left;
   const g=new Chess(fen),m=play(g,sel.u),e=sel.wait?{verdict:'Good',text:tip.none?'The engine can\'t run in this view, so there\'s no explanation.':'Looking…'}:explain(Chess,fen,sel.u,best2(tip,sel.t),after(sel.t),{mine:m.color===a.me,past:a.line.slice(0,a.i),seed:sel.u.charCodeAt(0)+sel.u.charCodeAt(3)}),bad=!GOOD.test(e.verdict),l=sans(fen,sel.t.pv);
-  $('xw').innerHTML=`<div><b>${m.san}${sel.name?', '+esc(sel.name===at?at.split(': ').pop():brief(sel.name,at)):''}</b>${c.top?.u===sel.u?' <em>best</em>':bad?` <u>${e.verdict.toLowerCase()}</u>`:''}${sel.n?` <i>${sel.n<.01?'under 1':Math.round(100*sel.n)}% play it</i>`:''}<p>${esc(e.text||(tip.all?'A playable move.':'Looking…'))}</p></div>${l.length>1?`<button id="xs">${sel.t.mate>0?'Forced line':'Best line'}: <q>${more(l,6)}</q></button>`:''}${back(a)}`;
-  x.draw([...o.filter(q=>q!==sel&&TONE[q.tag?.[1]]).map(q=>[q.u,TONE[q.tag[1]]]),[sel.u,GOLD]])}
+  $('xw').innerHTML=`<div><b>${m.san}${sel.name?', '+esc(sel.name===at?at.split(': ').pop():brief(sel.name,at)):''}</b>${c.top?.u===sel.u?' <em>best</em>':bad?` <u>${e.verdict.toLowerCase()}</u>`:''}${sel.n?` <i>${sel.n<.01?'under 1':Math.round(100*sel.n)}% play it</i>`:''}${sel.note?`<p class="${sel.tag[1]} nt">${esc(sel.note())}</p>`:''}<p>${esc(e.text||(tip.all?'A playable move.':'Looking…'))}</p></div>${l.length>1?`<button id="xs">${sel.t.mate>0?'Forced line':'Best line'}: <q>${more(l,6)}</q></button>`:''}${back(a)}`;
+  x.draw([...o.filter((q,i)=>q!==sel&&TONE[q.tag?.[1]]&&(i<7||q.tag[1]!=='new')).map(q=>[q.u,TONE[q.tag[1]]]),[sel.u,GOLD]])}
  const back=a=>same(a)||!a.main.length?'':`<button id="xm">Back to the ${a.back||'game'}</button>`;
  // a result for a move, turned into the position after it, as the other side sees it
  const after=t=>({cp:-t.cp,mate:t.mate>0?1-t.mate:-t.mate,pv:t.pv.slice(1)}),best2=(tip,t)=>{const l=[...(tip.all||[]),...(tip.book||[])];return l.length?l.reduce((a,b)=>b.cp>a.cp?b:a):{cp:t.cp,mate:0,pv:[]}};
