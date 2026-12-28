@@ -3,6 +3,7 @@ import {Chess} from './chess.js';
 import * as fish from './fish.js';
 import {play} from './explain.js';
 import {climbs} from './climb.js';
+import {treeOf} from './analysis.js';
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),fam=n=>n.split(': ')[0],lim=(v,a,b)=>Math.min(b,Math.max(a,v));
 export function versus(x){let B=null;const{$}=x,live=g=>g===x.G();
  const level=()=>{const S=x.S();return S.gr||Math.round(lim((S.r||900)-250,400,2600))}; // game ratings run lower than puzzle ratings
@@ -19,7 +20,7 @@ export function versus(x){let B=null;const{$}=x,live=g=>g===x.G();
   const ok=l.filter(e=>e.n>=Math.max(1,all*.015)&&here-fish.chance(s*B.evalOf(e.to))<8);if(!ok.length)return null;
   const w=ok.map(e=>e.n**.55/(1+1.2*known(g,e))**1.6);let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while(i<ok.length-1&&(r-=w[i])>0)i++;return ok[i].m}
  async function turn(g){if(g.ch.isGameOver())return over(g);
-  const mine=g.ch.turn()===g.me0;x.say(mine?`Your move as ${g.me0==='w'?'White':'Black'}`:'They\'re thinking…',g.name||'They adjust to your level and like openings you don\'t know.');if(mine){g.on=true;return}
+  const mine=g.ch.turn()===g.me0;x.say(mine?`Your move as ${g.me0==='w'?'White':'Black'}`:'They\'re thinking…','');if(mine){g.on=true;return}
   g.on=false;const t=Date.now(),u=book(g)||await fish.bot(g.ch.fen(),g.elo);await wait(Math.max(0,550-(Date.now()-t)));if(!live(g)||g.done)return;
   if(!u){x.say('No opponent here','Stockfish can\'t run in this view. Your game is kept.','sad');return}
   after(g,push(g,u))}
@@ -27,8 +28,8 @@ export function versus(x){let B=null;const{$}=x,live=g=>g===x.G();
  function move(u){const g=x.G();if(!g.on)return;g.on=false;after(g,push(g,u))}
  function over(g){const c=g.ch;if(c.isCheckmate())return end(g,c.turn()===g.me0?0:1,'Checkmate');end(g,.5,c.isStalemate()?'Stalemate':c.isThreefoldRepetition()?'The same position came three times':c.isInsufficientMaterial()?'Too few pieces left to win':'Fifty quiet moves')}
  function end(g,s,why){g.on=false;g.done=true;const S=x.S(),old=level(),k=S.gn<10?48:24;S.gr=Math.round(lim(old+k*(s-1/(1+10**((g.elo-old)/400))),400,2900));S.gn++;s===1?S.gw++:s?S.gd++:S.gl++;S.game=null;
-  const f=g.name&&fam(g.name),fresh=f&&!S.op[f]&&!climbs(S,f);if(f)S.gk[f]=(S.gk[f]||0)+1;const xp=g.mv.length<10&&!s?0:s===1?40:s?20:8;x.tick();s?x.snd.good():x.snd.bad();
-  x.say(s===1?'You win!':s?'A draw':'You lose',`${why}. Game rating ${S.gr} (${S.gr>=old?'+':''}${S.gr-old})${xp?`, +${xp} XP`:''}.${g.name?` Opening: ${g.name}.${fresh?' This opening is new to you.':''}`:''}`,s?1:'sad');
-  const main=g.mv.slice(),again=['Play again',start];x.acts(['Explore',()=>x.analyse({main,at:0,me:g.me0,next:again})],...(fresh?[['To the castle',()=>x.castle()]]:[]),['Play again',start,1]);
+  const f=g.name&&fam(g.name);if(f)S.gk[f]=(S.gk[f]||0)+1;const xp=g.mv.length<10&&!s?0:s===1?40:s?20:8;x.tick();s?x.snd.good():x.snd.bad();
+  x.say(s===1?'You win!':s?'A draw':'You lose',`${why}. Game rating ${S.gr} (${S.gr>=old?'+':''}${S.gr-old})${xp?`, +${xp} XP`:''}.`,s?1:'sad');
+  const main=g.mv.slice(),again=['Play again',start];x.acts(['Explore',()=>x.analyse({main,at:0,me:g.me0,next:again,tree:treeOf([{path:main,tag:i=>[1,'',(i%2?'b':'w')===g.me0?'You played':'They played']}])})],['Play again',start,1]);
   x.gain(xp);if(s===1)x.confetti();x.badges();x.save()}
  return{start,move,level}}

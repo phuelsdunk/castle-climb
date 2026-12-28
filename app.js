@@ -216,7 +216,7 @@ const OP=openings({analyse:o=>AN.open(o),$,S:()=>S,G:()=>G,save,say,acts,sync,la
  shake:()=>{$('board').classList.add('shake');later(380,()=>$('board').classList.remove('shake'))},
  begin});
 const CB=castles({$,S:()=>S,G:()=>G,begin,sync,last,select,mark,clr,draw,snd,say,acts,show,save,gain,tick,badges,confetti,pop,toast,analyse:o=>AN.open(o),shake:()=>{$('board').classList.add('shake');later(380,()=>$('board').classList.remove('shake'))}});
-const VS=versus({castle:()=>show('openings'),$,S:()=>S,G:()=>G,begin,sync,last,snd,say,acts,save,gain,tick,badges,confetti,analyse:o=>AN.open(o)});
+const VS=versus({$,S:()=>S,G:()=>G,begin,sync,last,snd,say,acts,save,gain,tick,badges,confetti,analyse:o=>AN.open(o)});
 
 const settle=()=>CB.sync().then(ok=>ok&&fresh()); // the castle of an older save
 
