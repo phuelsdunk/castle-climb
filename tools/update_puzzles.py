@@ -3,7 +3,7 @@
 Usage: python3 tools/update_puzzles.py [path to lichess_db_puzzle.csv.zst]
 Without a path it downloads the database (about 300 MB). Needs: chess, zstandard.
 """
-import collections, csv, io, json, pathlib, random, re, sys, urllib.request
+import collections, csv, hashlib, io, json, pathlib, random, re, sys, urllib.request
 import chess, zstandard
 
 BATCH = 1500      # new puzzles per run
@@ -87,6 +87,9 @@ def main():
     sw = ROOT / "sw.js"                                        # a new number makes phones download the update
     text, n = re.subn(r"castle-climb-(\d+)\.(\d+)'", lambda m: f"castle-climb-{m[1]}.{int(m[2]) + 1}'", sw.read_text(), count=1)
     assert n == 1, "No version number in sw.js"
+    mark = hashlib.sha256((ROOT / "puzzles.json").read_bytes()).hexdigest()[:8]
+    text, n = re.subn(r"'puzzles\.json':'\w+'", f"'puzzles.json':'{mark}'", text, count=1)
+    assert n == 1, "No mark for puzzles.json in sw.js"
     sw.write_text(text)
     print(f"Added {len(new)} puzzles, {len(out)} in all.", dict(count))
 

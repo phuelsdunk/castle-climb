@@ -16,10 +16,10 @@ export const climbs=(S,f)=>Object.keys(S.cc).reduce((a,k)=>a+(k.slice(2)===f?S.c
 const GLASS='<svg viewBox="10 10 32 32" aria-hidden="true"><circle cx="23" cy="23" r="10" fill="none" stroke="currentColor" stroke-width="4"/><path d="M31 31l8 8" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>';
 const WHO={w:'White',b:'Black'};
 export function castles(x){const{$}=x;let B=null,M=null,look=null,at=-1,grew=null;const live=g=>g===x.G(),sheet=$('sheet');
- const book=async()=>{if(!M){const m=await import('./pieces.js');B=await import('./book.js');M=m}if(x.S().lv<6){M.settle(x.S());tally(x.S());x.save()}};
+ const book=async(S=x.S())=>{if(!M){const m=await import('./pieces.js');B=await import('./book.js');M=m}if(S.lv<6){M.settle(S);tally(S);x.save()}};
  // up: a castle that is finished
  function tally(S){let up=-1;while(S.own<8&&M.whole(S,S.own))up=S.own++;return up}
- async function sync(){const S=x.S();if(S.lv>5)return;if(!Object.keys(S.cc).length&&!Object.keys(S.ln).length){S.lv=6;return}try{await book();return true}catch{}}
+ async function sync(S=x.S()){if(S.lv>5)return;if(!Object.keys(S.cc).length&&!Object.keys(S.ln).length){S.lv=6;return}try{await book(S);return true}catch{}}
 
  /* the castle's page */
  function page(){const S=x.S(),top=where(S.own).k;if(look===null||look>top)look=top;const k=look,whole=k<S.own,m=MAT[k],w=where(k,S.pl[k],S.up[k]);

@@ -82,7 +82,7 @@ export function versus(x){let B=null,H=null,F=null,tab={},W={},iv=0,sure=0;const
    if(!o.at)await fish.start(); // the clocks start with White's first move, with Stockfish ready
    else{if(o.due)job.hid=o.due<t;else{const s=think(F?.TIMES?.[p.as],left,p.t,g.mv.length,p.by,g.hope,g.elo);o.flag=s===null?1:0;o.due=o.at+Math.round(1000*(s??left));x.save()}
     plan=o.due-o.at;ms=Math.round(Math.max(40,Math.min(lim(plan,350,1500),left*500)))}}
-  let u=o.flag?null:await choose(g,ms,left);
+  let u=o.flag?null:await choose(g,ms,left)||await choose(g,ms,left); // a second try, because without a move a game with a clock is over
   if(jobs[g.oid]!==job)return;
   if(p.t&&o.at&&u&&/x/.test(g.last||'')&&u.slice(2,4)===g.mv.at(-1).slice(2,4)){plan*=.45;o.due=Math.round(o.at+plan)} // people take back fast
   await wait(p.t&&o.at?Math.max(0,o.due-Date.now()):Math.max(0,plan-(Date.now()-t)));

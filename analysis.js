@@ -61,7 +61,7 @@ export function analysis(x){ // x: what app.js lends
   for(const c of o){const n=child(mk,c.u);c.tag=n?.tag;c.note=n?.note}o.sort((a,b)=>(b.tag?.[0]||0)-(a.tag?.[0]||0));
   return{o,p,fen,tip,top,s,now,only:!l.length&&good===1&&tip.all?.length>1,legal:tip.all?.length===1&&now.moves().length===1}}
  const sans=(fen,pv)=>{const c=new Chess(fen),l=[];for(const u of pv){try{l.push(play(c,u).san)}catch{break}}return l},more=(l,n)=>l.slice(0,n).join(' ')+(l.length>n?' …':'');
- function rows(){const a=A,c=choices(a),{o,p,fen,tip,s,now}=c,at=p?.name||'';{const f=at.split(': ')[0],v=at.slice(f.length+2);$('pt').innerHTML=v?`${esc(f)}<small>${esc(v)}</small>`:esc(at||'Explorer')}if(!a.next){$('xn').hidden=!at||!x.climb;$('xn').textContent='Climb'}
+ function rows(){const a=A,c=choices(a),{o,p,fen,tip,s,now}=c,at=p?.name||'';{const f=at.split(': ')[0],v=at.slice(f.length+2);$('pt').innerHTML=v?`${esc(f)}<small>${esc(v)}</small>`:esc(at||'Explorer')}
   const row=$('xl'),left=row.dataset.fen===fen?row.scrollLeft:0;row.dataset.fen=fen;
   if(now.isGameOver()||!o.length){row.innerHTML=`<span class="soft">${now.isCheckmate()?'Checkmate. The game is over.':now.isGameOver()?'A draw. The game is over.':tip.none?'No moves to show here. You can still move any piece.':'Looking for good moves…'}</span>`;$('xw').innerHTML=back(a);x.draw([]);return}
   const k=Math.max(0,o.findIndex(q=>q.u===a.pick)),sel=o[k];
@@ -98,7 +98,7 @@ export function analysis(x){ // x: what app.js lends
  async function film(u,pv){const a=A,t=a.film=Math.random(),ln=sans(x.G().ch.fen(),pv).length,end=a.i+Math.min(6,ln);a.line=[...a.line.slice(0,a.i),...pv.slice(0,Math.min(6,ln))];
   while(live(a)&&a.film===t&&a.i<end){go(a.i+1,a.i+1<end);if(a.i<end){a.film=t;await new Promise(r=>setTimeout(r,900))}}}
  const on=(id,f)=>$(id).addEventListener('click',e=>{if(live(A))f(e,A)});
- on('xb',(e,a)=>go(a.i-1));on('xf',(e,a)=>go(a.i+1));on('xpm',(e,a)=>jump(a,-1));on('xnm',(e,a)=>jump(a,1));on('xn',(e,a)=>a.next?a.next[1]():x.climb(place(a).name));
+ on('xb',(e,a)=>go(a.i-1));on('xf',(e,a)=>go(a.i+1));on('xpm',(e,a)=>jump(a,-1));on('xnm',(e,a)=>jump(a,1));on('xn',(e,a)=>a.next[1]());
  on('xflip',(e,a)=>{const i=a.i;a.side=a.side==='w'?'b':'w';board();a.i=i;go(i)});
  on('xl',(e,a)=>{const b=e.target.closest('.mv');if(!b)return;if(b.getAttribute('aria-pressed')==='true')return move(b.dataset.u);a.pick=b.dataset.u;rows()});
  on('xw',(e,a)=>{const b=e.target.closest('button');if(!b)return;if(b.id==='xm'){let i=0;while(i<a.i&&a.line[i]===a.main[i])i++;a.line=a.main.slice();return go(i)}const o=choices(a).o,q=o.find(q=>q.u===a.pick)||o[0];film(q.u,q.t.pv)});

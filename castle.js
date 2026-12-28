@@ -2,14 +2,6 @@
 // a: light side, b: dark side, r: roof, l: lines
 export const MAT=[{k:'Wood',a:'#c98a4b',b:'#96602c',r:'#6b3f1c',l:'#4a2a12'},{k:'Brick',a:'#f0805c',b:'#bf5238',r:'#7d2a35',l:'#5a1a24'},{k:'Stone',a:'#d2c8b6',b:'#a59a86',r:'#4d6478',l:'#4a4236'},
  {k:'Iron',a:'#74859c',b:'#4b5a70',r:'#33405a',l:'#1c2433'},{k:'Bronze',a:'#d9875a',b:'#9a4f30',r:'#3f9482',l:'#4f2415'},{k:'Silver',a:'#e9f0f6',b:'#a9b8c9',r:'#6a5fa8',l:'#414e63'},{k:'Gold',a:'#ffd75e',b:'#e09f22',r:'#a8323e',l:'#6b4200'},{k:'Diamond',a:'#c9f6ff',b:'#76cdea',r:'#4b7fe0',l:'#23508c'}];
-// n of total floors built, the rest as a pale outline
-export function tower(n,total=3,mat=1){const m=MAT[mat],h=Math.min(11,40/total),w=20+mat*1.5,x=26-w/2,done=n>=total;let s='';
- for(let i=0;i<total;i++){const y=50-(i+1)*h,on=i<n;s+=on?`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${m.a}"/><rect x="${x+w*.68}" y="${y}" width="${w*.32}" height="${h}" fill="${m.b}"/><path d="M${x} ${y}h${w}" stroke="${m.l}" stroke-width="1.200"/>${h>5?`<rect x="${26-w*.12}" y="${y+h*.28}" width="${w*.18}" height="${h*.5}" rx="1.500" fill="${m.l}"/>`:''}`:`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${m.a}" opacity=".2"/><path d="M${x} ${y}h${w}" stroke="${m.a}" stroke-width=".8" opacity=".5"/>`}
- const t=50-total*h;if(done)s+=`<path d="M${x-3} ${t}L26 ${Math.max(1,t-10)}L${x+w+3} ${t}z" fill="${m.r}"/>`;
- if(mat===7){const top=50-n*h,star=(x,y,k,o=1)=>`<path d="M${x} ${y-4*k}l${k} ${3*k} ${3*k} ${k} ${-3*k} ${k} ${-k} ${3*k} ${-k} ${-3*k} ${-3*k} ${-k} ${3*k} ${-k}z" fill="#fff" opacity="${o}"/>`;
-  if(n)s+=`<path d="M${x} ${top+(50-top)*.2}l${w*.42} ${(50-top)*.2}l${-w*.42} ${(50-top)*.3}z" fill="#fff" opacity=".6"/>`;
-  s+=star(x-4,18,1.3,n?1:.6)+star(x+w+4,30,1.1,n?1:.6)+(n?star(26+w*.2,Math.max(top+4,12),1):'')+(done?star(x+w+3,7,1.4)+star(x+3,42,.9):'')}
- return`<svg viewBox="0 0 52 52" aria-hidden="true">${s}<rect x="6" y="50" width="40" height="2" rx="1" fill="${m.b}"/></svg>`}
 export const STEPS=[0,6,15,30,50,80,115,150]; // floors you need for each castle
 export const stage=f=>STEPS.filter(x=>x<=f).length-1;
 // the castle in the scene behind the home screen, centred on x = 130, standing on y = 216

@@ -1,0 +1,21 @@
+name: Tests
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - run: node tools/test.mjs
+      - name: A release needs a new version number
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          v() { git show "$1:sw.js" | grep -o "castle-climb-[0-9.]*" | head -1; }
+          if ! git diff --quiet "$BEFORE" HEAD -- ':(glob)*' ':!*.md' && [ "$(v "$BEFORE")" = "$(v HEAD)" ]; then
+            echo "The app changed, but the version in sw.js did not. Phones will miss this."; exit 1; fi

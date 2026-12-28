@@ -9,7 +9,7 @@ const pick=a=>a[Math.random()*a.length|0];
 // what a move costs, by Stockfish: {cost, cp, text, best, better, reply}, or {blind} where it can't run. at: from this cost on it is a mistake. reply: the answer to explain it with
 export async function weigh(fen,u,past,at,reply){let a=await fish.sure(fen,900),b=a&&await fish.sure(fen,900,u);if(!b)return{blind:true,cost:0,text:''};
  const price=()=>fish.chance(Math.max(a.cp,b.cp))-fish.chance(b.cp);if(Math.abs(price()-at)<3){a=await fish.sure(fen,2500,undefined,22,16)||a;b=await fish.sure(fen,2500,u,22,16)||b} // a close call gets a longer look
- const cost=price(),o={cost,cp:Math.max(a.cp,b.cp)-b.cp,best:a.best,text:'',better:''};try{const c=new Chess(fen);put(c,u);const end=c.isGameOver(),z=end?null:await fish.sure(c.fen(),1000,reply)||await fish.sure(c.fen(),1000),e=explain(Chess,fen,u,a,z,{past,bad:cost>=at,seed:past.length});o.text=e.text;o.reply=z?.pv[0]?.slice(0,4);
+ const cost=price(),o={cost,cp:Math.max(a.cp,b.cp)-b.cp,best:a.best,text:'',better:''};if(cost<at)return o;try{const c=new Chess(fen);put(c,u);const end=c.isGameOver(),z=end?null:await fish.sure(c.fen(),1000,reply)||await fish.sure(c.fen(),1000),e=explain(Chess,fen,u,a,z,{past,bad:true,seed:past.length});o.text=e.text;o.reply=z?.pv[0]?.slice(0,4);
   if(a.best&&a.best!==u)o.better=spoken(put(new Chess(fen),a.best))}catch{}return o}
 
 export function openings(x){ // x: what app.js lends: $, S(), G(), save, say, acts, begin, sync, last, mark, clr, snd, gain, tick, badges, confetti, pop, piece, face, show, view, toast
@@ -24,11 +24,7 @@ export function openings(x){ // x: what app.js lends: $, S(), G(), save, say, ac
  function push(g,u){const e=B.kids(g.id).find(e=>e.m===u),m=g.ch.move({from:u.slice(0,2),to:u.slice(2,4),promotion:'q'});g.mv.push(u);g.id=e?e.to:-1;g.name=B.nameOf(g.id)||g.name;return m}
  function replay(g,l){for(const u of l)g.lastM=push(g,u);x.sync();if(g.lastM)x.last(g.lastM)}
  // is the move sound? null: yes. Otherwise what it costs and what was better
- async function judge(g,u){if(B.kids(g.id).some(e=>e.m===u&&!weak(g,e)))return null;const fen=g.ch.fen();let a=await fish.sure(fen,900),b=a&&await fish.sure(fen,900,u);g.blind=!b;if(!b)return null; // no engine, no verdict
-  const price=()=>fish.chance(Math.max(a.cp,b.cp))-fish.chance(b.cp);if(price()>=LIMIT-1.5&&price()<LIMIT+6){a=await fish.sure(fen,2500,undefined,22,16)||a;b=await fish.sure(fen,2500,u,22,16)||b} // a close call gets a longer look
-  const top=Math.max(a.cp,b.cp),cost=price();if(cost<LIMIT)return null;
-  let text='',word='',seen=[];try{const v=g.ch.moves({square:u.slice(0,2),verbose:true}).some(m=>m.to===u.slice(2)&&m.promotion)?u+'q':u,c=new Chess(fen);put(c,v);const after=c.isGameOver()?null:await fish.sure(c.fen(),1000);if(after||c.isGameOver()){const e=explain(Chess,fen,v,a,after,{past:g.mv,bad:true,seed:g.mv.length});text=e.text;word={Blunder:'a blunder',Mistake:'a mistake'}[e.verdict]||'not good enough';seen=after?[[fen,a],[c.fen(),after]]:[[fen,a]]}}catch{}
-  return{cost,cp:top-b.cp,best:a.best?.slice(0,4),text,word,seen}}
+ async function judge(g,u){if(B.kids(g.id).some(e=>e.m===u&&!weak(g,e)))return null;const v=g.ch.moves({square:u.slice(0,2),verbose:true}).some(m=>m.to===u.slice(2)&&m.promotion)?u+'q':u,w=await weigh(g.ch.fen(),v,g.mv,LIMIT);return w.blind||w.cost<LIMIT?null:w} // no engine, no verdict
  function move(f,t){const g=x.G(),u=f+t;if(!g.on)return;g.on=false;fixed(g,u,san(g,u))}
 
  /* mistakes to fix: find a good move in a position that was lost before */

@@ -6,14 +6,15 @@ The player uses the website: https://phuelsdunk.github.io/castle-climb/ (GitHub 
 
 ## Rules for every change
 - Version: `V` in `sw.js`, written as big.small (`castle-climb-5.4`). Without a new number phones keep the old version.
-  - Raise it once per release, meaning once each time work goes to `main`, not for every commit. Collect small changes on the branch and release them together. If the number on the branch is already higher than on `main`, leave it.
+  - Raise it once per release, meaning once each time work goes to `main`, not for every commit. Collect small changes on the branch and release them together. If the number on the branch is already higher than on `main`, leave it. The monthly puzzles raise the number on `main` too: right before the merge, pull `main` and check that the branch is still higher, or phones miss the update without any warning (`tests.yml` turns red on `main` when that happened).
   - Small (5.4 to 5.5, and 5.9 to 5.10): fixes, wording, small improvements and the monthly puzzles.
   - Big (5.10 to 6.0): only something the player would call new, such as a new page or a new way to play.
   - Never go back or use a number again. Version 5.4 came after 53, when the numbers were still whole.
-- Add every new file to `FILES` in `sw.js`, or the app breaks offline.
+- Add every new file to `FILES` in `sw.js`, or the app breaks offline. The three big files are in `DATA` with the start of their SHA-256, so phones download them again only when they change: put the new one there when you change such a file (the monthly puzzles do it themselves).
+- Run `node tools/test.mjs` before every push. It tests saves, the files in `sw.js` and the engine queue.
 - The app updates by itself: it looks for a new version when it opens, when the player comes back to it and when they go to another page (at most once a minute), and reloads on a main page, never during a puzzle or game (end of `app.js`). The number of `V` is shown at the bottom of Me.
 - Design changes need approval first. Before changing how a screen looks or adding a new one, draw mockups in the app's own style, show them to the player and wait for a yes. If there are several good ideas, show them side by side and say which one you would pick.
-- Never lose progress. It lives in `localStorage` under `castle-climb-v1`. Keep that key, keep old saves loading (`adopt()` in `app.js`), and test with a save from the previous version.
+- Never lose progress. It lives in `localStorage` under `castle-climb-v1`. Keep that key, keep old saves loading (`adopt()` in `save.js`), and test with a save from the previous version. A save that can't be read is put aside under `castle-climb-v1-broken`. When the app is open twice, each copy takes over what the other saved (`pull()` in `app.js`).
 - The game must work offline and without a build step: plain ES modules, no outside requests.
 - `.github/workflows/new-puzzles.yml` commits new puzzles every month, so pull before you start.
 - The repository is public: no secrets and no personal details.
@@ -37,4 +38,4 @@ The explorer is for looking back at something finished: a puzzle, a climb, a gam
 - `gear.js`: what your piece wears on Home. The best puzzle rating decides the piece; the best rating of each group of games (`S.gp`) gives one item: sword for bullet, shield for blitz, cape for rapid, armour for Daily and No clock, in bronze (first finished game), silver (1000), gold (1400) or diamond (1800). Gear is never lost. Pieces on the board stay plain. A tap on the piece opens a small bubble with all five ratings (`ratings()` in `app.js`), and Me lists them with the next step.
 - `taken.js`: the captured pieces next to every board and the lead in points; pawns get a number (×3), other pieces are drawn. `sync()` in `app.js` fills them in, the list of games does it in `versus.js`.
 - `diary.js`: the diary, opened from Home: finished games (`S.pg`) and puzzles (`S.pp`, older ones from `S.seen` without a date) by day, with filters. `thumb.js`: the small boards in lists.
-- `elo.js`: puzzle rating. `cloud.js`: account saving inside Claude; does nothing on the website.
+- `elo.js`: puzzle rating. `save.js`: the empty save, `adopt()` for older ones and `merge()`, which joins two copies without losing anything (a second open copy, a progress code).
