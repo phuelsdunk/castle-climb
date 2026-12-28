@@ -1,7 +1,7 @@
 // Games against an opponent of about your strength. It plays what real players of that rating play: counted games in the opening (human-book.js),
 // then chances from Stockfish's scores (human.js). Among usual moves it leans a little towards openings you have not built or met yet.
 // Each speed has its own opponent, fitted on real games of that speed (human-fast.js), and your own rating. S.games holds the unfinished games:
-// any number without a clock, at most one with a clock, because a clock keeps running while you are away.
+// any number without a clock or with days for each move (Daily), at most one with a clock, because a clock keeps running while you are away.
 import {Chess} from './chess.js';
 import * as fish from './fish.js';
 import {play} from './explain.js';
@@ -9,11 +9,17 @@ import {climbs} from './climb.js';
 import {playedTree} from './analysis.js';
 import {features,chances,habits,mix,table,think} from './human.js';
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),fam=n=>n.split(': ')[0],lim=(v,a,b)=>Math.min(b,Math.max(a,v));
-// t: seconds for each player, inc: extra seconds per move, k: which rating and which fit
-export const SPEEDS={b1:{k:'bullet',n:'Bullet',s:'1',l:'1 min',t:60,inc:0},b3:{k:'blitz',n:'Blitz',s:'3+2',l:'3+2',t:180,inc:2},b5:{k:'blitz',n:'Blitz',s:'5',l:'5 min',t:300,inc:0},r10:{k:'rapid',n:'Rapid',s:'10',l:'10 min',t:600,inc:0},no:{k:'no',n:'No clock',s:'∞',l:''}};
+// k: which rating and which fit, s and l: the name, short and long, t: seconds for each player, inc: extra seconds per move, d: days for each move,
+// as: the clock whose thinking times it uses, by: how much longer or shorter they are (only where too few real games have this clock)
+const live=(k,n,l)=>Object.fromEntries(l.map(([id,s,l,t,inc=0,as,by=1])=>[id,{k,n,s,l,t,inc,as:as||t+'+'+inc,by}]));
+export const SPEEDS={...live('bullet','Bullet',[['b0','30 s','30 sec',30],['b01','20 s+1','20 sec+1',20,1,'60+1',.6],['b1','1','1 min',60],['b11','1+1','1+1',60,1],['b21','2+1','2+1',120,1]]),
+ ...live('blitz','Blitz',[['b30','3','3 min',180],['b3','3+2','3+2',180,2],['b5','5','5 min',300],['b52','5+2','5+2',300,2,'300+3',.75],['b55','5+5','5+5',300,5,'300+3',.9]]),
+ ...live('rapid','Rapid',[['r10','10','10 min',600],['r105','10+5','10+5',600,5],['r15','15+10','15+10',900,10],['r20','20','20 min',1200,0,'1800+0',.75],['r30','30','30 min',1800],['r60','60','60 min',3600,0,'1800+0',1.5]]),
+ ...Object.fromEntries([1,2,3,5,7,14].map(d=>['d'+d,{k:'daily',n:'Daily',s:''+d,l:d>1?d+' days a move':'1 day a move',d}])),no:{k:'no',n:'No clock',s:'∞',l:''}};
+const FIRST=['b1','b3','r10','no'],DAY=864e5,span=ms=>{const h=ms/36e5;return h>=47?Math.round(h/24)+' days':h>=1?(h=>h+(h>1?' hours':' hour'))(Math.round(h)):Math.max(1,Math.round(h*60))+' min'};
 const show=ms=>{ms=Math.max(0,ms);if(ms<10000)return'0:0'+(Math.floor(ms/100)/10).toFixed(1);const s=Math.ceil(ms/1000);return`${s/60|0}:${String(s%60).padStart(2,'0')}`};
 const other=c=>c==='w'?'b':'w',bare=(ch,c)=>{const l=ch.board().flat().filter(p=>p&&p.color===c&&p.type!=='k');return!l.length||l.length===1&&'nb'.includes(l[0].type)};
-export function versus(x){let B=null,H=null,F=null,tab={},W={},iv=0,sure=0;const{$}=x,live=g=>g===x.G(),jobs={};
+export function versus(x){let B=null,H=null,F=null,tab={},W={},iv=0,sure=0;const{$}=x,on=g=>g===x.G(),jobs={};
  const rec=id=>x.S().games.find(o=>o.id===id),timed=()=>x.S().games.find(o=>SPEEDS[o.sp].t);
  const level=(k='no')=>{const S=x.S();return S.gs[k]?.r||S.gr||Math.round(lim((S.r||900)-250,400,2600))}; // game ratings run lower than puzzle ratings. A new speed starts at your rating without a clock
  const load=async()=>{try{B??=await import('./book.js')}catch{}try{const m=await import('./human-book.js');H??=table(m.HABITS);W.no=W.rapid=m.WEIGHTS}catch{}try{F??=await import('./human-fast.js');Object.assign(W,F.WEIGHTS)}catch{}};
@@ -23,7 +29,7 @@ export function versus(x){let B=null,H=null,F=null,tab={},W={},iv=0,sure=0;const
  // what the clocks say now (busy: the opponent is still working out its move). While you are away the opponent moves when it had planned to (o.due), and then yours runs
  function clock(o,now=Date.now()){const t=turnOf(o),busy=jobs[o.id]&&!jobs[o.id].hid&&!o.flag,c={me:o.c[ix(o.side)],op:o.c[ix(other(o.side))],mine:t===o.side};if(!o.at)return c;
   if(c.mine)c.me-=now-o.at;else if(o.due&&now>=o.due&&!busy){if(o.flag){c.op=0;return c}c.op-=o.due-o.at;c.op+=SPEEDS[o.sp].inc*1000;c.me-=now-o.due;c.mine=true}else c.op=Math.max(busy?100:0,c.op-(now-o.at));return c}
- const out=o=>{const c=clock(o);return c.op<=0?1:c.me<=0?-1:0}; // 1: the opponent ran out of time, -1: you did
+ const out=o=>{const p=SPEEDS[o.sp];if(p.d)return turnOf(o)===o.side&&Date.now()>o.at+p.d*DAY?-1:0;if(!p.t)return 0;const c=clock(o);return c.op<=0?1:c.me<=0?-1:0}; // 1: the opponent ran out of time, -1: you did
  function tick(){const g=x.G(),o=timed();
   if(g?.tc&&!g.done&&rec(g.oid)){paint(g,clock(rec(g.oid)));if(out(rec(g.oid)))timeout(g)}
   else if(x.view()==='games'&&o){const e=$('gl').querySelector(`[data-id="${o.id}"]`),r=out(o);if(e&&(!!r!==!!e.dataset.x))list();else if(e)e.querySelector('.c').textContent=show(clock(o).me)}
@@ -35,25 +41,29 @@ export function versus(x){let B=null,H=null,F=null,tab={},W={},iv=0,sure=0;const
  function mini(o){const c=new Chess();let m=null;for(const u of o.mv)try{m=play(c,u)}catch{break}const b=c.board(),f=o.side==='b';let h='';
   for(let y=0;y<8;y++)for(let X=0;X<8;X++){const r=f?7-y:y,l=f?7-X:X,q=b[r][l],n='abcdefgh'[l]+(8-r);h+=`<i class="${(r+l)%2?'d':''}${m&&(m.from===n||m.to===n)?' l':''}">${q?x.piece(q.type,q.color):''}</i>`}return[c,`<span class="mb" aria-hidden="true">${h}</span>`]}
  function list(){const S=x.S();load();fish.start();
-  $('gsp').innerHTML=Object.entries(SPEEDS).map(([k,s])=>`<button data-sp="${k}" aria-label="New game: ${s.n} ${s.l}, your rating ${level(s.k)}"><b>${s.s}</b><small>${s.n}</small><em>${level(s.k)}</em></button>`).join('');
+  // the four speeds you pick most often, in the order of the panel so that the buttons stay put
+  const all=Object.keys(SPEEDS),fav=all.slice().sort((a,b)=>(S.fs[b]||0)-(S.fs[a]||0)||FIRST.includes(b)-FIRST.includes(a)).slice(0,4).sort((a,b)=>all.indexOf(a)-all.indexOf(b));
+  $('gsp').innerHTML=fav.map(k=>{const s=SPEEDS[k],t=s.d?s.d+(s.d>1?' days':' day'):s.s;return`<button data-sp="${k}" aria-label="New game: ${s.n} ${s.l}, your rating ${level(s.k)}"><b${t.length>4?' class="sm"':''}>${t}</b><small>${s.n}</small><em>${level(s.k)}</em></button>`}).join('')+'<button data-more aria-haspopup="dialog"><b>+</b><small>More</small><em>speeds</em></button>';
   const l=S.games.slice().sort((a,b)=>!!SPEEDS[b.sp].t-!!SPEEDS[a.sp].t||(b.id-a.id));$('gh').hidden=!l.length;
-  $('gl').innerHTML=l.map(o=>{const p=SPEEDS[o.sp],[c,b]=mini(o),z=p.t?out(o):0,fin=z||c.isGameOver(),mine=p.t?clock(o).mine:turnOf(o)===o.side;
-   return`<button class="g" data-id="${o.id}"${z?' data-x="1"':''}>${b}<span><b>Stockfish ${o.elo}</b><span class="soft">${p.t?p.n+' '+p.l:'No clock'}, you play ${o.side==='w'?'White':'Black'}</span><em class="${p.t?'live':''}">${z<0?'Your time ran out':z>0?'Their time ran out':fin?'Finished. See how it ended':p.t&&o.at?'Clock is running':mine?'Your move':'They\'re thinking…'}</em></span><span class="c${p.t?' live':''}">${p.t&&!fin?show(clock(o).me):'›'}</span></button>`}).join('');
+  $('gl').innerHTML=l.map(o=>{const p=SPEEDS[o.sp],[c,b]=mini(o),z=out(o),fin=z||c.isGameOver(),mine=p.t?clock(o).mine:turnOf(o)===o.side;
+   return`<button class="g" data-id="${o.id}"${z?' data-x="1"':''}>${b}<span><b>Stockfish ${o.elo}</b><span class="soft">${p.t?p.n+' '+p.l:p.d?p.l:'No clock'}, you play ${o.side==='w'?'White':'Black'}</span><em class="${p.t?'live':''}">${z<0?'Your time ran out':z>0?'Their time ran out':fin?'Finished. See how it ended':p.t&&o.at?'Clock is running':mine?'Your move'+(p.d?`, ${span(o.at+p.d*DAY-Date.now())} left`:''):'They\'re thinking…'}</em></span><span class="c${p.t?' live':''}">${p.t&&!fin?show(clock(o).me):'›'}</span></button>`}).join('');
   if(timed())run()}
+ const groups=[['bullet','under 3 minutes'],['blitz','minutes'],['rapid','minutes'],['daily','days for each move']];
+ function more(){const l=Object.entries(SPEEDS);$('gall').innerHTML=groups.map(([k,t])=>{const m=l.filter(([,s])=>s.k===k);return`<div class="gr"><p><b>${m[0][1].n}</b><span>${t}</span><em>${level(k)}</em></p><div>${m.map(([id,s])=>`<button data-sp="${id}" aria-label="${s.n} ${s.l}">${s.s}</button>`).join('')}</div></div>`}).join('')+'<div class="gr"><div><button data-sp="no">No clock</button></div></div>';$('gmore').showModal()}
  function pick(k){const t=SPEEDS[k].t&&timed();if(t){if(out(t)||mini(t)[0].isGameOver()){open(t);return}x.toast('Finish your game with a clock first');return}fresh(k)}
- function fresh(sp){const S=x.S(),p=SPEEDS[sp],o={id:Math.max(Date.now(),...S.games.map(g=>g.id+1)),sp,mv:[],side:(S.gw+S.gl+S.gd+S.games.length)%2?'b':'w',elo:Math.round(level(p.k)/50)*50};if(p.t)Object.assign(o,{c:[p.t*1000,p.t*1000],at:0,due:0,flag:0});S.games.push(o);x.save();open(o)}
+ function fresh(sp){const S=x.S(),p=SPEEDS[sp],o={id:Math.max(Date.now(),...S.games.map(g=>g.id+1)),sp,mv:[],side:(S.gw+S.gl+S.gd+S.games.length)%2?'b':'w',elo:Math.round(level(p.k)/50)*50};S.fs[sp]=(S.fs[sp]||0)+1;if(p.d)o.at=Date.now();if(p.t)Object.assign(o,{c:[p.t*1000,p.t*1000],at:0,due:0,flag:0});S.games.push(o);x.save();open(o)}
  // ---- a game on the board
  async function open(o){const p=SPEEDS[o.sp],id=o.id;delete jobs[id];
   const g=x.begin(new Chess(),o.side,{vs:true,oid:id,sp:o.sp,tc:p.t||0,me0:o.side,elo:o.elo,mv:[],id:-1,name:''});let m=null;
-  $('pt').textContent=p.t?`${p.n} ${p.l}`:'Play Stockfish';$('pr').textContent=p.t?'':`About ${g.elo}`;$('hud').hidden=true;buttons();x.say('One moment…');
+  $('pt').textContent=p.t?`${p.n} ${p.l}`:p.d?'Daily':'Play Stockfish';$('pr').textContent=p.t?'':`About ${g.elo}`;$('hud').hidden=true;buttons();x.say('One moment…');
   if(p.t){row('ca',x.piece('b',other(o.side),1),'Stockfish',o.elo);row('cz',x.piece(x.rank(),o.side,1),'You','');paint(g,clock(o))}
   for(const u of o.mv){try{m=push(g,u)}catch{break}}x.sync();if(m)x.last(m);
-  await load();if(!live(g)||!rec(id))return;
+  await load();if(!on(g)||!rec(id))return;
   // names of the openings, for the count of openings met
   if(B){g.id=0;for(const u of g.mv){const e=B.kids(g.id).find(e=>e.m===u.slice(0,4));g.id=e?e.to:-1;if(!e)break;g.name=B.nameOf(e.to)||g.name}}
-  if(p.t){run();if(out(o))return timeout(g)}turn(g)}
+  if(p.t)run();if(out(o))return timeout(g);turn(g)}
  const row=(i,a,n,s)=>$(i).innerHTML=`<div class="a">${a}</div><b>${n}<small>${s}</small></b><span class="ck"></span>`;
- const buttons=()=>{sure=0;x.acts(['Give up',()=>{const g=x.G();if(!sure){sure=1;$('act').firstChild.textContent='Tap again to give up';setTimeout(()=>{if(sure&&live(g)&&!g.done)$('act').firstChild.textContent='Give up';sure=0},3000);return}sure=0;end(g,0,'You gave up')}])};
+ const buttons=()=>{sure=0;x.acts(['Give up',()=>{const g=x.G();if(!sure){sure=1;$('act').firstChild.textContent='Tap again to give up';setTimeout(()=>{if(sure&&on(g)&&!g.done)$('act').firstChild.textContent='Give up';sure=0},3000);return}sure=0;end(g,0,'You gave up')}])};
  function push(g,u){const e=B&&g.id>=0&&B.kids(g.id).find(e=>e.m===u.slice(0,4)),m=play(g.ch,u);g.mv.push(u);g.id=e?e.to:-1;if(e)g.name=B.nameOf(e.to)||g.name;return m}
  // how well you know what a book move leads to: floors built there, on the way there, and games met there
  function known(g,e){const S=x.S(),n=B.nameOf(e.to)||g.name,line=[...g.mv,e.m].join();let k=n?(S.op[n]||0)+(S.op[fam(n)]||0)+(S.gk[fam(n)]||0)*.4+climbs(S,fam(n))*.5:0;
@@ -64,35 +74,36 @@ export function versus(x){let B=null,H=null,F=null,tab={},W={},iv=0,sure=0;const
  async function choose(g,ms,left){const l=await odds(g,ms,left);if(!l?.length)return null;const k=B&&g.id>=0?B.kids(g.id):[];
   const w=l.map(o=>{const e=o.p>=.08&&k.find(e=>e.m===o.u);return o.p/(e?1+.25*Math.min(4,known(g,e)):1)});let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while(i<l.length-1&&(r-=w[i])>0)i++;return l[i].u}
  async function turn(g){if(g.ch.isGameOver())return over(g);const o=rec(g.oid),p=SPEEDS[g.sp],mine=g.ch.turn()===g.me0,yours=`Your move as ${g.me0==='w'?'White':'Black'}`;
-  x.say(mine?yours:'They\'re thinking…','');if(p.t)$('cz').querySelector('small').textContent=mine?yours:'';if(mine){g.on=true;return}
+  x.say(mine?yours:'They\'re thinking…',mine&&p.d?`You have ${span(o.at+p.d*DAY-Date.now())} for this move.`:'');if(p.t)$('cz').querySelector('small').textContent=mine?yours:'';if(mine){g.on=true;return}
   g.on=false;const job=jobs[g.oid]={hid:false},t=Date.now();let left=0,ms=1500,plan=550;
   if(p.t){left=o.c[ix(other(o.side))]/1000;
    if(!o.at)await fish.start(); // the clocks start after the first two moves, with Stockfish ready
-   else{if(o.due)job.hid=o.due<t;else{const s=think(F?.TIMES?.[p.t+'+'+p.inc],left,p.t,g.mv.length);o.flag=s===null?1:0;o.due=o.at+Math.round(1000*(s??left));x.save()}
+   else{if(o.due)job.hid=o.due<t;else{const s=think(F?.TIMES?.[p.as],left,p.t,g.mv.length,p.by);o.flag=s===null?1:0;o.due=o.at+Math.round(1000*(s??left));x.save()}
     plan=o.due-o.at;ms=lim(plan,350,1500)}}
   let u=o.flag?null:await choose(g,ms,left);
   if(jobs[g.oid]!==job)return;
   if(p.t&&o.at&&u&&/x/.test(g.last||'')&&u.slice(2,4)===g.mv.at(-1).slice(2,4)){plan*=.45;o.due=Math.round(o.at+plan)} // people take back fast
   await wait(p.t&&o.at?Math.max(0,o.due-Date.now()):Math.max(0,plan-(Date.now()-t)));
   if(jobs[g.oid]!==job)return;delete jobs[g.oid];const r=rec(g.oid);if(!r||g.done||r.mv.length!==g.mv.length)return;
-  if(r.flag){if(live(g))timeout(g);else if(x.view()==='games')list();return}
-  if(!u){if(p.t){x.S().games=x.S().games.filter(q=>q!==r);x.save();g.done=true;x.stop()}if(live(g))x.say('No opponent here',p.t?'Stockfish can\'t run in this view, so the clock is off. This game doesn\'t count.':'Stockfish can\'t run in this view. Your game is kept.','sad');return}
+  if(r.flag){if(on(g))timeout(g);else if(x.view()==='games')list();return}
+  if(!u){if(p.t){x.S().games=x.S().games.filter(q=>q!==r);x.save();g.done=true;x.stop()}if(on(g))x.say('No opponent here',p.t?'Stockfish can\'t run in this view, so the clock is off. This game doesn\'t count.':'Stockfish can\'t run in this view. Your game is kept.','sad');return}
   // a slow device costs them time, but not while the app was away
   after(g,u,p.t&&r.at?job.hid?r.due:Math.max(r.due,Date.now()):Date.now())}
  function after(g,u,now){const o=rec(g.oid),p=SPEEDS[g.sp];
   if(p.t){const i=ix(turnOf(o));if(o.at)o.c[i]=Math.max(1,o.c[i]-(now-o.at)+p.inc*1000);o.at=o.mv.length?now:0;o.due=0;o.flag=0}
-  const m=push(g,u);g.last=m.san;o.mv=g.mv.slice();x.save();
-  if(!live(g)){if(x.view()==='games')list();return}
+  if(p.d)o.at=now;const m=push(g,u);g.last=m.san;o.mv=g.mv.slice();x.save();
+  if(!on(g)){if(x.view()==='games')list();return}
   x.sync(m);x.last(m);x.snd.move();turn(g)}
- function move(u){const g=x.G();if(!g.on)return;if(g.tc&&out(rec(g.oid)))return timeout(g);g.on=false;after(g,u,Date.now())}
+ function move(u){const g=x.G();if(!g.on)return;if(out(rec(g.oid)))return timeout(g);g.on=false;after(g,u,Date.now())}
  function over(g){const c=g.ch;if(c.isCheckmate())return end(g,c.turn()===g.me0?0:1,'Checkmate');end(g,.5,c.isStalemate()?'Stalemate':c.isThreefoldRepetition()?'The same position came three times':c.isInsufficientMaterial()?'Too few pieces left to win':'Fifty quiet moves')}
- function end(g,s,why){if(g.done)return;g.on=false;g.done=true;x.stop();delete jobs[g.oid];const S=x.S(),p=SPEEDS[g.sp],old=level(p.k),n=p.t?S.gs[p.k]?.n||0:S.gn,o=rec(g.oid);
-  const now=Math.round(lim(old+(n<10?48:24)*(s-1/(1+10**((g.elo-old)/400))),400,2900));if(p.t)S.gs[p.k]={r:now,n:n+1};else{S.gr=now;S.gn++}
+ function end(g,s,why){if(g.done)return;g.on=false;g.done=true;x.stop();delete jobs[g.oid];const S=x.S(),p=SPEEDS[g.sp],old=level(p.k),n=p.k!=='no'?S.gs[p.k]?.n||0:S.gn,o=rec(g.oid);
+  const now=Math.round(lim(old+(n<10?48:24)*(s-1/(1+10**((g.elo-old)/400))),400,2900));if(p.k!=='no')S.gs[p.k]={r:now,n:n+1};else{S.gr=now;S.gn++}
   if(p.t){const c=clock(o);paint(g,c);$('cz').querySelector('small').textContent=''}S.games=S.games.filter(q=>q!==o);s===1?S.gw++:s?S.gd++:S.gl++;
   const f=g.name&&fam(g.name);if(f)S.gk[f]=(S.gk[f]||0)+1;const xp=g.mv.length<10&&!s?0:s===1?40:s?20:8;x.tick();s?x.snd.good():x.snd.bad();
-  x.say(s===1?'You win!':s?'A draw':'You lose',`${why}. ${p.t?p.n:'Game'} rating ${now} (${now>=old?'+':''}${now-old})${xp?`, +${xp} XP`:''}.`,s?1:'sad');
+  x.say(s===1?'You win!':s?'A draw':'You lose',`${why}. ${p.k!=='no'?p.n:'Game'} rating ${now} (${now>=old?'+':''}${now-old})${xp?`, +${xp} XP`:''}.`,s?1:'sad');
   const main=g.mv.slice(),go=()=>pick(g.sp),again=['Play again',go];x.acts(['Explore',()=>x.analyse({main,at:0,me:g.me0,next:again,tree:playedTree(main,g.me0)})],['Play again',go,1]);
   x.gain(xp);if(s===1)x.confetti();x.badges();x.save()}
- $('gsp').onclick=e=>{const k=e.target.closest('button')?.dataset.sp;if(k)pick(k)};
+ $('gsp').onclick=e=>{const d=e.target.closest('button')?.dataset;if(d?.sp)pick(d.sp);else if(d)more()};
+ $('gmore').onclick=e=>{const k=e.target.closest('button')?.dataset.sp;if(k||e.target===$('gmore'))$('gmore').close();if(k)pick(k)};
  $('gl').onclick=e=>{const o=rec(+e.target.closest('button')?.dataset.id);if(o)open(o)};
  return{list,move,level}}

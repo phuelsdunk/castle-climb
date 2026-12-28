@@ -4,7 +4,7 @@ const MAX=['xp','ok','bestRun','bestDay','rush','fixed','ow','ol','of','peak','g
 const union=(a={},b={})=>{const o={...a};for(const k in b)o[k]=Math.max(+o[k]||0,+b[k]||0);return o};
 export function merge(a,b){if(!b)return a;if(!a)return b;if((a.era||0)!==(b.era||0))return(a.era||0)>(b.era||0)?a:b; // era goes up when progress is erased on purpose
  const [n,o]=!a.r!==!b.r?a.r?[a,b]:[b,a]:(a.at||0)>=(b.at||0)?[a,b]:[b,a],m={...o,...n};for(const k of MAX)m[k]=Math.max(a[k]||0,b[k]||0);
- for(const k of['seen','th','op','gk','cc','vd','ln'])m[k]=union(a[k],b[k]);m.bd=[...new Set([...(a.bd||[]),...(b.bd||[])])];
+ for(const k of['seen','th','op','gk','cc','vd','ln','fs'])m[k]=union(a[k],b[k]);m.bd=[...new Set([...(a.bd||[]),...(b.bd||[])])];
  const r=(n.n||0)>=(o.n||0)?n:o;for(const k of['r','rd','n','cold','hot','last'])if(k in r)m[k]=r[k]; // the rating of whoever has solved more
  const g=(n.gn||0)>=(o.gn||0)?n:o;for(const k of['gr','gn'])if(k in g)m[k]=g[k];
  m.gs={...o.gs,...n.gs};for(const k in o.gs)if(o.gs[k].n>(n.gs?.[k]?.n||0))m.gs[k]=o.gs[k];
