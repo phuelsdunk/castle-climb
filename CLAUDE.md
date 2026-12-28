@@ -5,8 +5,13 @@
 The player uses the website: https://phuelsdunk.github.io/castle-climb/ (GitHub Pages, from `main`). A change reaches them only once it is on `main`. There are older copies of the game as Claude artifacts; don't update those and don't treat them as the current version. When the player says "the app" or "the web", they mean this site.
 
 ## Rules for every change
-- Raise the number of `V` in `sw.js`, or phones keep the old version. Add every new file to `FILES` in `sw.js`, or the app breaks offline.
-- The app updates by itself: it looks for a new version when it opens and when the player comes back to it, and reloads on a main page, never during a puzzle or game (end of `app.js`). The number of `V` is shown at the bottom of Me.
+- Version: `V` in `sw.js`, written as big.small (`castle-climb-5.4`). Without a new number phones keep the old version.
+  - Raise it once per release, meaning once each time work goes to `main`, not for every commit. Collect small changes on the branch and release them together. If the number on the branch is already higher than on `main`, leave it.
+  - Small (5.4 to 5.5, and 5.9 to 5.10): fixes, wording, small improvements and the monthly puzzles.
+  - Big (5.10 to 6.0): only something the player would call new, such as a new page or a new way to play.
+  - Never go back or use a number again. Version 5.4 came after 53, when the numbers were still whole.
+- Add every new file to `FILES` in `sw.js`, or the app breaks offline.
+- The app updates by itself: it looks for a new version when it opens, when the player comes back to it and when they go to another page (at most once a minute), and reloads on a main page, never during a puzzle or game (end of `app.js`). The number of `V` is shown at the bottom of Me.
 - Design changes need approval first. Before changing how a screen looks or adding a new one, draw mockups in the app's own style, show them to the player and wait for a yes. If there are several good ideas, show them side by side and say which one you would pick.
 - Never lose progress. It lives in `localStorage` under `castle-climb-v1`. Keep that key, keep old saves loading (`adopt()` in `app.js`), and test with a save from the previous version.
 - The game must work offline and without a build step: plain ES modules, no outside requests.

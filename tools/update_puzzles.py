@@ -85,7 +85,7 @@ def main():
     out.sort(key=lambda p: p[3])
     (ROOT / "puzzles.json").write_text("[\n" + ",\n".join(json.dumps(p, separators=(",", ":")) for p in out) + "\n]\n")
     sw = ROOT / "sw.js"                                        # a new number makes phones download the update
-    text, n = re.subn(r"castle-climb-(\d+)'", lambda m: f"castle-climb-{int(m[1]) + 1}'", sw.read_text(), count=1)
+    text, n = re.subn(r"castle-climb-(\d+)\.(\d+)'", lambda m: f"castle-climb-{m[1]}.{int(m[2]) + 1}'", sw.read_text(), count=1)
     assert n == 1, "No version number in sw.js"
     sw.write_text(text)
     print(f"Added {len(new)} puzzles, {len(out)} in all.", dict(count))

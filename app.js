@@ -87,7 +87,8 @@ function badges(){for(const b of BADGE)if(!S.bd.includes(b[0])&&b[4](S)){S.bd.pu
 /* ---------- views ---------- */
 let view='home',tab='home',G=null,R=null; // tab: the page a puzzle or game was started from, where Back leads
 const fresh=()=>({home,train,badges:trophies,diary:()=>DI.list()})[view]?.();
-function show(v){const from=view;view=v;if(v!=='play')tab=v;for(const i of['home','openings','train','badges','games','diary','play'])$(i).hidden=i!==v;document.querySelector('nav').hidden=v==='play'||v==='games'||v==='diary';
+let look=()=>{}; // looks for a new version, set at the end of this file
+function show(v){const from=view;view=v;if(v!=='play'){tab=v;look()}for(const i of['home','openings','train','badges','games','diary','play'])$(i).hidden=i!==v;document.querySelector('nav').hidden=v==='play'||v==='games'||v==='diary';
  document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  if(v!=='play'){G=null;if(R){clearInterval(R.iv);R=null}}scrollTo(0,0);({home,openings:()=>CB.page(),train,badges:trophies,games:()=>VS.list(),diary:()=>DI.list(from)})[v]?.()}
 const ico={solve:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#2b8a8a"/><path d="M14 14h12v12H14zM26 26h12v12H26z" fill="#fffaf0"/><path d="M26 14h12v12H26zM14 26h12v12H14z" fill="#ffce4a"/>',versus:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#8b2b42"/><path d="M10 38h15l-2-3c-1-4-2-6-2-9h-7c0 3-1 5-2 9z" fill="#fffaf0"/><circle cx="17.500" cy="20" r="5.500" fill="#fffaf0"/><path d="M27 38h15l-2-3c-1-4-2-6-2-9h-7c0 3-1 5-2 9z" fill="#ffce4a"/><circle cx="34.500" cy="20" r="5.500" fill="#ffce4a"/>',flag:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#ffce4a"/><path d="M16 12h20M16 10v5M36 10v5" stroke="#3a2500" stroke-width="3" stroke-linecap="round"/><rect x="12" y="14" width="28" height="25" rx="5" fill="#fffaf0"/><path d="M19 27l5 5 9-10" stroke="#ff5b3e" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -263,9 +264,9 @@ let sure=0;$('reset').onclick=()=>{if(!sure){sure=1;$('reset').textContent='Tap 
 loaded.then(()=>{const n=P.length-S.pc;if(S.pc&&n>0)toast(`${n.toLocaleString('en')} new puzzles added`);$('pcount').textContent=`${P.length.toLocaleString('en')} puzzles on this device. New ones arrive about once a month when you open the game online.`;S.pc=P.length;save();fresh()},()=>{$('start').hidden=true;toast('Puzzles didn\'t load. Reopen the game to try again.')});
 setTimeout(()=>{if(!known){known=true;if(view==='home')home()}},9000);CL.connect();
 
-/* ---------- updates: the app looks for a new version when it opens and when you come back to it, and changes over by itself, but never during a puzzle or game ---------- */
-if('serviceWorker'in navigator){const sw=navigator.serviceWorker,had=sw.controller;let iv=0;
+/* ---------- updates: the app looks for a new version when it opens, when you come back to it and when you go to another page (at most once a minute), and changes over by itself, but never during a puzzle or game ---------- */
+if('serviceWorker'in navigator){const sw=navigator.serviceWorker,had=sw.controller;let iv=0,at=Date.now();
  sw.ready.then(r=>{const c=new MessageChannel();c.port1.onmessage=e=>$('ver').textContent='Version '+String(e.data).split('-').pop();(had||r.active).postMessage(0,[c.port2]);
-  const look=()=>{if(!document.hidden)r.update().catch(()=>{})};document.addEventListener('visibilitychange',look);addEventListener('online',look)});
+  const ask=()=>{if(!document.hidden){at=Date.now();r.update().catch(()=>{})}};look=()=>{if(Date.now()-at>6e4)ask()};document.addEventListener('visibilitychange',ask);addEventListener('online',ask)});
  const turn=()=>{if(view!=='play'&&$('pop').hidden&&!$('code').value){clearInterval(iv);try{sessionStorage.setItem('tab',tab)}catch{}location.reload()}};
  if(had)sw.addEventListener('controllerchange',()=>{if(!iv){iv=setInterval(turn,1500);turn()}})}
