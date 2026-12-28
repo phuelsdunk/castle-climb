@@ -39,7 +39,7 @@ const SHOWN='o5 o30 o1 cw cd c50 g1 d7'.split(' ').map(k=>BADGE.find(b=>b[0]===k
 const floors=s=>Object.values(s.op).reduce((a,b)=>a+b,0);
 
 /* ---------- saved state ---------- */
-const FRESH=()=>({r:0,rd:0,cold:0,hot:0,last:'',peak:0,n:0,xp:0,ok:0,run:0,bestRun:0,day:'',days:0,bestDay:0,rush:0,fixed:0,pc:0,seen:{},miss:[],th:{},bd:[],daily:null,snd:true,op:{},om:[],lo:[],ow:0,ol:0,of:0,era:0,at:0,gr:0,gn:0,gw:0,gl:0,gd:0,gk:{},gs:{},gp:{},pg:[],pp:[],fs:{},games:[],game:null,cp:0,cv:1,cc:{},vd:{},own:0,lv:0,ln:{},pl:{},up:{}});
+const FRESH=()=>({r:0,rd:0,cold:0,hot:0,last:'',peak:0,n:0,xp:0,ok:0,run:0,bestRun:0,day:'',days:0,bestDay:0,rush:0,fixed:0,pc:0,seen:{},miss:[],th:{},bd:[],daily:null,snd:true,op:{},om:[],lo:[],ow:0,ol:0,of:0,era:0,at:0,gr:0,gn:0,gw:0,gl:0,gd:0,gk:{},gs:{},gp:{},pg:[],pp:[],fs:{},games:[],game:null,cp:0,cv:1,cc:{},vd:{},own:0,lv:0,ln:{},pl:{},up:{},gc:{}});
 let S=FRESH();
 const adopt=o=>{const f=FRESH();for(const k in f)if(o&&typeof o[k]===typeof f[k]&&Array.isArray(o[k])===Array.isArray(f[k]))f[k]=o[k];
  f.games=f.games.filter(g=>g&&Array.isArray(g.mv)&&SPEEDS[g.sp]&&(!SPEEDS[g.sp].t||Array.isArray(g.c))&&(!SPEEDS[g.sp].d||g.at>0));if(Array.isArray(f.game?.mv)&&!f.games.some(g=>g.id===1))f.games.push({id:1,sp:'no',mv:f.game.mv,side:f.game.side,elo:f.game.elo});f.game=null; // game: from when there was only one
