@@ -9,13 +9,13 @@ import {climbs} from './climb.js';
 import {playedTree} from './analysis.js';
 import {features,chances,habits,mix,table,think,hopeOf} from './human.js';
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),fam=n=>n.split(': ')[0],lim=(v,a,b)=>Math.min(b,Math.max(a,v));
-// k: which rating and which fit, s and l: the name, short and long, t: seconds for each player, inc: extra seconds per move, d: days for each move,
+// k: which rating and which fit (Daily and No clock share theirs: both leave you all the time you want), s and l: the name, short and long, t: seconds for each player, inc: extra seconds per move, d: days for each move,
 // as: the clock whose thinking times it uses, by: how much longer or shorter they are (only where too few real games have this clock)
 const live=(k,n,l)=>Object.fromEntries(l.map(([id,s,l,t,inc=0,as,by=1])=>[id,{k,n,s,l,t,inc,as:as||t+'+'+inc,by}]));
 export const SPEEDS={...live('bullet','Bullet',[['b0','30 s','30 sec',30],['b01','20 s+1','20 sec+1',20,1,'60+1',.6],['b1','1','1 min',60],['b11','1+1','1+1',60,1],['b21','2+1','2+1',120,1]]),
  ...live('blitz','Blitz',[['b30','3','3 min',180],['b3','3+2','3+2',180,2],['b5','5','5 min',300],['b52','5+2','5+2',300,2,'300+3',.75],['b55','5+5','5+5',300,5,'300+3',.9]]),
  ...live('rapid','Rapid',[['r10','10','10 min',600],['r105','10+5','10+5',600,5],['r15','15+10','15+10',900,10],['r20','20','20 min',1200,0,'1800+0',.75],['r30','30','30 min',1800],['r60','60','60 min',3600,0,'1800+0',1.5]]),
- ...Object.fromEntries([1,2,3,5,7,14].map(d=>['d'+d,{k:'daily',n:'Daily',s:''+d,l:d>1?d+' days a move':'1 day a move',d}])),no:{k:'no',n:'No clock',s:'∞',l:''}};
+ ...Object.fromEntries([1,2,3,5,7,14].map(d=>['d'+d,{k:'no',n:'Daily',s:''+d,l:d>1?d+' days a move':'1 day a move',d}])),no:{k:'no',n:'No clock',s:'∞',l:''}};
 const FIRST=['b1','b3','r10','no'],DAY=864e5,span=ms=>{const h=ms/36e5;return h>=47?Math.round(h/24)+' days':h>=1?(h=>h+(h>1?' hours':' hour'))(Math.round(h)):Math.max(1,Math.round(h*60))+' min'};
 const show=ms=>{ms=Math.max(0,ms);if(ms<10000)return'0:0'+(Math.floor(ms/100)/10).toFixed(1);const s=Math.ceil(ms/1000);return`${s/60|0}:${String(s%60).padStart(2,'0')}`};
 const other=c=>c==='w'?'b':'w',bare=(ch,c)=>{const l=ch.board().flat().filter(p=>p&&p.color===c&&p.type!=='k');return!l.length||l.length===1&&'nb'.includes(l[0].type)};
@@ -48,8 +48,8 @@ export function versus(x){let B=null,H=null,F=null,tab={},W={},iv=0,sure=0;const
   $('gl').innerHTML=l.map(o=>{const p=SPEEDS[o.sp],[c,b]=mini(o),z=out(o),fin=z||c.isGameOver(),mine=p.t?clock(o).mine:turnOf(o)===o.side;
    return`<button class="g" data-id="${o.id}"${z?' data-x="1"':''}>${b}<span><b>Stockfish ${o.elo}</b><span class="soft">${p.t?p.n+' '+p.l:p.d?p.l:'No clock'}, you play ${o.side==='w'?'White':'Black'}</span><em class="${p.t?'live':''}">${z<0?'Your time ran out':z>0?'Their time ran out':fin?'Finished. See how it ended':p.t&&o.at?'Clock is running':mine?'Your move'+(p.d?`, ${span(o.at+p.d*DAY-Date.now())} left`:''):'They\'re thinking…'}</em></span><span class="c${p.t?' live':''}">${p.t&&!fin?show(clock(o).me):'›'}</span></button>`}).join('');
   if(timed())run()}
- const groups=[['bullet','under 3 minutes'],['blitz','minutes'],['rapid','minutes'],['daily','days for each move']];
- function more(){const l=Object.entries(SPEEDS);$('gall').innerHTML=groups.map(([k,t])=>{const m=l.filter(([,s])=>s.k===k);return`<div class="gr"><p><b>${m[0][1].n}</b><span>${t}</span><em>${level(k)}</em></p><div>${m.map(([id,s])=>`<button data-sp="${id}" aria-label="${s.n} ${s.l}">${s.s}</button>`).join('')}</div></div>`}).join('')+'<div class="gr"><div><button data-sp="no">No clock</button></div></div>';$('gmore').showModal()}
+ const groups=[['bullet','under 3 minutes'],['blitz','minutes'],['rapid','minutes'],['no','days for each move']];
+ function more(){const l=Object.entries(SPEEDS);$('gall').innerHTML=groups.map(([k,t])=>{const m=l.filter(([,s])=>s.k===k&&(s.t||s.d));return`<div class="gr"><p><b>${m[0][1].n}</b><span>${t}</span><em>${level(k)}</em></p><div>${m.map(([id,s])=>`<button data-sp="${id}" aria-label="${s.n} ${s.l}">${s.s}</button>`).join('')}</div></div>`}).join('')+'<div class="gr"><div><button data-sp="no">No clock</button></div></div>';$('gmore').showModal()}
  function pick(k){const t=SPEEDS[k].t&&timed();if(t){if(out(t)||mini(t)[0].isGameOver()){open(t);return}x.toast('Finish your game with a clock first');return}fresh(k)}
  function fresh(sp){const S=x.S(),p=SPEEDS[sp],o={id:Math.max(Date.now(),...S.games.map(g=>g.id+1)),sp,mv:[],side:(S.gw+S.gl+S.gd+S.games.length)%2?'b':'w',elo:Math.round(level(p.k)/50)*50};S.fs[sp]=(S.fs[sp]||0)+1;if(p.d)o.at=Date.now();if(p.t)Object.assign(o,{c:[p.t*1000,p.t*1000],at:0,due:0,flag:0});S.games.push(o);x.save();open(o)}
  // ---- a game on the board
@@ -79,16 +79,17 @@ export function versus(x){let B=null,H=null,F=null,tab={},W={},iv=0,sure=0;const
   if(p.t){left=o.c[ix(other(o.side))]/1000;
    if(!o.at)await fish.start(); // the clocks start after the first two moves, with Stockfish ready
    else{if(o.due)job.hid=o.due<t;else{const s=think(F?.TIMES?.[p.as],left,p.t,g.mv.length,p.by,g.hope);o.flag=s===null?1:0;o.due=o.at+Math.round(1000*(s??left));x.save()}
-    plan=o.due-o.at;ms=lim(plan,350,1500)}}
+    plan=o.due-o.at;ms=Math.round(Math.max(40,Math.min(lim(plan,350,1500),left*500)))}}
   let u=o.flag?null:await choose(g,ms,left);
   if(jobs[g.oid]!==job)return;
   if(p.t&&o.at&&u&&/x/.test(g.last||'')&&u.slice(2,4)===g.mv.at(-1).slice(2,4)){plan*=.45;o.due=Math.round(o.at+plan)} // people take back fast
   await wait(p.t&&o.at?Math.max(0,o.due-Date.now()):Math.max(0,plan-(Date.now()-t)));
   if(jobs[g.oid]!==job)return;delete jobs[g.oid];const r=rec(g.oid);if(!r||g.done||r.mv.length!==g.mv.length)return;
+  // a slow device costs them time, but not while the app was away. It can cost them the game
+  const end=p.t&&r.at?job.hid?r.due:Math.max(r.due,Date.now()):Date.now(),had=p.t&&r.at?r.c[ix(turnOf(r))]:0;if(u&&had&&end-r.at>=had){r.flag=1;r.due=r.at+had;x.save()}
   if(r.flag){if(on(g))timeout(g);else if(x.view()==='games')list();return}
   if(!u){if(p.t){x.S().games=x.S().games.filter(q=>q!==r);x.save();g.done=true;x.stop()}if(on(g))x.say('No opponent here',p.t?'Stockfish can\'t run in this view, so the clock is off. This game doesn\'t count.':'Stockfish can\'t run in this view. Your game is kept.','sad');return}
-  // a slow device costs them time, but not while the app was away
-  after(g,u,p.t&&r.at?job.hid?r.due:Math.max(r.due,Date.now()):Date.now())}
+  after(g,u,end)}
  function after(g,u,now){const o=rec(g.oid),p=SPEEDS[g.sp];
   if(p.t){const i=ix(turnOf(o));if(o.at)o.c[i]=Math.max(1,o.c[i]-(now-o.at)+p.inc*1000);o.at=o.mv.length?now:0;o.due=0;o.flag=0}
   if(p.d)o.at=now;const m=push(g,u);g.last=m.san;o.mv=g.mv.slice();x.save();
