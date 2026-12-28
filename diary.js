@@ -41,7 +41,7 @@ export function diary(x){const{$}=x;let F=NONE(),blocks=[],shown=0,y=0,look=null
   $('dfl').innerHTML=`<h3>Show</h3>${chips('show',[['all','All'],['games','Games'],['puzzles','Puzzles']],F.show)}<h3>Result</h3>${chips('res',RES(),F.res)}${F.show!=='puzzles'?elo('opp','Opponent Elo',G):''}${F.show!=='games'?elo('pz','Puzzle Elo',P):''}${F.show!=='puzzles'&&ops?`<h3>Opening <small>games only</small></h3><div class="op">${ops}</div>`:''}`;
   $('dgo').textContent=l.some(o=>fits(o))?'Show '+v.join(' and '):'Nothing matches'}
  function set(k,v){F[k]=k==='opp'||k==='pz'?v===''?null:+v:k==='op'&&F.op===v?'':v;if(k==='show'){if(v==='puzzles'){F.opp=null;F.op=''}if(v==='games')F.pz=null;if(v!=='games'&&F.res==='draw')F.res=''}}
- $('df').onclick=()=>{panel();$('dflt').showModal();$('dflt').scrollTop=0};
+ $('df').onclick=()=>{panel();$('dflt').showModal(),$('dflt').focus();$('dflt').scrollTop=0};
  $('dflt').onclick=e=>{const b=e.target.closest('button');if(e.target===$('dflt')||b===$('dgo'))$('dflt').close();else if(b===$('dclr')){F=NONE();panel()}else if(b){const{f,v}=b.dataset;set(f,v);panel();[...$('dfl').querySelectorAll('button')].find(q=>q.dataset.f===f&&q.dataset.v===v)?.focus({preventScroll:true})}};
  $('dflt').onclose=()=>{scrollTo(0,0);list('filter')};
  $('dtags').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(k){set(k,k==='show'?'all':k==='op'?F.op:'');list('filter')}};

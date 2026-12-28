@@ -14,7 +14,7 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 Fredoka,ui-rounded,system-ui,sans-serif;overflow-x:clip;touch-action:manipulation}
 h1,h2,p{margin:0}h2{font-size:22px;line-height:1.1;font-weight:600}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:start;min-height:44px}
-button:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+dialog:focus{outline:0}button:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 [hidden]{display:none!important}
 .wrap{max-width:560px;margin:auto;padding-inline:16px}
 .soft{color:var(--soft);font-size:15px}
@@ -25,7 +25,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-.hero{position:relative;height:clamp(270px,43vh,400px);overflow:hidden;background:#ffb870}
+.hero{position:relative;height:clamp(270px,43vh,400px);overflow:hidden;background:linear-gradient(#ffb870 70%,#0c5560 0)}
 .hero>svg{position:absolute;inset:0;width:100%;height:100%}
 .hero .wrap{position:relative;height:100%;padding-top:calc(var(--top) + 12px)}
 .hero h1{font-size:34px;line-height:1.05;font-weight:700;color:#5a1a24}
@@ -159,7 +159,7 @@ textarea{width:100%;min-height:80px;border-radius:14px;border:2px solid var(--ca
 </style>
 <section id="games" class="wrap" hidden><header><button id="gback" aria-label="Back to home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg></button><h2>Play Stockfish</h2></header>
  <h3>New game</h3><div id="gsp"></div><h3 id="gh">Your games</h3><div id="gl"></div>
- <dialog id="gmore" aria-label="All speeds"><div><h2>All speeds</h2><p class="soft">3+2 means 3 minutes, plus 2 seconds for every move.</p><div id="gall"></div></div></dialog></section>
+ <dialog id="gmore" tabindex="-1" aria-label="All speeds"><div><h2>All speeds</h2><p class="soft">3+2 means 3 minutes, plus 2 seconds for every move.</p><div id="gall"></div></div></dialog></section>
 <style>
 #diary{padding-top:calc(var(--top) + 8px);padding-bottom:calc(24px + var(--bot))}#diary header{display:flex;align-items:center;gap:6px;margin:0 -4px 6px}#dback{width:44px;display:grid;place-items:center}#dback svg{width:26px}#diary h2{font-size:28px;flex:1}
 #df{display:flex;align-items:center;gap:7px;background:var(--card);border-radius:13px;padding:0 13px;font-weight:600}#df svg{width:22px}#df.on{background:var(--ls);color:#083f48}#dfn{background:var(--hot);color:#2b0700;border-radius:10px;min-width:20px;height:20px;line-height:20px;text-align:center;font-size:13px}#dfn:empty{display:none}
@@ -182,7 +182,7 @@ textarea{width:100%;min-height:80px;border-radius:14px;border:2px solid var(--ca
 </style>
 <section id="diary" class="wrap" hidden><header><button id="dback" aria-label="Back to home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg></button><h2>Diary</h2><button id="df" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>Filter<b id="dfn"></b></button></header>
  <div id="dtags"></div><div id="dl"></div><div id="dend" style="height:1px"></div>
- <dialog id="dflt" aria-label="Filter"><div><div class="hd"><h2>Filter</h2><button id="dclr">Clear all</button></div><div id="dfl"></div><div class="ft"><button id="dgo"></button></div></div></dialog></section>
+ <dialog id="dflt" tabindex="-1" aria-label="Filter"><div><div class="hd"><h2>Filter</h2><button id="dclr">Clear all</button></div><div id="dfl"></div><div class="ft"><button id="dgo"></button></div></div></dialog></section>
 <section id="play" hidden>
  <div id="ph"><button id="back" aria-label="Back to home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg></button><h2 id="pt"></h2><span id="pr"></span><button id="xflip" aria-label="Turn the board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20V5M4 9l4-4 4 4M16 4v15M12 15l4 4 4-4"/></svg></button><button id="xn"></button></div>
  <div id="hud" hidden><span id="hs"></span><div class="bar"><i id="ht"></i></div><span id="hm"></span></div>
@@ -217,7 +217,7 @@ nav [aria-current]{color:var(--sun)}
 #mine .by::before{display:none}#mine div{position:absolute;width:calc(100% - 32px);max-width:420px;background:#fffaf0;color:#3a2430;border-radius:20px;padding:14px 16px 16px}#mine div::before{content:"";position:absolute;top:-11px;right:49px;border:12px solid transparent;border-top:0;border-bottom-color:#fffaf0}#mine h2{font-size:22px;margin:0 0 10px;color:inherit}
 #mr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;text-align:center;margin:0}#mr span{background:#f0e4cc;border-radius:12px;padding:8px 1px 7px}#mr svg{width:32px;height:32px;display:block;margin:0 auto 3px}#mr b{display:block;font-size:18px;line-height:1.2;font-weight:600}#mr small{display:block;font-size:12px;color:#6b4a58}#mgo{margin-top:12px;width:100%;text-align:center}
 </style>
-<dialog id="mine" aria-labelledby="mh"><i></i><div><h2 id="mh"></h2><p id="mr"></p><button id="mgo" class="big">See all my stats</button></div></dialog><div id="toast" role="status" hidden></div><div id="pop" hidden></div>
+<dialog id="mine" tabindex="-1" aria-labelledby="mh"><i></i><div><h2 id="mh"></h2><p id="mr"></p><button id="mgo" class="big">See all my stats</button></div></dialog><div id="toast" role="status" hidden></div><div id="pop" hidden></div>
 <script type="module" src="app.js"></script>
 <script>
 {const tip=document.getElementById('tip'),t=document.getElementById('tipt');
