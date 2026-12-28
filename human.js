@@ -17,7 +17,7 @@ export function features(ch,scores,last='',mine=''){
 export const basis=elo=>{const z=(Math.max(400,Math.min(2600,elo))-1400)/600;return[1,z,z*z]};
 // the chance of each move, from the weights: one row per feature, for the three terms of basis()
 // Fast games have a fourth term, for how little time is left on the clock, in seconds
-export const LOW=40,low=sec=>Math.max(0,1-Math.log1p(sec)/Math.log1p(LOW));
+export const LOW=90,low=sec=>Math.max(0,1-Math.log1p(sec)/Math.log1p(LOW));
 export function chances(l,elo,W,sec=1e9){const b=[...basis(elo),low(sec)],w=W.map(r=>r.reduce((a,v,i)=>a+v*b[i],0)),s=l.map(o=>o.x.reduce((a,x,i)=>a+x*w[i],0)),t=Math.max(...s),e=s.map(x=>Math.exp(x-t)),z=e.reduce((a,x)=>a+x,0);return l.map((o,i)=>({u:o.u,p:e[i]/z}))}
 // How long people think, in seconds, or null: they run out of time. T: from tools/human/think.py, for the part of the clock that is left, then for the part of the game
 export function think(T,left,start,ply){const n=(l,v)=>{const i=l.findIndex(y=>v<y);return i<0?l.length:i};if(!T)return Math.min(left*.1,1+Math.random()*3);
