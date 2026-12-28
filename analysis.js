@@ -14,9 +14,9 @@ export const playedTree=(main,me)=>treeOf([{path:main,tag:i=>[1,'no',(i%2?'b':'w
 const TONE={open:'#ff9a6b',ok:'#9be08c'};
 export function analysis(x){ // x: what app.js lends
  const{$}=x;let A=null,B=null;const live=a=>a===A&&x.G()?.an===a;
- // o: {fen, main: moves, at: where to start, me: 'w' or 'b', tree: marked moves (treeOf), next: [label, action], back: what the main line is called, seen: positions already searched, [[fen, result]], hunt: look for the player's mistakes, to jump to}
+ // o: {fen, main: moves, at: where to start, me: 'w' or 'b', tree: marked moves (treeOf), next: [label, action], back: what the main line is called, seen: positions already searched, [[fen, result]], hunt: look for the player's mistakes, to jump to, tries: or the wrong moves tried in a puzzle, [{i: after how many moves, u}]}
  function open(o){const fen=o.fen||START,g=new Chess(fen),main=[];for(const u of o.main){try{play(g,u);main.push(u)}catch{try{play(g,u+'q');main.push(u+'q')}catch{break}}}
-  const a=A={...o,fen,main,line:main.slice(),i:0,seen:new Map((o.seen||[]).map(([f,r])=>[f,Promise.resolve(r)])),side:o.me,book:fen===START,tips:new Map(),miss:new Map()};fish.start();$('xh').classList.toggle('hunt',!!a.hunt);board();go(Math.min(o.at??0,main.length));if(a.hunt)a.busy=hunt(a);
+  const a=A={...o,fen,main,line:main.slice(),i:0,seen:new Map((o.seen||[]).map(([f,r])=>[f,Promise.resolve(r)])),side:o.me,book:fen===START,tips:new Map(),miss:new Map()};fish.start();if(a.tries)a.tries=[...a.tries].sort((p,q)=>p.i-q.i).map(t=>[...main.slice(0,t.i),t.u]);$('xh').classList.toggle('hunt',!!(a.hunt||a.tries));board();go(Math.min(o.at??0,main.length));if(a.hunt)a.busy=hunt(a);
   if(a.book&&!B)import('./book.js').then(b=>{B=b;if(live(a))rows()},()=>{})}
  function board(){const a=A;x.begin(new Chess(a.fen),a.side,{an:a});$('pt').textContent='Explorer';$('hud').hidden=false;$('ht').style.width='50%';$('pr').textContent='';$('xl').innerHTML='';$('xw').innerHTML='';
   $('xn').hidden=!a.next;if(a.next)$('xn').textContent=a.next[0]}
@@ -29,7 +29,9 @@ export function analysis(x){ // x: what app.js lends
  const own=(a,i)=>i>0&&i<=a.main.length&&(a.fen.split(' ')[1]==='w')===(i%2>0)===(a.me==='w');
  // the next mistake in one direction, or 0. Nothing is skipped: it waits for moves that are not checked yet. After trying other moves it counts from where the game was left
  function spot(a,d){let c=0;while(c<a.i&&a.line[c]===a.main[c])c++;for(let i=d<0&&c<a.i?c:c+d;i>0&&i<=a.main.length;i+=d)if(own(a,i)){if(!a.miss.has(i))return 0;if(a.miss.get(i))return i}return 0}
- function spots(a){if(a.hunt)for(const[id,d]of[['xpm',-1],['xnm',1]])$(id).disabled=!spot(a,d)}
+ // in a puzzle: the next line that ends in a wrong try
+ function wrong(a,d){const l=a.line.slice(0,a.i),k=a.tries.findIndex(t=>t.every((u,i)=>l[i]===u));if(k>=0)return a.tries[k+d];let c=0;while(c<l.length&&l[c]===a.main[c])c++;return d>0?a.tries.find(t=>t.length>c):a.tries.findLast(t=>t.length<=c)}
+ function spots(a){if(a.hunt||a.tries)for(const[id,d]of[['xpm',-1],['xnm',1]])$(id).disabled=!(a.tries?wrong(a,d):spot(a,d))}
  // a quick look at the whole game, from where it was opened. What looks wrong gets the same look as on screen, so both always agree
  async function hunt(a){const ch=new Chess(a.fen),fens=[ch.fen()],quick=new Map(),s=Math.min(a.at??0,a.main.length),l=[];for(const u of a.main){play(ch,u);fens.push(ch.fen())}
   const see=async i=>{if(!quick.has(i)){let r=over(fens[i]);for(let n=0;!r&&n<3&&A===a&&x.G()?.an===a;n++){const q=await fish.ask(fens[i],350,undefined,14);if(!q)return null;if(q.depth>=9||q.mate||n>1)r=q}quick.set(i,r)}return quick.get(i)}; // a look that was cut short is done again
@@ -38,7 +40,7 @@ export function analysis(x){ // x: what app.js lends
   for(const i of l){if(!own(a,i)||a.miss.has(i))continue;if(!live(a))return;let p=await see(i-1),q=p&&await see(i);if(!live(a))return;if(!q){a.hunt=false;$('xh').classList.remove('hunt');return}
    let v=judge(i,p,q);if(!GOOD.test(v)){p=await look(a,fens[i-1]);q=p&&await look(a,fens[i]);if(!live(a))return;if(q)v=judge(i,p,q)}
    if(!a.miss.has(i))a.miss.set(i,MISS.test(v));spots(a)}}
- function jump(a,d){const i=spot(a,d);if(!i)return;a.line=a.main.slice();go(i)}
+ function jump(a,d){if(a.tries){const t=wrong(a,d);if(t){a.line=t.slice();go(t.length)}return}const i=spot(a,d);if(!i)return;a.line=a.main.slice();go(i)}
  // where this line is in the opening book: id is -1 once it has left it, name is the last name it had
  function place(a){if(!a.book||!B)return null;let id=0,name='';for(const u of a.line.slice(0,a.i)){const e=id<0?null:B.kids(id).find(e=>e.m===u);id=e?e.to:-1;if(id>=0)name=B.nameOf(id)||name}return{id,name}}
  // the marked moves here, while the line is in the tree. The book writes a promotion without its piece

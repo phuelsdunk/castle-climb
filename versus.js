@@ -8,6 +8,7 @@ import {play} from './explain.js';
 import {climbs} from './climb.js';
 import {playedTree} from './analysis.js';
 import {taken,takenRow} from './taken.js';
+import {thumb} from './thumb.js';
 import {metal,nameOf} from './gear.js';
 import {features,chances,habits,mix,table,think,hopeOf} from './human.js';
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),fam=n=>n.split(': ')[0],lim=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -40,8 +41,7 @@ export function versus(x){let B=null,H=null,F=null,tab={},W={},iv=0,sure=0;const
  function paint(g,c){for(const[i,v,on]of[['ca',c.op,!c.mine],['cz',c.me,c.mine]]){const e=$(i).querySelector('.ck'),t=show(v);if(e.textContent!==t)e.textContent=t;e.className='ck'+(on&&!g.done?v<20000?' on lo':' on':'')}}
  function timeout(g){const s=out(rec(g.oid)),win=s>0?g.me0:other(g.me0);if(bare(g.ch,win))return end(g,.5,s>0?'They ran out of time, but you have too few pieces left to win':'You ran out of time, but they have too few pieces left to win');end(g,s>0?1:0,s>0?'They ran out of time':'You ran out of time')}
  // ---- the page with the speeds and your games
- function mini(o){const c=new Chess();let m=null;for(const u of o.mv)try{m=play(c,u)}catch{break}const b=c.board(),f=o.side==='b';let h='';
-  for(let y=0;y<8;y++)for(let X=0;X<8;X++){const r=f?7-y:y,l=f?7-X:X,q=b[r][l],n='abcdefgh'[l]+(8-r);h+=`<i class="${(r+l)%2?'d':''}${m&&(m.from===n||m.to===n)?' l':''}">${q?x.piece(q.type,q.color):''}</i>`}return[c,`<span class="mb" aria-hidden="true">${h}</span>`]}
+ function mini(o){const c=new Chess();let m=null;for(const u of o.mv)try{m=play(c,u)}catch{break}return[c,thumb(c,m,o.side==='b',x.piece)]}
  function list(){const S=x.S();load();fish.start();
   // the four speeds you pick most often, in the order of the panel so that the buttons stay put
   const all=Object.keys(SPEEDS),fav=all.slice().sort((a,b)=>(S.fs[b]||0)-(S.fs[a]||0)||FIRST.includes(b)-FIRST.includes(a)).slice(0,4).sort((a,b)=>all.indexOf(a)-all.indexOf(b));
@@ -102,7 +102,9 @@ export function versus(x){let B=null,H=null,F=null,tab={},W={},iv=0,sure=0;const
  function end(g,s,why){if(g.done)return;g.on=false;g.done=true;x.stop();delete jobs[g.oid];const S=x.S(),p=SPEEDS[g.sp],old=level(p.k),n=p.k!=='no'?S.gs[p.k]?.n||0:S.gn,o=rec(g.oid);
   const now=Math.round(lim(old+(n<10?48:24)*(s-1/(1+10**((g.elo-old)/400))),400,2900));if(p.k!=='no')S.gs[p.k]={r:now,n:n+1};else{S.gr=now;S.gn++}
   const was=metal(S.gp[p.k]);S.gp[p.k]=Math.max(S.gp[p.k]||0,now);const got=metal(S.gp[p.k]);if(got>was)x.gear(`Your piece on Home now has a ${nameOf(p.k,got)}`.replace(/a (\w+ armour)/,'$1')+`, for your ${{bullet:'Bullet',blitz:'Blitz',rapid:'Rapid',no:'Daily and No clock'}[p.k]} games.`);
-  if(p.t){const c=clock(o);paint(g,c);$('cz').querySelector('small').textContent=''}S.games=S.games.filter(q=>q!==o);s===1?S.gw++:s?S.gd++:S.gl++;
+  if(p.t){const c=clock(o);paint(g,c);$('cz').querySelector('small').textContent=''}S.games=S.games.filter(q=>q!==o);
+  if(g.mv.length)S.pg=[...S.pg.filter(q=>q.id!==g.oid),{id:g.oid,t:Date.now(),sp:g.sp,mv:g.mv.join(' '),side:g.me0,elo:g.elo,s,d:now-old,why,n:g.name||''}].slice(-200); // for the diary
+  s===1?S.gw++:s?S.gd++:S.gl++;
   const f=g.name&&fam(g.name);if(f)S.gk[f]=(S.gk[f]||0)+1;const xp=g.mv.length<10&&!s?0:s===1?40:s?20:8;x.tick();s?x.snd.good():x.snd.bad();
   x.say(s===1?'You win!':s?'A draw':'You lose',`${why}. ${p.k!=='no'?p.n:'Game'} rating ${now} (${now>=old?'+':''}${now-old})${xp?`, +${xp} XP`:''}.`,s?1:'sad');
   const main=g.mv.slice(),go=()=>pick(g.sp),again=['Play again',go];x.acts(['Explore',()=>x.analyse({main,at:0,me:g.me0,hunt:true,next:again,tree:playedTree(main,g.me0)})],['Play again',go,1]);

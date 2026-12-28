@@ -19,7 +19,7 @@ The explorer is for looking back at something finished: a puzzle, a climb, a gam
 - Whoever opens it hands over a tree: the solution and the tries, the lines of a piece, or the moves played (`playedTree`).
 - It starts where there are marked moves to see. They show at once, with labels and arrows, and can be played. Never hide them behind a wait for Stockfish.
 - Ratings, explanations and Stockfish's other good moves fill in afterwards. The marked moves keep their place.
-- After a game or a climb (`hunt`), the double arrows jump between the player's own mistakes and blunders. Stockfish looks through the game in the background; the buttons are grey until it is sure there is one that way. They follow the verdict on screen.
+- After a game or a climb (`hunt`), the double arrows jump between the player's own mistakes and blunders. Stockfish looks through the game in the background; the buttons are grey until it is sure there is one that way. They follow the verdict on screen. After a puzzle they jump between the wrong moves that were tried (`tries`).
 
 ## Files
 - `app.js`: state, home, puzzles, hints, trophies. Four tabs: Home (`home`), Castle (`openings`), Puzzles (`train`), Me (`badges`). Each activity has one place; the big button on Home is only a shortcut. `S.th` counts clean solves per theme for a trophy; there is no theme page. `SHOWN` picks the eight trophies on the page, the rest of `BADGE` is counted silently. Back returns to `tab`, the page it was started from. `index.html`: page and styles.
@@ -30,4 +30,5 @@ The explorer is for looking back at something finished: a puzzle, a climb, a gam
 - `castle.js`: materials, the drawings, their parts and the home scene. `book.js`, `book-data.js`: the opening book. `openings.js`: opening mistakes and `weigh()`, Stockfish's verdict on a move. `S.op` holds the floors of the opening towers that are gone: keep it, old saves turn it into points.
 - `gear.js`: what your piece wears on Home. The best puzzle rating decides the piece; the best rating of each group of games (`S.gp`) gives one item: sword for bullet, shield for blitz, cape for rapid, armour for Daily and No clock, in bronze (first finished game), silver (1000), gold (1400) or diamond (1800). Gear is never lost. Pieces on the board stay plain.
 - `taken.js`: the captured pieces next to every board and the lead in points; pawns get a number (×3), other pieces are drawn. `sync()` in `app.js` fills them in, the list of games does it in `versus.js`.
+- `diary.js`: the diary, opened from Home: finished games (`S.pg`) and puzzles (`S.pp`, older ones from `S.seen` without a date) by day, with filters. `thumb.js`: the small boards in lists.
 - `elo.js`: puzzle rating. `cloud.js`: account saving inside Claude; does nothing on the website.
