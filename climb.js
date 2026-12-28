@@ -34,10 +34,12 @@ export function castles(x){const{$}=x;let B=null,M=null,look=null,at=-1,grew=nul
   $('cfix').hidden=!S.om.length;$('cfixn').textContent=S.om.length}
  // the last climb you lost in a piece. One that ended on the first move belongs to no piece yet
  const lost=(S,k,p)=>S.lo.findLast(o=>o.m.length>1&&M.pieceOf(k,o.m)===p.i);
+ // the lost climb to offer first: only one on the way to a reply that is still missing, or any when nothing is. Else an old loss would hide what is missing
+ const retry=(S,k,p)=>p.left.length?S.lo.findLast(o=>o.m.length>1&&M.pieceOf(k,o.m)===p.i&&p.left.some(t=>t.me===o.w&&o.m.every((u,i)=>u.slice(0,4)===t.path[i]))):lost(S,k,p);
  // nothing in it was ever played: a question mark, which has no popup
  const unknown=(S,k,p)=>!p.ok&&!p.got&&!lost(S,k,p);
- // what Climb plays in a piece: the line you lost, else one that is still missing, else the one you haven't repeated for the longest. at: how far the small board goes, all: its lines, for the explorer
- function plan(S,k,c,p){const all=M.linesOf(S,k,c,p),o=lost(S,k,p),r=p.ok&&all.length?{all,k,p}:{};if(o)return{...r,me:o.w,path:o.m,at:o.m.length,say:`What's better for ${WHO[o.w]}?`};
+ // what Climb plays in a piece: the line you lost (retry), else one that is still missing, else the one you haven't repeated for the longest. at: how far the small board goes, all: its lines, for the explorer
+ function plan(S,k,c,p){const all=M.linesOf(S,k,c,p),o=retry(S,k,p),r=p.ok&&all.length?{all,k,p}:{};if(o)return{...r,me:o.w,path:o.m,at:o.m.length,say:`What's better for ${WHO[o.w]}?`};
   const my=me=>all.filter(t=>t.key&&t.me===me).map(t=>t.path),from=t=>{let n=t.path.length;while(n>2&&M.pieceOf(k,t.path.slice(0,n-1))===p.i)n--;return n},turn=(t,n)=>Math.min(t.path.length,n%2===(t.me==='w'?0:1)?n:n+1);
   if(!p.ok&&p.left.length){const t=p.left[0];let n=0;for(const l of my(t.me)){let i=0;while(i<t.path.length&&l[i]===t.path[i])i++;n=Math.max(n,i)}return{me:t.me,path:t.path,at:turn(t,Math.max(n+1,from(t))),say:`Still to answer as ${WHO[t.me]}`}}
   const t=all.filter(t=>t.key).sort((a,b)=>S.ln[a.key]-S.ln[b.key])[0]||all[0];if(!t)return null;
@@ -66,13 +68,16 @@ export function castles(x){const{$}=x;let B=null,M=null,look=null,at=-1,grew=nul
  const turnTo=d=>{look+=d;at=-1;page()};$('cprev').onclick=()=>turnTo(-1);$('cnext').onclick=()=>turnTo(1);
  const tap=e=>{const p=e.target.closest('[data-p]')?.dataset.p,S=x.S(),q=M&&p!==undefined&&M.castleOf(S,look).l[p];if(!q||look>=S.own&&unknown(S,look,q)){at=-1;return page()}at=at===+p?-1:+p;page();$('cpic').querySelector(`[data-p="${p}"]`).focus({preventScroll:true})};
  $('cpic').onclick=tap;$('cpic').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tap(e)}};
- $('cl').onclick=e=>{const t=todo;if(!t)return;if(e.target.closest('[data-ex]'))return explore(t.k,t.p,t.all);if(e.target.closest('[data-go]')){if(t.key){x.S().ln[t.key]=Date.now();x.save()}start(t.me,t.path)}};const any=()=>start();$('cplay').onclick=any;
+ $('cl').onclick=e=>{const t=todo;if(!t)return;if(e.target.closest('[data-ex]'))return explore(t.k,t.p,t.all);if(e.target.closest('[data-go]'))climb(t,{k:look,i:M.castleOf(x.S(),look).l[at].i})};const any=()=>start();
+ // climbs what a plan says. from: the piece it was started from, and Play again stays in it until it is built
+ const climb=(t,from)=>{if(t.key){x.S().ln[t.key]=Date.now();x.save()}start(t.me,t.path,from)};
+ const more=(g,r)=>()=>{const f=g.from,S=x.S();if(!f||r.built&&r.p.i===f.i)return any();const c=M.castleOf(S,f.k),t=plan(S,f.k,c,c.l.find(p=>p.i===f.i));t?climb(t,f):any()};$('cplay').onclick=any;
 
  /* a climb. script: the moves of the last try, which the other side repeats as long as you do */
- async function start(me,script=[]){try{await book()}catch{return x.toast('The opening book didn\'t load. Reopen the game to try again.')}
+ async function start(me,script=[],from=null){try{await book()}catch{return x.toast('The opening book didn\'t load. Reopen the game to try again.')}
   fish.start();const S=x.S(),k=where(S.own).k,C=M.castleOf(S,k);
   if(!me){const n=M.todo(C),w=n('w'),b=n('b');me=Math.random()*(w+b||1)<(w+b?w:.5)?'w':'b'} // the side with more to do comes up more
-  const g=x.begin(new Chess(),me,{cl:true,k,C,me,script,id:0,p:1,mv:[],kn:0,good:0,name:'',part:'',fresh:[]});look=null;at=-1;
+  const g=x.begin(new Chess(),me,{cl:true,k,C,me,script,from,id:0,p:1,mv:[],kn:0,good:0,name:'',part:'',fresh:[]});look=null;at=-1;
   $('pt').textContent='Climb';$('pr').textContent=me==='w'?'White':'Black';$('hud').hidden=true;banner(`${MAT[g.k].k} castle`,script.length>1?M.names(k)[M.pieceOf(k,script)]:'Play any opening');turn(g)}
  function banner(a,b,c=''){$('cb').hidden=false;$('cb').className=c;$('cb').innerHTML=`<small>${esc(a)}</small><b>${esc(b)}</b>`}
  function push(g,u,inside){const e=B.kids(g.id).find(e=>e.m===u.slice(0,4)),m=put(g.ch,u);g.mv.push(u);g.id=e?e.to:-1;if(inside)g.kn=g.mv.length;const n=B.nameOf(g.id);
@@ -104,7 +109,7 @@ export function castles(x){const{$}=x;let B=null,M=null,look=null,at=-1,grew=nul
   else if(r.built)x.toast('A piece of your castle is built');x.badges();x.save()}
  function end(g,done,m,note=''){g.on=false;const S=x.S(),r=pay(g,done);if(done)S.ow++;x.snd.good();if(m)x.mark('good',m.to);const n=g.fresh.length;
   r.p?banner(`${r.p.name}, as ${WHO[g.me]}`,r.built?'Piece built!':r.news?'Reply answered!':'You had answered this one',r.news?'new':''):banner(g.name?short(g.name):'Climb done','Not a known line');const why=`${num(g.good,'good move')}${n?` and ${num(n,'discovery').replace('discoverys','discoveries')}`:''}.`;
-  x.say(m?`${cap(spoken(m))}. Good move!`:'You made it to the end!',[done&&m&&(g.last||!g.own)?'You made it to the end of the known moves.':'',note,why].filter(Boolean).join(' '));after(g,r,['Play again',any])}
+  x.say(m?`${cap(spoken(m))}. Good move!`:'You made it to the end!',[done&&m&&(g.last||!g.own)?'You made it to the end of the known moves.':'',note,why].filter(Boolean).join(' '));after(g,r,['Play again',more(g,r)])}
  function lose(g,m,v){g.on=false;const S=x.S(),r=pay(g,false),mv=g.mv.slice(0,-1);S.ol++;S.lo=[...S.lo.filter(o=>o.w!==g.me||!o.m.every((u,i)=>u===mv[i])),{w:g.me,m:mv}].slice(-60);if(!S.om.some(o=>o.m.join()===mv.join()))S.om=[...S.om,{t:'',w:g.me,m:mv}].slice(-60);x.snd.bad();x.shake();x.mark('bad',m.to);if(v.reply)x.draw([[v.reply,'#ff5b3e']]);
-  banner('Climb over','Try this line again','no');x.say(`${cap(spoken(m))} ${v.cost<COST&&!v.blind?'isn\'t good enough':'is a mistake'}`,`${v.text||'It costs more than half a pawn.'}${v.better?` Better was ${v.better}.`:''}`,'sad');after(g,r,['Try again',()=>start(g.me,mv)])}
+  banner('Climb over','Try this line again','no');x.say(`${cap(spoken(m))} ${v.cost<COST&&!v.blind?'isn\'t good enough':'is a mistake'}`,`${v.text||'It costs more than half a pawn.'}${v.better?` Better was ${v.better}.`:''}`,'sad');after(g,r,['Try again',()=>start(g.me,mv,g.from)])}
  return{page,start,move,sync}}
