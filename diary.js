@@ -19,9 +19,9 @@ export function diary(x){const{$}=x;let F=NONE(),blocks=[],shown=0,y=0,look=null
  const tally=l=>count(l.filter(o=>o.g).length,l.filter(o=>o.p).length);
  const name=d=>d===dayOf(Date.now())?'Today':d===dayOf(Date.now()-864e5)?'Yesterday':new Date(d+'T12:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',...(d.slice(0,4)!==dayOf(Date.now()).slice(0,4)&&{year:'numeric'})});
  function game({g}){const c=new Chess();let m=null;for(const u of g.mv.split(' '))try{m=play(c,u)}catch{break}const p=SPEEDS[g.sp],k=g.s===1?'w':g.s?'e':'l';
-  return`<button class="g" data-g="${g.id}">${thumb(c,m,g.side==='b',x.piece)}<span><b>${g.s===1?'You won':g.s?'A draw':'You lost'} <small class="${k}">${g.d<0?'−'+-g.d:'+'+g.d}</small></b><span class="soft">${esc(g.n||g.why)}</span><em>${p.t?`${p.n} ${p.l}`:p.d?p.l[0].toUpperCase()+p.l.slice(1):p.n}, against ${g.elo}</em></span><span class="c">›</span></button>`}
+  return`<button class="g" data-g="${g.id}">${thumb(c,m,g.side==='b',x.piece)}<span><b>${g.s===1?'You won':g.s?'A draw':'You lost'} <small class="${k}">${g.d<0?'−'+-g.d:'+'+g.d}</small></b><span class="soft two">${esc(g.n||g.why)}</span><em>${p.t?`${p.n} ${p.l}`:p.d?p.l[0].toUpperCase()+p.l.slice(1):p.n}, against ${g.elo}</em></span><span class="c">›</span></button>`}
  function puzzle({p,res}){const c=new Chess(p.fen);let m=null;try{m=play(c,p.mv[0])}catch{}const t=x.theme(p),bad=res==='bad';
-  return`<button data-p="${p.id}" aria-label="${t}, rated ${p.r}, ${bad?'missed':'solved'}">${thumb(c,m,c.turn()==='b',x.piece)}<b><i class="${bad?'no':'ok'}"></i>${t}</b><small>${p.r}</small></button>`}
+  return`<button data-p="${p.id}" aria-label="${t}, rated ${p.r}, ${bad?'missed':'solved'}">${thumb(c,m,c.turn()==='b',x.piece)}<b>${t}</b><small><i class="${bad?'no':'ok'}"></i>${p.r}</small></button>`}
  // boards are drawn a few at a time, while you scroll
  function grow(n=9){const l=blocks.slice(shown,shown+n);shown+=l.length;$('dl').insertAdjacentHTML('beforeend',l.map(f=>f()).join(''));$('dend').hidden=shown>=blocks.length}
  function list(from){if(from==='play'&&$('dl').firstChild){scrollTo(0,y);return}if(from==='home')F=NONE();

@@ -58,7 +58,7 @@ export function analysis(x){ // x: what app.js lends
   for(const c of o)c.tag=child(mk,c.u)?.tag;o.sort((a,b)=>(b.tag?.[0]||0)-(a.tag?.[0]||0));
   return{o,p,fen,tip,top,s,now,only:!l.length&&good===1&&tip.all?.length>1,legal:tip.all?.length===1&&now.moves().length===1}}
  const sans=(fen,pv)=>{const c=new Chess(fen),l=[];for(const u of pv){try{l.push(play(c,u).san)}catch{break}}return l},more=(l,n)=>l.slice(0,n).join(' ')+(l.length>n?' …':'');
- function rows(){const a=A,c=choices(a),{o,p,fen,tip,s,now}=c,at=p?.name||'';$('pt').textContent=at||'Explorer';if(!a.next){$('xn').hidden=!at||!x.climb;$('xn').textContent='Climb'}
+ function rows(){const a=A,c=choices(a),{o,p,fen,tip,s,now}=c,at=p?.name||'';{const f=at.split(': ')[0],v=at.slice(f.length+2);$('pt').innerHTML=v?`${esc(f)}<small>${esc(v)}</small>`:esc(at||'Explorer')}if(!a.next){$('xn').hidden=!at||!x.climb;$('xn').textContent='Climb'}
   const row=$('xl'),left=row.dataset.fen===fen?row.scrollLeft:0;row.dataset.fen=fen;
   if(now.isGameOver()||!o.length){row.innerHTML=`<span class="soft">${now.isCheckmate()?'Checkmate. The game is over.':now.isGameOver()?'A draw. The game is over.':tip.none?'No moves to show here. You can still move any piece.':'Looking for good moves…'}</span>`;$('xw').innerHTML=back(a);x.draw([]);return}
   const k=Math.max(0,o.findIndex(q=>q.u===a.pick)),sel=o[k];
@@ -84,7 +84,7 @@ export function analysis(x){ // x: what app.js lends
    a.deep=false;a.tips.set(fen,all?{all,book,tree}:{none:true});rows()}
   // then look longer, and say it again if the longer look knows better. The search for mistakes goes first
   if(r.over||r.depth>=22)return;await a.busy;if(!ok())return;a.deep=true;const d=await fish.ask(fen,4000,undefined,24);if(ok())a.deep=false;if(!d||d.depth<=(r.depth||0))return;a.seen.set(fen,Promise.resolve(d));if(ok())tell(a,m,before,i,r0,d)}
- function note(b,v,t){$('xt').innerHTML=`<b>${esc(b)}</b>${v?` <u class="${GOOD.test(v)?'ok':''}">${v.toLowerCase()}</u>`:''}<p>${esc(t)}</p>`}
+ function note(b,v,t){$('xt').innerHTML=`<b${b.length>19?' class="lg"':''}>${esc(b)}</b>${v?` <u class="${GOOD.test(v)?'ok':''}">${v.toLowerCase()}</u>`:''}`;$('xe').textContent=t}
  function tell(a,m,before,i,r0,r){const cp=x.G().side==='w'?r.cp:-r.cp;$('ht').style.width=fish.chance(cp)+'%';$('hud').setAttribute('aria-label',r.over?'The game is over':`Rating ${score(cp,r.mate)}, plus is good for White`);if(!m)return;
   const e=explain(Chess,before,a.line[i-1],r0,r.over?null:r,{mine:m.color===a.me,past:a.line.slice(0,i-1),seed:i+a.fen.length});note(cap(spoken(m)),e.verdict,[e.text,e.better].filter(Boolean).join(' '));
   if(a.hunt&&own(a,i)&&a.line.slice(0,i).join()===a.main.slice(0,i).join()){a.miss.set(i,MISS.test(e.verdict));spots(a)}} // what the screen says counts

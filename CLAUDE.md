@@ -15,7 +15,7 @@ The player uses the website: https://phuelsdunk.github.io/castle-climb/ (GitHub 
 - Use simple, friendly wording that suits all ages, with piece names instead of notation in explanations.
 
 ## The explorer looks back
-The explorer is for looking back at something finished: a puzzle, a climb, a game or a castle piece. What the app already knows must be on screen right away.
+The explorer is for looking back at something finished: a puzzle, a climb, a game or a castle piece. What the app already knows must be on screen right away. The move stands between the arrows and its explanation below them, in a box of fixed height, so nothing jumps from move to move.
 - Whoever opens it hands over a tree: the solution and the tries, the lines of a piece, or the moves played (`playedTree`).
 - It starts where there are marked moves to see. They show at once, with labels and arrows, and can be played. Never hide them behind a wait for Stockfish.
 - Ratings, explanations and Stockfish's other good moves fill in afterwards. The marked moves keep their place.
