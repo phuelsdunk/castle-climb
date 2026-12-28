@@ -21,7 +21,7 @@ export const LOW=40,low=sec=>Math.max(0,1-Math.log1p(sec)/Math.log1p(LOW));
 export function chances(l,elo,W,sec=1e9){const b=[...basis(elo),low(sec)],w=W.map(r=>r.reduce((a,v,i)=>a+v*b[i],0)),s=l.map(o=>o.x.reduce((a,x,i)=>a+x*w[i],0)),t=Math.max(...s),e=s.map(x=>Math.exp(x-t)),z=e.reduce((a,x)=>a+x,0);return l.map((o,i)=>({u:o.u,p:e[i]/z}))}
 // How long people think, in seconds, or null: they run out of time. T: from tools/human/think.py, for the part of the clock that is left, then for the part of the game
 export function think(T,left,start,ply){const n=(l,v)=>{const i=l.findIndex(y=>v<y);return i<0?l.length:i};if(!T)return Math.min(left*.1,1+Math.random()*3);
- const t=T[n([.03,.08,.17,.33,.6,.85],left/start)][n([12,24,44],ply)][Math.random()*20|0];return t===9999?null:Math.min(left*.8,Math.max(.15,t+Math.random()-.5))}
+ const t=T[n([.03,.08,.17,.33,.6,.85],left/start)][n([12,24,44,80],ply)][Math.random()*20|0];return t===9999?null:Math.min(left*.8,Math.max(.15,t+Math.random()-.5))}
 // ---- the opening: what players of this rating really played in a position, from human-book.js
 const AB='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',num=c=>{const n=AB.indexOf(c);return n<32?n:32*1.33**(n-32)},cell=c=>{const n=AB.indexOf(c);return'abcdefgh'[n&7]+((n>>3)+1)};
 export const nameKey=ch=>{let x=2166136261;for(const c of ch.fen().split(' ').slice(0,4).join(' '))x=Math.imul(x^c.charCodeAt(0),16777619)>>>0;return[0,1,2,3,4].map(i=>AB[x>>>6*i&63]).join('')};
