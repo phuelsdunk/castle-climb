@@ -3,14 +3,14 @@
 import {Chess} from './chess.js';
 import * as fish from './fish.js';
 import {explain,spoken,play as put} from './explain.js';
-import {weigh} from './openings.js';
+import {weigh,LIMIT} from './openings.js';
 import {treeOf,playedTree} from './analysis.js';
 import {thumb} from './thumb.js';
 import {MAT,RARE,inside,where,picture} from './castle.js';
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),cap=s=>s[0].toUpperCase()+s.slice(1),short=n=>n.includes(': ')?n.split(': ')[1].split(', ').pop():n,num=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 export const fam=n=>n.split(': ')[0];
 export const STEP=new Set(["King's Pawn Game","Queen's Pawn Game","King's Knight Opening",'Indian Defense',"King's Knight Opening: Normal Variation",'Indian Defense: Normal Variation']); // names that are only on the way to an opening
-export const COST=8.5; // points of winning chance, about a pawn in an even game
+export const COST=8.5; // points of winning chance, about a pawn in an even game: from here a book move is a mistake. Your own moves have to be better (LIMIT)
 export const climbs=(S,f)=>Object.keys(S.cc).reduce((a,k)=>a+(k.slice(2)===f?S.cc[k]:0),0); // good climbs in an opening, in all castles
 
 const GLASS='<svg viewBox="10 10 32 32" aria-hidden="true"><circle cx="23" cy="23" r="10" fill="none" stroke="#ffce4a" stroke-width="4"/><path d="M31 31l8 8" stroke="#ffce4a" stroke-width="5" stroke-linecap="round"/></svg>';
@@ -78,8 +78,8 @@ export function castles(x){const{$}=x;let B=null,M=null,look=null,at=-1,grew=nul
   if(b&&!bad){g.good++;show(g.mine=push(g,u,true));x.snd.move();x.mark('good',u.slice(2,4));return turn(g)} // any sound book move will do, however rare
   // outside the book: Stockfish has the word
   const m=push(g,u,false);show(m);x.snd.move();x.acts();x.say(`${cap(spoken(m))}…`,'Checking it with Stockfish.');
-  const kid=bad&&B.kids(g.id)[0]?.m,v=await weigh(fen,u,g.mv.slice(0,-1),bad?0:COST,kid);if(!live(g))return;
-  if(!v.blind&&(bad||v.cost>=COST)||v.blind&&bad)return lose(g,m,v);
+  const kid=bad&&B.kids(g.id)[0]?.m,v=await weigh(fen,u,g.mv.slice(0,-1),bad?0:LIMIT,kid);if(!live(g))return;
+  if(!v.blind&&(bad||v.cost>=LIMIT)||v.blind&&bad)return lose(g,m,v);
   g.good++;g.own=true;const met=g.kn>(g.me==='w'?1:0);end(g,met,m,g.last?'':met?'It isn\'t in the book, so the climb ends here.':'It isn\'t in the book, so there are no known replies to meet. Try a known first move.')}
  // a climb that went all the way answers its line. p: its piece, news: was the line new, built: does the piece stand now, up: a castle that is finished
  function pay(g,done){const S=x.S();for(const n of g.fresh)S.vd[n]=1;x.tick();if(!done)return{up:-1};S.lo=S.lo.filter(o=>o.w!==g.me||!o.m.every((u,i)=>u===g.mv[i])); // went past the mistake and to the end
@@ -95,5 +95,5 @@ export function castles(x){const{$}=x;let B=null,M=null,look=null,at=-1,grew=nul
   r.p?banner(`${r.p.name}, as ${WHO[g.me]}`,r.built?'Piece built!':r.news?'Reply answered!':'You had answered this one',r.news?'new':''):banner(g.name?short(g.name):'Climb done','Not a known line');const why=`${num(g.good,'good move')}${n?` and ${num(n,'discovery').replace('discoverys','discoveries')}`:''}.`;
   x.say(m?`${cap(spoken(m))}. Good move!`:'You made it to the end!',[done&&m&&(g.last||!g.own)?'You made it to the end of the known moves.':'',note,why].filter(Boolean).join(' '));after(g,r,['Play again',any])}
  function lose(g,m,v){g.on=false;const S=x.S(),r=pay(g,false),mv=g.mv.slice(0,-1);S.ol++;S.lo=[...S.lo.filter(o=>o.w!==g.me||!o.m.every((u,i)=>u===mv[i])),{w:g.me,m:mv}].slice(-60);if(!S.om.some(o=>o.m.join()===mv.join()))S.om=[...S.om,{t:'',w:g.me,m:mv}].slice(-60);x.snd.bad();x.shake();x.mark('bad',m.to);if(v.reply)x.draw([[v.reply,'#ff5b3e']]);
-  banner('Climb over','Try this line again','no');x.say(`${cap(spoken(m))} is a mistake`,`${v.text||'It costs about a pawn or more.'}${v.better?` Better was ${v.better}.`:''}`,'sad');after(g,r,['Try again',()=>start(g.me,mv)])}
+  banner('Climb over','Try this line again','no');x.say(`${cap(spoken(m))} ${v.cost<COST&&!v.blind?'isn\'t good enough':'is a mistake'}`,`${v.text||'It costs more than half a pawn.'}${v.better?` Better was ${v.better}.`:''}`,'sad');after(g,r,['Try again',()=>start(g.me,mv)])}
  return{page,start,move,sync}}

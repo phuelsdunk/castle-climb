@@ -3,7 +3,7 @@ import {Chess} from './chess.js';
 import * as fish from './fish.js';
 import {explain,spoken,play as put} from './explain.js';
 let B=null;const book=async()=>B??=await import('./book.js');
-const LIMIT=5.5; // points of winning chance a move may cost, about 0.6 pawns in an equal position
+export const LIMIT=5.5; // points of winning chance a move of your own may cost, about 0.6 pawns in an equal position. The explorer says "not the best" from here too
 const pick=a=>a[Math.random()*a.length|0];
 
 // what a move costs, by Stockfish: {cost, cp, text, best, better, reply}, or {blind} where it can't run. at: from this cost on it is a mistake. reply: the answer to explain it with
