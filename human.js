@@ -20,10 +20,11 @@ export const basis=elo=>{const z=(Math.max(400,Math.min(2600,elo))-1400)/600;ret
 export const LOW=90,low=sec=>Math.max(0,1-Math.log1p(sec)/Math.log1p(LOW));
 export function chances(l,elo,W,sec=1e9){const b=[...basis(elo),low(sec)],w=W.map(r=>r.reduce((a,v,i)=>a+v*b[i],0)),s=l.map(o=>o.x.reduce((a,x,i)=>a+x*w[i],0)),t=Math.max(...s),e=s.map(x=>Math.exp(x-t)),z=e.reduce((a,x)=>a+x,0);return l.map((o,i)=>({u:o.u,p:e[i]/z}))}
 // How long people think, in seconds, or null: they run out of time. T: from tools/human/think.py, for the part of the clock that is left, then for the part of the game
+// T holds three groups of ratings, around 900, 1500 and 2100; in between, sometimes one and sometimes the other.
 // hope: their chance to win. Whoever stands badly runs out of time more often: in real games the stronger player also wins on time
 export const hopeOf=s=>{const v=Object.values(s).map(l=>l.at(-1));return v.length?win(Math.max(...v)):.5};
-export function think(T,left,start,ply,by=1,hope=.5){const n=(l,v)=>{const i=l.findIndex(y=>v<y);return i<0?l.length:i};if(!T)return Math.min(left*.1,1+Math.random()*3);
- const l=T[n([.03,.08,.17,.33,.6,.85],left/start)][n([12,24,44,80],ply)],f=l.filter(t=>t<9999),t=f[Math.random()*f.length|0];return Math.random()<(1-f.length/l.length)*2*(1-hope)||!f.length?null:Math.min(left*.8,Math.max(.15,(t+Math.random()-.5)*by))}
+export function think(T,left,start,ply,by=1,hope=.5,elo=1500){const n=(l,v)=>{const i=l.findIndex(y=>v<y);return i<0?l.length:i};if(!T)return Math.min(left*.1,1+Math.random()*3);
+ const e=Math.max(0,Math.min(2,(elo-900)/600)),l=T[Math.floor(e+Math.random()*.9999)][n([.03,.08,.17,.33,.6,.85],left/start)][n([12,24,44,80],ply)],f=l.filter(t=>t<9999),t=f[Math.random()*f.length|0];return Math.random()<(1-f.length/l.length)*2*(1-hope)||!f.length?null:Math.min(left*.8,Math.max(.15,(t+Math.random()-.5)*by))}
 // ---- the opening: what players of this rating really played in a position, from human-book.js
 const AB='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',num=c=>{const n=AB.indexOf(c);return n<32?n:32*1.33**(n-32)},cell=c=>{const n=AB.indexOf(c);return'abcdefgh'[n&7]+((n>>3)+1)};
 export const nameKey=ch=>{let x=2166136261;for(const c of ch.fen().split(' ').slice(0,4).join(' '))x=Math.imul(x^c.charCodeAt(0),16777619)>>>0;return[0,1,2,3,4].map(i=>AB[x>>>6*i&63]).join('')};
