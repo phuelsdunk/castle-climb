@@ -108,7 +108,7 @@ function train(){const m=S.miss.length,d=S.r&&P.length?daily().done.length:0;
  +(m?row('review',svg('fix'),'Fix puzzle mistakes','Solve them cleanly to clear them',m):'');}
 // all five ratings: puzzles, and one for each group of games
 const ratings=()=>{const k=rank(),nx=RANK.find(r=>r[0]>k[0]);return[{n:'Puzzles',r:S.n<PLACE?0:S.r,i:piece(k[1],'w').replace('0 0 45 45','4 3 37 39'),t:S.n<PLACE?`Level check ${S.n} of ${PLACE}`:nx?`${k[2]}. ${nx[2]} at ${nx[0]}`:'King, the highest'},
- ...[['bullet','Bullet'],['blitz','Blitz'],['rapid','Rapid'],['no','Daily and No clock','Daily']].map(([g,n,s])=>({n,s,r:!S.gp[g]?0:g==='no'?S.gr:S.gs[g].r,i:item(g,metal(S.gp[g])),t:goal(g,S.gp[g])}))]};
+ ...[['bullet','Bullet'],['blitz','Blitz'],['rapid','Rapid'],['no','Daily and No clock','Daily']].map(([g,n,s])=>({n,s,r:!S.gp[g]?0:g==='no'?S.gr:S.gs[g]?.r||0,i:item(g,metal(S.gp[g])),t:goal(g,S.gp[g])}))]};
 // a tap on your piece on Home
 function bubble(){const d=$('mine'),m=$('masc').getBoundingClientRect(),z=d.querySelector('i'),w=d.querySelector('div');$('mh').textContent='Your '+rank()[2];$('mr').innerHTML=ratings().map(o=>`<span${o.r?'':' class="no"'}>${o.i}<b>${o.r||'–'}</b><small>${o.s||o.n}</small></span>`).join('');z.innerHTML=$('masc').innerHTML;d.showModal();
  z.style.cssText=`left:${m.left}px;top:${m.top}px`;const fits=m.bottom+w.offsetHeight+18<innerHeight;w.classList.toggle('by',!fits);w.style.right=innerWidth-(fits?m.right:m.left-10)+'px';w.style.top=Math.max(8,Math.min(m.bottom+10,innerHeight-w.offsetHeight-12))+'px'} // no room below: beside the piece
