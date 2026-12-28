@@ -4,7 +4,7 @@ import {Chess} from './chess.js';
 import * as fish from './fish.js';
 import {explain,spoken,play as put} from './explain.js';
 import {weigh} from './openings.js';
-import {treeOf} from './analysis.js';
+import {treeOf,playedTree} from './analysis.js';
 import {MAT,RARE,inside,where,picture} from './castle.js';
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),cap=s=>s[0].toUpperCase()+s.slice(1),short=n=>n.includes(': ')?n.split(': ')[1].split(', ').pop():n,num=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 export const fam=n=>n.split(': ')[0];
@@ -80,7 +80,7 @@ export function castles(x){const{$}=x;let B=null,M=null,look=null,at=-1,grew=nul
   const mv=g.mv.slice(0,g.kn).map(u=>u.slice(0,4));let id=0;for(const u of mv)id=B.kids(id).find(e=>e.m===u).to;
   const news=!g.C.V[g.me].see(id,g.p).ok;if(news)S.ln[g.me+mv.join('')+(g.own?'*':'')]=1;const c=M.castleOf(S,g.k),p=c.l.find(p=>p.i===M.pieceOf(g.k,mv)),built=p.ok&&!g.C.built.includes(p.i);S.bt[g.k]=c.built;
   grew={k:g.k,i:p.i};look=g.k;return{p,news,built,up:tally(S)}}
- const game=(g,next)=>['Explore',()=>x.analyse({fen:new Chess().fen(),main:g.mv,at:g.mv.length,me:g.me,next})];
+ const game=(g,next)=>['Explore',()=>x.analyse({fen:new Chess().fen(),main:g.mv,at:g.mv.length-1,me:g.me,next,tree:playedTree(g.mv,g.me)})];
  function after(g,r,again){x.acts(game(g,again),['Castle',()=>x.show('openings')],[...again,1]);x.gain(4+g.good+(g.fresh.length?4:0));
   if(r.up>=0){x.confetti();x.snd.up();x.pop(picture(r.up),`${MAT[r.up].k} castle built!`,r.up<7?`It stands whole on your home screen. Next comes ${MAT[r.up+1].k.toLowerCase()}, with rarer replies.`:'All eight castles stand. You made it to the very top.','Keep climbing')}
   else if(r.built)x.toast('A piece of your castle is built');x.badges();x.save()}

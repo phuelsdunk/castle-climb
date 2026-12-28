@@ -13,6 +13,12 @@ The player uses the website: https://phuelsdunk.github.io/castle-climb/ (GitHub 
 - The repository is public: no secrets and no personal details.
 - Use simple, friendly wording that suits all ages, with piece names instead of notation in explanations.
 
+## The explorer looks back
+The explorer is for looking back at something finished: a puzzle, a climb, a game or a castle piece. What the app already knows must be on screen right away.
+- Whoever opens it hands over a tree: the solution and the tries, the lines of a piece, or the moves played (`playedTree`).
+- It starts where there are marked moves to see. They show at once, with labels and arrows, and can be played. Never hide them behind a wait for Stockfish.
+- Ratings, explanations and Stockfish's other good moves fill in afterwards. The marked moves keep their place.
+
 ## Files
 - `app.js`: state, home, puzzles, hints, trophies. Four tabs: Home (`home`), Castle (`openings`), Puzzles (`train`), Me (`badges`). Each activity has one place; the big button on Home is only a shortcut. `S.th` counts clean solves per theme for a trophy; there is no theme page. `SHOWN` picks the eight trophies on the page, the rest of `BADGE` is counted silently. Back returns to `tab`, the page it was started from. `index.html`: page and styles.
 - `explain.js`: hints and explanations, templates filled from Stockfish's output. If one sounds wrong, fix the rule, not the single case.

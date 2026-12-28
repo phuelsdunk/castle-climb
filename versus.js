@@ -4,7 +4,7 @@ import {Chess} from './chess.js';
 import * as fish from './fish.js';
 import {play} from './explain.js';
 import {climbs} from './climb.js';
-import {treeOf} from './analysis.js';
+import {playedTree} from './analysis.js';
 import {features,chances,habits,mix,table} from './human.js';
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),fam=n=>n.split(': ')[0],lim=(v,a,b)=>Math.min(b,Math.max(a,v));
 export function versus(x){let B=null,H=null,W=null;const{$}=x,live=g=>g===x.G();
@@ -34,6 +34,6 @@ export function versus(x){let B=null,H=null,W=null;const{$}=x,live=g=>g===x.G();
  function end(g,s,why){g.on=false;g.done=true;const S=x.S(),old=level(),k=S.gn<10?48:24;S.gr=Math.round(lim(old+k*(s-1/(1+10**((g.elo-old)/400))),400,2900));S.gn++;s===1?S.gw++:s?S.gd++:S.gl++;S.game=null;
   const f=g.name&&fam(g.name);if(f)S.gk[f]=(S.gk[f]||0)+1;const xp=g.mv.length<10&&!s?0:s===1?40:s?20:8;x.tick();s?x.snd.good():x.snd.bad();
   x.say(s===1?'You win!':s?'A draw':'You lose',`${why}. Game rating ${S.gr} (${S.gr>=old?'+':''}${S.gr-old})${xp?`, +${xp} XP`:''}.`,s?1:'sad');
-  const main=g.mv.slice(),again=['Play again',start];x.acts(['Explore',()=>x.analyse({main,at:0,me:g.me0,next:again,tree:treeOf([{path:main,tag:i=>[1,'no',(i%2?'b':'w')===g.me0?'You played':'They played']}])})],['Play again',start,1]);
+  const main=g.mv.slice(),again=['Play again',start];x.acts(['Explore',()=>x.analyse({main,at:0,me:g.me0,next:again,tree:playedTree(main,g.me0)})],['Play again',start,1]);
   x.gain(xp);if(s===1)x.confetti();x.badges();x.save()}
  return{start,move,level}}
