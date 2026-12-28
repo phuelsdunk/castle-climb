@@ -1,6 +1,6 @@
 // The explorer: one board for puzzles, openings and games. Step back and forward, try any move for either side, see Stockfish's rating
 // and get every move explained. Below the board is a row of next moves to compare: the book moves with their names when the game began at the start,
-// then whatever else Stockfish finds good. Tapping one selects it; "Play it" makes the move; tapping its line plays the line out.
+// then whatever else Stockfish finds good. Tapping one selects it, tapping it again plays it; tapping its line plays the line out.
 import {Chess} from './chess.js';
 import * as fish from './fish.js';
 import {play,explain,spoken} from './explain.js';
@@ -45,7 +45,7 @@ export function analysis(x){ // x: what app.js lends
   row.innerHTML=o.map((q,i)=>{const l=sans(fen,q.t.pv),same=!q.name||q.name===at,sub=q.tag?q.tag[2]:same?q.name&&!i?'Main line':more(l.slice(1),4):brief(q.name,at);
    return`<button class="mv" data-u="${q.u}" aria-pressed="${i===k}"><b>${sans(fen,[q.u])[0]}</b> <span>${score(s*q.t.cp,q.t.mate)}</span><small${q.tag?` class="${q.tag[1]}"`:''}>${esc(sub)}</small></button>`}).join('')+(c.only&&o.length===1?'<span class="soft">The only good move</span>':c.legal?'<span class="soft">The only legal move</span>':'');row.scrollLeft=left;
   const g=new Chess(fen),m=play(g,sel.u),e=explain(Chess,fen,sel.u,best2(tip,sel.t),after(sel.t),{mine:m.color===a.me,past:a.line.slice(0,a.i),seed:sel.u.charCodeAt(0)+sel.u.charCodeAt(3)}),bad=!GOOD.test(e.verdict),l=sans(fen,sel.t.pv);
-  $('xw').innerHTML=`<div><b>${m.san}${sel.name?', '+esc(sel.name===at?at.split(': ').pop():brief(sel.name,at)):''}</b>${c.top?.u===sel.u?' <em>best</em>':bad?` <u>${e.verdict.toLowerCase()}</u>`:''}${sel.n?` <i>${sel.n<.01?'under 1':Math.round(100*sel.n)}% play it</i>`:''}<p>${esc(e.text||(tip.all?'A playable move.':'Looking…'))}</p></div><button id="xgo">Play it</button>${l.length>1?`<button id="xs">${sel.t.mate>0?'Forced line':'Best line'}: <q>${more(l,6)}</q></button>`:''}${back(a)}`;
+  $('xw').innerHTML=`<div><b>${m.san}${sel.name?', '+esc(sel.name===at?at.split(': ').pop():brief(sel.name,at)):''}</b>${c.top?.u===sel.u?' <em>best</em>':bad?` <u>${e.verdict.toLowerCase()}</u>`:''}${sel.n?` <i>${sel.n<.01?'under 1':Math.round(100*sel.n)}% play it</i>`:''}<p>${esc(e.text||(tip.all?'A playable move.':'Looking…'))}</p></div>${l.length>1?`<button id="xs">${sel.t.mate>0?'Forced line':'Best line'}: <q>${more(l,6)}</q></button>`:''}${back(a)}`;
   x.draw([...o.filter(q=>q!==sel&&TONE[q.tag?.[1]]).map(q=>[q.u,TONE[q.tag[1]]]),[sel.u,GOLD]])}
  const back=a=>same(a)||!a.main.length?'':`<button id="xm">Back to the ${a.back||'game'}</button>`;
  // a result for a move, turned into the position after it, as the other side sees it
@@ -74,7 +74,7 @@ export function analysis(x){ // x: what app.js lends
  const on=(id,f)=>$(id).addEventListener('click',e=>{if(live(A))f(e,A)});
  on('xb',(e,a)=>go(a.i-1));on('xf',(e,a)=>go(a.i+1));on('xn',(e,a)=>a.next?a.next[1]():x.climb(place(a).name));
  on('xflip',(e,a)=>{const i=a.i;a.side=a.side==='w'?'b':'w';board();a.i=i;go(i)});
- on('xl',(e,a)=>{const b=e.target.closest('.mv');if(b){a.pick=b.dataset.u;rows()}});
- on('xw',(e,a)=>{const b=e.target.closest('button');if(!b)return;if(b.id==='xm'){let i=0;while(i<a.i&&a.line[i]===a.main[i])i++;a.line=a.main.slice();return go(i)}const o=choices(a).o,q=o.find(q=>q.u===a.pick)||o[0];b.id==="xgo"?move(q.u):film(q.u,q.t.pv)});
+ on('xl',(e,a)=>{const b=e.target.closest('.mv');if(!b)return;if(b.getAttribute('aria-pressed')==='true')return move(b.dataset.u);a.pick=b.dataset.u;rows()});
+ on('xw',(e,a)=>{const b=e.target.closest('button');if(!b)return;if(b.id==='xm'){let i=0;while(i<a.i&&a.line[i]===a.main[i])i++;a.line=a.main.slice();return go(i)}const o=choices(a).o,q=o.find(q=>q.u===a.pick)||o[0];film(q.u,q.t.pv)});
  addEventListener('keydown',e=>{if(!live(A)||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowLeft')go(A.i-1);else if(e.key==='ArrowRight')go(A.i+1);else return;e.preventDefault()});
  return{open,move}}
