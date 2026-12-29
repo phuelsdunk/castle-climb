@@ -1,7 +1,7 @@
 // Stockfish's verdict on a move, "Fix opening mistakes", and the way into the explorer.
 import {Chess} from './chess.js';
 import * as fish from './fish.js';
-import {explain,spoken,play as put} from './explain.js';
+import {explain,skipped,answered,spoken,play as put} from './explain.js';
 let B=null;const book=async()=>B??=await import('./book.js');
 export const LIMIT=5.5; // points of winning chance a move of your own may cost, about 0.6 pawns in an equal position. The explorer says "not the best" from here too
 const pick=a=>a[Math.random()*a.length|0];
@@ -9,7 +9,7 @@ const pick=a=>a[Math.random()*a.length|0];
 // what a move costs, by Stockfish: {cost, cp, text, best, better, reply}, or {blind} where it can't run. at: from this cost on it is a mistake. reply: the answer to explain it with
 export async function weigh(fen,u,past,at,reply){let a=await fish.sure(fen,900),b=a&&await fish.sure(fen,900,u);if(!b)return{blind:true,cost:0,text:''};
  const price=()=>fish.chance(Math.max(a.cp,b.cp))-fish.chance(b.cp);if(Math.abs(price()-at)<3){a=await fish.sure(fen,2500,undefined,22,16)||a;b=await fish.sure(fen,2500,u,22,16)||b} // a close call gets a longer look
- const cost=price(),o={cost,cp:Math.max(a.cp,b.cp)-b.cp,best:a.best,text:'',better:''};if(cost<at)return o;try{const c=new Chess(fen);put(c,u);const end=c.isGameOver(),z=end?null:await fish.sure(c.fen(),1000,reply)||await fish.sure(c.fen(),1000),e=explain(Chess,fen,u,a,z,{past,bad:true,seed:past.length});o.text=e.text;o.reply=z?.pv[0]?.slice(0,4);
+ const cost=price(),o={cost,cp:Math.max(a.cp,b.cp)-b.cp,best:a.best,text:'',better:''};if(cost<at)return o;try{const c=new Chess(fen);put(c,u);const end=c.isGameOver(),z=end?null:await fish.sure(c.fen(),1000,reply)||await fish.sure(c.fen(),1000),how={past,bad:true,seed:past.length},ask=s=>s?fish.ask(s,250,undefined,12):null;let e=explain(Chess,fen,u,a,z,how);if(z&&e.thin)e=explain(Chess,fen,u,a,z,{...how,threat:await ask(skipped(Chess,fen)),next:await ask(answered(Chess,c.fen(),z))});o.text=e.text;o.reply=z?.pv[0]?.slice(0,4);
   if(a.best&&a.best!==u)o.better=spoken(put(new Chess(fen),a.best))}catch{}return o}
 
 export function openings(x){ // x: what app.js lends: $, S(), G(), save, say, acts, begin, sync, last, mark, clr, snd, gain, tick, badges, show, toast, draw, flipped, shake, analyse

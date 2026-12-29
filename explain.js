@@ -169,9 +169,10 @@ function story(Chess,past,sol){
    before, after: Stockfish on the position before and after the move, each for its own side to move. mine: is it the player's move? past: the moves before it */
 export const spoken=m=>m.san.startsWith('O-O')?'castling':`${NAME[m.piece]} ${m.captured?'takes':'to'} ${m.to}${m.promotion?`, making a ${NAME[m.promotion]}`:''}`;
 const HARM=/^(stalemate|draw|back rank|back rank soon|mated|mated soon|promotes|bad trade|check taken|moved into it|opened line|left guard|still hanging|forked|line|pawns fall)$/;
+const SHAKY=/^(line|forked|bad trade|pawns fall)$/; // read from the line: if the score hardly drops, it all comes back later
 const atHome=(g,c)=>all(g,c).filter(q=>(q.type==='n'&&'bg'.includes(q.square[0])||q.type==='b'&&'cf'.includes(q.square[0]))&&q.square[1]===(c==='w'?'1':'8')).length;
 const chance=cp=>100/(1+Math.exp(-.00368208*cp));
-export function explain(Chess,fen,u,before,after,{mine=true,past=[],seed=0,bad=null,threat=null}={}){
+export function explain(Chess,fen,u,before,after,{mine=true,past=[],seed=0,bad=null,threat=null,next:soon=null}={}){
  const g=new Chess(fen),m=play(g,u),name=spoken(m),cap=s=>s[0].toUpperCase()+s.slice(1);
  if(g.isCheckmate())return{verdict:'Checkmate',text:`${cap(name)} ends the game.`};
  let best=null;try{best=before?.pv?.length?play(new Chess(fen),before.pv[0]):null}catch{}
@@ -184,13 +185,14 @@ export function explain(Chess,fen,u,before,after,{mine=true,past=[],seed=0,bad=n
  const f=facts(Chess,fen,u,after,{sol:before?.pv?.slice(0,1)}),better=best&&!same?mine?`Better was ${spoken(best)}.`:`They should have played ${spoken(best)}.`:'';
  if(!f)return{verdict,text:'',better};
  const later=trade=>same||missed?'':futures(Chess,fen,before?.pv||[],[u,...(after?.pv||[])],mine,trade);
- let text=mine?HARM.test(f.tag)?words(f,seed):missed?`There was a forced checkmate here${before.mate>1?`, in ${before.mate} moves`:''}.`:quiet(Chess,fen,f,past,cost>=10,was,best,later,same?null:before?.pv):punish(f,Chess,g,after);
+ let text=mine?HARM.test(f.tag)&&!(SHAKY.test(f.tag)&&top-now<130)?words(f,seed):missed?`There was a forced checkmate here${before.mate>1?`, in ${before.mate} moves`:''}.`:quiet(Chess,fen,f,past,cost>=10,was,best,later,same?null:before?.pv):punish(f,Chess,g,after);
  if(!mine&&/^Your best answer is [^:]+$/.test(text)){const l=later();if(l&&text.length+l.length+better.length+1<ROOM)text+=' '+l}
  const thin=text===NONE||text===DEEP||text.startsWith(ANSWER),t=thin&&threat&&danger(Chess,fen,before,threat,mine);
  if(t&&f.reply.from+f.reply.to===t.u)text=`You didn't stop their threat: ${t.text}.`;
+ else if(thin&&soon){const h=new Chess(g.fen()),a=play(h,after.pv[0]),n=danger(Chess,h.fen(),{cp:now},soon,mine);if(n)text=`Their best answer is ${spoken(a)}, and it threatens ${n.text}.`}
  // what the better move does, if there is room for it: the box under the arrows holds three lines
  const why=better&&!missed&&point(Chess,fen,before,best,f,mine),then=text.startsWith(ANSWER)&&steps(Chess,fen,before.pv)[2],full=why?`${better.slice(0,-1)}: ${why}.`:then&&`${better.slice(0,-1)}, then ${spoken(then)}.`;
- return{verdict,text,better:full&&text.length+full.length<ROOM?full:better,tag:f.tag,thin}}
+ return{verdict,text,better:full&&text.length+full.length<ROOM?full:better,tag:f.tag,thin,plan:text.startsWith(ANSWER)}}
 const ROOM=126;
 // a result for a position, turned into the one after its best move
 const next=r=>({cp:-r.cp,mate:r.mate>0?1-r.mate:-r.mate,pv:r.pv.slice(1)});
@@ -280,8 +282,8 @@ function futures(Chess,fen,good,bad,mine,trade){const st=new Chess(fen),me=st.tu
   return spoilt()||(both(st,me)&&P.mv.slice(0,3).some(x=>x.color===opp&&x.captured==='b')&&edge(P)&&!edge(B)?'They keep both bishops, and you don\'t.':'')}
  if(B.net>P.net){let x;
   if(P.net<0&&(x=key(P,opp,-P.net)))return`${x===P.mv[1]?'Now':'A few moves later,'} ${T} ${NAME[x.piece]} takes ${Y} ${NAME[x.captured]} on ${x.to}.`;
-  if(B.net>0&&(x=key(B,me,B.net)))return x===B.mv[0]?`${You} could have won a ${NAME[x.captured]} on ${x.to}.`:`${You} had a chance to win a ${NAME[x.captured]}: ${Y} ${NAME[x.piece]} could soon take it on ${x.to}.`}
- const free=(g,c)=>pawns(g,c).filter(q=>passed(g,q.square,c)&&row(q.square,c)>4).map(q=>q.square),files=l=>l.map(s=>s[0]),had=files(free(st,opp)),own=files(free(st,me));
+  if(B.net>0&&(x=key(B,me,B.net))&&!(P.mv[0].captured&&P.mv[0].to===x.to))return x===B.mv[0]?`${You} could have won a ${NAME[x.captured]} on ${x.to}.`:`${You} had a chance to win a ${NAME[x.captured]}: ${Y} ${NAME[x.piece]} could soon take it on ${x.to}.`}
+ const free=(g,c)=>+fen.split(' ')[5]<=12?[]:pawns(g,c).filter(q=>passed(g,q.square,c)&&row(q.square,c)>4).map(q=>q.square),files=l=>l.map(s=>s[0]),had=files(free(st,opp)),own=files(free(st,me));
  const pB=free(B.g,opp),pP=free(P.g,opp).find(s=>!files(pB).includes(s[0])&&!had.includes(s[0]));if(pP)return`A few moves later, ${mine?'they have':'you have'} a pawn on ${pP} that none of ${Y} pawns can stop.`;
  const qP=files(free(P.g,me)),qB=free(B.g,me).find(s=>!qP.includes(s[0])&&!own.includes(s[0]));if(qB)return`${You} could have had a pawn on ${qB} that none of ${T} pawns can stop.`;
  const queens=g=>all(g,'w').concat(all(g,'b')).filter(q=>q.type==='q').length;
@@ -290,10 +292,33 @@ function futures(Chess,fen,good,bad,mine,trade){const st=new Chess(fen),me=st.tu
  return''}
 // the moves of a line, as far as they can be played
 const steps=(Chess,fen,l,n=14)=>{const g=new Chess(fen),mv=[];for(const u of(l||[]).slice(0,n))try{mv.push(play(g,u))}catch{break}return mv};
+// when the piece that moved moves again without taking anything: [the first time, the time it is back where it came from]
+const moves=P=>{let s=P[0].to,again=0;for(let i=1;i<P.length;i++)if(P[i].to===s)break;else if(P[i].from===s){if(P[i].captured)break;again||=i;s=P[i].to;if(s===P[0].from)return[again,i,s]}return[again]};
+const wasted=P=>{const[,i,s]=moves(P);return i?`Your ${NAME[P[0].piece]} ${i<7?'soon':'later'} goes back to ${s}, so you lose time.`:''};
+// they just took something, and you leave it at that
+function untaken(Chess,fen,past,m,b,P){if(!b?.captured||m.to===b.to||P.slice(1,8).some(x=>x.color===m.color&&x.to===b.to&&x.captured))return'';const g=new Chess();let l;try{for(const u of past)l=play(g,u)}catch{return''}
+ return l?.captured&&l.to===b.to&&g.fen().split(' ')[0]===fen.split(' ')[0]?`They just took your ${NAME[l.captured]} on ${l.to}, and you didn't take back.`:''}
+// what a trade costs in time: your queen takes back and gets chased
+function traded(P){const[,a,b]=P;const q=b?.captured&&b.piece==='q'&&b.to===a.to&&P.slice(3,7).find(x=>x.color===b.color&&x.from===b.to);if(!q||q.captured)return'';
+ return`Their ${NAME[a.piece]} takes on ${b.to}. Your queen takes back and soon has to move again, so you lose time.`}
+/* plans, when nothing is attacked: what the better move was about and this one isn't. Counted like the habits */
+function aims(Chess,fen,P,B){const was=new Chess(fen),m=P[0],b=B[0],me=m.color,opp=other(me),mid=new Chess(fen),good=new Chess(fen);play(mid,m.from+m.to+(m.promotion||''));play(good,b.from+b.to+(b.promotion||''));
+ const home=atHome(was,me),p=NAME[m.piece],rights=g=>(g.fen().split(' ')[2].match(me==='w'?/[KQ]/g:/[kq]/g)||[]).length,k=kingOf(mid,me);
+ if('nb'.includes(m.piece)&&!m.captured&&atHome(mid,me)>home)return`Your ${p} goes back to where it started, so you lose time.`;
+ if(m.piece==='r'&&rights(mid)<rights(was))return`Your rook has moved, so your king can't castle on that side any more.`;
+ const hits=(g,x)=>x.piece==='p'&&!x.captured&&pawns(g,opp).find(q=>/[cdef][3-6]/.test(q.square)&&g.attackers(q.square,me).includes(x.to))?.square,at=hits(good,b);
+ if(at&&!hits(mid,m)&&!m.captured)return`It was time to attack their pawn on ${at}.`;
+ if(b.san.startsWith('O-O')&&'de'.includes(k[0]))return'It was time to castle: your king is still in the middle.';
+ const behind=(g,s)=>pawns(g,me).some(q=>Math.abs(col(q.square)-col(s))===1&&row(q.square,me)<=row(s,me)),weak=m.piece==='p'&&!m.captured&&pawns(mid,me).find(q=>'cdef'.includes(q.square[0])&&row(q.square,me)>2&&!behind(mid,q.square)&&behind(was,q.square)&&!pawns(was,opp).some(o=>o.square[0]===q.square[0]));
+ if(weak)return`Now no other pawn can guard your pawn on ${weak.square}, so it stays weak.`;
+ if(m.piece==='p'&&'abgh'.includes(m.to[0])&&!m.captured&&home>1&&(atHome(good,me)<home||b.san.startsWith('O-O')))return`This pawn move doesn't help your pieces get out, and ${home>2?'most of them':'two of them'} are still at home.`;
+ const two=(g)=>['d','e'].every(c=>pawns(g,opp).some(q=>q.square[0]===c&&row(q.square,opp)>3)),end=l=>{const g=new Chess(fen);l.slice(0,8).forEach(x=>play(g,x.from+x.to+(x.promotion||'')));return g};
+ if(!two(was)&&two(end(P))&&!two(end(B)))return'Their two pawns in the middle take over the centre.';
+ return''}
 /* habits that cost time. Each was counted on 941 mistakes without a reason: it fits the move played far more often than the better move.
    P, B: the moves after the move played and after the better one */
 function habit(Chess,fen,P,B){const was=new Chess(fen),m=P[0],me=m.color,at=(l,n)=>{const g=new Chess(fen);l.slice(0,n).forEach(x=>play(g,x.from+x.to+(x.promotion||'')));return g},p=NAME[m.piece];
- let s=m.to,again=0;for(let i=1;i<P.length;i++)if(P[i].to===s)break;else if(P[i].from===s){if(P[i].captured)break;again||=i;s=P[i].to;if(s===m.from)return`Your ${p} ${i<7?'soon':'later'} goes back to ${s}, so you lose time.`}
+ const again=moves(P)[0];
  const home=atHome(was,me);if(m.piece==='q'&&!m.captured&&home>1){if(again)return'Your queen comes out early and soon has to move again.';if(home>2)return`Your queen comes out early, while ${home===3?'three':'four'} of your knights and bishops are still at home.`}
  const now=at(P,1),end=at(P,8),other=at(B,8),shut=all(now,me).find(q=>q.type==='b'&&q.square[1]===(me==='w'?'1':'8')&&!reach(now,q.square)&&was.get(q.square)?.type==='b'&&reach(was,q.square)&&end.get(q.square)?.type==='b'&&other.get(q.square)?.type!=='b');
  if(shut)return`This shuts in your bishop on ${shut.square}, and it stays at home for a while.`;
@@ -304,31 +329,35 @@ function habit(Chess,fen,P,B){const was=new Chess(fen),m=P[0],me=m.color,at=(l,n
 // nothing falls, yet the move costs something: the usual reasons, each checked on the board
 function quiet(Chess,fen,f,past,big,stood=0,best=null,later=()=>'',good=null){const was=new Chess(fen),m=f.move,a=f.reply,me=f.me,g=new Chess(fen);play(g,m.from+m.to+(m.promotion||''));play(g,a.from+a.to+(a.promotion||''));
  const nr=+fen.split(' ')[5],r=me==='w'?['1','2','3']:['8','7','6'],rights=fen.split(' ')[2],early=nr<=12,home=atHome(g,me),castles=m.san.startsWith('O-O');
- const B=steps(Chess,fen,good),P=[m,...f.line].slice(0,14),late=new Chess(fen);P.slice(0,9).forEach(x=>play(late,x.from+x.to+(x.promotion||'')));
+ const B=steps(Chess,fen,good),P=[m,...f.line].slice(0,14),swap=f.swap||f.again,calm=B.length&&Math.abs(stood)<250,late=new Chess(fen);P.slice(0,9).forEach(x=>play(late,x.from+x.to+(x.promotion||'')));
  if(B[0]?.captured&&B[0].captured!=='p'&&!m.captured&&material(was,me)<=-2&&material(late,me)<=-2)return`You don\'t take their ${NAME[B[0].captured]} on ${B[0].to}, so you stay behind in pieces.`;
  const hits=targets(g,a.to,me).filter(q=>q.type!=='k');if(hits.length>1&&a.piece!=='k'&&!g.attackers(a.to,me).some(s=>g.get(s).type!=='k'&&VAL[g.get(s).type]<=VAL[a.piece]))return`Their ${f.by} ${a.captured?'takes':'goes to'} ${a.captured?`your ${f.hit} on ${f.at}`:f.at} and attacks your ${names(hits.map(q=>NAME[q.type]))} at once.${g.attackers(a.to,me).some(s=>g.get(s).type==='k')?' If your king takes it, it gets pulled out into the open.':''}`;
+ const left=calm&&untaken(Chess,fen,past,m,B[0],P);if(left)return left;
+ const back=calm&&!a.captured&&wasted(P);if(back)return back;
  if(a.captured==='p'&&f.pawn&&!(f.took&&a.to===m.to)&&!f.swap)return`You lose a pawn: their ${f.by} takes it on ${f.at}.`;
  if(m.piece==='k'&&!castles&&(me==='w'?/[KQ]/:/[kq]/).test(rights)&&(!was.inCheck()||best&&best.piece!=='k'))return'Your king has moved, so you can\'t castle any more.';
  if(m.piece!=='p'&&m.piece!=='k'&&VAL[a.piece]<VAL[m.piece]&&g.attackers(m.to,other(me)).includes(a.to))return`Their ${f.by} goes to ${f.at} and chases your ${f.piece}, so you lose time.`;
  const mid=new Chess(fen);play(mid,m.from+m.to+(m.promotion||''));
- if(f.swap||f.again){const how=f.sum>0?`They give up more, but ${f.cp<0?'they stand better':'it works for them'}.`:f.sum===-1&&f.pawn?'In the end you\'re a pawn short.':later(true)||(f.sum===0?'The trade helps them more than you.':'What you get for it isn\'t enough.');
-  return f.again?`You take a ${f.took} on ${f.at}, and their ${f.by} takes back. ${how}`:`Their ${f.by} takes your ${f.hit} on ${f.at}, and you take back. ${how}`}
+ if(f.swap||f.again){const how=f.sum>0?`They give up more, but ${f.cp<0?'they stand better':'it works for them'}.`:f.sum===-1&&f.pawn?'In the end you\'re a pawn short.':later(true);
+  const h=!how&&calm&&(traded(P)||aims(Chess,fen,P,B));if(h)return h;const vague=how||(f.sum===0?'The trade helps them more than you.':'What you get for it isn\'t enough.');
+  return f.again?`You take a ${f.took} on ${f.at}, and their ${f.by} takes back. ${vague}`:`Their ${f.by} takes your ${f.hit} on ${f.at}, and you take back. ${vague}`}
  const why=reasonWhy(was,mid,g,f,best);if(why)return why;
  const l=later();if(l)return l;
  const go=`Their ${f.by} ${a.captured?`takes your ${f.hit} on`:'goes to'} ${f.at}.`,harm=a.captured&&later(true);if(harm)return`${go} ${harm}`;
- const h=B.length&&!a.captured&&Math.abs(stood)<250&&habit(Chess,fen,P,B);if(h)return h;
+ const h=calm&&!a.captured&&(habit(Chess,fen,P,B)||aims(Chess,fen,P,B));if(h)return h;
  let fall=drift(stood,f.cp,big,a.captured,go);if(fall===DEEP||fall===NONE)fall=plan(P)||fall;if(big)return fall;
  if(early&&m.piece!=='p'&&'de'.includes(m.to[0])&&m.to[1]===r[2]){const q=g.get(m.to[0]+r[1]);if(q?.type==='p'&&q.color===me)return`Your ${f.piece} stands in front of your own ${m.to[0]}-pawn and holds up your other pieces.`}
  if(early&&'nbq'.includes(m.piece)&&home>=2&&past.some(p=>p.slice(2,4)===m.from))return`You moved the same ${f.piece} again while other pieces are still waiting at home.`;
  if(early&&m.piece==='p'&&m.from[0]==='f'&&m.from[1]===r[1]&&'eg'.includes(kingOf(g,me)[0])&&kingOf(g,me)[1]===r[0])return'Moving this pawn takes away some cover from your king.';
  if(early&&a.piece==='p'&&/[de][45]/.test(a.to)&&!a.captured)return`This lets their pawn go to ${a.to} and take space in the centre.`;
  if(early&&m.piece==='n'&&'ah'.includes(m.to[0]))return'A knight on the edge of the board reaches fewer squares.';
- if(early&&m.piece==='p'&&'abgh'.includes(m.from[0])&&home>=3)return'This pawn move doesn\'t help your pieces get out, and most of them are still at home.';
  return fall}
 const FILLER=['A quiet move. Nothing big changes.','A calm move: no threat yet, and nothing goes wrong.','A small, steady move.','A useful step with the king.'];
 /* threats: what would they do if this move were skipped? skipped() is the position to ask Stockfish about, or null.
    It is worth asking only when explain() comes back thin, so nobody waits for it otherwise */
 export const skipped=(Chess,fen)=>{const g=new Chess(fen);if(g.inCheck())return null;const t=turned(fen,other(g.turn()));try{const h=new Chess(t);return h.isGameOver()?null:t}catch{return null}};
+// the position after their best answer r, to ask what that answer threatens
+export const answered=(Chess,fen,r)=>{const g=new Chess(fen);try{play(g,r.pv[0]);return skipped(Chess,g.fen())}catch{return null}};
 // the threat in words, if it really wins something: {u, move, text}
 function danger(Chess,fen,before,r,mine){const pass=skipped(Chess,fen);if(!pass||!r.pv?.length||before?.mate)return null;const g=new Chess(pass),c=g.turn(),mv=[];const m0=material(g,c),bal=[];
  for(const u of r.pv.slice(0,10)){try{mv.push(play(g,u))}catch{break}bal.push(material(g,c)-m0)}
