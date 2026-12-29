@@ -72,7 +72,7 @@ const odd=adopt({...old,gc:{[a]:5,[b]:[1,0]},up:{0:null,1:[]}});assert.deepEqual
 
 // sw.js: every file of the app is stored, and the marks of the big ones are right
 const sw=read('sw.js').toString(),FILES=JSON.parse(/FILES=(\[.*?\])/.exec(sw)[1].replaceAll("'",'"')),DATA=JSON.parse(/DATA=(\{.*?\})/.exec(sw)[1].replaceAll("'",'"'));
-const app=fs.readdirSync(root).filter(f=>/\.(js|json|html|wasm|woff2|png|webmanifest)$/.test(f)&&f!=='sw.js');
+const app=fs.readdirSync(root).filter(f=>/\.(js|json|html|wasm|woff2|png|webmanifest)$/.test(f)&&!['sw.js','puzzles.json'].includes(f));
 assert.deepEqual([...FILES.filter(f=>f!=='./'),...Object.keys(DATA)].sort(),app.sort(),'FILES and DATA in sw.js');
 for(const f in DATA)assert.equal(DATA[f],createHash('sha256').update(read(f)).digest('hex').slice(0,8),`the mark of ${f} in sw.js`);
 // weak book moves: known ones are fine, rare ones without a name go to Stockfish
@@ -161,4 +161,12 @@ assert.deepEqual([[7,1400,true],[123456789,2100,false],[4e9,700,true]].map(a=>bo
 // the game that needs you first: a clock, then the daily game with the least time, if it is your move and under 3 hours
 {const {urgent}=await import('../versus.js'),H=36e5,now=1e12,d=(id,left,mv=[],side='w')=>({id,sp:'d1',mv,side,at:now-24*H+left*H}),id=l=>urgent(l,now)?.id;
  assert.equal(id([]),undefined);assert.equal(id([d(1,4),{id:2,sp:'no',mv:[],side:'w'}]),undefined);assert.equal(id([d(1,2.5),d(2,1),d(3,4)]),2);assert.equal(id([d(1,1,['e2e4'])]),undefined);assert.equal(id([d(1,1,['e2e4'],'b')]),1);assert.equal(id([d(1,1),{id:9,sp:'b5',mv:['e2e4'],side:'w'}]),9)}
+// the puzzles: kept ones work offline, also those of 9.0, new ones are fetched once a week, and without any the first download can fail
+{const {puzzles}=await import('../puzzles.js'),AT='https://phuelsdunk.github.io/castle-climb/puzzles.json',bare=u=>u.split('?')[0],tick=()=>new Promise(f=>later(f,20));let box=new Map(),calls=0,net=null;
+ globalThis.caches={open:async()=>({match:async u=>[...box].find(([k])=>bare(k)===u)?.[1].clone(),put:async(u,r)=>{box.set(u,r)},keys:async()=>[...box.keys()].map(url=>({url})),delete:async k=>box.delete(k.url)})};
+ globalThis.fetch=async()=>{calls++;if(!net)throw Error('offline');return new Response(net)};
+ await assert.rejects(puzzles());net='[1]';assert.deepEqual(await puzzles(),[1]);net=null;assert.deepEqual(await puzzles(),[1]);assert.equal(calls,2);
+ box=new Map([[AT+'?e577165b',new Response('[2]')]]);assert.deepEqual(await puzzles(),[2]);await tick();assert.equal(box.size,1);
+ net='[2,3]';assert.deepEqual(await puzzles(),[2]);await tick();assert.deepEqual([...box.keys()],[AT]);assert.deepEqual(await puzzles(),[2,3]);assert.equal(calls,4);
+ net='<html>';box=new Map([[AT,new Response('[4]')]]);assert.deepEqual(await puzzles(),[4]);await tick();assert.deepEqual(await puzzles(),[4])}
 console.log('All good');process.exit();

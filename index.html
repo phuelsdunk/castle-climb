@@ -242,5 +242,5 @@ nav button{position:relative}#ntm{position:absolute;top:4px;left:calc(50% + 8px)
 <script>
 {const tip=document.getElementById('tip'),t=document.getElementById('tipt');
 if(!matchMedia('(display-mode:standalone)').matches&&!navigator.standalone)tip.hidden=false;
-if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').catch(()=>t.textContent='Offline saving failed. Reload to try again.');navigator.serviceWorker.ready.then(()=>{t.textContent='Ready to play offline';navigator.storage?.persist?.()})}}
+if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').catch(()=>t.textContent='Offline saving failed. Reload to try again.');Promise.all([navigator.serviceWorker.ready,new Promise(ok=>addEventListener('puzzles',ok,{once:true}))]).then(()=>{t.textContent='Ready to play offline';navigator.storage?.persist?.()})}}
 </script></body></html>

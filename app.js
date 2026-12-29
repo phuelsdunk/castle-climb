@@ -5,6 +5,7 @@ import {openings} from './openings.js';
 import {where as stand,scene,road} from './castle.js';
 import {tree,size,puzzleDays,DAY} from './tree.js';
 import {castles} from './climb.js';
+import {puzzles as getPuzzles} from './puzzles.js';
 import {FRESH,adopt,merge} from './save.js';
 import {versus} from './versus.js';
 import {taken,takenRow} from './taken.js';
@@ -52,7 +53,8 @@ const streak=()=>S.day>=today(-1)?S.days:0;
 
 /* ---------- puzzles ---------- */
 let P=[],BY={};
-const loaded=fetch('puzzles.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(a=>{P=a.map(([id,fen,mv,r,t])=>({id,fen,mv:mv.split(' '),r,t:t?t.split(' '):[]}));P.forEach(p=>BY[p.id]=p)});
+const fetched=()=>getPuzzles().then(a=>{P=a.map(([id,fen,mv,r,t])=>({id,fen,mv:mv.split(' '),r,t:t?t.split(' '):[]}));P.forEach(p=>BY[p.id]=p)});
+const missed=()=>S.miss.filter(i=>BY[i]); // a mistake from another phone can be in a puzzle that hasn't arrived here yet: it stays in the save
 function near(target,ok=()=>1,rnd=Math.random){
  let pool=P.filter(p=>ok(p)&&!S.seen[p.id]);if(pool.length<5)pool=P.filter(ok);
  return pool.map(p=>[Math.abs(p.r-target),p]).sort((a,b)=>a[0]-b[0]).slice(0,40).map(x=>x[1])[rnd()*Math.min(40,pool.length)|0]}
@@ -104,7 +106,7 @@ function rows(){
  +(first?row(g,svg(g==='daily'?'flag':'solve'),b,t,'›'):'')+row('versus',svg('versus'),'Play a game','Fast, slow or without a clock',S.gr||'New')
  +row('diary',svg('diary'),'Diary',DI.today(),'›')}
 const row=(g,i,b,s,e)=>`<button class="row" data-g="${g}">${i}<span><b>${b}</b><span class="soft">${s}</span></span><em>${e}</em></button>`;
-function train(){const m=S.miss.length,d=S.r&&P.length?daily().done.length:0;
+function train(){const m=missed().length,d=S.r&&P.length?daily().done.length:0;
  $('prow').innerHTML=row('daily',svg('flag'),"Today's three",d>2?'All done. New ones tomorrow.':'Bonus 30 XP for finishing all three',d+'/3')
  +row('rated',svg('solve'),'Solve puzzles',S.n<PLACE?'Ten puzzles find your level':'Always around your level',S.n<PLACE?`${S.n}/${PLACE}`:S.r)
  +row('rush',svg('rush'),'Three-minute rush',"They get harder. Three misses and you're out.",S.rush?'Best '+S.rush:'New')
@@ -155,7 +157,7 @@ function say(a,b='',mood=1){$('s1').textContent=a;$('s2').textContent=b;$('sm').
 function acts(...l){$('act').innerHTML='';for(const[t,f,big,sub]of l){const b=document.createElement('button');b.className=big?'big':'pill';b.textContent=t;if(sub){const s=document.createElement('small');s.textContent=sub;b.append(s)}b.onclick=f;$('act').append(b)}}
 function next(mode){let p,kind;
  if(mode==='daily'){const d=daily(),i=d.ids.find(i=>!d.done.includes(i));if(!i){show(tab);toast('All three done. Come back tomorrow.');return}p=BY[i]}
- else if(mode==='review'){S.miss=S.miss.filter(i=>BY[i]);if(!S.miss.length){show(tab);toast('No mistakes left to fix');return}const o=S.miss.filter(i=>i!==G?.p?.id);p=BY[pick(o.length?o:S.miss)]}
+ else if(mode==='review'){const l=missed();if(!l.length){show(tab);toast('No mistakes left to fix');return}const o=l.filter(i=>i!==G?.p?.id);p=BY[pick(o.length?o:l)]}
  else if(mode==='rush')p=near(600+R.score*55,x=>!R.used.has(x.id));
  else{const a=aim(S);p=near(a.at);kind=a.kind}
  load(p,mode,kind)}
@@ -250,7 +252,7 @@ const settle=()=>CB.sync().then(ok=>ok&&fresh()); // the castle of an older save
 /* ---------- wiring ---------- */
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 $('back').onclick=()=>{if(R)endRush();else show(tab)};
-$('start').onclick=e=>{const r=+e.target.dataset?.r;if(r){S.r=r;S.rd=START;save();next('rated')}};
+$('start').onclick=e=>{const r=+e.target.dataset?.r;if(r){if(!P.length)return toast('The puzzles are still loading. Try again in a moment.');S.r=r;S.rd=START;save();next('rated')}};
 $('rows').onclick=$('prow').onclick=e=>{const g=e.target.closest('button')?.dataset.g;if(!g||!P.length)return;
  if(!S.r){show('home');toast('Pick your strength first');return}g==='rush'?rush():g==='versus'?show('games'):g==='diary'?show('diary'):next(g)};
 $('gback').onclick=$('dback').onclick=()=>show('home');
@@ -264,7 +266,7 @@ $('copy').onclick=()=>{const c=btoa(unescape(encodeURIComponent(JSON.stringify(S
 $('restore').onclick=async()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('code').value.trim()))));if(typeof o.xp!=='number'||!o.seen)throw 0;const c={...adopt(o),era:S.era};await CB.sync(c);if(c.lv<7)return msg('The opening book didn\'t load. Reopen the game to try again.');S=merge(S,c);save();trophies();$('code').value='';msg('Progress restored. What you had here is kept too.')}catch{msg('That code doesn\'t look right. Copy it again in full.')}};
 let sure=0;$('reset').onclick=()=>{if(!sure){sure=1;$('reset').textContent='Tap again to erase everything';later(4000,()=>{sure=0;$('reset').textContent='Erase all progress'});return}const era=S.era+1;S=FRESH();S.era=era;save();show('home')};
 {let t='home';try{t=sessionStorage.getItem('tab')||t;sessionStorage.removeItem('tab')}catch{}show(['openings','train','badges','games','diary'].includes(t)?t:'home')}settle(); // after an update: the page you were on
-loaded.then(()=>{const n=P.length-S.pc;if(S.pc&&n>0)toast(`${n.toLocaleString('en')} new puzzles added`);$('pcount').textContent=`${P.length.toLocaleString('en')} puzzles on this device. New ones arrive about once a month when you open the game online.`;S.pc=P.length;save();fresh()},()=>{$('start').hidden=true;toast('Puzzles didn\'t load. Reopen the game to try again.')});
+const fill=()=>fetched().then(()=>{const n=P.length-S.pc;if(S.pc&&n>0)toast(`${n.toLocaleString('en')} new puzzles added`);$('pcount').textContent=`${P.length.toLocaleString('en')} puzzles on this device. New ones arrive about once a month when you open the game online.`;S.pc=P.length;save();fresh();dispatchEvent(new Event('puzzles'))},()=>{$('start').hidden=true;toast('Puzzles didn\'t load. Go online or reopen the game to try again.');addEventListener('online',fill,{once:true})});fill();
 
 /* ---------- updates: the app looks for a new version when it opens, when you come back to it and when you go to another page (at most once a minute), and changes over by itself, but never during a puzzle or game ---------- */
 if('serviceWorker'in navigator){const sw=navigator.serviceWorker,had=sw.controller;let iv=0,at=Date.now();

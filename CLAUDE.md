@@ -7,16 +7,17 @@ The player uses the website: https://phuelsdunk.github.io/castle-climb/ (GitHub 
 ## Rules for every change
 - Version: `V` in `sw.js`, written as big.small (`castle-climb-5.4`). Without a new number phones keep the old version.
   - Raise it once per release, meaning once each time work goes to `main`, not for every commit. Collect small changes on the branch and release them together. If the number on the branch is already higher than on `main`, leave it. Right before the merge, pull `main` and check that the branch is still higher: another branch may have been released meanwhile (`tests.yml` turns red on `main` when the number stayed the same).
-  - Small (5.4 to 5.5, and 5.9 to 5.10): fixes, wording and small improvements. The monthly puzzles leave the number alone: their new mark in `DATA` is enough for phones to fetch them.
+  - Small (5.4 to 5.5, and 5.9 to 5.10): fixes, wording and small improvements. The monthly puzzles leave the number alone: phones fetch them by themselves (`puzzles.js`).
   - Big (5.10 to 6.0): only something the player would call new, such as a new page or a new way to play.
   - Never go back or use a number again. Version 5.4 came after 53, when the numbers were still whole.
-- Add every new file to `FILES` in `sw.js`, or the app breaks offline. The three big files are in `DATA` with the start of their SHA-256, so phones download them again only when they change: put the new one there when you change such a file (the monthly puzzles do it themselves).
+- Add every new file to `FILES` in `sw.js`, or the app breaks offline. The two big files are in `DATA` with the start of their SHA-256, so phones download them again only when they change: put the new one there when you change such a file.
 - Run `node tools/test.mjs` before every push. It tests saves, the files in `sw.js` and the engine queue.
 - The app updates by itself: it looks for a new version when it opens, when the player comes back to it and when they go to another page (at most once a minute), and reloads on a main page, never during a puzzle or game (end of `app.js`). The number of `V` is shown at the bottom of Me.
 - After building a suggestion the player asked for: run the ponytail audit (`/ponytail-audit`), fix all its findings, test again, then finish with a summary of what has been done in that updated version. A fix that changes how a screen looks still needs approval first.
 - Design changes need approval first. Before changing how a screen looks or adding a new one, draw mockups in the app's own style, show them to the player and wait for a yes. If there are several good ideas, show them side by side and say which one you would pick.
 - Never lose progress. It lives in `localStorage` under `castle-climb-v1`. Keep that key, keep old saves loading (`adopt()` in `save.js`), and test with a save from the previous version. A save that can't be read is put aside under `castle-climb-v1-broken`. When the app is open twice, each copy takes over what the other saved (`pull()` in `app.js`).
-- The game must work offline and without a build step: plain ES modules, no outside requests.
+- The game must work offline and without a build step: plain ES modules, no outside requests except for the puzzles.
+- The puzzles are not part of the app (preparation for the app stores): `puzzles.json` stays in this repository as the download, and a store package must leave it out. `puzzles.js` fetches it from the website the first time, keeps it in the cache `castle-data`, and looks for new ones once a week. So new puzzles need no new version. Only the first start needs the internet for puzzles.
 - `.github/workflows/new-puzzles.yml` commits new puzzles every month, so pull before you start.
 - The repository is public: no secrets and no personal details.
 - Use simple, friendly wording that suits all ages, with piece names instead of notation in explanations.
