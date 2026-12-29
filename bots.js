@@ -55,8 +55,10 @@ export function bars(z){const bar=z=>{const n=Math.min(50,Math.abs(z)*20);return
  return`<div class="cd"><div class="r soft" aria-hidden="true"><span></span><span>less<em>more</em></span></div>${Object.keys(HABIT).filter(h=>h!=='pace').map(h=>`<div class="r" role="img" aria-label="${HABIT[h][2]}: ${than(z[h])}"><span>${HABIT[h][2]}</span>${bar(z[h])}</div>`).join('')}</div>`}
 // known: the counted games of a position (habits() of human.js), or nothing where they can't be loaded
 // tie: your score against them and the buttons
-export function about(b,x,known,tie=''){const v=b.z.pace,fav=(s,ply)=>{const c=new Chess();if(s)c.move(s);const l=Object.entries(b.p.taste(known(c),ply));return l.length?say(l.reduce((a,o)=>o[1]>a[1]?o:a)[0]):''},w=fav('',0),k=fav('e4',1);
- return`<div class="who"><div>${look(b,x)}</div><h2>${b.full}</h2><p class="soft">Rating ${b.elo}${b.timed&&v>.5?', plays fast':b.timed&&v<-.5?', takes time to think':''}<br>From ${b.from}</p>${tie}</div>
+// l: their life (life.js), with a place for the graph of their rating
+export function about(b,x,known,tie='',l){const v=b.z.pace,fav=(s,ply)=>{const c=new Chess();if(s)c.move(s);const l=Object.entries(b.p.taste(known(c),ply));return l.length?say(l.reduce((a,o)=>o[1]>a[1]?o:a)[0]):''},w=fav('',0),k=fav('e4',1);
+ return`<div class="who"><div>${look(b,x)}</div><h2>${b.full}</h2><p class="soft">Rating ${b.elo}${b.timed&&v>.5?', plays fast':b.timed&&v<-.5?', takes time to think':''}<br>From ${b.from}${l?`, ${l.age} years old, started at ${l.start}`:''}</p>${tie}</div>
 <p class="cd">${meaning(b.z,b)}</p>
+${l?'<h3>Rating over time</h3><div class="rg"></div>':''}
 <h3>How ${b.name} plays</h3>${bars(b.z)}${w&&k?`
 <h3>Favourite first moves</h3><div class="cd"><p><small>As White</small>${w}</p><p><small>As Black, against the king's pawn</small>${k}</p></div>`:''}`}
