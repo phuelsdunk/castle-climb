@@ -165,9 +165,14 @@ const {bot,look,about,HABIT,NAMES,say}=await import('../bots.js'),plain={piece:(
 assert.equal(new Set(Object.values(NAMES).join(' ').split(' ')).size,50);assert.equal(say('e2e4'),"The king's pawn, two squares");assert.equal(say('g8f6'),"The king's knight, towards the middle");
 for(const r of[400,1400,2900]){const l=Array.from({length:6000},(_,i)=>bot(i*7919,r,true)),n=new Set(l.map(b=>b.full.split(' the ')[1]));assert.ok(n.size>100,`${n.size} titles at ${r}`);
  for(const h in HABIT){const s=Math.sqrt(l.reduce((a,b)=>a+b.z[h]**2,0)/6000);assert.ok(Math.abs(s-1)<.06,`${h} ${s}`)}
- assert.ok(!Array.from({length:500},(_,i)=>bot(i,r,false)).some(b=>/Swift|Messenger/.test(b.full)));for(const b of l.slice(0,400))assert.ok(!/undefined|NaN|VAR/.test(look(b,plain)+about(b,plain,()=>usual)))}
+ assert.ok(!Array.from({length:500},(_,i)=>bot(i,r,false)).some(b=>/Swift|Messenger/.test(b.full)));for(const b of l.slice(0,400))assert.ok(!/undefined|NaN|VAR/.test(look(b,plain)+about(b,plain)))}
 // these names are in saved games: they must stay
-assert.deepEqual([[7,1400,true],[123456789,2100,false],[4e9,700,true]].map(a=>bot(...a).full),['Khosrow the Wary Gardener','Burzoy the Bold Merchant','Matilda the Fierce Merchant']);assert.equal(say('b8d7'),"The queen's knight, in front of the queen");assert.ok(!about(bot(7,1400,true),plain,()=>({})).includes('first moves'));
+assert.deepEqual([[7,1400,true],[123456789,2100,false],[4e9,700,true]].map(a=>bot(...a).full),['Khosrow the Wary Gardener','Burzoy the Bold Merchant','Matilda the Fierce Merchant']);assert.equal(say('b8d7'),"The queen's knight, in front of the queen");
+// their favourite openings: from real counts, always the same, and nothing without counts
+{const {favourites,family}=await import('../bots.js'),B=await import('../book.js'),{habits,table}=await import('../human.js'),T=table((await import('../human-book.js')).HABITS),fav=(w,r)=>favourites(bot(w,r,false),c=>habits(T,c,r),B);
+ assert.deepEqual(["Queen's Pawn Game: London System, with e6",'Indian Defense: Accelerated London System','Indian Defense: Normal Variation','Four Knights Game: Italian Variation, Noa Gambit','French Defense'].map(family),[['London System',''],['London System',''],['Indian Defense','Normal'],['Four Knights Game','Italian'],['French Defense','']]);
+ const l=[[1,700],[2,1400],[3,2400]].map(a=>[a,fav(...a)]);for(const o of l){const[a]=o,h=o[1]=await o[1];assert.equal(await fav(...a),h);assert.ok(!/undefined|NaN|<span><\/span>/.test(h));const n=h.split('<p><small>').slice(1).map(s=>s.split('class="fv"').length-1);assert.equal(n.length,4);assert.ok(n[0]===1&&n.every(k=>k>0&&k<4))}
+ assert.equal(new Set(l.map(o=>o[1])).size,3);assert.equal(await favourites(bot(7,1400,false),()=>({}),B),'')}
 // the game that needs you first: a clock, then the daily game with the least time, if it is your move and under 3 hours
 {const {urgent}=await import('../versus.js'),H=36e5,now=1e12,d=(id,left,mv=[],side='w')=>({id,sp:'d1',mv,side,at:now-24*H+left*H}),id=l=>urgent(l,now)?.id;
  assert.equal(id([]),undefined);assert.equal(id([d(1,4),{id:2,sp:'no',mv:[],side:'w'}]),undefined);assert.equal(id([d(1,2.5),d(2,1),d(3,4)]),2);assert.equal(id([d(1,1,['e2e4'])]),undefined);assert.equal(id([d(1,1,['e2e4'],'b')]),1);assert.equal(id([d(1,1),{id:9,sp:'b5',mv:['e2e4'],side:'w'}]),9)}

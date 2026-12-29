@@ -12,7 +12,7 @@ import {taken,takenRow} from './taken.js';
 import {thumb} from './thumb.js';
 import {metal,nameOf} from './gear.js';
 import {features,chances,habits,mix,table,think,hopeOf} from './human.js';
-import {bot,look,about} from './bots.js';
+import {bot,look,about,favourites} from './bots.js';
 import {friend,last,score,plays,likes,befriend,leave,played,excuse,shy,root,games,lives} from './friends.js';
 import {person} from './human-style.js';
 import {life} from './life.js';
@@ -44,7 +44,7 @@ export const nameRow=(b,x,more)=>`<b class="nm" style="--n:${b.full.length+(more
 // the game that needs you first, for the red button on Home: one with a clock, or else a daily game with less than SOON for your move
 const SOON=3*36e5,ends=o=>o.at+SPEEDS[o.sp].d*DAY,yours=o=>(o.mv.length%2?'b':'w')===o.side;
 export const urgent=(games,now=Date.now())=>games.find(o=>SPEEDS[o.sp].t)||games.filter(o=>SPEEDS[o.sp].d&&yours(o)&&ends(o)-now<SOON).sort((a,b)=>ends(a)-ends(b))[0];
-export function versus(x){let B=null,H=null,F=null,tab={},W={},iv=0,sure=0;const{$}=x,on=g=>g===x.G(),jobs={};
+export function versus(x){let B=null,H=null,F=null,W={},iv=0,sure=0;const{$}=x,on=g=>g===x.G(),jobs={};
  const rec=id=>x.S().games.find(o=>o.id===id),timed=()=>x.S().games.find(o=>SPEEDS[o.sp].t);
  const level=(k='no')=>{const S=x.S();return S.gs[k]?.r||S.gr||Math.round(lim((S.r||900)-250,400,2600))}; // game ratings run lower than puzzle ratings. A new speed starts at your rating without a clock
  const load=async()=>{try{B??=await import('./book.js')}catch{}try{const m=await import('./human-book.js');H??=table(m.HABITS);W.no=W.rapid=m.WEIGHTS}catch{}try{F??=await import('./human-fast.js');Object.assign(W,F.WEIGHTS)}catch{}};
@@ -111,10 +111,10 @@ export function versus(x){let B=null,H=null,F=null,tab={},W={},iv=0,sure=0;const
  // how well you know what a book move leads to: floors built there, on the way there, and games met there
  function known(g,e){const S=x.S(),n=B.nameOf(e.to)||g.name,line=[...g.mv,e.m].join();let k=n?(S.op[n]||0)+(S.op[fam(n)]||0)+(S.gk[fam(n)]||0)*.4+climbs(S,fam(n))*.5:0;
   for(const t in S.op)if(t&&S.op[t]&&B.names.some(z=>z===t||z.startsWith(t+',')||z.startsWith(t+':'))&&B.pathTo(B.rootOf(t)).join().startsWith(line))k+=S.op[t]*.5;return k}
- // the counted games of a position at that speed
- const counted=(sp,ch,elo)=>{const k=SPEEDS[sp].k,T=F?.HABITS?.[k]?tab[k]??=table(F.HABITS[k]):H;return T?habits(T,ch,elo):{}};
+ // the counted games of a position, the same for every speed
+ const counted=(ch,elo)=>H?habits(H,ch,elo):{};
  // the chance of each move, or null where Stockfish can't run and no game is known. Where many games are known they are enough
- async function odds(g,ms,left){const k=SPEEDS[g.sp].k,c0=counted(g.sp,g.ch,g.st),h=g.who?g.who.taste(c0,g.mv.length):c0,n=Object.values(h).reduce((a,b)=>a+b,0);if(n>=300)return Object.entries(h).map(([u,c])=>({u,p:c/n}));
+ async function odds(g,ms,left){const k=SPEEDS[g.sp].k,c0=counted(g.ch,g.st),h=g.who?g.who.taste(c0,g.mv.length):c0,n=Object.values(h).reduce((a,b)=>a+b,0);if(n>=300)return Object.entries(h).map(([u,c])=>({u,p:c/n}));
   const w=W[k]||W.no,s=w&&await fish.depths(g.ch.fen(),ms);if(!s||!Object.keys(s).length)return n?Object.entries(h).map(([u,c])=>({u,p:c/n})):null;g.hope=hopeOf(s);return mix(chances(features(g.ch,s,g.mv.at(-1),g.mv.at(-2)),g.st,w,left,g.who),h)}
  async function choose(g,ms,left){const l=await odds(g,ms,left);if(!l?.length)return null;const k=B&&g.id>=0?B.kids(g.id):[];
   const w=l.map(o=>{const e=o.p>=.08&&k.find(e=>e.m===o.u);return o.p/(e?1+.25*Math.min(4,known(g,e)):1)});let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while(i<l.length-1&&(r-=w[i])>0)i++;return l[i].u}
@@ -161,10 +161,12 @@ export function versus(x){let B=null,H=null,F=null,tab={},W={},iv=0,sure=0;const
  function again(o){const l=['Rematch',()=>rematch(o,t=>{turned(l,o);x.toast(`${foe(o).name}: “${t}”`)})];return l}
  const against=who=>{const r=score(x.S(),who),w=['win','draw','loss'].map((t,i)=>r[i]&&`${r[i]} ${t}${r[i]>1?t==='loss'?'es':'s':''}`).filter(Boolean).join(', ');return w?`You against them: ${w}`:''};
  // the page about somebody. o: a game with them, live: it is still going on
- let seen,going;
+ let seen,going,favs={};
+ // it is the last thing on the page and comes when it is ready. The answer is kept, because the page is drawn again after a tap
+ async function openings(o,b,el){const k=[o.who,b.elo].join();if(favs.k!==k){await load();if(!B||!H)return;favs={k,h:await favourites(b,c=>counted(c,b.elo),B)}}el.innerHTML=favs.h}
  function page(o,live,say=''){const S=x.S(),f=friend(S,o.who),l=lives(S,o),k=SPEEDS[o.sp].k,b=foe({...o,elo:l.now[k],by:root(S,o)}),w=against(o.who),mine={};for(const[t,k]of games(S,o.who))(mine[k]??=[]).push(t);seen=o;going=live;
-  $('abt').innerHTML=about(b,x,c=>counted(o.sp,c,b.elo),`${w?`<p class="soft">${w}</p>`:''}<p class="tie"><button class="pill" data-do="${f?'leave':'ask'}">${f?'✓ Friends':'Ask to be friends'}</button>${live?'':`<button class="big" data-do="${f?'play':'again'}">${f?'Play':'Rematch'}</button>`}</p><p class="no" role="status">${say}</p>`,l);
-  graph($('abt').querySelector('.rg'),{lines:l.line,mine,k,utc:1});
+  $('abt').innerHTML=about(b,x,`${w?`<p class="soft">${w}</p>`:''}<p class="tie"><button class="pill" data-do="${f?'leave':'ask'}">${f?'✓ Friends':'Ask to be friends'}</button>${live?'':`<button class="big" data-do="${f?'play':'again'}">${f?'Play':'Rematch'}</button>`}</p><p class="no" role="status">${say}</p>`,l);
+  graph($('abt').querySelector('.rg'),{lines:l.line,mine,k,utc:1});openings(o,b,$('abt').querySelector('.fav'));
   if(!$('bot').open){$('bot').showModal();$('bot').focus();$('bot').scrollTop=0}}
  $('abt').onclick=e=>{const b=e.target.closest('[data-do]'),o=seen,S=x.S(),n=b&&foe(o).name,no=(t,l)=>{b.disabled=true;b.textContent=l;$('abt').querySelector('.no').textContent=t};if(!b)return;
   ({ask(){if(!likes(S,o.who))return no(`${n}: “${shy(S,o.who)}”`,'Not yet');befriend(S,o);x.save();x.snd.good();page(o,going,`${n} is your friend now. You find them under Play a game.`)},
