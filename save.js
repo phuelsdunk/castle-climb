@@ -31,7 +31,8 @@ export const adopt=o=>{const f=FRESH();for(const k in f)if(o&&o[k]!==null&&typeo
 const MAX=['xp','ok','bestRun','bestDay','rush','fixed','ow','ol','of','peak','gw','gl','gd','pc','cp','cv','own','lv'];
 const line=(a=[],b=[])=>[...new Map([...a,...b].map(p=>[p[0],p])).values()].sort((x,y)=>x[0]-y[0]); // two lists that begin with a time
 const union=(a={},b={})=>{const o={...a};for(const k in b)o[k]=Math.max(+o[k]||0,+b[k]||0);return o};
-export function merge(a,b){if(!b)return a;if(!a)return b;if((a.era||0)!==(b.era||0))return(a.era||0)>(b.era||0)?a:b; // era goes up when progress is erased on purpose
+// done: the ids of all finished games, only given for a progress code. Then what isn't finished is joined too. Two open copies share one save, so there the newer one is right: joining would bring back what it finished
+export function merge(a,b,done){if(!b)return a;if(!a)return b;if((a.era||0)!==(b.era||0))return(a.era||0)>(b.era||0)?a:b; // era goes up when progress is erased on purpose
  const [n,o]=!a.r!==!b.r?a.r?[a,b]:[b,a]:(a.at||0)>=(b.at||0)?[a,b]:[b,a],m={...o,...n};for(const k of MAX)m[k]=Math.max(a[k]||0,b[k]||0);
  for(const k of['seen','th','op','gk','cc','vd','ln','fs','gp','pd'])m[k]=union(a[k],b[k]);m.gc={...o.gc};for(const k in n.gc)m.gc[k]=n.gc[k].map((x,i)=>Math.max(x,o.gc?.[k]?.[i]||0));m.pl={...o.pl,...n.pl};m.up={...o.up};for(const k in n.up)m.up[k]=[...new Set([...n.up[k],...(o.up?.[k]||[])])];m.bd=[...new Set([...(a.bd||[]),...(b.bd||[])])];
  // the diary: every game once, and each puzzle with its latest time
@@ -44,4 +45,8 @@ export function merge(a,b){if(!b)return a;if(!a)return b;if((a.era||0)!==(b.era|
  m.gs={...o.gs,...n.gs};for(const k in o.gs)if(o.gs[k].n>(n.gs?.[k]?.n||0))m.gs[k]=o.gs[k];
  const d=(n.day||'')===(o.day||'')?(n.days||0)>=(o.days||0)?n:o:(n.day||'')>(o.day||'')?n:o;m.day=d.day||'';m.days=d.days||0;
  // a mistake that the newer copy has cleared stays cleared; one that only the older copy knows is kept if the newer never saw it
- m.miss=[...new Set([...(n.miss||[]),...(o.miss||[]).filter(i=>!n.seen?.[i])])];return m}
+ m.miss=[...new Set([...(n.miss||[]),...(o.miss||[]).filter(i=>!n.seen?.[i])])];
+ if(done){const over=new Set([...done,...[...a.pg,...b.pg].map(g=>g.id)]),q=new Map();for(const g of[...n.games,...o.games])if(!over.has(g.id)&&!(q.get(g.id)?.mv.length>=g.mv.length))q.set(g.id,g);m.games=[...q.values()]; // the same game twice: the one that got further
+  const since=Object.keys(n.ln).filter(k=>!(k in o.ln)),both=k=>[...new Map([...o[k].filter(l=>!since.some(s=>s.startsWith(l.w+l.m.join('')))),...n[k]].map(l=>[l.w+l.m.join(),l])).values()].slice(-60);m.om=both('om');m.lo=both('lo'); // without what the newer copy has climbed past since
+  const[d,e]=[n.daily,o.daily].filter(Boolean).sort((x,y)=>x.d===y.d?y.done.length-x.done.length:x.d>y.d?-1:1);m.daily=d&&{...d,done:d.ids.filter(i=>d.done.includes(i)||e?.d===d.d&&e.done.includes(i))}||null}
+ return m}

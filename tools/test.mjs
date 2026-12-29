@@ -40,6 +40,11 @@ assert.ok(!JSON.stringify(e).includes('<img'));
 const now=adopt({...old,at:5,seen:{a:1,b:1},ok:41}),was=adopt({...old,at:2,ok:1,peak:900,r:900,n:11,seen:{c:1}});
 for(const m of[merge(now,was),merge(was,now)]){assert.equal(m.ok,41);assert.equal(m.peak,1500);assert.equal(m.r,1500);assert.deepEqual(Object.keys(m.seen).sort(),['a','b','c'])}
 assert.equal(merge(now,{...FRESH(),era:1,at:6}).ok,0); // erased on purpose stays erased
+{const g=(id,...mv)=>({id,sp:'no',mv,side:'w',elo:1000}),l=(...m)=>({w:'w',m}),d=(...done)=>({d:'2026-12-29',ids:['x','y','z'],done}); // a progress code brings what isn't finished, whichever copy is newer
+ const here=adopt({...old,at:9,games:[g(1,'e2e4'),g(2)],pg:[{...g(3),mv:''}],om:[l('e2e4')],lo:[l('e2e4')],ln:{wd2d4d7d5c2c4:1},daily:d('x')}),code=adopt({...old,at:5,games:[g(1,'e2e4','e7e5'),g(3),g(4),g(5)],om:[l('e2e4'),l('c2c4'),l('d2d4','d7d5')],lo:[l('c2c4'),l('d2d4','d7d5')],daily:d('y')});
+ for(const m of[merge(here,code,[5]),merge(code,here,[5])]){assert.deepEqual(m.games.map(g=>[g.id,g.mv.length]).sort(),[[1,2],[2,0],[4,0]]);assert.deepEqual(m.om.map(l=>l.m[0]).sort(),['c2c4','e2e4']);assert.equal(m.lo.length,2);assert.deepEqual(m.daily.done,['x','y'])}
+ assert.equal(merge(here,{...code,daily:{...d('x','y'),d:'2026-12-28'}},[]).daily.d,'2026-12-29');assert.equal(merge(FRESH(),FRESH(),[]).daily,null);
+ assert.deepEqual(merge(here,code).games.map(g=>g.id),[1,2])} // a second open copy: what the newer one finished stays finished
 
 // the apple tree
 const {size,puzzleDays,tree}=await import('../tree.js'),day=o=>new Date(2026,2,30+o,12).toLocaleDateString('sv'),on=(...l)=>Object.fromEntries(l.map(o=>[day(o),1])),at=(i,o)=>({i,t:+new Date(2026,2,30+o,12)});
