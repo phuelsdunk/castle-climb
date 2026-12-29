@@ -6,7 +6,7 @@ const STYLE={"F":["loss1","loss3","loss5","loss8","pawns1","pawns8","best1","bes
 const AT=STYLE.F.map(f=>FEATS.indexOf(f)),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
 // chance from a seed and a text, the same every time
 export function dice(seed,text=''){let h=seed>>>0^2166136261;for(const c of text)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return()=>{h=h+0x6d2b79f5>>>0;let t=Math.imul(h^h>>>15,h|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
-const bell=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r());
+export const bell=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r());
 // the logarithm of a gamma number (Marsaglia and Tsang): small shapes would round to 0 without it
 function gamma(a,r){const up=a<1?Math.log(1-r())/a:0,d=(a<1?a+1:a)-1/3,c=1/Math.sqrt(9*d);for(;;){const x=bell(r),v=(1+c*x)**3;if(v>0&&Math.log(1-r())<x*x/2+d-d*v+d*Math.log(v))return Math.log(d*v)+up}}
 // how much more than others of that rating somebody does something: 0 is average, 1 a usual difference. y: their 10 numbers, g: the mix of them that is only strength
