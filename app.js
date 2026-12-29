@@ -5,7 +5,8 @@ import {openings} from './openings.js';
 import {where as stand,scene,road} from './castle.js';
 import {tree,size,puzzleDays,DAY} from './tree.js';
 import {castles} from './climb.js';
-import {puzzles as getPuzzles} from './puzzles.js';
+import {puzzles as getPuzzles,level} from './puzzles.js';
+import * as stored from './history.js';
 import {FRESH,adopt,merge} from './save.js';
 import {versus} from './versus.js';
 import {taken,takenRow} from './taken.js';
@@ -48,19 +49,21 @@ const save=()=>{S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}
 // the app can be open twice: take over what the other copy saved. A game that went on there is closed here
 const pull=()=>{let o;try{o=adopt(JSON.parse(localStorage.getItem(KEY)))}catch{return}if(o.at<=S.at)return;S=merge(S,o);
  if(G?.vs&&!G.done&&S.games.find(g=>g.id===G.oid)?.mv.join()!==G.mv.join())show('home');else fresh();settle()};
-addEventListener('storage',e=>{if(e.key===KEY)pull()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+addEventListener('storage',e=>{if(e.key===KEY)pull()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull();else stored.keep(S).catch(()=>{})});stored.keep(S).catch(()=>{}); // what the save will drop one day goes to the diary's own storage
 const streak=()=>S.day>=today(-1)?S.days:0;
 
 /* ---------- puzzles ---------- */
-let P=[],BY={};
-const fetched=()=>getPuzzles().then(a=>{P=a.map(([id,fen,mv,r,t])=>({id,fen,mv:mv.split(' '),r,t:t?t.split(' '):[]}));P.forEach(p=>BY[p.id]=p)});
+let P=[],BY={},ALL=[]; // P: free for rated play and Rush. The puzzles of a day join them when that day is over. BY has the boards of dropped months too
+const fetched=async()=>{ALL=await getPuzzles(l=>stored.keepBoards(l.filter(p=>S.seen[p.id])));for(const p of[...await stored.boards().catch(()=>[]),...ALL])BY[p.id]=p;const d=today();P=ALL.filter(p=>!p.d||p.d<d)};
 const missed=()=>S.miss.filter(i=>BY[i]); // a mistake from another phone can be in a puzzle that hasn't arrived here yet: it stays in the save
 function near(target,ok=()=>1,rnd=Math.random){
  let pool=P.filter(p=>ok(p)&&!S.seen[p.id]);if(pool.length<5)pool=P.filter(ok);
  return pool.map(p=>[Math.abs(p.r-target),p]).sort((a,b)=>a[0]-b[0]).slice(0,40).map(x=>x[1])[rnd()*Math.min(40,pool.length)|0]}
+// the same three for everybody of a level, whatever they have solved before. Without the files for today: three near your rating
 function daily(){
  const d=today();
- if(!S.daily||S.daily.d!==d||S.daily.ids.some(i=>!BY[i])){let h=[...d].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7);const rnd=()=>{h=Math.imul(h^h>>>15,0x2c1b3c6d)+0x9e3779b9|0;return(h>>>0)/2**32},b=S.r||900,ids=[];
+ if(!S.daily||S.daily.d!==d||S.daily.ids.some(i=>!BY[i])){const l=level(S.r||900),q=ALL.filter(p=>p.d===d&&p.l===l).sort((a,b)=>a.r-b.r);if(q.length){S.daily={d,ids:q.map(p=>p.id),done:[]};save();return S.daily}
+  let h=[...d].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7);const rnd=()=>{h=Math.imul(h^h>>>15,0x2c1b3c6d)+0x9e3779b9|0;return(h>>>0)/2**32},b=S.r||900,ids=[];
   for(const o of[-150,0,150])ids.push(near(b+o,p=>!ids.includes(p.id),rnd).id);S.daily={d,ids,done:[]};save()}
  return S.daily}
 
@@ -245,7 +248,7 @@ const OP=openings({analyse:o=>AN.open(o),$,S:()=>S,G:()=>G,save,say,acts,sync,la
 const CB=castles({$,S:()=>S,G:()=>G,begin,sync,last,mark,clr,draw,snd,say,acts,show,piece,save,gain,tick,badges,confetti,pop,toast,analyse:o=>AN.open(o),shake});
 const VS=versus({$,S:()=>S,G:()=>G,begin,sync,last,snd,say,acts,save,gain,tick,badges,confetti,analyse:o=>AN.open(o),piece,toast,rank:e=>rankOf(e)[1],hero,show,rows,gear:t=>later(900,()=>{snd.up();confetti();pop(hero(),'New gear!',t,'Put it on')}),view:()=>view,stop:()=>$('play').classList.add('fin')});
 const MY=mystyle({$,S:()=>S,view:()=>view,save,level:k=>VS.level(k),weights:k=>VS.weights(k)});
-const DI=diary({$,again:o=>VS.again(o),page:o=>VS.page(o),rank:e=>rankOf(e)[1],S:()=>S,view:()=>view,piece,puzzles:()=>BY,theme:p=>TH[p.t.find(t=>t!=='endgame')||p.t[0]]?.[0]||'Puzzle',analyse:o=>AN.open(o),puzzle:(p,tries)=>AN.open({fen:p.fen,main:p.mv,at:1,me:p.fen.split(' ')[1]==='w'?'b':'w',back:'puzzle',tree:marked({p,tries}),tries})});
+const DI=diary({$,past:()=>stored.keep(S).then(stored.all),again:o=>VS.again(o),page:o=>VS.page(o),rank:e=>rankOf(e)[1],S:()=>S,view:()=>view,piece,puzzles:()=>BY,theme:p=>TH[p.t.find(t=>t!=='endgame')||p.t[0]]?.[0]||'Puzzle',analyse:o=>AN.open(o),puzzle:(p,tries)=>AN.open({fen:p.fen,main:p.mv,at:1,me:p.fen.split(' ')[1]==='w'?'b':'w',back:'puzzle',tree:marked({p,tries}),tries})});
 
 const settle=()=>CB.sync().then(ok=>ok&&fresh()); // the castle of an older save
 
@@ -264,9 +267,9 @@ $('snd').onclick=()=>{S.snd=!S.snd;save();trophies();snd.good()};
 $('copy').onclick=()=>{const c=btoa(unescape(encodeURIComponent(JSON.stringify(S))));navigator.clipboard?.writeText(c).then(()=>msg('Copied. Paste it into the other copy.'),()=>{$('code').value=c;$('code').select();msg('Select the code above and copy it.')})};
 // the code joins what is here, so an old one can't undo anything. Its castle is brought up to date first
 $('restore').onclick=async()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('code').value.trim()))));if(typeof o.xp!=='number'||!o.seen)throw 0;const c={...adopt(o),era:S.era};await CB.sync(c);if(c.lv<7)return msg('The opening book didn\'t load. Reopen the game to try again.');S=merge(S,c);save();trophies();$('code').value='';msg('Progress restored. What you had here is kept too.')}catch{msg('That code doesn\'t look right. Copy it again in full.')}};
-let sure=0;$('reset').onclick=()=>{if(!sure){sure=1;$('reset').textContent='Tap again to erase everything';later(4000,()=>{sure=0;$('reset').textContent='Erase all progress'});return}const era=S.era+1;S=FRESH();S.era=era;save();show('home')};
+let sure=0;$('reset').onclick=()=>{if(!sure){sure=1;$('reset').textContent='Tap again to erase everything';later(4000,()=>{sure=0;$('reset').textContent='Erase all progress'});return}const era=S.era+1;S=FRESH();S.era=era;save();stored.wipe().catch(()=>{});show('home')};
 {let t='home';try{t=sessionStorage.getItem('tab')||t;sessionStorage.removeItem('tab')}catch{}show(['openings','train','badges','diary'].includes(t)?t:'home')}settle(); // after an update: the page you were on
-let waits=0;const fill=()=>fetched().then(()=>{const n=P.length-S.pc;if(S.pc&&n>0)toast(`${n.toLocaleString('en')} new puzzles added`);$('pcount').textContent=`${P.length.toLocaleString('en')} puzzles on this device. New ones arrive about once a month when you open the game online.`;S.pc=P.length;save();fresh();dispatchEvent(new Event('puzzles'))},()=>{$('start').hidden=true;if(!waits)toast('The puzzles load by themselves as soon as you\'re online.');waits=1;later(1e4,fill)});fill(); // no puzzles yet: it keeps trying
+let waits=0;const fill=()=>fetched().then(()=>{const n=ALL.length-S.pc;if(S.pc&&n>0)toast(`${n.toLocaleString('en')} new puzzles added`);$('pcount').textContent=`${ALL.length.toLocaleString('en')} puzzles on this device. New ones arrive about once a month when you open the game online.`;S.pc=Math.max(S.pc,ALL.length);save();fresh();dispatchEvent(new Event('puzzles'))},()=>{$('start').hidden=true;if(!waits)toast('The puzzles load by themselves as soon as you\'re online.');waits=1;later(1e4,fill)});fill(); // no puzzles yet: it keeps trying
 
 /* ---------- updates: the app looks for a new version when it opens, when you come back to it and when you go to another page (at most once a minute), and changes over by itself, but never during a puzzle or game ---------- */
 if('serviceWorker'in navigator){const sw=navigator.serviceWorker,had=sw.controller;let iv=0,at=Date.now();

@@ -1,14 +1,21 @@
-"""Adds a fresh batch of puzzles from the Lichess open database (CC0) to puzzles.json.
+"""Keeps the puzzles up to date from the Lichess open database (CC0). Runs every month.
+
+puzzles.json            the first puzzles, for rated play and Rush. No new ones are added.
+puzzles/2027-01.json    Today's three of one month: for every day 3 puzzles for each of the 10 levels, in that order.
+puzzles/index.json      {file: [start of its SHA-256, [the rating of each puzzle today]]}. Phones look only at this one.
+
+A month that is there is never chosen again: only a corrected puzzle is replaced, in its place. Every new month is
+chosen by a hash of the month and the puzzle's ID, so the same database always gives the same puzzles.
 
 Usage: python3 tools/update_puzzles.py [path to lichess_db_puzzle.csv.zst]
 Without a path it downloads the database (about 300 MB). Needs: chess, zstandard.
 """
-import collections, csv, io, json, pathlib, random, sys, urllib.request
+import calendar, csv, datetime, hashlib, io, json, pathlib, sys, urllib.request
 import chess, zstandard
 
-BATCH = 1500      # new puzzles per run
-LIMIT = 40000     # stop growing here, so that the app stays quick to download
-PER_THEME = 60    # at least this many new ones for each theme, where Lichess has them
+AHEAD = BACK = 12  # months
+LEVELS = 10        # under 800, steps of 200, 2400 and up: level() in puzzles.js does the same
+PER_DAY = 3        # for each level
 URL = "https://database.lichess.org/lichess_db_puzzle.csv.zst"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 THEMES = ("mateIn1 mateIn2 mateIn3 fork pin skewer discoveredAttack sacrifice deflection hangingPiece "
@@ -23,68 +30,93 @@ def rows(src):
 def valid(p):
     """Every move is legal, and a mate puzzle ends in mate."""
     try:
-        board = chess.Board(p["FEN"])
+        board = chess.Board(p[1])
         if not board.is_valid():
             return False
-        for m in p["Moves"].split():
+        for m in p[2].split():
             move = chess.Move.from_uci(m)
             if move not in board.legal_moves:
                 return False
             board.push(move)
     except ValueError:
         return False
-    return board.is_checkmate() or not any(t.startswith("mate") for t in p["Themes"].split())
+    return board.is_checkmate() or not any(t.startswith("mate") for t in p[4].split())
 
 
-def main():
-    old = json.loads((ROOT / "puzzles.json").read_text())
-    have = {p[0] for p in old}
-    batch = min(BATCH, LIMIT - len(old))
-    if batch <= 0:
-        return print("The app is full:", len(old), "puzzles")
-    src = open(sys.argv[1], "rb") if len(sys.argv) > 1 else urllib.request.urlopen(
-        urllib.request.Request(URL, headers={"User-Agent": "castle-climb puzzle update"}), timeout=120)
-    bands, themes, seen = collections.defaultdict(list), collections.defaultdict(list), 0
+def level(rating):
+    return min(LEVELS - 1, max(0, rating // 200 - 3))
+
+
+def choose(month, days, pool, used):
+    """The puzzles of one month. pool: a list for each level."""
+    need, chosen = days * PER_DAY, []
+    order = lambda p: hashlib.sha256(f"{month} {p[0]}".encode()).digest()
+    for n in range(LEVELS):
+        mine = []
+
+        def take(puzzles):
+            for p in puzzles:
+                if len(mine) == need:
+                    return
+                if p[0] not in used and valid(p):
+                    used.add(p[0])
+                    mine.append(p)
+
+        take(sorted(pool[n], key=order))
+        if len(mine) < need:                                   # too few: the closest ones from the levels around it
+            middle = 700 + 200 * n
+            take(sorted((p for q in pool for p in q), key=lambda p: (abs(p[3] - middle), order(p))))
+        if len(mine) < need:
+            sys.exit(f"Not enough puzzles for level {n} of {month}. Nothing changed.")
+        chosen.append(mine)
+    return [p for d in range(days) for mine in chosen for p in mine[d * PER_DAY:(d + 1) * PER_DAY]]
+
+
+def main(src, today):
+    now = today.year * 12 + today.month - 1
+    name = lambda m: f"puzzles/{m // 12}-{m % 12 + 1:02}.json"
+    paths = ["puzzles.json"] + sorted(f"puzzles/{f.name}" for f in (ROOT / "puzzles").glob("2*.json"))
+    files = {f: json.loads((ROOT / f).read_text()) for f in paths if f == "puzzles.json" or f >= name(now - BACK)}
+    where = {p[0]: (f, i) for f, l in files.items() for i, p in enumerate(l)}
+    index = ROOT / "puzzles/index.json"
+    known = json.loads(index.read_text()) if index.exists() else {}
+    ratings = {f: known[f][1] if f in known else [p[3] for p in l] for f, l in files.items()}
+    pool, seen, fixed, moved = [[] for _ in range(LEVELS)], 0, set(), 0
     with src:
         for p in rows(src):
             seen += 1
             r = int(p["Rating"])
-            if (p["PuzzleId"] in have or not 400 <= r < 2800 or int(p["Popularity"]) < 90
-                    or int(p["NbPlays"]) < 800 or int(p["RatingDeviation"]) > 85):
-                continue
-            bands[r // 100].append(p)
-            for t in p["Themes"].split():
-                if t in THEMES:
-                    themes[t].append(p)
+            q = [p["PuzzleId"], p["FEN"], p["Moves"], r, " ".join(t for t in p["Themes"].split() if t in THEMES)]
+            if q[0] in where:
+                f, i = where[q[0]]
+                ratings[f][i] = r
+                moved += f != "puzzles.json" and level(r) != i % (LEVELS * PER_DAY) // PER_DAY
+                if q[1:3] != files[f][i][1:3] and valid(q):
+                    files[f][i] = q
+                    fixed.add(f)
+            elif (400 <= r < 2800 and int(p["Popularity"]) >= 90 and int(p["NbPlays"]) >= 800
+                    and int(p["RatingDeviation"]) <= 85):
+                pool[level(r)].append(q)
     if seen < 5_000_000:
         sys.exit(f"Only {seen} puzzles in the download, so it looks incomplete. Nothing changed.")
-    new, count = {}, collections.Counter()
-
-    def take(pool, n):
-        random.shuffle(pool)
-        for p in pool:
-            if n <= 0 or len(new) >= batch:
-                break
-            if p["PuzzleId"] not in new and valid(p):
-                new[p["PuzzleId"]] = p
-                count.update(t for t in p["Themes"].split() if t in THEMES)
-                n -= 1
-
-    for t in sorted(THEMES, key=lambda t: len(themes[t])):     # rare themes first
-        take(themes[t], PER_THEME - count[t])
-    while len(new) < batch:                                    # then evenly over the levels
-        before = len(new)
-        for b in list(bands):
-            take(bands[b], 5)
-        if len(new) == before:
-            break
-    if not new:
-        return print("No new puzzles found")
-    out = old + [[p["PuzzleId"], p["FEN"], p["Moves"], int(p["Rating"]),
-                  " ".join(t for t in p["Themes"].split() if t in THEMES)] for p in new.values()]
-    out.sort(key=lambda p: p[3])
-    (ROOT / "puzzles.json").write_text("[\n" + ",\n".join(json.dumps(p, separators=(",", ":")) for p in out) + "\n]\n")
-    print(f"Added {len(new)} puzzles, {len(out)} in all.", dict(count))
+    used, new = set(where), []
+    for m in range(now + 1, now + AHEAD + 1):
+        if name(m) not in files:
+            f = name(m)
+            files[f] = choose(f[8:15], calendar.monthrange(m // 12, m % 12 + 1)[1], pool, used)
+            ratings[f] = [p[3] for p in files[f]]
+            new.append(f)
+    (ROOT / "puzzles").mkdir(exist_ok=True)
+    for f in fixed.union(new):
+        (ROOT / f).write_text("[\n" + ",\n".join(json.dumps(p, separators=(",", ":")) for p in files[f]) + "\n]\n")
+    for f in set(paths) - set(files):
+        (ROOT / f).unlink()
+    marks = {f: hashlib.sha256((ROOT / f).read_bytes()).hexdigest()[:8] for f in sorted(files)}
+    index.write_text(json.dumps({f: [marks[f], ratings[f]] for f in marks}, separators=(",", ":")) + "\n")
+    print(f"New: {new}. Corrected: {sorted(fixed)}. Dropped: {sorted(set(paths) - set(files))}. "
+          f"{moved} daily puzzles have a rating outside their level now.")
 
 
-main()
+if __name__ == "__main__":
+    main(open(sys.argv[1], "rb") if len(sys.argv) > 1 else urllib.request.urlopen(
+        urllib.request.Request(URL, headers={"User-Agent": "puzzle update"}), timeout=120), datetime.date.today())

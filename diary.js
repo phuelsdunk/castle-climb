@@ -1,17 +1,19 @@
-// The diary: every finished game (S.pg, the last 200) and every puzzle, day by day. A tap opens it in the explorer.
+// The diary: every finished game (S.pg, the last 200, and all others from history.js) and every puzzle, day by day. A tap opens it in the explorer.
 // S.pp: the puzzles since the diary exists, {i: id, t: time, w: wrong tries [[move number, move]]}. Older ones are only in S.seen, without a date: they come last, under Earlier.
 import {Chess} from './chess.js';
 import {esc,play} from './explain.js';
 import {playedTree} from './analysis.js';
 import {SPEEDS,foe,nameRow} from './versus.js';
 import {thumb} from './thumb.js';
+import {join} from './history.js';
 const dayOf=t=>new Date(t).toLocaleDateString('sv'),plural=(n,w)=>`${n.toLocaleString('en')} ${w}${n===1?'':'s'}`;
 const fam=n=>n.split(': ')[0],kindOf=n=>(n.split(': ').slice(1).join(': ')).split(',')[0],band=v=>Math.floor(v/200)*200,range=b=>`${b}–${b+200}`;
 const NONE=()=>({show:'all',res:'',opp:null,pz:null,op:''});
 const count=(g,p)=>[g||!p?plural(g,'game'):'',p?plural(p,'puzzle'):''].filter(Boolean);
-export function diary(x){const{$}=x;let F=NONE(),blocks=[],shown=0,y=0,look=null; // F: the filters. opp, pz: the lowest Elo of a band of 200. op: an opening, or 'opening: variant'
- function all(){const S=x.S(),BY=x.puzzles(),miss=new Set(S.miss),known=new Set(S.pp.map(o=>o.i));
-  return[...S.pg.map(o=>({g:o,t:o.t,elo:o.elo,res:o.s===1?'good':o.s?'draw':'bad'})),...[...S.pp,...Object.keys(S.seen).reverse().filter(i=>!known.has(i)).map(i=>({i,t:0}))].filter(o=>BY[o.i]).map(o=>({p:BY[o.i],w:o.w||[],t:o.t,elo:BY[o.i].r,res:miss.has(o.i)?'bad':'good'}))].sort((a,b)=>b.t-a.t)}
+export function diary(x){const{$}=x;let F=NONE(),blocks=[],shown=0,y=0,look=null,old={pg:[],pp:[]},era; // F: the filters. opp, pz: the lowest Elo of a band of 200. op: an opening, or 'opening: variant'
+ const games=()=>join(old.pg,x.S().pg,'id'),notes=()=>join(old.pp,x.S().pp,'i');
+ function all(){const S=x.S(),BY=x.puzzles(),miss=new Set(S.miss),N=notes(),known=new Set(N.map(o=>o.i));
+  return[...games().map(o=>({g:o,t:o.t,elo:o.elo,res:o.s===1?'good':o.s?'draw':'bad'})),...[...N,...Object.keys(S.seen).reverse().filter(i=>!known.has(i)).map(i=>({i,t:0}))].filter(o=>BY[o.i]).map(o=>({p:BY[o.i],w:o.w||[],t:o.t,elo:BY[o.i].r,res:miss.has(o.i)?'bad':'good'}))].sort((a,b)=>b.t-a.t)}
  // a filter that only fits games hides the puzzles, and the other way round
  function fits(o,f=F){const forG=f.opp!==null||f.op,forP=f.pz!==null;if(f.res&&o.res!==f.res)return false;
   if(o.g)return f.show!=='puzzles'&&!(forP&&!forG)&&(f.opp===null||band(o.elo)===f.opp)&&(!f.op||[fam(o.g.n),`${fam(o.g.n)}: ${kindOf(o.g.n)}`].includes(f.op));
@@ -25,6 +27,8 @@ export function diary(x){const{$}=x;let F=NONE(),blocks=[],shown=0,y=0,look=null
  // boards are drawn a few at a time, while you scroll
  function grow(n=9){const l=blocks.slice(shown,shown+n);shown+=l.length;$('dl').insertAdjacentHTML('beforeend',l.map(f=>f()).join(''));$('dend').hidden=shown>=blocks.length}
  function list(from){if(from==='play'&&$('dl').firstChild){scrollTo(0,y);return}if(from==='home')F=NONE();
+  if(era!==x.S().era){era=x.S().era;old={pg:[],pp:[]}} // all progress was erased
+  if(from)x.past().then(o=>{const n=old.pg.length+old.pp.length;old=o;if(o.pg.length+o.pp.length!==n&&x.view()==='diary'){list();if($('dflt').open)panel()}},()=>{}); // the save's part shows at once, older days follow below it
   const l=all(),v=l.filter(o=>fits(o)),days=new Map(),was=from?0:shown;for(const o of v){const d=o.t?dayOf(o.t):'';days.has(d)?days.get(d).push(o):days.set(d,[o])}
   blocks=[];for(const[d,q]of days){const g=q.filter(o=>o.g),p=q.filter(o=>o.p);blocks.push(()=>`<div class="dy"><h3>${d?name(d):'Earlier'}</h3><span>${tally(q).join(', ')}</span></div>`);for(const o of g)blocks.push(()=>game(o));for(let i=0;i<p.length;i+=3)blocks.push(()=>`<div class="pz">${p.slice(i,i+3).map(puzzle).join('')}</div>`)}
   const on=tags();$('dfn').textContent=on.length||'';$('df').classList.toggle('on',!!on.length);
@@ -46,8 +50,8 @@ export function diary(x){const{$}=x;let F=NONE(),blocks=[],shown=0,y=0,look=null
  $('dflt').onclose=()=>{scrollTo(0,0);list('filter')};
  $('dtags').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(k){set(k,k==='show'?'all':k==='op'?F.op:'');list('filter')}};
  $('dl').onclick=e=>{const d=e.target.closest('button')?.dataset;if(!d)return;y=scrollY;
-  if(d.w)x.page(x.S().pg.find(g=>g.id===+d.w));
-  else if(d.g){const g=x.S().pg.find(g=>g.id===+d.g),main=g?.mv.split(' ');if(g)x.analyse({main,at:0,me:g.side,hunt:true,next:foe(g)&&x.again(g),tree:playedTree(main,g.side)})}
-  else if(d.p){const o=x.S().pp.find(o=>o.i===d.p);x.puzzle(x.puzzles()[d.p],(o?.w||[]).map(([i,u])=>({i,u})))}};
+  if(d.w)x.page(games().find(g=>g.id===+d.w));
+  else if(d.g){const g=games().find(g=>g.id===+d.g),main=g?.mv.split(' ');if(g)x.analyse({main,at:0,me:g.side,hunt:true,next:foe(g)&&x.again(g),tree:playedTree(main,g.side)})}
+  else if(d.p){const o=notes().find(o=>o.i===d.p);x.puzzle(x.puzzles()[d.p],(o?.w||[]).map(([i,u])=>({i,u})))}};
  const today=()=>{const S=x.S(),d=dayOf(Date.now()),n=l=>l.filter(o=>dayOf(o.t)===d).length,g=n(S.pg.slice(-60)),p=n(S.pp.slice(-300));return g||p?'Today: '+[g&&plural(g,'game'),p&&plural(p,'puzzle')].filter(Boolean).join(', '):'All your games and puzzles'};
  return{list,today}}

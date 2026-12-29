@@ -12,4 +12,4 @@ Puzzles: [Lichess open database](https://database.lichess.org) (CC0). Rules engi
 
 When you change a file, raise the number of `V` in `sw.js` once per release (5.4 to 5.5), so that phones get the new version.
 
-New puzzles arrive by themselves: `.github/workflows/new-puzzles.yml` runs `tools/update_puzzles.py` once a month, up to 40,000 puzzles.
+New puzzles arrive by themselves: `.github/workflows/new-puzzles.yml` runs `tools/update_puzzles.py` once a month. It adds Today's three for the month a year ahead (3 puzzles a day for each of 10 levels), refreshes all ratings and drops months older than a year.

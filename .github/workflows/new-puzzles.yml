@@ -1,5 +1,5 @@
 name: New puzzles
-# Adds a fresh batch of Lichess puzzles every month, then refreshes the live site.
+# Every month: Today's three for the month a year ahead and fresh ratings from Lichess, then refreshes the live site.
 on:
   schedule:
     - cron: "23 3 2 * *"   # the 2nd of each month, 03:23 UTC
@@ -21,14 +21,17 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install -q chess==2.1.0 zstandard==0.26.0
           "$RUNNER_TEMP/venv/bin/python" tools/update_puzzles.py "$RUNNER_TEMP/puzzles.csv.zst"
+      - name: Check them   # GitHub runs no tests for the commit of a job
+        run: node tools/test.mjs
       - name: Save and refresh the site
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if git diff --quiet; then echo "Nothing new"; exit 0; fi
+          git add -A puzzles puzzles.json
+          if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -qam "Add new puzzles"
+          git commit -qm "Add new puzzles"
           git pull -q --rebase   # main may have moved while this job was running
           git push
           gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

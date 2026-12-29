@@ -165,12 +165,29 @@ assert.deepEqual([[7,1400,true],[123456789,2100,false],[4e9,700,true]].map(a=>bo
 // the game that needs you first: a clock, then the daily game with the least time, if it is your move and under 3 hours
 {const {urgent}=await import('../versus.js'),H=36e5,now=1e12,d=(id,left,mv=[],side='w')=>({id,sp:'d1',mv,side,at:now-24*H+left*H}),id=l=>urgent(l,now)?.id;
  assert.equal(id([]),undefined);assert.equal(id([d(1,4),{id:2,sp:'no',mv:[],side:'w'}]),undefined);assert.equal(id([d(1,2.5),d(2,1),d(3,4)]),2);assert.equal(id([d(1,1,['e2e4'])]),undefined);assert.equal(id([d(1,1,['e2e4'],'b')]),1);assert.equal(id([d(1,1),{id:9,sp:'b5',mv:['e2e4'],side:'w'}]),9)}
-// the puzzles: kept ones work offline, also those of 9.0, new ones are fetched once a week, and without any the first download can fail
-{const {puzzles}=await import('../puzzles.js'),AT='https://phuelsdunk.github.io/castle-climb/puzzles.json',bare=u=>u.split('?')[0],tick=()=>new Promise(f=>later(f,20));let box=new Map(),calls=0,net=null;
- globalThis.caches={open:async()=>({match:async u=>[...box].find(([k])=>bare(k)===u)?.[1].clone(),put:async(u,r)=>{box.set(u,r)},keys:async()=>[...box.keys()].map(url=>({url})),delete:async k=>box.delete(k.url)})};
- globalThis.fetch=async()=>{calls++;if(!net)throw Error('offline');return new Response(net)};
- await assert.rejects(puzzles());net='[1]';assert.deepEqual(await puzzles(),[1]);net=null;assert.deepEqual(await puzzles(),[1]);assert.equal(calls,2);
- box=new Map([[AT+'?e577165b',new Response('[2]')]]);assert.deepEqual(await puzzles(),[2]);await tick();assert.equal(box.size,1);
- net='[2,3]';assert.deepEqual(await puzzles(),[2]);await tick();assert.deepEqual([...box.keys()],[AT]);assert.deepEqual(await puzzles(),[2,3]);assert.equal(calls,4);
- net='<html>';box=new Map([[AT,new Response('[4]')]]);assert.deepEqual(await puzzles(),[4]);await tick();assert.deepEqual(await puzzles(),[4])}
+// the puzzle files: the index knows each one, every day has its 30, and no puzzle is there twice
+const sha=t=>createHash('sha256').update(t).digest('hex').slice(0,8);
+{const ix=JSON.parse(read('puzzles/index.json')),ids=[];assert.deepEqual(Object.keys(ix).sort(),['puzzles.json',...fs.readdirSync(new URL('puzzles/',root)).filter(f=>f!=='index.json').map(f=>'puzzles/'+f)].sort());
+ for(const f in ix){const l=JSON.parse(read(f)),m=/(\d+)-(\d+)\.json/.exec(f);assert.equal(ix[f][0],sha(read(f)),f);assert.equal(ix[f][1].length,l.length);assert.ok(ix[f][1].every(Number.isFinite));if(m)assert.equal(l.length,30*new Date(m[1],m[2],0).getDate(),f);ids.push(...l.map(p=>p[0]))}
+ assert.equal(new Set(ids).size,ids.length)}
+// getting them: kept ones work offline, also the single file of 9.4, new files are there the next time, a dropped month is put aside first, and a broken download changes nothing
+{const {puzzles,level}=await import('../puzzles.js'),AT='https://phuelsdunk.github.io/castle-climb/',bare=u=>u.split('?')[0],tick=()=>new Promise(f=>later(f,40)),none=()=>{throw Error('nothing to put aside')};let box=new Map(),site=null,asked=[];
+ assert.deepEqual([0,799,800,2399,2400,2900].map(level),[0,0,1,8,9,9]);
+ globalThis.caches={open:async()=>({match:async(u,o)=>[...box].find(([k])=>(o?bare(k):k)===u)?.[1].clone(),put:async(u,r)=>{box.set(u,r)},keys:async()=>[...box.keys()].map(url=>({url})),delete:async u=>box.delete(u)})};
+ globalThis.fetch=async u=>{asked.push(u.slice(AT.length));if(!site)throw Error('offline');const t=site[bare(u).slice(AT.length)];return new Response(t,{status:t?200:404})};
+ const row=(id,r=1000)=>[id,'fen','e2e4 e7e5',r,'fork'],month=(c,n=60)=>JSON.stringify(Array.from({length:n},(_,i)=>row(c+i))),web=(files,r=1500)=>({...files,'puzzles/index.json':JSON.stringify(Object.fromEntries(Object.entries(files).map(([f,t])=>[f,[sha(t),JSON.parse(t).map(()=>r)]])))}),age=(old=1)=>{const o=box.get(AT+'puzzles/index.json');box.set(AT+'puzzles/index.json',new Response(o.body,{headers:{at:old}}))},ids=l=>l.map(p=>p.id);
+ const base=JSON.stringify([row('x')]),A='puzzles/2027-01.json',B='puzzles/2027-02.json',one=web({'puzzles.json':base,[A]:month('a')});
+ await assert.rejects(puzzles(none));site=one;let l=await puzzles(none);assert.equal(l.length,61);assert.deepEqual([l[0].r,l[0].d,l[0].t],[1500,undefined,['fork']]);assert.deepEqual([l[1],l[30],l[31]].map(p=>[p.d,p.l]),[['2027-01-01',0],['2027-01-01',9],['2027-01-02',0]]);
+ site=null;asked=[];assert.equal((await puzzles(none)).length,61);assert.equal(asked.length,0);
+ // a week later: the next month, new ratings, and only what is new is fetched
+ site=web({'puzzles.json':base,[B]:month('b')},1600);age();asked=[];assert.ok(ids(await puzzles(none)).includes('a0'));await tick();assert.deepEqual(asked.map(bare),['puzzles/index.json',B]);
+ l=await puzzles(async()=>{throw Error('no storage')});assert.ok(ids(l).includes('a0')&&ids(l).includes('b0'));assert.equal(l[0].r,1600); // can't be put aside: it stays
+ let kept=[];l=await puzzles(async p=>{kept=p});assert.equal(kept.length,60);assert.ok(!ids(l).includes('a0'));assert.equal(box.size,3);
+ // the site is changing over: the index names a file that isn't there yet
+ const had=[...box.keys()];site={...web({'puzzles.json':base,[B]:month('c')}),[B]:month('b')};age(9e12);asked=[];assert.equal((await puzzles(none)).length,61);await tick();assert.deepEqual([...box.keys()],had);assert.ok(asked.length); // also after the phone's clock was years ahead
+ site={'puzzles/index.json':'<html>'};assert.equal((await puzzles(none)).length,61);await tick();assert.equal((await puzzles(none)).length,61);
+ // from 9.4 and 9.0, with and without a connection
+ for(const k of['puzzles.json','puzzles.json?old']){site=null;box=new Map([[AT+k,new Response(base)]]);assert.deepEqual(ids(await puzzles(none)),['x']);await tick();site=one;assert.equal((await puzzles(none)).length,1);await tick();assert.equal((await puzzles(none)).length,61);assert.equal(box.size,3)}}
+// the diary's own storage: the newest note counts, but wrong tries are never lost
+{const {join}=await import('../history.js');assert.deepEqual(join([{i:'a',t:1,w:[[1,'e2e4']]},{i:'b',t:9}],[{i:'a',t:2},{i:'b',t:3},{i:'c',t:4}],'i'),[{i:'a',t:2,w:[[1,'e2e4']]},{i:'b',t:9},{i:'c',t:4}])}
 console.log('All good');process.exit();
