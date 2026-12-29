@@ -286,9 +286,10 @@ function futures(Chess,fen,good,bad,mine,trade){const st=new Chess(fen),me=st.tu
   if(B.net>P.net&&b>p&&P.net<0&&p<0)return P.net<-1||p<-1?'In the end you lose more than you get.':'In the end you\'re a pawn short.';
   if(B.net===1&&b>0&&P.net===0&&p<=0)return m0<0?'The better move wins your pawn back.':'The better move wins a pawn.';
   return spoilt()||(both(st,me)&&P.mv.slice(0,3).some(x=>x.color===opp&&x.captured==='b')&&edge(P)&&!edge(B)?'They keep both bishops, and you don\'t.':'')}
- if(B.net>P.net){let x;
-  if(P.net<0&&(x=key(P,opp,-P.net))&&P.mv.indexOf(x)<6)return`${x===P.mv[1]?'Now':'A few moves later,'} ${T} ${NAME[x.piece]} takes ${Y} ${NAME[x.captured]} on ${x.to}.`;
-  if(B.net>0&&(x=key(B,me,B.net))===B.mv[0]&&!(P.mv[0].captured&&P.mv[0].to===x.to))return`${You} could have won a ${NAME[x.captured]} on ${x.to}.`}
+ if(B.net>P.net){let x;const late=+fen.split(' ')[5]>12; // in the opening a chance far away is no reason
+  if(P.net<0&&(x=key(P,opp,-P.net))&&(late||P.mv.indexOf(x)<6))return`${x===P.mv[1]?'Now':'A few moves later,'} ${T} ${NAME[x.piece]} takes ${Y} ${NAME[x.captured]} on ${x.to}.`;
+  if(B.net>0&&(x=key(B,me,B.net))===B.mv[0]&&!(P.mv[0].captured&&P.mv[0].to===x.to))return`${You} could have won a ${NAME[x.captured]} on ${x.to}.`
+  if(B.net>0&&x&&(late||x===B.mv[2]&&(x.captured!=='p'||x.from===B.mv[0].to)))return`${You} had a chance to win a ${NAME[x.captured]}: ${Y} ${NAME[x.piece]} could soon take it on ${x.to}.`}
  const free=(g,c)=>+fen.split(' ')[5]<=12?[]:pawns(g,c).filter(q=>passed(g,q.square,c)&&row(q.square,c)>4).map(q=>q.square),files=l=>l.map(s=>s[0]),had=files(free(st,opp)),own=files(free(st,me));
  const pB=free(B.g,opp),pP=free(P.g,opp).find(s=>!files(pB).includes(s[0])&&!had.includes(s[0]));if(pP)return`A few moves later, ${mine?'they have':'you have'} a pawn on ${pP} that none of ${Y} pawns can stop.`;
  const qP=files(free(P.g,me)),qB=free(B.g,me).find(s=>!qP.includes(s[0])&&!own.includes(s[0]));if(qB)return`${You} could have had a pawn on ${qB} that none of ${T} pawns can stop.`;
@@ -308,6 +309,7 @@ function untaken(Chess,fen,past,m,b,P){if(!b?.captured||m.to===b.to||P.slice(1,8
 function traded(P,B,Chess,fen){const[m,a,b]=P,me=m.color,opp=other(me),off=l=>{const i=l.findIndex((x,i)=>i<8&&x.color===opp&&x.piece==='q'&&x.captured==='q');return i>0&&l[i+1]?.piece==='k'&&l[i+1].to===l[i].to&&!l.slice(0,i).some(x=>x.color===me&&(x.piece==='k'||x.san.startsWith('O-O')))};
  const was=new Chess(fen),rights=(me==='w'?/[KQ]/:/[kq]/).test(fen.split(' ')[2]),told=P[0].captured&&a.to===m.to?`You take on ${a.to}, and their ${NAME[a.piece]} takes back.`:`Their ${NAME[a.piece]} takes on ${a.to}, and you take back.`;
  if(rights&&off(P)&&!off(B))return`Soon the queens are traded, and your king has to take back. Then you can't castle any more.`;
+ const lostRook=b?.piece==='r'&&b.captured&&b.to===a.to&&(me==='w'?/K/:/k/).test(fen.split(' ')[2])&&b.from[0]==='h'&&!P.slice(0,10).some(x=>x.color===me&&x.san==='O-O-O');if(lostRook)return`Their ${NAME[a.piece]} takes on ${a.to}. Your rook has to take back, so your king can't castle on that side any more.`;
  const c=P[3];if(b?.captured&&b.to===a.to&&c&&/[+]/.test(c.san)&&!c.captured)return`${told} Then their ${NAME[c.piece]} gives check from ${c.to}.`;
  const y=me==='w'?'2':'7',good=l=>l.slice(0,4).some((x,i)=>x.color===opp&&x.captured==='b'&&('g'+y===x.to&&was.get(x.to)?.type==='b'||i&&l[i-1].from==='g'+y&&l[i-1].to===x.to&&l[i-1].piece==='b'));
  if(was.get('g'+y)?.type==='b'&&good(P)&&!good(B))return`You give up your bishop from g${y}, and it was guarding the squares around your king.`;
@@ -325,6 +327,8 @@ function aims(Chess,fen,P,B){const was=new Chess(fen),m=P[0],b=B[0],me=m.color,o
  if(weak)return`Now no other pawn can guard your pawn on ${weak.square}, so it stays weak.`;
  if(m.piece==='p'&&'abgh'.includes(m.to[0])&&!m.captured&&home>1&&(atHome(good,me)<home||b.san.startsWith('O-O')))return`This pawn move doesn't help your pieces get out, and ${home>2?'most of them':'two of them'} are still at home.`;
  const slow=m.piece==='p'?!'de'.includes(m.to[0]):atHome(mid,me)>=home;if(home>1&&!m.captured&&slow&&atHome(good,me)<home)return`It was time to bring out another piece: ${home>3?'four':home>2?'three':'two'} of your knights and bishops are still at home.`;
+ if(+fen.split(' ')[5]<=12&&m.piece==='p'&&'ah'.includes(m.to[0])&&!m.captured&&row(m.to,me)>3&&(b.piece!=='p'||'cdef'.includes(b.to[0])))return'This pawn move at the edge of the board does little for your pieces or for the centre.';
+ const a=P[1],w=P[3]?.color===opp&&P[3].from===a?.to&&P[3].captured==='b'?P[3]:P[5]?.from===a?.to&&P[5].captured==='b'?P[5]:null;if(w&&a.piece==='n'&&!a.captured&&!B.slice(0,8).some(x=>x.color===opp&&x.piece==='n'&&x.captured==='b'))return`Their knight goes to ${a.to} and soon takes your bishop on ${w.to}.`;
  return''}
 /* habits that cost time. Each was counted on 941 mistakes without a reason: it fits the move played far more often than the better move.
    P, B: the moves after the move played and after the better one */
@@ -337,6 +341,10 @@ function habit(Chess,fen,P,B){const was=new Chess(fen),m=P[0],me=m.color,at=(l,n
  if(can(was)&&!can(at(P,99))&&!castles(P)&&castles(B)&&all(at(P,99),(me==='w'?'b':'w')).some(q=>q.type==='q'))return'Soon you can\'t castle any more, and your king stays in the middle.';
  if(B[0].captured&&!m.captured&&P[1]?.from===B[0].to)return`You leave their ${NAME[B[0].captured]} on ${B[0].to}, and it ${P[1].captured?`takes your ${NAME[P[1].captured]} on`:'gets away to'} ${P[1].to}.`;
  return''}
+// they take the very piece that the better move would have used: to take first, or to go past
+function first(P,B){const[m,a]=P,b=B[0];if(!a.captured||a.to!==b.from||m.to===a.to)return'';const n=NAME[a.captured];
+ if(b.captured)return`Their ${NAME[a.piece]} takes your ${n} on ${a.to}. You could have taken first, on ${b.to}.`;
+ return n==='pawn'?`Their ${NAME[a.piece]} takes your pawn on ${a.to}. It could have moved on to ${b.to} and taken space.`:''}
 // do their knights, bishops and rooks soon reach far more squares than yours, and not after the better move? Counted: fits the better move four times less often
 function freer(Chess,fen,P,B){const me=P[0].color,lead=l=>{const g=new Chess(fen);l.slice(0,8).forEach(x=>play(g,x.from+x.to+(x.promotion||'')));const n=c=>all(g,c).reduce((v,q)=>v+('nbr'.includes(q.type)?reach(g,q.square):0),0);return n(other(me))-n(me)};
  const p=lead(P);return p>=8&&p-lead(B)>=12}
@@ -347,16 +355,18 @@ function quiet(Chess,fen,f,past,big,stood=0,best=null,later=()=>'',good=null){co
  if(B[0]?.captured&&B[0].captured!=='p'&&!m.captured&&material(was,me)<=-2&&material(late,me)<=-2)return`You don\'t take their ${NAME[B[0].captured]} on ${B[0].to}, so you stay behind in pieces.`;
  const hits=targets(g,a.to,me).filter(q=>q.type!=='k');if(hits.length>1&&a.piece!=='k'&&!g.attackers(a.to,me).some(s=>g.get(s).type!=='k'&&VAL[g.get(s).type]<=VAL[a.piece]))return`Their ${f.by} ${a.captured?'takes':'goes to'} ${a.captured?`your ${f.hit} on ${f.at}`:f.at} and attacks your ${names(hits.map(q=>NAME[q.type]))} at once.${g.attackers(a.to,me).some(s=>g.get(s).type==='k')?' If your king takes it, it gets pulled out into the open.':''}`;
  const left=calm&&untaken(Chess,fen,past,m,B[0],P);if(left)return left;
- const back=calm&&!a.captured&&wasted(P);if(back)return back;
+ const back=calm&&nr<21&&!a.captured&&!(m.piece==='k'&&(me==='w'?/[KQ]/:/[kq]/).test(rights))&&wasted(P);if(back)return back;
  if(a.captured==='p'&&f.pawn&&!(f.took&&a.to===m.to)&&!f.swap)return`You lose a pawn: their ${f.by} takes it on ${f.at}.`;
  if(m.piece==='k'&&!castles&&!f.pawn&&(me==='w'?/[KQ]/:/[kq]/).test(rights)&&(!was.inCheck()||best&&best.piece!=='k'))return'Your king has moved, so you can\'t castle any more.';
  if(m.piece!=='p'&&m.piece!=='k'&&VAL[a.piece]<VAL[m.piece]&&g.attackers(m.to,other(me)).includes(a.to))return`Their ${f.by} goes to ${f.at} and chases your ${f.piece}, so you lose time.`;
  const mid=new Chess(fen);play(mid,m.from+m.to+(m.promotion||''));
- if(f.swap||f.again){const how=f.sum>0?`They give up more, but ${f.cp<0?'they stand better':'it works for them'}.`:f.sum===-1&&f.pawn?'In the end you\'re a pawn short.':later(true);
-  const h=!how&&calm&&(traded(P,B,Chess,fen)||aims(Chess,fen,P,B));if(h)return h;const vague=how||calm&&freer(Chess,fen,P,B)&&'Then their pieces have more room than yours.'||(f.sum===0?'The trade helps them more than you.':'What you get for it isn\'t enough.');
+ if(f.swap||f.again){const end=material(late,me)-material(was,me),how=f.sum>0&&(!calm||end>0)?`They give up more, but ${f.cp<0?'they stand better':'it works for them'}.`:f.sum>0&&end<0?`But soon they win it back${end===-1?', and you\'re a pawn short':', and more'}.`:f.sum===-1&&f.pawn?'In the end you\'re a pawn short.':later(true);
+  const h=!how&&calm&&(first(P,B)||traded(P,B,Chess,fen)||aims(Chess,fen,P,B));if(h)return h;const vague=how||calm&&freer(Chess,fen,P,B)&&'Then their pieces have more room than yours.'||(f.sum===0?'The trade helps them more than you.':'What you get for it isn\'t enough.');
   return f.again?`You take a ${f.took} on ${f.at}, and their ${f.by} takes back. ${vague}`:`Their ${f.by} takes your ${f.hit} on ${f.at}, and you take back. ${vague}`}
- const why=reasonWhy(was,mid,g,f,best);if(why)return why;
- const l=later();if(l)return l;
+ const why=reasonWhy(was,mid,g,f,best),soft=/can go there\.$|comes under pressure\.$/.test(why); // these two fit good moves almost as often, so a plan goes first
+ if(why&&!soft)return why;if(soft)return calm&&!a.captured&&aims(Chess,fen,P,B)||why;
+ if(a.captured==='p'&&calm&&material(late,me)<material(was,me)&&!P.slice(2,8).some(x=>x.color===me&&x.captured))return`You lose a pawn: their ${f.by} takes it on ${f.at}.`;
+ const l=later()||calm&&first(P,B);if(l)return l;
  const go=`Their ${f.by} ${a.captured?`takes your ${f.hit} on`:'goes to'} ${f.at}.`,harm=a.captured&&later(true);if(harm)return`${go} ${harm}`;
  const h=calm&&!a.captured&&(habit(Chess,fen,P,B)||aims(Chess,fen,P,B));if(h)return h;
  let fall=drift(stood,f.cp,big,a.captured,go);if(fall===DEEP||fall===NONE)fall=calm&&freer(Chess,fen,P,B)?'Soon their pieces have much more room than yours: they can go to far more squares.':plan(P)||fall;if(big)return fall;
