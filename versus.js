@@ -51,24 +51,23 @@ export function versus(x){let B=null,H=null,F=null,tab={},W={},iv=0,sure=0;const
  const out=o=>{const p=SPEEDS[o.sp];if(p.d)return turnOf(o)===o.side&&Date.now()>o.at+p.d*DAY?-1:0;if(!p.t)return 0;const c=clock(o);return c.op<=0?1:c.me<=0?-1:0}; // 1: the opponent ran out of time, -1: you did
  function tick(){const g=x.G(),o=timed(),v=x.view();
   if(g?.tc&&!g.done&&rec(g.oid)){paint(g,clock(rec(g.oid)));if(out(rec(g.oid)))timeout(g)}
-  else if(v!=='play'&&(badge(),o)){const e=$(v==='games'?'gl':'rows').querySelector(`[data-id="${o.id}"]`);if(!e||v!=='games'&&v!=='home')return;if(e.dataset.x!==state(o))redraw();else if(!out(o))e.querySelector('.c').textContent=show(clock(o).me)}
+  else if(v!=='play'&&(badge(),o)){const e=v==='home'&&$('rows').querySelector(`[data-id="${o.id}"]`);if(!e)return;if(e.dataset.x!==state(o))redraw();else if(!out(o))e.querySelector('.c').textContent=show(clock(o).me)}
   else{clearInterval(iv);iv=0}}
  const run=()=>{if(!iv)iv=setInterval(tick,100)};
- // whose turn it is and whether time ran out: when it changes, the lists with the game are drawn again
- const state=o=>`${out(o)} ${SPEEDS[o.sp].t?clock(o).mine:yours(o)}`,redraw=()=>{if(x.view()==='games')list();else if(x.view()==='home')x.rows()};
+ // whose turn it is and whether time ran out: when it changes, the list on Home is drawn again
+ const state=o=>`${out(o)} ${SPEEDS[o.sp].t?clock(o).mine:yours(o)}`,redraw=()=>{if(x.view()==='home')x.rows()};
  // the small timer on the Home button, seen from the other pages
  function badge(){const o=urgent(x.S().games),e=$('ntm');e.hidden=!o||x.view()==='home'||!!out(o);if(e.hidden)return;const m=Math.max(1,Math.round((ends(o)-Date.now())/6e4)),t=SPEEDS[o.sp].t?show(clock(o).me):m<60?m+'m':Math.round(m/60)+'h';if(e.textContent!==t)e.textContent=t}
  function paint(g,c){for(const[i,v,on]of[['ca',c.op,!c.mine],['cz',c.me,c.mine]]){const e=$(i).querySelector('.ck'),t=show(v);if(e.textContent!==t)e.textContent=t;e.className='ck'+(on&&!g.done?v<20000?' on lo':' on':'')}}
  function timeout(g){const s=out(rec(g.oid)),win=s>0?g.me0:other(g.me0);if(bare(g.ch,win))return end(g,.5,s>0?'They ran out of time, but you have too few pieces left to win':'You ran out of time, but they have too few pieces left to win');end(g,s>0?1:0,s>0?'They ran out of time':'You ran out of time')}
- // ---- the page with the speeds and your games
+ // ---- the page with the speeds and your friends
  function mini(o){const c=new Chess();let m=null;for(const u of o.mv)try{m=play(c,u)}catch{break}return[c,thumb(c,m,o.side==='b',x.piece)]}
  // the four speeds you pick most often, in the order of the panel so that the buttons stay put
  // theirs: the ratings of the friend you invite
  function speeds(theirs){const S=x.S(),lv=theirs||level,all=Object.keys(SPEEDS),fav=all.slice().sort((a,b)=>(S.fs[b]||0)-(S.fs[a]||0)||FIRST.includes(b)-FIRST.includes(a)).slice(0,4).sort((a,b)=>all.indexOf(a)-all.indexOf(b));
   return fav.map(k=>{const s=SPEEDS[k],t=s.d?s.d+(s.d>1?' days':' day'):s.s;return`<button data-sp="${k}" aria-label="New game: ${s.n} ${s.l}, ${theirs?'their':'your'} rating ${lv(s.k)}"><b${t.length>4?' class="sm"':''}>${t}</b><small>${s.n}</small><em>${lv(s.k)}</em></button>`}).join('')+'<button data-more aria-haspopup="dialog"><b>+</b><small>More</small><em>speeds</em></button>'}
  function list(){const S=x.S();load();fish.start();$('gsp').innerHTML=speeds();
-  const pals=Object.keys(S.fr).filter(k=>friend(S,k)).sort((a,b)=>S.fr[b].t-S.fr[a].t);$('fh').hidden=$('fl').hidden=!pals.length;$('fl').innerHTML=pals.map(k=>{const b=pal(k);return`<button data-fr="${k}" aria-label="${b.full}, rating ${b.elo}"><i>${look(b,x)}</i><b>${b.name}</b><small>${b.elo}</small></button>`}).join('');
-  $('gh').hidden=!S.games.length;$('gl').innerHTML=cards();if(timed())run()}
+  const pals=Object.keys(S.fr).filter(k=>friend(S,k)).sort((a,b)=>S.fr[b].t-S.fr[a].t);$('fh').hidden=$('fl').hidden=!pals.length;$('fl').innerHTML=pals.map(k=>{const b=pal(k);return`<button data-fr="${k}" aria-label="${b.full}, rating ${b.elo}"><i>${look(b,x)}</i><b>${b.name}</b><small>${b.elo}</small></button>`}).join('');}
  // your games as rows, all but one
  const cards=no=>x.S().games.filter(o=>o!==no).sort((a,b)=>!!SPEEDS[b.sp].t-!!SPEEDS[a.sp].t||(b.id-a.id)).map(o=>{const p=SPEEDS[o.sp],[c,b]=mini(o),z=out(o),fin=z||c.isGameOver(),mine=p.t?clock(o).mine:yours(o),f=foe(o);
    return`<button class="g" data-id="${o.id}" data-x="${state(o)}">${b}<span>${f?nameRow(f,x):`<b>Stockfish ${o.elo}</b>`}<span class="soft">${f?`${o.elo} · `:''}${p.t?p.n+' '+p.l:p.d?p.l:'No clock'}, you play ${o.side==='w'?'White':'Black'}</span>${takenRow(taken(c),o.side,x.piece,true)}<em class="${p.t?'live':''}">${z<0?'Your time ran out':z>0?'Their time ran out':fin?'Finished. See how it ended':p.t&&o.at?'Clock is running':mine?'Your move'+(p.d?`, ${span(o.at+p.d*DAY-Date.now())} left`:''):'They\'re thinking…'}</em></span><span class="c${p.t?' live':''}">${p.t&&!fin?show(clock(o).me):'›'}</span></button>`}).join('');
@@ -170,5 +169,5 @@ export function versus(x){let B=null,H=null,F=null,tab={},W={},iv=0,sure=0;const
  $('gsp').onclick=e=>{const d=e.target.closest('button')?.dataset;if(d?.sp)pick(d.sp);else if(d)more()};
  $('fl').onclick=e=>{const k=e.target.closest('button')?.dataset.fr;if(k)invite(+k)};
  $('gmore').onclick=e=>{const k=e.target.closest('button')?.dataset.sp;if(k||e.target===$('gmore')||e.target.closest('.x'))$('gmore').close();if(k)pick(k,mate)};
- for(const i of['gl','rows'])$(i).addEventListener('click',e=>{const o=rec(+e.target.closest('button')?.dataset.id);if(o)open(o)});
+ $('rows').addEventListener('click',e=>{const o=rec(+e.target.closest('button')?.dataset.id);if(o)open(o)});
  return{list,home:atHome,badge:()=>{badge();if(timed())run()},move,level,again,page:async o=>{await load();page(o)},weights:async k=>{await load();return W[k]||W.no}}}

@@ -46,7 +46,7 @@ let S=FRESH();
 const save=()=>{S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 // the app can be open twice: take over what the other copy saved. A game that went on there is closed here
 const pull=()=>{let o;try{o=adopt(JSON.parse(localStorage.getItem(KEY)))}catch{return}if(o.at<=S.at)return;S=merge(S,o);
- if(G?.vs&&!G.done&&S.games.find(g=>g.id===G.oid)?.mv.join()!==G.mv.join())show('games');else fresh();settle()};
+ if(G?.vs&&!G.done&&S.games.find(g=>g.id===G.oid)?.mv.join()!==G.mv.join())show('home');else fresh();settle()};
 addEventListener('storage',e=>{if(e.key===KEY)pull()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
 const streak=()=>S.day>=today(-1)?S.days:0;
 
@@ -249,7 +249,7 @@ const settle=()=>CB.sync().then(ok=>ok&&fresh()); // the castle of an older save
 
 /* ---------- wiring ---------- */
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
-$('back').onclick=()=>{if(R)endRush();else show(tab)};
+$('back').onclick=()=>{if(R)endRush();else show(G?.vs&&!G.done?'home':tab)}; // an unfinished game is listed on Home
 $('start').onclick=e=>{const r=+e.target.dataset?.r;if(r){S.r=r;S.rd=START;save();next('rated')}};
 $('rows').onclick=$('prow').onclick=e=>{const g=e.target.closest('button')?.dataset.g;if(!g||!P.length)return;
  if(!S.r){show('home');toast('Pick your strength first');return}g==='rush'?rush():g==='versus'?show('games'):g==='diary'?show('diary'):next(g)};

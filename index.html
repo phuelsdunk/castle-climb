@@ -146,7 +146,7 @@ textarea{width:100%;min-height:80px;border-radius:14px;border:2px solid var(--ca
 <style>
 #games{padding-top:calc(var(--top) + 8px);padding-bottom:calc(24px + var(--bot))}
 #games header{display:flex;align-items:center;gap:6px;margin:0 0 6px -4px}#games header button{width:44px;display:grid;place-items:center}#games header svg{width:26px}#games header h2{font-size:28px}
-#games h3{font-size:19px;margin:0 0 8px;font-weight:600}#gh,#fh{margin-top:22px!important}
+#games h3{font-size:19px;margin:0 0 8px;font-weight:600}#fh{margin-top:22px!important}
 :is(#gsp,#fsp){display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}:is(#gsp,#fsp) button{background:var(--card);border-radius:14px;text-align:center;padding:10px 0 9px;line-height:1.15}:is(#gsp,#fsp) button:active{background:var(--sun);color:#2a1c00}:is(#gsp,#fsp) b{display:block;font-size:19px;font-weight:600}:is(#gsp,#fsp) small{font-size:12px;color:var(--soft)}:is(#gsp,#fsp) em{display:block;font-style:normal;font-size:14px;font-weight:600;color:var(--sun);margin-top:4px}:is(#gsp,#fsp) button:active :is(small,em){color:#5a3a00}
 :is(#gsp,#fsp) b.sm{font-size:16px;line-height:22px;white-space:nowrap}:is(#gsp,#fsp) [data-more]{background:none;border:2px dashed #5fa9a6}:is(#gsp,#fsp) [data-more] b{color:var(--sun)}
 #gmore{position:fixed;inset:auto 0 0;width:100%;max-width:560px;max-height:92dvh;margin:0 auto;overflow-y:auto;border:0;background:var(--deep);color:var(--ink);border-radius:24px 24px 0 0;padding:0;overscroll-behavior:contain}#gmore::backdrop{background:#04262bb0}#gmore>div{padding:12px 16px calc(20px + var(--bot))}#gmore .soft{font-size:14px}
@@ -163,7 +163,7 @@ textarea{width:100%;min-height:80px;border-radius:14px;border:2px solid var(--ca
 .tc:not(.fin) #say{display:none}@media(max-height:740px){.tc.fin #cz{display:none}}
 </style>
 <section id="games" class="wrap" hidden><header><button id="gback" aria-label="Back to home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg></button><h2>Play a game</h2></header>
- <h3>New game</h3><div id="gsp"></div><h3 id="fh">Friends</h3><div id="fl"></div><h3 id="gh">Your games</h3><div id="gl"></div></section>
+ <h3>New game</h3><div id="gsp"></div><h3 id="fh">Friends</h3><div id="fl"></div></section>
 <style>
 /* the bot you play: its name on one row, as big as fits (--n letters; only a long one on a small phone takes two), and the page about it. .n2: the rating makes room when many pieces are captured */
 .nm{display:flex!important;align-items:center;gap:6px;container-type:inline-size}.nm i{flex:none;width:27px;height:27px}.nm svg,.pl .a svg{display:block;width:100%;height:100%}.nt{line-height:1.15;font-size:clamp(13.500px,calc((100cqi - 33px)/var(--n)/.51),18px)}
