@@ -120,7 +120,7 @@ export function versus(x){let B=null,H=null,F=null,tab={},W={},iv=0,sure=0;const
   const main=g.mv.slice(),go=()=>pick(g.sp),again=['Play again',go];x.acts(['Explore',()=>x.analyse({main,at:0,me:g.me0,hunt:true,next:again,tree:playedTree(main,g.me0)})],['Play again',go,1]);
   x.gain(xp);if(s===1)x.confetti();x.badges();x.save()}
  // a tap on the opponent opens the page about them. A clock keeps running
- for(const i of['ca','pt'])$(i).addEventListener('click',e=>{const g=x.G();if(!g?.vs||!e.target.closest('[data-bot]'))return;$('abt').innerHTML=about(foe({who:g.seed,elo:g.elo,sp:g.sp}),x,c=>counted(g.sp,c,g.elo));$('bot').showModal();$('bot').scrollTop=0});
+ for(const i of['ca','pt'])$(i).addEventListener('click',e=>{const g=x.G();if(!g?.vs||!e.target.closest('[data-bot]'))return;$('abt').innerHTML=about(foe({who:g.seed,elo:g.elo,sp:g.sp}),x,c=>counted(g.sp,c,g.elo));$('bot').showModal();$('bot').focus();$('bot').scrollTop=0});
  $('bclose').onclick=()=>$('bot').close();
  $('gsp').onclick=e=>{const d=e.target.closest('button')?.dataset;if(d?.sp)pick(d.sp);else if(d)more()};
  $('gmore').onclick=e=>{const k=e.target.closest('button')?.dataset.sp;if(k||e.target===$('gmore')||e.target.closest('.x'))$('gmore').close();if(k)pick(k)};
