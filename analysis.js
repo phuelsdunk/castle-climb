@@ -19,7 +19,7 @@ export function analysis(x){ // x: what app.js lends
  const{$}=x;let A=null,B=null;const live=a=>a===A&&x.G()?.an===a;
  // o: {fen, main: moves, at: where to start, me: 'w' or 'b', tree: marked moves (treeOf), next: [label, action], back: what the main line is called, seen: positions already searched, [[fen, result]], hunt: look for the player's mistakes, to jump to, tries: or the wrong moves tried in a puzzle, [{i: after how many moves, u}]}
  function open(o){const fen=o.fen||START,g=new Chess(fen),main=[];for(const u of o.main){try{play(g,u);main.push(u)}catch{try{play(g,u+'q');main.push(u+'q')}catch{break}}}
-  const a=A={...o,fen,main,line:main.slice(),i:0,thr:new Map(),nxt:new Map(),seen:new Map((o.seen||[]).map(([f,r])=>[f,Promise.resolve(r)])),side:o.me,book:fen===START,tips:new Map(),miss:new Map()};fish.start();if(a.tries)a.tries=[...a.tries].sort((p,q)=>p.i-q.i).map(t=>[...main.slice(0,t.i),t.u]);$('xh').classList.toggle('hunt',!!(a.hunt||a.tries));board();go(Math.min(o.at??0,main.length));if(a.hunt)a.busy=hunt(a);
+  const a=A={...o,fen,main,line:main.slice(),i:0,thr:new Map(),good:new Map(),nxt:new Map(),seen:new Map((o.seen||[]).map(([f,r])=>[f,Promise.resolve(r)])),side:o.me,book:fen===START,tips:new Map(),miss:new Map()};fish.start();if(a.tries)a.tries=[...a.tries].sort((p,q)=>p.i-q.i).map(t=>[...main.slice(0,t.i),t.u]);$('xh').classList.toggle('hunt',!!(a.hunt||a.tries));board();go(Math.min(o.at??0,main.length));if(a.hunt)a.busy=hunt(a);
   if(a.book&&!B)import('./book.js').then(b=>{B=b;if(live(a))rows()},()=>{})}
  function board(){const a=A;x.begin(new Chess(a.fen),a.side,{an:a});$('pt').textContent='Explorer';$('hud').hidden=false;$('ht').style.width='50%';$('pr').textContent='';$('xl').innerHTML='';$('xw').innerHTML='';
   $('xn').hidden=!a.next;if(a.next)$('xn').textContent=a.next[0]}
@@ -80,8 +80,10 @@ export function analysis(x){ // x: what app.js lends
   await new Promise(r=>setTimeout(r,150));if(!ok())return; // no search for positions that are only passed by
   const r0=m&&await look(a,before);if(!ok())return;const r=await look(a,fen);if(!ok())return;
   if(!r||m&&!r0){a.seen.delete(fen);a.seen.delete(before);a.tips.set(fen,{none:true});rows();if(m)note(cap(spoken(m)),'','The engine can\'t run in this view, so there\'s no explanation.');return}
-  // nothing to say about the move yet: a short look at what the other side was threatening. Only then, so other moves don't wait
-  if(tell(a,m,before,i,r0,r)?.thin&&!a.thr.has(before)){const s=skipped(Chess,before),t=s&&await fish.ask(s,250,undefined,12);if(!ok())return;a.thr.set(before,t);if(t)tell(a,m,before,i,r0,r)}
+  // after your own mistake, or with nothing to say yet: a short look at the other good moves and at what the other side was threatening. Only then, so other moves don't wait
+  const e=tell(a,m,before,i,r0,r),bad=e&&m.color===a.me&&!GOOD.test(e.verdict);
+  if(bad&&!a.good.has(before)){const l=await fish.many(before,4,250);if(!ok())return;a.good.set(before,l)}
+  if((bad||e?.thin)&&!a.thr.has(before)){const s=skipped(Chess,before),t=s&&await fish.ask(s,250,undefined,12);if(!ok())return;a.thr.set(before,t);if(t||bad)tell(a,m,before,i,r0,r)}
   if(m&&!r.over&&!a.nxt.has(fen)&&tell(a,m,before,i,r0,r)?.plan){const s=answered(Chess,fen,r),t=s&&await fish.ask(s,250,undefined,12);if(!ok())return;a.nxt.set(fen,t&&{...t,to:r.pv[0]});if(t)tell(a,m,before,i,r0,r)}
   if(r.over)return;
   // the moves to try from here: Stockfish's best three, and the book moves
@@ -91,7 +93,7 @@ export function analysis(x){ // x: what app.js lends
   if(r.over||r.depth>=22)return;await a.busy;if(!ok())return;a.deep=true;const d=await fish.ask(fen,4000,undefined,24);if(ok())a.deep=false;if(!d||d.depth<=(r.depth||0))return;a.seen.set(fen,Promise.resolve(d));if(ok())tell(a,m,before,i,r0,d)}
  function note(b,v,t){$('xt').innerHTML=`<b${b.length>19?' class="lg"':''}>${esc(b)}</b>${v?` <u class="${GOOD.test(v)?'ok':''}">${v.toLowerCase()}</u>`:''}`;$('xe').textContent=t}
  function tell(a,m,before,i,r0,r){const cp=x.G().side==='w'?r.cp:-r.cp;$('ht').style.width=fish.chance(cp)+'%';$('hud').setAttribute('aria-label',r.over?'The game is over':`Rating ${score(cp,r.mate)}, plus is good for White`);if(!m)return;
-  const e=explain(Chess,before,a.line[i-1],r0,r.over?null:r,{mine:m.color===a.me,past:a.line.slice(0,i-1),seed:i+a.fen.length,threat:a.thr.get(before),next:a.nxt.get(x.G().ch.fen())?.to===r.pv[0]?a.nxt.get(x.G().ch.fen()):null});note(cap(spoken(m)),e.verdict,[e.text,e.better].filter(Boolean).join(' '));
+  const e=explain(Chess,before,a.line[i-1],r0,r.over?null:r,{mine:m.color===a.me,past:a.line.slice(0,i-1),seed:i+a.fen.length,threat:a.thr.get(before),good:a.good.get(before),next:a.nxt.get(x.G().ch.fen())?.to===r.pv[0]?a.nxt.get(x.G().ch.fen()):null});note(cap(spoken(m)),e.verdict,[e.text,e.better].filter(Boolean).join(' '));
   if(a.hunt&&own(a,i)&&a.line.slice(0,i).join()===a.main.slice(0,i).join()){a.miss.set(i,MISS.test(e.verdict));spots(a)}
   return e} // what the screen says counts
  function move(u){const a=A;if(a.line[a.i]!==u)a.line=[...a.line.slice(0,a.i),u];go(a.i+1)}
