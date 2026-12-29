@@ -6,7 +6,7 @@ Eight castles, from wood to diamond, with 146 pieces: each piece is one opening.
 
 Hints in three steps, a reason for every wrong move, an explorer that rates and explains any move, and games against an opponent that plays like people at the player's level, fitted on rated Lichess games with Stockfish's scores. The explanations are templates filled in from Stockfish's analysis and the board; no AI runs in the app.
 
-Opening names: [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) (CC0). `book-data.js` is made from the [Lichess broadcast database](https://database.lichess.org/#broadcasts) and is shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Engine: [Stockfish.js 19](https://github.com/nmrugg/stockfish.js), unmodified, GPL 3 (`stockfish-license.txt`).
+Opening names: [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) (CC0). `book-data.js` is made (`tools/book`) from the [Lichess broadcast database](https://database.lichess.org/#broadcasts) and is shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Engine: [Stockfish.js 19](https://github.com/nmrugg/stockfish.js), unmodified, GPL 3 (`stockfish-license.txt`).
 
 Puzzles: [Lichess open database](https://database.lichess.org) (CC0). Rules engine: chess.js (BSD-2-Clause, licence at the top of `chess.js`). Font: Fredoka (SIL Open Font License 1.1).
 
