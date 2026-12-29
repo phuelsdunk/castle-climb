@@ -60,14 +60,21 @@ export function versus(x){let B=null,H=null,F=null,tab={},W={},iv=0,sure=0;const
  function badge(){const o=urgent(x.S().games),e=$('ntm');e.hidden=!o||x.view()==='home'||!!out(o);if(e.hidden)return;const m=Math.max(1,Math.round((ends(o)-Date.now())/6e4)),t=SPEEDS[o.sp].t?show(clock(o).me):m<60?m+'m':Math.round(m/60)+'h';if(e.textContent!==t)e.textContent=t}
  function paint(g,c){for(const[i,v,on]of[['ca',c.op,!c.mine],['cz',c.me,c.mine]]){const e=$(i).querySelector('.ck'),t=show(v);if(e.textContent!==t)e.textContent=t;e.className='ck'+(on&&!g.done?v<20000?' on lo':' on':'')}}
  function timeout(g){const s=out(rec(g.oid)),win=s>0?g.me0:other(g.me0);if(bare(g.ch,win))return end(g,.5,s>0?'They ran out of time, but you have too few pieces left to win':'You ran out of time, but they have too few pieces left to win');end(g,s>0?1:0,s>0?'They ran out of time':'You ran out of time')}
- // ---- the page with the speeds and your friends
+ // ---- new games
  function mini(o){const c=new Chess();let m=null;for(const u of o.mv)try{m=play(c,u)}catch{break}return[c,thumb(c,m,o.side==='b',x.piece)]}
- // the four speeds you pick most often, in the order of the panel so that the buttons stay put
+ // the four speeds you pick most often, in the order of all speeds so that the buttons stay put
  // theirs: the ratings of the friend you invite
  function speeds(theirs){const S=x.S(),lv=theirs||level,all=Object.keys(SPEEDS),fav=all.slice().sort((a,b)=>(S.fs[b]||0)-(S.fs[a]||0)||FIRST.includes(b)-FIRST.includes(a)).slice(0,4).sort((a,b)=>all.indexOf(a)-all.indexOf(b));
   return fav.map(k=>{const s=SPEEDS[k],t=s.d?s.d+(s.d>1?' days':' day'):s.s;return`<button data-sp="${k}" aria-label="New game: ${s.n} ${s.l}, ${theirs?'their':'your'} rating ${lv(s.k)}"><b${t.length>4?' class="sm"':''}>${t}</b><small>${s.n}</small><em>${lv(s.k)}</em></button>`}).join('')+'<button data-more aria-haspopup="dialog"><b>+</b><small>More</small><em>speeds</em></button>'}
- function list(){const S=x.S();load();fish.start();$('gsp').innerHTML=speeds();
-  const pals=Object.keys(S.fr).filter(k=>friend(S,k)).sort((a,b)=>S.fr[b].t-S.fr[a].t);$('fh').hidden=$('fl').hidden=!pals.length;$('fl').innerHTML=pals.map(k=>{const b=pal(k);return`<button data-fr="${k}" aria-label="${b.full}, rating ${b.elo}"><i>${look(b,x)}</i><b>${b.name}</b><small>${b.elo}</small></button>`}).join('');}
+ // the bubble at Play a game on Home: the speeds and your friends
+ function menu(){const S=x.S(),pals=Object.keys(S.fr).filter(k=>friend(S,k)).sort((a,b)=>S.fr[b].t-S.fr[a].t);load();fish.start();mate=null;
+  bubble(`<h2 id="pgh">Play a game</h2><div id="gsp">${speeds()}</div>${pals.length?`<h3>Friends</h3><div id="fl">${pals.map(k=>{const b=pal(k);return`<button data-fr="${k}" aria-label="${b.full}, rating ${b.elo}"><i>${look(b,x)}</i><b>${b.name}</b><small>${b.elo}</small></button>`}).join('')}</div>`:''}`)}
+ function bubble(h){const d=$('pg');d.firstChild.innerHTML=h;if(!d.open)d.showModal();point();d.focus()}
+ // above the row, or below it, or where there is room and without the tip. A friend can be asked from other pages too: then in the middle
+ function point(){const d=$('pg'),w=d.firstChild,r=x.view()==='home'&&$('rows').querySelector('[data-g=versus]')?.getBoundingClientRect(),c=getComputedStyle(d),top=parseFloat(c.paddingTop),end=innerHeight-parseFloat(c.paddingBottom),width=Math.min(r?r.width:innerWidth-32,420);
+  w.className='';w.style.cssText=`width:${width}px;left:${r?r.left:(innerWidth-width)/2}px`;const h=w.offsetHeight,up=r&&r.top-h-10>=top,low=r&&!up&&r.bottom+10+h<=end;
+  w.className=up?'':low?'low':'free';w.style.top=(up?r.top-h-10:low?r.bottom+10:r?top:Math.max(top,(top+end-h)/2))+'px';w.style.maxHeight=up||low?'':end-top+'px'}
+ addEventListener('resize',()=>{if($('pg').open)point()});
  // your games as rows, all but one
  const cards=no=>x.S().games.filter(o=>o!==no).sort((a,b)=>!!SPEEDS[b.sp].t-!!SPEEDS[a.sp].t||(b.id-a.id)).map(o=>{const p=SPEEDS[o.sp],[c,b]=mini(o),z=out(o),fin=z||c.isGameOver(),mine=p.t?clock(o).mine:yours(o),f=foe(o);
    return`<button class="g" data-id="${o.id}" data-x="${state(o)}">${b}<span>${f?nameRow(f,x):`<b>Stockfish ${o.elo}</b>`}<span class="soft">${f?`${o.elo} · `:''}${p.t?p.n+' '+p.l:p.d?p.l:'No clock'}, you play ${o.side==='w'?'White':'Black'}</span>${takenRow(taken(c),o.side,x.piece,true)}<em class="${p.t?'live':''}">${z<0?'Your time ran out':z>0?'Their time ran out':fin?'Finished. See how it ended':p.t&&o.at?'Clock is running':mine?'Your move'+(p.d?`, ${span(o.at+p.d*DAY-Date.now())} left`:''):'They\'re thinking…'}</em></span><span class="c${p.t?' live':''}">${p.t&&!fin?show(clock(o).me):'›'}</span></button>`}).join('');
@@ -78,7 +85,7 @@ export function versus(x){let B=null,H=null,F=null,tab={},W={},iv=0,sure=0;const
  const groups=[['bullet','under 3 minutes'],['blitz','minutes'],['rapid','minutes'],['no','days for each move']];
  // mate: the friend the speed is for, if any
  let mate;
- function more(b){mate=b;const l=Object.entries(SPEEDS);$('gall').innerHTML=groups.map(([k,t])=>{const m=l.filter(([,s])=>s.k===k&&(s.t||s.d));return`<div class="gr"><p><b>${m[0][1].n}</b><span>${t}</span><em>${b?lives(x.S(),b).now[k]:level(k)}</em></p><div>${m.map(([id,s])=>`<button data-sp="${id}" aria-label="${s.n} ${s.l}">${s.s}</button>`).join('')}</div></div>`}).join('')+'<div class="gr"><div><button data-sp="no">No clock</button></div></div>';$('gmore').showModal(),$('gmore').focus()}
+ function more(b){mate=b;const l=Object.entries(SPEEDS);bubble(`<div class="hd"><button data-back aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg></button><h2 id="pgh">All speeds</h2></div><p class="soft">3+2 means 3 minutes, plus 2 seconds for every move.</p>`+groups.map(([k,t])=>{const m=l.filter(([,s])=>s.k===k&&(s.t||s.d));return`<div class="gr"><p><b>${m[0][1].n}</b><span>${t}</span><em>${b?lives(x.S(),b).now[k]:level(k)}</em></p><div>${m.map(([id,s])=>`<button data-sp="${id}" aria-label="${s.n} ${s.l}">${s.s}</button>`).join('')}</div></div>`}).join('')+'<div class="gr"><div><button data-sp="no">No clock</button></div></div>')}
  function pick(k,b){const t=SPEEDS[k].t&&timed();if(t){if(out(t)||mini(t)[0].isGameOver()){open(t);return}x.toast('Finish your game with a clock first');return}fresh(k,b)}
  // b: somebody you know, {who, side}, with their rating of today. Otherwise somebody new. o.st: what they can really do today, which stays hidden: form and luck set it apart from the rating
  function fresh(sp,b){const S=x.S(),p=SPEEDS[sp],o={id:Math.max(Date.now(),...S.games.map(g=>g.id+1)),sp,mv:[],side:(S.gw+S.gl+S.gd+S.games.length)%2?'b':'w',elo:near(level(p.k)),who:Math.random()*2**32>>>0};if(b){o.who=b.who;o.by=root(S,b);o.side=b.side||o.side;o.elo=lives(S,b).now[p.k]}o.st=life(o.who,o.by||[o.elo,+!!p.t,o.id,p.k],b?games(S,b.who):[]).can[p.k];S.fs[sp]=(S.fs[sp]||0)+1;if(p.d)o.at=Date.now();if(p.t)Object.assign(o,{c:[p.t*1000,p.t*1000],at:0,due:0,flag:0});S.games.push(o);x.save();open(o)}
@@ -140,7 +147,7 @@ export function versus(x){let B=null,H=null,F=null,tab={},W={},iv=0,sure=0;const
   const main=g.mv.slice(),go=()=>pick(g.sp),f1=foe(o),next=f1?again(o):['Play again',go];x.acts(['Explore',()=>x.analyse({main,at:0,me:g.me0,hunt:true,next,tree:playedTree(main,g.me0)})],...(f1?[['New opponent',go]]:[]),[f1?'Rematch':'Play again',f1?()=>rematch(o,t=>{turned(next,o);x.say(`${f1.name} says no`,`“${t}”`,'sad');const b=$('act').lastChild;b.disabled=true;b.textContent='No rematch'}):go,1]);
   x.gain(xp);if(s===1)x.confetti();x.badges();x.save()}
  // ---- people you met: rematches and friends (friends.js)
- const today=()=>new Date().toDateString(),AS={bullet:'b1',blitz:'b3',rapid:'r10',no:'no'},pal=k=>{const S=x.S(),by=root(S,{who:+k});return foe({who:+k,elo:lives(S,{who:+k}).now[by[3]],by,sp:AS[by[3]]})},shut=()=>{for(const i of['frd','bot'])if($(i).open)$(i).close()};
+ const today=()=>new Date().toDateString(),AS={bullet:'b1',blitz:'b3',rapid:'r10',no:'no'},pal=k=>{const S=x.S(),by=root(S,{who:+k});return foe({who:+k,elo:lives(S,{who:+k}).now[by[3]],by,sp:AS[by[3]]})},shut=()=>{for(const i of['frd','bot','pg'])if($(i).open)$(i).close()};
  // o: a finished game. no: gets the excuse if they don't want to
  function rematch(o,no){const S=x.S();if(!(SPEEDS[o.sp].t&&timed())&&!plays(S,o.who,today()))return no(excuse(S,o.who,today()));shut();pick(o.sp,{...o,side:other(o.side)})}
  // the button in the explorer. After a no it is for somebody new
@@ -157,7 +164,7 @@ export function versus(x){let B=null,H=null,F=null,tab={},W={},iv=0,sure=0;const
   ({ask(){if(!likes(S,o.who))return no(`${n}: “${shy(S,o.who)}”`,'Not yet');befriend(S,o);x.save();x.snd.good();page(o,going,`${n} is your friend now. You find them under Play a game.`)},
    leave(){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove';return}leave(S,o.who);x.save();page(o,going)},
    again(){rematch(o,t=>no(`${n}: “${t}”`,'No rematch'))},play(){invite(o.who)}})[b.dataset.do]()};
- $('bot').onclose=()=>{if(x.view()==='games')list()};
+ $('bot').onclose=()=>{if($('pg').open&&$('gsp'))menu()}; // a friend more or less. Not when all speeds have opened since
  // a friend and the speeds. You take the other colour than last time
  function invite(who){const S=x.S(),b=pal(who),l=last(S,who),o={who,...(l&&{side:other(l.side)})},now=lives(S,o).now;
   $('frd').innerHTML=`<div class="in"><i>${look(b,x)}</i><h2>${b.full}</h2><p class="soft">${against(who)}<br>Their rating at each speed:</p><div id="fsp">${speeds(k=>now[k])}</div><button data-about>About ${b.name} ›</button></div>`;
@@ -166,8 +173,7 @@ export function versus(x){let B=null,H=null,F=null,tab={},W={},iv=0,sure=0;const
  $('cz').addEventListener('click',e=>{if(e.target.closest('[data-me]'))x.show('badges')});
  for(const i of['ca','pt'])$(i).addEventListener('click',e=>{const g=x.G();if(!g?.vs||!e.target.closest('[data-bot]'))return;page({who:g.seed,id:g.oid,elo:g.elo,sp:g.sp,side:g.me0,by:g.by},!g.done)});
  $('bclose').onclick=()=>$('bot').close();
- $('gsp').onclick=e=>{const d=e.target.closest('button')?.dataset;if(d?.sp)pick(d.sp);else if(d)more()};
- $('fl').onclick=e=>{const k=e.target.closest('button')?.dataset.fr;if(k)invite(+k)};
- $('gmore').onclick=e=>{const k=e.target.closest('button')?.dataset.sp;if(k||e.target===$('gmore')||e.target.closest('.x'))$('gmore').close();if(k)pick(k,mate)};
+ $('pg').onclick=e=>{const d=e.target.closest('button')?.dataset,m=mate;if(!d){if(e.target===$('pg'))$('pg').close();return}
+  if(d.sp){$('pg').close();pick(d.sp,m)}else if(d.fr)invite(+d.fr);else if('more'in d)more();else{x.view()==='home'?menu():$('pg').close();if(m)invite(m.who)}};
  $('rows').addEventListener('click',e=>{const o=rec(+e.target.closest('button')?.dataset.id);if(o)open(o)});
- return{list,home:atHome,badge:()=>{badge();if(timed())run()},move,level,again,page:async o=>{await load();page(o)},weights:async k=>{await load();return W[k]||W.no}}}
+ return{menu,home:atHome,badge:()=>{badge();if(timed())run()},move,level,again,page:async o=>{await load();page(o)},weights:async k=>{await load();return W[k]||W.no}}}

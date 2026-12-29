@@ -8,6 +8,10 @@ const root=new URL('../',import.meta.url),read=f=>fs.readFileSync(new URL(f,root
 // app.js needs a browser, so only its syntax is checked: one name used twice stops the whole app. Through stdin, because --check lets that pass in a .js file
 {const c=spawnSync(process.execPath,['--input-type=module','--check'],{input:read('app.js')});assert.equal(c.status,0,String(c.stderr))}
 
+// every id the code asks for exists, or a page stops when it gets there
+{const js=fs.readdirSync(root).filter(f=>/\.js$/.test(f)&&!/^(stockfish|book-data|human-book)/.test(f)).map(f=>String(read(f))).join('\n'),all=read('index.html')+js;
+ for(const[,id]of js.matchAll(/\$\('([\w-]+)'\)/g))assert.ok(all.includes(`id="${id}"`),`nothing has the id ${id}`)}
+
 // a fake engine: the first search hangs until "stop" and answers a little later. Its answer must not count for the second one
 const later=setTimeout;let n=0;
 globalThis.setTimeout=(f,ms)=>later(f,ms>=15000&&ms<25000?30:ms);
