@@ -12,6 +12,12 @@ const root=new URL('../',import.meta.url),read=f=>fs.readFileSync(new URL(f,root
 {const js=fs.readdirSync(root).filter(f=>/\.js$/.test(f)&&!/^(stockfish|book-data|human-book)/.test(f)).map(f=>String(read(f))).join('\n'),all=read('index.html')+js;
  for(const[,id]of js.matchAll(/\$\('([\w-]+)'\)/g))assert.ok(all.includes(`id="${id}"`),`nothing has the id ${id}`)}
 
+// a function that app.js calls is also there: the syntax check doesn't see one that was taken out while something still used it
+{const web=new Set('addEventListener dispatchEvent setTimeout setInterval clearTimeout clearInterval scrollTo fetch btoa atob if for while switch catch function async return super import translate scale rotate url calc'.split(' ')),s=String(read('app.js')).replace(/\/\/ .*|'(?:\\.|[^'\\\n])*'/g,'');
+ for(const[,n]of s.matchAll(/(?<![.\w$\s'-])([a-z]\w*)\(/g))if(!web.has(n)&&!(n in globalThis))assert.ok(new RegExp(`(?<![.\\w$])${n}(?!\\w|\\()|function\\*? ${n}\\(`).test(s),`app.js calls ${n}(), which isn't there`);
+ for(const[line,f]of String(read('app.js')).matchAll(/^const \w+=(\w+)\(\{.*$/gm)){const file=fs.readdirSync(root).find(n=>/\.js$/.test(n)&&String(read(n)).includes(`export function ${f}(x)`)); // what a page uses of x, app.js lends it
+  for(const[,n]of String(read(file)).matchAll(/(?<![.\w$])x\.(\w+)\(/g))assert.ok(new RegExp(`[{,]${n}[:,}]`).test(line),`${file} uses x.${n}(), which app.js doesn't lend`)}}
+
 // a fake engine: the first search hangs until "stop" and answers a little later. Its answer must not count for the second one
 const later=setTimeout;let n=0;
 globalThis.setTimeout=(f,ms)=>later(f,ms>=15000&&ms<25000?30:ms);

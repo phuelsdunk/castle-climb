@@ -12,7 +12,7 @@ export async function weigh(fen,u,past,at,reply){let a=await fish.sure(fen,900),
  const cost=price(),o={cost,cp:Math.max(a.cp,b.cp)-b.cp,best:a.best,text:'',better:''};if(cost<at)return o;try{const c=new Chess(fen);put(c,u);const end=c.isGameOver(),z=end?null:await fish.sure(c.fen(),1000,reply)||await fish.sure(c.fen(),1000),ask=s=>s?fish.ask(s,250,undefined,12):null,how={past,bad:true,seed:past.length,good:await fish.many(fen,4,250),threat:await ask(skipped(Chess,fen))};let e=explain(Chess,fen,u,a,z,how);if(z&&e.thin)e=explain(Chess,fen,u,a,z,{...how,next:await ask(answered(Chess,c.fen(),z))});o.text=e.text;o.reply=z?.pv[0]?.slice(0,4);
   if(a.best&&a.best!==u)o.better=spoken(put(new Chess(fen),a.best))}catch{}return o}
 
-export function openings(x){ // x: what app.js lends: $, S(), G(), save, say, acts, begin, sync, last, mark, clr, snd, gain, tick, badges, show, toast, draw, flipped, shake, analyse
+export function openings(x){ // x: what app.js lends: $, S(), G(), save, say, acts, begin, sync, last, mark, clr, snd, gain, tick, show, toast, draw, flipped, shake, analyse
  const{$}=x;
  // a few lines have a famous name and are still bad: they don't count as good book moves
  const weak=(g,e)=>{const s=g.ch.turn()==='w'?1:-1;return fish.chance(s*B.evalOf(g.id))-fish.chance(s*B.evalOf(e.to))>=10};
@@ -35,7 +35,7 @@ export function openings(x){ // x: what app.js lends: $, S(), G(), save, say, ac
   const a=await fish.ask(g.ch.fen(),700);if(!live(g))return;if(a?.best){x.draw([[a.best,'#ffce4a']]);x.say(san(g,a.best.slice(0,4)),'Stockfish\'s pick. This one stays on your list.')}else x.say('No answer here','Stockfish can\'t run in this view.')}
  async function fixed(g,u,name){const S=x.S();x.mark('sel',u.slice(0,2),u.slice(2));x.say('Hmm, '+name+'…','Checking it.');const bad=await judge(g,u);if(!live(g))return;x.clr('sel');
   if(bad){x.snd.bad();x.shake();x.say(`${name} isn't it`,bad.text?bad.text+' Try another.':bad.cp?`It costs about ${(bad.cp/100).toFixed(1)} pawns. Try another.`:'That isn\'t in the book. Try another.','sad');g.on=true;return}
-  const m=push(g,u);x.sync(m);x.last(m);x.mark('good',u.slice(2));S.om=S.om.filter(o=>o.m.join()!==g.fix.m.join());S.of++;x.tick();x.snd.good();$('pr').textContent=`${S.om.length} left`;x.say('That\'s the one!',`+5 XP. ${name} is ${g.id<0?'sound':'a book move'}.`);x.acts(['Next',fix,1]);x.gain(5);x.badges();x.save()}
+  const m=push(g,u);x.sync(m);x.last(m);x.mark('good',u.slice(2));S.om=S.om.filter(o=>o.m.join()!==g.fix.m.join());S.of++;x.tick();x.snd.good();$('pr').textContent=`${S.om.length} left`;x.say('That\'s the one!',`+5 XP. ${name} is ${g.id<0?'sound':'a book move'}.`);x.acts(['Next',fix,1]);x.gain(5);x.save()}
 
  /* the explorer, from a position in an opening */
  const explore=mv=>x.analyse({main:mv.slice(),at:mv.length,me:x.flipped()?'b':'w',next:['Next mistake',fix]});

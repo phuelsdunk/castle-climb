@@ -145,7 +145,7 @@ export function versus(x){let B=null,H=null,F=null,tab={},W={},iv=0,sure=0;const
   const f=g.name&&fam(g.name);if(f)S.gk[f]=(S.gk[f]||0)+1;const xp=g.mv.length<10&&!s?0:s===1?40:s?20:8;x.tick();s?x.snd.good():x.snd.bad();
   x.say(s===1?'You win!':s?'A draw':'You lose',`${why}. ${p.k!=='no'?p.n:'Game'} rating ${now} (${now>=old?'+':''}${now-old})${xp?`, +${xp} XP`:''}.`,s?1:'sad');
   const main=g.mv.slice(),go=()=>pick(g.sp),f1=foe(o),next=f1?again(o):['Play again',go];x.acts(['Explore',()=>x.analyse({main,at:0,me:g.me0,hunt:true,next,tree:playedTree(main,g.me0)})],...(f1?[['New opponent',go]]:[]),[f1?'Rematch':'Play again',f1?()=>rematch(o,t=>{turned(next,o);x.say(`${f1.name} says no`,`“${t}”`,'sad');const b=$('act').lastChild;b.disabled=true;b.textContent='No rematch'}):go,1]);
-  x.gain(xp);if(s===1)x.confetti();x.badges();x.save()}
+  x.gain(xp);if(s===1)x.confetti();x.save()}
  // ---- people you met: rematches and friends (friends.js)
  const today=()=>new Date().toDateString(),AS={bullet:'b1',blitz:'b3',rapid:'r10',no:'no'},pal=k=>{const S=x.S(),by=root(S,{who:+k});return foe({who:+k,elo:lives(S,{who:+k}).now[by[3]],by,sp:AS[by[3]]})},shut=()=>{for(const i of['frd','bot','pg'])if($(i).open)$(i).close()};
  // o: a finished game. no: gets the excuse if they don't want to
