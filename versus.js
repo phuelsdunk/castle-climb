@@ -35,7 +35,7 @@ export function versus(x){let B=null,H=null,F=null,tab={},W={},iv=0,sure=0;const
  const level=(k='no')=>{const S=x.S();return S.gs[k]?.r||S.gr||Math.round(lim((S.r||900)-250,400,2600))}; // game ratings run lower than puzzle ratings. A new speed starts at your rating without a clock
  const load=async()=>{try{B??=await import('./book.js')}catch{}try{const m=await import('./human-book.js');H??=table(m.HABITS);W.no=W.rapid=m.WEIGHTS}catch{}try{F??=await import('./human-fast.js');Object.assign(W,F.WEIGHTS)}catch{}};
  document.addEventListener('visibilitychange',()=>{for(const id in jobs)jobs[id].hid=true;tick()});
- // ---- the clock. o.c: milliseconds left for White and Black at o.at, when the side to move began to think. o.at is 0 until White has made the first move
+ // ---- the clock. o.c: milliseconds left for White and Black at o.at, when the side to move began to think. o.at is 0 until the game starts: when the board is ready if you are White, after the first move if the opponent is
  const turnOf=o=>o.mv.length%2?'b':'w',ix=c=>c==='w'?0:1;
  // what the clocks say now (busy: the opponent is still working out its move). While you are away the opponent moves when it had planned to (o.due), and then yours runs
  function clock(o,now=Date.now()){const t=turnOf(o),busy=jobs[o.id]&&!jobs[o.id].hid&&!o.flag,c={me:o.c[ix(o.side)],op:o.c[ix(other(o.side))],mine:t===o.side};if(!o.at)return c;
@@ -69,6 +69,7 @@ export function versus(x){let B=null,H=null,F=null,tab={},W={},iv=0,sure=0;const
   if(p.t){if(f)$('ca').innerHTML=`<button class="bt" data-bot><span class="a">${look(f,x)}</span><b class="nm" style="--n:${f.full.length}"><span class="nt">${f.full} ›</span><span class="n2"><small>${o.elo}</small><span class="tw"></span></span></b></button><span class="ck"></span>`;else row('ca',x.piece('b',other(o.side),1),`Stockfish <u>${o.elo}</u>`);row('cz',x.piece(x.rank(),o.side,1),'You');paint(g,clock(o))}
   for(const u of o.mv){try{m=push(g,u)}catch{break}}x.sync();if(m)x.last(m);
   await load();if(p.t&&!o.mv.length)await fish.start();if(!on(g)||!rec(id))return;
+  if(p.t&&!o.at&&!o.mv.length&&o.side==='w'){o.at=Date.now();x.save()}
   // names of the openings, for the count of openings met
   if(B){g.id=0;for(const u of g.mv){const e=B.kids(g.id).find(e=>e.m===u.slice(0,4));g.id=e?e.to:-1;if(!e)break;g.name=B.nameOf(e.to)||g.name}}
   if(p.t)run();if(out(o))return timeout(g);turn(g)}
@@ -89,7 +90,7 @@ export function versus(x){let B=null,H=null,F=null,tab={},W={},iv=0,sure=0;const
   x.say(mine?yours:'They\'re thinking…',mine&&p.d?`You have ${span(o.at+p.d*DAY-Date.now())} for this move.`:'');if(p.t)$('cz').querySelector('small').textContent=mine?yours:'';if(mine){g.on=true;return}
   g.on=false;const job=jobs[g.oid]={hid:false},t=Date.now();let left=0,ms=1500,plan=550;
   if(p.t){left=o.c[ix(other(o.side))]/1000;
-   if(!o.at)await fish.start(); // the clocks start with White's first move, with Stockfish ready
+   if(!o.at)await fish.start(); // it is White: the clocks start with its first move, with Stockfish ready
    else{if(o.due)job.hid=o.due<t;else{const s=think(F?.TIMES?.[p.as],left,p.t,g.mv.length,p.by*(g.who?.pace||1),g.hope,g.elo);o.flag=s===null?1:0;o.due=o.at+Math.round(1000*(s??left));x.save()}
     plan=o.due-o.at;ms=Math.round(Math.max(40,Math.min(lim(plan,350,1500),left*500)))}}
   let u=o.flag?null:await choose(g,ms,left)||await choose(g,ms,left); // a second try, because without a move a game with a clock is over
