@@ -194,6 +194,11 @@ const sha=t=>createHash('sha256').update(t).digest('hex').slice(0,8);
  site={'puzzles/index.json':'<html>'};assert.equal((await puzzles(none)).length,61);await tick();assert.equal((await puzzles(none)).length,61);
  // from 9.4 and 9.0, with and without a connection
  for(const k of['puzzles.json','puzzles.json?old']){site=null;box=new Map([[AT+k,new Response(base)]]);assert.deepEqual(ids(await puzzles(none)),['x']);await tick();site=one;assert.equal((await puzzles(none)).length,1);await tick();assert.equal((await puzzles(none)).length,61);assert.equal(box.size,3)}}
+// the clocks in the explorer
+{const {times}=await import('../versus.js'),g={sp:'b3',side:'w',mv:'e2e4 e7e5 g1f3',tm:[1800,1700,1195,1690]};
+ assert.deepEqual(times(g),[['3:00','3:00',''],['3:00','3:00','2 s'],['3:00','2:50','12 s'],['2:00','2:49','1:03']]);assert.equal(times({...g,side:'b'})[1][2],'');
+ for(const o of[{sp:'no'},{tm:undefined},{tm:[1800]},{tm:[1,2,3,'<b>']}])assert.equal(times({...g,...o}),undefined);
+ assert.ok(!('tm'in adopt({...FRESH(),games:[{id:1,sp:'b3',mv:[],side:'w',elo:1,c:[1,1],tm:7}]}).games[0]))}
 // the diary's own storage: the newest note counts, but wrong tries are never lost
 {const {join}=await import('../history.js');assert.deepEqual(join([{i:'a',t:1,w:[[1,'e2e4']]},{i:'b',t:9}],[{i:'a',t:2},{i:'b',t:3},{i:'c',t:4}],'i'),[{i:'a',t:2,w:[[1,'e2e4']]},{i:'b',t:9},{i:'c',t:4}])}
 console.log('All good');process.exit();

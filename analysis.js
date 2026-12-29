@@ -17,7 +17,7 @@ export const playedTree=(main,me)=>treeOf([{path:main,tag:i=>[1,'',(i%2?'b':'w')
 const TONE={open:'#ff9a6b',ok:'#5fd07a',lost:'#ff5b3e',new:'#6ec6ff'},tone=t=>t&&(TONE[t[1]]||t[1]);
 export function analysis(x){ // x: what app.js lends
  const{$}=x;let A=null,B=null;const live=a=>a===A&&x.G()?.an===a;
- // o: {fen, main: moves, at: where to start, me: 'w' or 'b', tree: marked moves (treeOf), next: [label, action], back: what the main line is called, seen: positions already searched, [[fen, result]], hunt: look for the player's mistakes, to jump to, tries: or the wrong moves tried in a puzzle, [{i: after how many moves, u}]}
+ // o: {fen, main: moves, at: where to start, me: 'w' or 'b', tree: marked moves (treeOf), next: [label, action], back: what the main line is called, seen: positions already searched, [[fen, result]], hunt: look for the player's mistakes, to jump to, tries: or the wrong moves tried in a puzzle, [{i: after how many moves, u}], times: for every position of the game [White's clock, Black's clock, how long the move took]}
  function open(o){const fen=o.fen||START,g=new Chess(fen),main=[];for(const u of o.main){try{play(g,u);main.push(u)}catch{try{play(g,u+'q');main.push(u+'q')}catch{break}}}
   const a=A={...o,fen,main,line:main.slice(),i:0,thr:new Map(),good:new Map(),nxt:new Map(),seen:new Map((o.seen||[]).map(([f,r])=>[f,Promise.resolve(r)])),side:o.me,book:fen===START,tips:new Map(),miss:new Map()};fish.start();if(a.tries)a.tries=[...a.tries].sort((p,q)=>p.i-q.i).map(t=>[...main.slice(0,t.i),t.u]);$('xh').classList.toggle('hunt',!!(a.hunt||a.tries));board();go(Math.min(o.at??0,main.length));if(a.hunt)a.busy=hunt(a);
   if(a.book&&!B)import('./book.js').then(b=>{B=b;if(live(a))rows()},()=>{})}
@@ -25,8 +25,11 @@ export function analysis(x){ // x: what app.js lends
   $('xn').hidden=!a.next;if(a.next)$('xn').textContent=a.next[0]}
  function go(i,film){const a=A,g=x.G();if(!live(a)||i<0||i>a.line.length)return;if(!film)a.film=0;const one=i===a.i+1;a.i=i;
   const ch=new Chess(a.fen);let m=null,before=a.fen;for(const u of a.line.slice(0,i)){before=ch.fen();m=play(ch,u)}
-  g.ch=ch;g.side=ch.turn();g.on=!ch.isGameOver();x.select(null);x.sync(one?m:null);if(m){x.last(m);if(one)x.snd.move()}else{x.clr('last','chk','hint','good','bad');x.draw([])}
+  g.ch=ch;g.side=ch.turn();g.on=!ch.isGameOver();x.select(null);x.sync(one?m:null);times(a);if(m){x.last(m);if(one)x.snd.move()}else{x.clr('last','chk','hint','good','bad');x.draw([])}
   $('xb').disabled=!i;$('xf').disabled=i===a.line.length;spots(a);a.pick=null;a.quiet=!!film;rows();think(a,m,before)}
+ // the clocks next to the captured pieces, as long as the line is the game. sync() has just drawn those rows again
+ function times(a){const t=a.line.slice(0,a.i).join()===a.main.slice(0,a.i).join()&&a.times?.[a.i];a.took=t?t[2]:'';if(!t)return;const turn=x.G().side;
+  for(const[id,c]of[['ta',a.side==='w'?'b':'w'],['tz',a.side]]){const v=t[c==='w'?0:1];$(id).insertAdjacentHTML('beforeend',`<span class="xc${c===turn?' on':''}" role="img" aria-label="${c==='w'?'White':'Black'} has ${v} left">${v}</span>`)}}
  const same=a=>a.line.join()===a.main.join();
  // ---- jumping between the player's own mistakes. a.miss: for each of their moves (counted from 1) whether it was one, once that is known
  const own=(a,i)=>i>0&&i<=a.main.length&&(a.fen.split(' ')[1]==='w')===(i%2>0)===(a.me==='w');
@@ -91,7 +94,7 @@ export function analysis(x){ // x: what app.js lends
    a.deep=false;a.tips.set(fen,all?{all,book,tree}:{none:true});rows()}
   // then look longer, and say it again if the longer look knows better. The search for mistakes goes first
   if(r.over||r.depth>=22)return;await a.busy;if(!ok())return;a.deep=true;const d=await fish.ask(fen,4000,undefined,24);if(ok())a.deep=false;if(!d||d.depth<=(r.depth||0))return;a.seen.set(fen,Promise.resolve(d));if(ok())tell(a,m,before,i,r0,d)}
- function note(b,v,t){$('xt').innerHTML=`<b${b.length>19?' class="lg"':''}>${esc(b)}</b>${v?` <u class="${GOOD.test(v)?'ok':''}">${v.toLowerCase()}</u>`:''}`;$('xe').textContent=t}
+ function note(b,v,t){$('xt').innerHTML=`<b${b.length>19?' class="lg"':''}>${esc(b)}</b>${v||A.took?` <u class="${GOOD.test(v)?'ok':''}">${v.toLowerCase()}${A.took?`<i>${v?' · ':''}${A.took}</i>`:''}</u>`:''}`;$('xe').textContent=t}
  function tell(a,m,before,i,r0,r){const cp=x.G().side==='w'?r.cp:-r.cp;$('ht').style.width=fish.chance(cp)+'%';$('hud').setAttribute('aria-label',r.over?'The game is over':`Rating ${score(cp,r.mate)}, plus is good for White`);if(!m)return;
   const e=explain(Chess,before,a.line[i-1],r0,r.over?null:r,{mine:m.color===a.me,past:a.line.slice(0,i-1),seed:i+a.fen.length,threat:a.thr.get(before),good:a.good.get(before),next:a.nxt.get(x.G().ch.fen())?.to===r.pv[0]?a.nxt.get(x.G().ch.fen()):null});note(cap(spoken(m)),e.verdict,[e.text,e.better].filter(Boolean).join(' '));
   if(a.hunt&&own(a,i)&&a.line.slice(0,i).join()===a.main.slice(0,i).join()){a.miss.set(i,MISS.test(e.verdict));spots(a)}

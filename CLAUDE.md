@@ -28,6 +28,7 @@ The explorer is for looking back at something finished: a puzzle, a climb, a gam
 - Whoever opens it hands over a tree: the solution and the tries, the lines of a piece, the moves of a game (`playedTree`), or after a climb the lines of its piece with the moves played on top (`chart()` with the climb).
 - It starts where there are marked moves to see. They show at once, with labels and arrows, and can be played. Never hide them behind a wait for Stockfish.
 - Ratings, explanations and Stockfish's other good moves fill in afterwards. The marked moves keep their place.
+- After a game with a clock, both clocks stand next to the captured pieces and the time a move took next to its verdict (`times()` in `versus.js`, from `tm`, saved with each game since 9.7). They show only on the moves that were played.
 - After a game or a climb (`hunt`), the double arrows jump between the player's own mistakes and blunders. Stockfish looks through the game in the background; the buttons are grey until it is sure there is one that way. They follow the verdict on screen. After a puzzle they jump between the wrong moves that were tried (`tries`).
 
 ## Files

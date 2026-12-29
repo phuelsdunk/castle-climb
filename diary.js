@@ -3,7 +3,7 @@
 import {Chess} from './chess.js';
 import {esc,play} from './explain.js';
 import {playedTree} from './analysis.js';
-import {SPEEDS,foe,nameRow} from './versus.js';
+import {SPEEDS,foe,nameRow,times} from './versus.js';
 import {thumb} from './thumb.js';
 import {join} from './history.js';
 const dayOf=t=>new Date(t).toLocaleDateString('sv'),plural=(n,w)=>`${n.toLocaleString('en')} ${w}${n===1?'':'s'}`;
@@ -51,7 +51,7 @@ export function diary(x){const{$}=x;let F=NONE(),blocks=[],shown=0,y=0,look=null
  $('dtags').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(k){set(k,k==='show'?'all':k==='op'?F.op:'');list('filter')}};
  $('dl').onclick=e=>{const d=e.target.closest('button')?.dataset;if(!d)return;y=scrollY;
   if(d.w)x.page(games().find(g=>g.id===+d.w));
-  else if(d.g){const g=games().find(g=>g.id===+d.g),main=g?.mv.split(' ');if(g)x.analyse({main,at:0,me:g.side,hunt:true,next:foe(g)&&x.again(g),tree:playedTree(main,g.side)})}
+  else if(d.g){const g=games().find(g=>g.id===+d.g),main=g?.mv.split(' ');if(g)x.analyse({main,at:0,me:g.side,hunt:true,next:foe(g)&&x.again(g),times:times(g),tree:playedTree(main,g.side)})}
   else if(d.p){const o=notes().find(o=>o.i===d.p);x.puzzle(x.puzzles()[d.p],(o?.w||[]).map(([i,u])=>({i,u})))}};
  const today=()=>{const S=x.S(),d=dayOf(Date.now()),n=l=>l.filter(o=>dayOf(o.t)===d).length,g=n(S.pg.slice(-60)),p=n(S.pp.slice(-300));return g||p?'Today: '+[g&&plural(g,'game'),p&&plural(p,'puzzle')].filter(Boolean).join(', '):'All your games and puzzles'};
  return{list,today}}
