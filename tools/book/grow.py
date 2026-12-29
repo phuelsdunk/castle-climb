@@ -128,13 +128,16 @@ def main():
     new = range(len(old), count)
     rate([(key[i], board[i].fen()) for i in new if f"{key[i]:x}" not in scores], QUICK, engine, scores, file)
     cp = lambda i: old[i][0] if i < len(old) else scores[f"{key[i]:x}"][0]
-    near = set()
-    for i in range(count):
-        s = 1 if board[i].turn else -1
-        for m, to, n in tree[i] + links[i]:
-            if max(i, to) >= len(old) and abs(chance(s * cp(i)) - chance(s * cp(to)) - COST) < NEAR:
-                near |= {j for j in (i, to) if j >= len(old)}
-    rate([(key[i], board[i].fen()) for i in sorted(near) if scores[f"{key[i]:x}"][1] < LONG], LONG, engine, scores, file)
+    while True:  # a longer look can bring other moves close to it
+        near = set()
+        for i in range(count):
+            s = 1 if board[i].turn else -1
+            for m, to, n in tree[i] + links[i]:
+                if max(i, to) >= len(old) and abs(chance(s * cp(i)) - chance(s * cp(to)) - COST) < NEAR:
+                    near |= {j for j in (i, to) if j >= len(old) and scores[f"{key[j]:x}"][1] < LONG}
+        if not near:
+            break
+        rate([(key[i], board[i].fen()) for i in sorted(near)], LONG, engine, scores, file)
 
     # write it, in reading order
     at, order, stack = {}, [], [(0, None)]
