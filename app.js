@@ -1,7 +1,8 @@
 import {Chess} from './chess.js';
 import {PLACE,START,update,rest,aim} from './elo.js';
 import {openings} from './openings.js';
-import {where as stand,scene} from './castle.js';
+import {where as stand,scene,road} from './castle.js';
+import {tree,size,puzzleDays,DAY} from './tree.js';
 import {castles} from './climb.js';
 import {FRESH,adopt,merge} from './save.js';
 import {versus,SPEEDS} from './versus.js';
@@ -88,7 +89,9 @@ const ico={solve:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#2b8a8a
  rush:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#ff5b3e"/><path d="M29 9L15 29h9l-2 14 15-21h-9z" fill="#ffe9b0"/>',fix:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#5fa9a6"/><path d="M37 21a12 12 0 10 1 8" stroke="#fffaf0" stroke-width="4.500" fill="none" stroke-linecap="round"/><path d="M39 12v11H28z" fill="#fffaf0"/>'};
 const svg=(k)=>`<svg viewBox="0 0 52 52" aria-hidden="true">${ico[k]}</svg>`;
 function home(){const k=rank(),st=streak(),w=stand(S.own,S.up[S.own],S.gc);
- $('cas').innerHTML=scene(w,S.own>0||w.built.length+w.half.length>0);const hb=$('cas').closest('.hero').getBoundingClientRect();$('cas').ownerSVGElement.setAttribute('preserveAspectRatio',hb.width/hb.height>4/3?'xMidYMax meet':'xMidYMax slice');$('masc').innerHTML=dress(piece(k[1],'w',1),k[1],S.gp);$('masc').setAttribute('aria-label',['Your ratings. Your piece: '+k[2],...worn(S.gp)].join(', '));$('sStreak').textContent=st?`${st}-day streak`:'Start a streak today';$('sRating').textContent=!S.r?'':S.n<PLACE?`Level check ${S.n}/${PLACE}`:`Rating ${S.r}`;
+ $('cas').innerHTML=scene(w,S.own>0||w.built.length+w.half.length>0);const hb=$('cas').closest('.hero').getBoundingClientRect();$('cas').ownerSVGElement.setAttribute('preserveAspectRatio',hb.width/hb.height>4/3?'xMidYMax meet':'xMidYMax slice');$('road').innerHTML=road(w);
+ {const n=size(S.pd,today),t=S.r&&P.length?daily().done.length:0;$('ptree').innerHTML=tree(n,t);$('ptree').setAttribute('aria-label',`Open Puzzles. Your apple tree: puzzles on ${n} of 7 days, ${t} of today's three done`)}
+ $('masc').innerHTML=dress(piece(k[1],'w',1),k[1],S.gp);$('masc').setAttribute('aria-label',['Your ratings. Your piece: '+k[2],...worn(S.gp)].join(', '));$('sStreak').textContent=st?`${st}-day streak`:'Start a streak today';$('sRating').textContent=!S.r?'':S.n<PLACE?`Level check ${S.n}/${PLACE}`:`Rating ${S.r}`;
  $('start').hidden=!!S.r;$('rows').hidden=!S.r||!P.length;if(!S.r||!P.length)return;
  // the big button: first find the level, then today's three, then more puzzles
  const d=daily().done.length,[g,b,t]=S.n<PLACE?['rated','Find your level',`${S.n} of ${PLACE} puzzles done`]:d<3?['daily',"Today's three",`${d} of 3 done`]:['rated','Solve puzzles',`Today's three are done. Your rating is ${S.r}.`];
@@ -106,7 +109,7 @@ const ratings=()=>{const k=rank(),nx=RANK.find(r=>r[0]>k[0]);return[{n:'Puzzles'
  ...[['bullet','Bullet'],['blitz','Blitz'],['rapid','Rapid'],['no','Daily and No clock','Daily']].map(([g,n,s])=>({n,s,r:!S.gp[g]?0:g==='no'?S.gr:S.gs[g]?.r||0,i:item(g,metal(S.gp[g])),t:goal(g,S.gp[g])}))]};
 // a tap on your piece on Home
 function bubble(){const d=$('mine'),m=$('masc').getBoundingClientRect(),z=d.querySelector('i'),w=d.querySelector('div');$('mh').textContent='Your '+rank()[2];$('mr').innerHTML=ratings().map(o=>`<span${o.r?'':' class="no"'}>${o.i}<b>${o.r||'–'}</b><small>${o.s||o.n}</small></span>`).join('');z.innerHTML=$('masc').innerHTML;d.showModal(),d.focus();
- z.style.cssText=`left:${m.left}px;top:${m.top}px`;const fits=m.bottom+w.offsetHeight+18<innerHeight;w.classList.toggle('by',!fits);w.style.right=innerWidth-(fits?m.right:m.left-10)+'px';w.style.top=Math.max(8,Math.min(m.bottom+10,innerHeight-w.offsetHeight-12))+'px'} // no room below: beside the piece
+ z.style.cssText=`left:${m.left}px;top:${m.top}px;width:${m.width}px;height:${m.height}px`;const fits=m.bottom+w.offsetHeight+18<innerHeight;w.classList.toggle('by',!fits);const r=Math.min(innerWidth-(fits?m.right:m.left-10),innerWidth-16-w.offsetWidth);w.style.right=r+'px';w.style.setProperty('--tip',innerWidth-r-m.left-m.width/2-12+'px');w.style.top=Math.max(8,Math.min(m.bottom+10,innerHeight-w.offsetHeight-12))+'px'} // no room below: beside the piece
 function trophies(){$('rts').innerHTML=ratings().map(o=>`<div${o.r?'':' class="no"'}>${o.i}<span><b>${o.n}</b><small>${o.t}</small></span><em>${o.r||'–'}</em></div>`).join('');$('figs').innerHTML=[[S.ok,'solved'],[S.bestDay,'best streak'],[Object.keys(S.vd).length,'variants found'],[S.ow,'good climbs'],[`${S.gw}–${S.gd}–${S.gl}`,'win, draw, loss']].map(([a,b],i)=>`<div${i>3?' class="wd"':''}><b>${a}</b>${b}</div>`).join('')+`<p class="soft" style="grid-column:1/-1;margin-top:12px">${S.n<PLACE?`Solve ${PLACE-S.n} more rated puzzles and I'll estimate your rating.`:`Your level is likely between ${range().join(' and ')}. Best so far: ${S.peak}. The range narrows as you play.`} This is a puzzle rating on the Lichess scale, usually higher than a rating from games.</p>`;
  $('blist').innerHTML=SHOWN.map(b=>{const on=S.bd.includes(b[0]);return`<div class="${on?'':'off'}"><svg viewBox="0 0 76 76" aria-hidden="true"><path d="M22 44l-8 28 14-6 10 8 10-8 14 6-8-28z" fill="#ff5b3e"/><circle cx="38" cy="32" r="30" fill="#ffce4a"/><circle cx="38" cy="32" r="24" fill="#f3a93a"/><g transform="translate(17 10)">${piece(b[1],'w').replace('<svg','<svg width="42" height="42" style="width:42px;height:42px;opacity:1"')}</g></svg><b>${b[2]}</b><span>${b[3]}${on?'':' (locked)'}</span></div>`}).join('');
  $('snd').textContent=`Sound: ${S.snd?'on':'off'}`}
@@ -174,7 +177,7 @@ function rate(win){const was=rank(),old=S.r,t=today();if(S.last&&S.last<t)S.rd=r
 const range=()=>[Math.max(400,S.r-2*S.rd),S.r+2*S.rd].map(x=>Math.round(x/10)*10);
 const rated=()=>G.mode==='daily'||G.mode==='rated';
 // note the puzzle for the diary, with the wrong tries
-function jot(){const i=G.p.id,w=(G.tries||[]).map(t=>[t.i,t.u]),old=S.pp.find(o=>o.i===i);S.pp=[...S.pp.filter(o=>o!==old),{i,t:Date.now(),...((w.length||old?.w)&&{w:w.length?w:old.w})}].slice(-1500)}
+function jot(){const i=G.p.id,w=(G.tries||[]).map(t=>[t.i,t.u]),old=S.pp.find(o=>o.i===i);S.pp=[...S.pp.filter(o=>o!==old),{i,t:Date.now(),...((w.length||old?.w)&&{w:w.length?w:old.w})}].slice(-1500);Object.assign(S.pd,puzzleDays(S.pp.slice(-DAY)))} // the newest come last, so these tell whether today counts
 function fail(){jot();if(G.miss){save();return}G.miss=true;S.run=0;S.seen[G.p.id]=1;if(!S.miss.includes(G.p.id))S.miss.push(G.p.id);
  if(G.mode==='rush'){R.lives--;hud()}else if(!G.help&&rated())G.d=rate(false);save()}
 // flying west can put the date back a day: that is no new day. A day further ahead was a wrong clock
@@ -244,7 +247,7 @@ $('start').onclick=e=>{const r=+e.target.dataset?.r;if(r){S.r=r;S.rd=START;save(
 $('rows').onclick=$('prow').onclick=e=>{const g=e.target.closest('button')?.dataset.g;if(!g||!P.length)return;
  if(!S.r){show('home');toast('Pick your strength first');return}g==='rush'?rush():g==='versus'?show('games'):g==='diary'?show('diary'):next(g)};
 $('gback').onclick=$('dback').onclick=()=>show('home');
-$('tocas').onclick=()=>show('openings');
+$('tocas').onclick=()=>show('openings');$('ptree').onclick=()=>show('train');
 $('cfix').onclick=()=>OP.fix();
 const msg=t=>$('setmsg').textContent=t;
 $('masc').onclick=bubble;$('mine').onclick=e=>{if(e.target.closest('#mgo')){$('mine').close();show('badges')}else if(!e.target.closest('#mine div'))$('mine').close()};

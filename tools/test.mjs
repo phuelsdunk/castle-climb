@@ -27,6 +27,22 @@ const now=adopt({...old,at:5,seen:{a:1,b:1},ok:41}),was=adopt({...old,at:2,ok:1,
 for(const m of[merge(now,was),merge(was,now)]){assert.equal(m.ok,41);assert.equal(m.peak,1500);assert.equal(m.r,1500);assert.deepEqual(Object.keys(m.seen).sort(),['a','b','c'])}
 assert.equal(merge(now,{...FRESH(),era:1,at:6}).ok,0); // erased on purpose stays erased
 
+// the apple tree
+const {size,puzzleDays,tree}=await import('../tree.js'),day=o=>new Date(2026,2,30+o,12).toLocaleDateString('sv'),on=(...l)=>Object.fromEntries(l.map(o=>[day(o),1])),at=(i,o)=>({i,t:+new Date(2026,2,30+o,12)});
+assert.equal(size({},day),0);assert.equal(size(on(-1,-2,-3,-4,-5,-6,-7),day),7); // not played yet today: nothing lost
+assert.equal(size(on(0,-1,-2,-3,-4,-5,-6,-7),day),7);assert.equal(size(on(-2,-3,-4,-5,-6,-7,-8),day),6);assert.equal(size(on(0),day),1);assert.equal(size(on(-8),day),0);
+const pp=[at('a',-1),at('b',-1),at('c',-1),at('d',0)];
+assert.deepEqual(puzzleDays(pp),on(-1));assert.deepEqual(adopt({...old,pp}).pd,on(-1)); // an older save gets its days from the diary
+assert.deepEqual(adopt({...old,pp:[],pd:on(-1)}).pd,on(-1));assert.deepEqual(merge(adopt({...old,pd:on(-1)}),adopt({...old,pd:on(-2)})).pd,on(-1,-2));
+
+// every drawing: no number missing
+const C=await import('../castle.js'),{dress,item}=await import('../gear.js'),draws=[];
+for(let n=0;n<8;n++)for(let r=0;r<4;r++)draws.push(tree(n,r));
+for(let n=0;n<9;n++)for(const l of[[],[0,1]]){const w={...C.where(n),built:l};draws.push(C.road(w),C.scene(w,n>0||l.length>0),C.inside(w.k,l,[2],false))}
+for(let i=0;i<4;i++)for(const k of['bullet','blitz','rapid','no'])draws.push(item(k,i));
+for(const t of'pnbrqk')draws.push(dress('<svg viewBox="0 0 45 45"><g fill="#fff"><path d="M0 0"/><rect x="9.500"/></g></svg>',t,{bullet:1,blitz:1000,rapid:1400,no:1800}));
+for(const d of draws)assert.ok(d&&!/NaN|undefined|null/.test(d))
+
 assert.equal(adopt({...old,om:[null,{w:'w'},{w:'w',m:['e2e4']}]}).om.length,1); // damaged opening mistakes are left out, the good one stays
 
 // an older castle: finished lines become climbs, and castles that stood keep standing
