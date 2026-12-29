@@ -35,7 +35,8 @@ export const CLEAR=.3; // from here on a habit is more than average. A second on
 // the title for some habits: a, the strongest, b, the second, and the words. held: the strongest so far stays it until another is clearly ahead
 export function title(z,keys=Object.keys(z),held){const l=keys.slice().sort((x,y)=>z[y]-z[x]);if(z[held]>CLEAR&&z[l[0]]-z[held]<CLEAR)l.sort((x,y)=>(y===held)-(x===held));const[a,b]=l,great=z[a]-z[b]>1;return{a,b,great,text:`${great?'Great ':z[b]>CLEAR?HABIT[b][0]+' ':''}${HABIT[a][1]}`}}
 // timed: only with a clock you can see how fast somebody plays
-export function bot(who,elo,timed){const p=person(who,elo),z=Object.fromEntries(Object.keys(HABIT).map(k=>[k,p.habit(k)])),t=title(z,Object.keys(HABIT).filter(k=>timed||k!=='pace'));
+// by: their rating and clock when you met, which keep name and habits the same for a friend
+export function bot(who,elo,timed,by=[elo,timed]){const p=person(who,elo),old=by[0]===elo?p:person(who,by[0]),z=Object.fromEntries(Object.keys(HABIT).map(k=>[k,old.habit(k)])),t=title(z,Object.keys(HABIT).filter(k=>by[1]||k!=='pace'));
  const n=ALL[Math.floor(dice(who,'name')()*ALL.length)];return{...n,who,elo,timed,p,z,...t,full:`${n.name} the ${t.text}`}}
 const emblem=(k,x,y,s)=>`<g transform="translate(${x-20*s} ${y-20*s}) scale(${s})" fill="#fff6df" stroke="#4a2a2a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${HABIT[k][5].replaceAll('VAR',HABIT[k][4][0])}</g>`;
 // metal: for your own gear, which keeps it on the edge
@@ -53,8 +54,9 @@ export const meaning=(z,{a,b,great})=>`<b>${HABIT[a][1]}:</b> ${z[a]>CLEAR?HABIT
 export function bars(z){const bar=z=>{const n=Math.min(50,Math.abs(z)*20);return`<i class="br"><u style="left:${z<0?50-n:50}%;width:${n}%"></u></i>`},than=z=>z>CLEAR?'more than most':z<-CLEAR?'less than most':'about average';
  return`<div class="cd"><div class="r soft" aria-hidden="true"><span></span><span>less<em>more</em></span></div>${Object.keys(HABIT).filter(h=>h!=='pace').map(h=>`<div class="r" role="img" aria-label="${HABIT[h][2]}: ${than(z[h])}"><span>${HABIT[h][2]}</span>${bar(z[h])}</div>`).join('')}</div>`}
 // known: the counted games of a position (habits() of human.js), or nothing where they can't be loaded
-export function about(b,x,known){const v=b.z.pace,fav=(s,ply)=>{const c=new Chess();if(s)c.move(s);const l=Object.entries(b.p.taste(known(c),ply));return l.length?say(l.reduce((a,o)=>o[1]>a[1]?o:a)[0]):''},w=fav('',0),k=fav('e4',1);
- return`<div class="who"><div>${look(b,x)}</div><h2>${b.full}</h2><p class="soft">Rating ${b.elo}${b.timed&&v>.5?', plays fast':b.timed&&v<-.5?', takes time to think':''}<br>From ${b.from}</p></div>
+// tie: your score against them and the buttons
+export function about(b,x,known,tie=''){const v=b.z.pace,fav=(s,ply)=>{const c=new Chess();if(s)c.move(s);const l=Object.entries(b.p.taste(known(c),ply));return l.length?say(l.reduce((a,o)=>o[1]>a[1]?o:a)[0]):''},w=fav('',0),k=fav('e4',1);
+ return`<div class="who"><div>${look(b,x)}</div><h2>${b.full}</h2><p class="soft">Rating ${b.elo}${b.timed&&v>.5?', plays fast':b.timed&&v<-.5?', takes time to think':''}<br>From ${b.from}</p>${tie}</div>
 <p class="cd">${meaning(b.z,b)}</p>
 <h3>How ${b.name} plays</h3>${bars(b.z)}${w&&k?`
 <h3>Favourite first moves</h3><div class="cd"><p><small>As White</small>${w}</p><p><small>As Black, against the king's pawn</small>${k}</p></div>`:''}`}
