@@ -1,6 +1,6 @@
-# Personal style: an experiment
+# Personal style
 
-Not used by the app. It asks how much one player differs from the average player of the same rating, in Lichess Blitz games. Players are random codes, and games and data stay out of this repository.
+The app uses its result in `human-style.js`. It asks how much one player differs from the average player of the same rating, in Lichess Blitz games. Players are random codes, and games and data stay out of this repository.
 
 Result (861 players, 193,448 later moves scored by Stockfish, players and games kept aside for the test):
 - Openings: a fixed personal choice. The real move gets 29% from the average player, 36% with 4 numbers, 41% with 16 and 47% when the player's own earlier choices are remembered.
@@ -12,3 +12,6 @@ Order, in a folder DIR outside the repository:
 2. `openfit.py`, `traits.py`, `together.py`: the openings.
 3. `../human/score.cjs`: Stockfish on every position, as `s.0.jsonl` to `s.3.jsonl`. `dump.mjs APP DIR 0` to `3`: the features.
 4. `ceiling.py DIR` (first, it saves the average weights), `planted.py DIR` (must find 3 numbers, then none), `dims.py DIR 0 3` (also 1 and 2), `shared.py DIR`.
+5. For the app: `export.py DIR` (style.json: 10 directions, their size by rating, and the mix that is really strength) and `loyalty.py DIR` (loyal.json). Together they are `STYLE` in `human-style.js`.
+6. `loyal.mjs APP DIR` compares invented people with the real players. The fitted loyalty alone was too weak, because real players nearly always repeat a favourite and now and then do something else: so `loyal` is the fit times 0.25 (minus 1.386 in the first column) and `odd` is 4%.
+7. `../human/match.mjs` with `new:1400:style new:1400`: do they stay as strong as their rating?

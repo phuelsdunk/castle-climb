@@ -1,5 +1,6 @@
 // Games against an opponent of about your strength. It plays what real players of that rating play: counted games in the opening (human-book.js),
 // then chances from Stockfish's scores (human.js). Among usual moves it leans a little towards openings you have not built or met yet.
+// Every new game brings another person (human-style.js): o.who, a number, is all that is saved of them. Games from before that have none and play like the average.
 // Each speed has its own opponent, fitted on real games of that speed (human-fast.js), and your own rating. S.games holds the unfinished games:
 // any number without a clock or with days for each move (Daily), at most one with a clock, because a clock keeps running while you are away.
 import {Chess} from './chess.js';
@@ -11,6 +12,7 @@ import {taken,takenRow} from './taken.js';
 import {thumb} from './thumb.js';
 import {metal,nameOf} from './gear.js';
 import {features,chances,habits,mix,table,think,hopeOf} from './human.js';
+import {person} from './human-style.js';
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),fam=n=>n.split(': ')[0],lim=(v,a,b)=>Math.min(b,Math.max(a,v));
 // k: which rating and which fit (Daily and No clock share theirs: both leave you all the time you want), s and l: the name, short and long, t: seconds for each player, inc: extra seconds per move, d: days for each move,
 // as: the clock whose thinking times it uses, by: how much longer or shorter they are (only where too few real games have this clock)
@@ -21,6 +23,8 @@ export const SPEEDS={...live('bullet','Bullet',[['b0','30 s','30 sec',30],['b01'
  ...Object.fromEntries([1,2,3,5,7,14].map(d=>['d'+d,{k:'no',n:'Daily',s:''+d,l:d>1?d+' days a move':'1 day a move',d}])),no:{k:'no',n:'No clock',s:'∞',l:''}};
 const FIRST=['b1','b3','r10','no'],DAY=864e5,span=ms=>{const h=ms/36e5;return h>=47?Math.round(h/24)+' days':h>=1?(h=>h+(h>1?' hours':' hour'))(Math.round(h)):Math.max(1,Math.round(h*60))+' min'};
 const show=ms=>{ms=Math.max(0,ms);if(ms<10000)return'0:0'+(Math.floor(ms/100)/10).toFixed(1);const s=Math.ceil(ms/1000);return`${s/60|0}:${String(s%60).padStart(2,'0')}`};
+// a new opponent is about as strong as you, at most 100 points away and mostly closer
+const near=r=>Math.round(lim(r+(Math.random()-Math.random())*100,400,2900)/10)*10;
 const other=c=>c==='w'?'b':'w',bare=(ch,c)=>{const l=ch.board().flat().filter(p=>p&&p.color===c&&p.type!=='k');return!l.length||l.length===1&&'nb'.includes(l[0].type)};
 export function versus(x){let B=null,H=null,F=null,tab={},W={},iv=0,sure=0;const{$}=x,on=g=>g===x.G(),jobs={};
  const rec=id=>x.S().games.find(o=>o.id===id),timed=()=>x.S().games.find(o=>SPEEDS[o.sp].t);
@@ -53,10 +57,10 @@ export function versus(x){let B=null,H=null,F=null,tab={},W={},iv=0,sure=0;const
  const groups=[['bullet','under 3 minutes'],['blitz','minutes'],['rapid','minutes'],['no','days for each move']];
  function more(){const l=Object.entries(SPEEDS);$('gall').innerHTML=groups.map(([k,t])=>{const m=l.filter(([,s])=>s.k===k&&(s.t||s.d));return`<div class="gr"><p><b>${m[0][1].n}</b><span>${t}</span><em>${level(k)}</em></p><div>${m.map(([id,s])=>`<button data-sp="${id}" aria-label="${s.n} ${s.l}">${s.s}</button>`).join('')}</div></div>`}).join('')+'<div class="gr"><div><button data-sp="no">No clock</button></div></div>';$('gmore').showModal(),$('gmore').focus()}
  function pick(k){const t=SPEEDS[k].t&&timed();if(t){if(out(t)||mini(t)[0].isGameOver()){open(t);return}x.toast('Finish your game with a clock first');return}fresh(k)}
- function fresh(sp){const S=x.S(),p=SPEEDS[sp],o={id:Math.max(Date.now(),...S.games.map(g=>g.id+1)),sp,mv:[],side:(S.gw+S.gl+S.gd+S.games.length)%2?'b':'w',elo:Math.round(level(p.k)/50)*50};S.fs[sp]=(S.fs[sp]||0)+1;if(p.d)o.at=Date.now();if(p.t)Object.assign(o,{c:[p.t*1000,p.t*1000],at:0,due:0,flag:0});S.games.push(o);x.save();open(o)}
+ function fresh(sp){const S=x.S(),p=SPEEDS[sp],o={id:Math.max(Date.now(),...S.games.map(g=>g.id+1)),sp,mv:[],side:(S.gw+S.gl+S.gd+S.games.length)%2?'b':'w',elo:near(level(p.k)),who:Math.random()*2**32>>>0};S.fs[sp]=(S.fs[sp]||0)+1;if(p.d)o.at=Date.now();if(p.t)Object.assign(o,{c:[p.t*1000,p.t*1000],at:0,due:0,flag:0});S.games.push(o);x.save();open(o)}
  // ---- a game on the board
  async function open(o){const p=SPEEDS[o.sp],id=o.id;delete jobs[id];
-  const g=x.begin(new Chess(),o.side,{vs:true,oid:id,sp:o.sp,tc:p.t||0,me0:o.side,elo:o.elo,mv:[],id:-1,name:''});let m=null;
+  const g=x.begin(new Chess(),o.side,{vs:true,oid:id,sp:o.sp,tc:p.t||0,me0:o.side,elo:o.elo,who:o.who>=0?person(o.who,o.elo):null,mv:[],id:-1,name:''});let m=null;
   $('pt').textContent=p.t?`${p.n} ${p.l}`:p.d?'Daily':'Play Stockfish';$('pr').textContent=p.t?'':`About ${g.elo}`;$('hud').hidden=true;buttons();x.say('One moment…');
   if(p.t){row('ca',x.piece('b',other(o.side),1),`Stockfish <u>${o.elo}</u>`);row('cz',x.piece(x.rank(),o.side,1),'You');paint(g,clock(o))}
   for(const u of o.mv){try{m=push(g,u)}catch{break}}x.sync();if(m)x.last(m);
@@ -71,8 +75,8 @@ export function versus(x){let B=null,H=null,F=null,tab={},W={},iv=0,sure=0;const
  function known(g,e){const S=x.S(),n=B.nameOf(e.to)||g.name,line=[...g.mv,e.m].join();let k=n?(S.op[n]||0)+(S.op[fam(n)]||0)+(S.gk[fam(n)]||0)*.4+climbs(S,fam(n))*.5:0;
   for(const t in S.op)if(t&&S.op[t]&&B.names.some(z=>z===t||z.startsWith(t+',')||z.startsWith(t+':'))&&B.pathTo(B.rootOf(t)).join().startsWith(line))k+=S.op[t]*.5;return k}
  // the chance of each move, or null where Stockfish can't run and no game is known. Where many games are known they are enough
- async function odds(g,ms,left){const k=SPEEDS[g.sp].k,T=F?.HABITS?.[k]?tab[k]??=table(F.HABITS[k]):H,h=T?habits(T,g.ch,g.elo):{},n=Object.values(h).reduce((a,b)=>a+b,0);if(n>=300)return Object.entries(h).map(([u,c])=>({u,p:c/n}));
-  const w=W[k]||W.no,s=w&&await fish.depths(g.ch.fen(),ms);if(!s||!Object.keys(s).length)return n?Object.entries(h).map(([u,c])=>({u,p:c/n})):null;g.hope=hopeOf(s);return mix(chances(features(g.ch,s,g.mv.at(-1),g.mv.at(-2)),g.elo,w,left),h)}
+ async function odds(g,ms,left){const k=SPEEDS[g.sp].k,T=F?.HABITS?.[k]?tab[k]??=table(F.HABITS[k]):H,c0=T?habits(T,g.ch,g.elo):{},h=g.who?g.who.taste(c0,g.mv.length):c0,n=Object.values(h).reduce((a,b)=>a+b,0);if(n>=300)return Object.entries(h).map(([u,c])=>({u,p:c/n}));
+  const w=W[k]||W.no,s=w&&await fish.depths(g.ch.fen(),ms);if(!s||!Object.keys(s).length)return n?Object.entries(h).map(([u,c])=>({u,p:c/n})):null;g.hope=hopeOf(s);return mix(chances(features(g.ch,s,g.mv.at(-1),g.mv.at(-2)),g.elo,w,left,g.who),h)}
  async function choose(g,ms,left){const l=await odds(g,ms,left);if(!l?.length)return null;const k=B&&g.id>=0?B.kids(g.id):[];
   const w=l.map(o=>{const e=o.p>=.08&&k.find(e=>e.m===o.u);return o.p/(e?1+.25*Math.min(4,known(g,e)):1)});let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while(i<l.length-1&&(r-=w[i])>0)i++;return l[i].u}
  async function turn(g){if(g.ch.isGameOver())return over(g);const o=rec(g.oid),p=SPEEDS[g.sp],mine=g.ch.turn()===g.me0,yours=`Your move as ${g.me0==='w'?'White':'Black'}`;
@@ -80,7 +84,7 @@ export function versus(x){let B=null,H=null,F=null,tab={},W={},iv=0,sure=0;const
   g.on=false;const job=jobs[g.oid]={hid:false},t=Date.now();let left=0,ms=1500,plan=550;
   if(p.t){left=o.c[ix(other(o.side))]/1000;
    if(!o.at)await fish.start(); // the clocks start with White's first move, with Stockfish ready
-   else{if(o.due)job.hid=o.due<t;else{const s=think(F?.TIMES?.[p.as],left,p.t,g.mv.length,p.by,g.hope,g.elo);o.flag=s===null?1:0;o.due=o.at+Math.round(1000*(s??left));x.save()}
+   else{if(o.due)job.hid=o.due<t;else{const s=think(F?.TIMES?.[p.as],left,p.t,g.mv.length,p.by*(g.who?.pace||1),g.hope,g.elo);o.flag=s===null?1:0;o.due=o.at+Math.round(1000*(s??left));x.save()}
     plan=o.due-o.at;ms=Math.round(Math.max(40,Math.min(lim(plan,350,1500),left*500)))}}
   let u=o.flag?null:await choose(g,ms,left)||await choose(g,ms,left); // a second try, because without a move a game with a clock is over
   if(jobs[g.oid]!==job)return;

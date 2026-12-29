@@ -81,4 +81,9 @@ const calm='e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 e1g1 g8f6 b1c3',is=(s,me)=>{const[c,m]
 assert.ok(is(calm,'w'));assert.ok(!is(calm,'b'));assert.ok(is(calm+' e8g8','b'));assert.ok(!is(calm.slice(0,-5),'w'));assert.ok(!is(calm+' c5f2','w'));
 // the book only grows: finished lines depend on what is there. A move that is rare in its position is in it too
 assert.ok(B.N>=224443&&B.N<64**3);assert.ok(ids('e2e4 e7e6 d2d3 d7d5 g1f3').at(-1)>0);
+// the person you play: one seed is always the same person, others differ, usual openings stay usual over many people, and nothing breaks at the lowest and highest ratings
+const {person}=await import('../human-style.js'),{FEATS,chances}=await import('../human.js'),usual={e2e4:600,d2d4:300,g1f3:100},x=FEATS.map((_,i)=>i%3/2);
+for(const r of[400,1400,2900]){const p=person(7,r),t=p.taste(usual,0);assert.deepEqual(t,person(7,r).taste(usual,0));assert.notEqual(p.lean(x),person(8,r).lean(x));
+ const l=Array.from({length:4000},(_,i)=>person(i,r)),m=l.reduce((a,q)=>a+q.taste(usual,0).e2e4,0)/4000;assert.ok(Math.abs(m-600)<25,`e4 ${m}`);assert.ok(l.every(q=>q.pace>.4&&q.pace<2.5&&Number.isFinite(q.lean(x))&&Math.abs(q.elo-r)<80))}
+assert.deepEqual(person(7,1400).taste({},0),{});assert.ok(chances([{u:'a',x},{u:'b',x:x.map(v=>-v)}],1400,FEATS.map(()=>[.1,0,0]),1e9,person(7,1400)).every(o=>o.p>=0&&o.p<=1));
 console.log('All good');process.exit();

@@ -18,7 +18,8 @@ export const basis=elo=>{const z=(Math.max(400,Math.min(2600,elo))-1400)/600;ret
 // the chance of each move, from the weights: one row per feature, for the three terms of basis()
 // Fast games have a fourth term, for how little time is left on the clock, in seconds
 export const LOW=90,low=sec=>Math.max(0,1-Math.log1p(sec)/Math.log1p(LOW));
-export function chances(l,elo,W,sec=1e9){const b=[...basis(elo),low(sec)],w=W.map(r=>r.reduce((a,v,i)=>a+v*b[i],0)),s=l.map(o=>o.x.reduce((a,x,i)=>a+x*w[i],0)),t=Math.max(...s),e=s.map(x=>Math.exp(x-t)),z=e.reduce((a,x)=>a+x,0);return l.map((o,i)=>({u:o.u,p:e[i]/z}))}
+// who: someone with a style of their own (human-style.js)
+export function chances(l,elo,W,sec=1e9,who){if(who)elo=who.elo;const b=[...basis(elo),low(sec)],w=W.map(r=>r.reduce((a,v,i)=>a+v*b[i],0)),s=l.map(o=>o.x.reduce((a,x,i)=>a+x*w[i],who?who.lean(o.x):0)),t=Math.max(...s),e=s.map(x=>Math.exp(x-t)),z=e.reduce((a,x)=>a+x,0);return l.map((o,i)=>({u:o.u,p:e[i]/z}))}
 // How long people think, in seconds, or null: they run out of time. T: from tools/human/think.py, for the part of the clock that is left, then for the part of the game
 // T holds three groups of ratings, around 900, 1500 and 2100; in between, sometimes one and sometimes the other.
 // hope: their chance to win. Whoever stands badly runs out of time more often: in real games the stronger player also wins on time
