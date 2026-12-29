@@ -104,7 +104,9 @@ export function castles(x){const{$}=x;let B=null,M=null,look=null,at=-1,grew=nul
  async function move(u){const g=x.G();if(!g.on)return;g.on=false;const fen=g.ch.fen(),b=B.kids(g.id).find(e=>e.m===u.slice(0,4)),bad=b&&M.trap(g.id,b);
   const o={id:g.id,name:g.name,part:g.part};
   if(b&&!bad){if(M.leaves(g.p,since(g),b)){const m=push(g,u,false);show(m);x.snd.move();await wait(700);return live(g)&&back(g,m,o,'It leads to an opening with a block of its own. Here you need something rarer. Try another move.')}
-   g.good++;g.mine=push(g,u,true);arrive(g);show(g.mine);x.snd.move();x.mark('good',u.slice(2,4));return turn(g)} // any sound book move will do, however rare
+   const rare=M.shaky(g.id,b),m=push(g,u,true);show(m);x.snd.move();
+   if(rare){x.acts();x.say(`${cap(spoken(m))}…`,'Checking it with Stockfish.');const v=await weigh(fen,u,g.mv.slice(0,-1),LIMIT);if(!live(g))return;if(!v.blind&&v.cost>=LIMIT)return lose(g,m,v)}
+   g.good++;g.mine=m;arrive(g);x.mark('good',u.slice(2,4));return turn(g)} // any sound book move will do, however rare
   // outside the book: Stockfish has the word
   const m=push(g,u,false);show(m);x.snd.move();x.acts();x.say(`${cap(spoken(m))}…`,'Checking it with Stockfish.');
   const kid=bad&&B.kids(g.id)[0]?.m,v=await weigh(fen,u,g.mv.slice(0,-1),bad?0:LIMIT,kid);if(!live(g))return;

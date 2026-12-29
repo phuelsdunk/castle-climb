@@ -7,12 +7,16 @@
 import * as B from './book.js';
 import {chance} from './fish.js';
 import {COST,STEP,fam} from './climb.js';
+import {LIMIT} from './openings.js';
 import {LIST} from './pieces-data.js';
 export const MIN=3;
 const T=B.kids(0).reduce((a,e)=>a+e.n,0);
 const mover=id=>B.depth[id]%2?'b':'w';
+const price=(id,e)=>{const s=mover(id)==='w'?1:-1;return chance(s*B.evalOf(id))-chance(s*B.evalOf(e.to))}; // what a book move costs
 // a book move that costs a pawn or more is still a mistake
-export const trap=(id,e)=>{const s=mover(id)==='w'?1:-1;return chance(s*B.evalOf(id))-chance(s*B.evalOf(e.to))>=COST};
+export const trap=(id,e)=>price(id,e)>=COST;
+// a weak book move that is rare and has no name: Stockfish has the word. Well-known gambits and openings stay fine
+export const shaky=(id,e)=>price(id,e)>=LIMIT&&e.n<100&&!B.nameOf(e.to);
 const memo=(m,k,f)=>{if(!m.has(k))m.set(k,f());return m.get(k)},KIDS=new Map(),kids=id=>id<0?[]:memo(KIDS,id,()=>B.kids(id));
 // your moves in a position: the whole book without the mistakes
 export const yours=id=>kids(id).filter(e=>!trap(id,e));

@@ -71,6 +71,10 @@ const sw=read('sw.js').toString(),FILES=JSON.parse(/FILES=(\[.*?\])/.exec(sw)[1]
 const app=fs.readdirSync(root).filter(f=>/\.(js|json|html|wasm|woff2|png|webmanifest)$/.test(f)&&f!=='sw.js');
 assert.deepEqual([...FILES.filter(f=>f!=='./'),...Object.keys(DATA)].sort(),app.sort(),'FILES and DATA in sw.js');
 for(const f in DATA)assert.equal(DATA[f],createHash('sha256').update(read(f)).digest('hex').slice(0,8),`the mark of ${f} in sw.js`);
+// weak book moves: known ones are fine, rare ones without a name go to Stockfish
+const {shaky,trap}=await import('../pieces.js'),book=s=>{const l=ids(s);return[l.at(-2),B.kids(l.at(-2)).find(e=>e.to===l.at(-1))]};
+for(const s of['f2f4','e2e4 c7c5 d2d4 c5d4 c2c3'])assert.ok(!shaky(...book(s))&&!trap(...book(s)),s);
+assert.ok(shaky(...book('e2e4 e7e6 d1f3')));assert.ok(!shaky(...book('e2e4 e7e6 d2d3 d7d5 g1f3')));
 // the book only grows: finished lines depend on what is there. A move that is rare in its position is in it too
 assert.ok(B.N>=224443&&B.N<64**3);assert.ok(ids('e2e4 e7e6 d2d3 d7d5 g1f3').at(-1)>0);
 console.log('All good');process.exit();
