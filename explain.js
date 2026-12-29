@@ -184,12 +184,12 @@ export function explain(Chess,fen,u,before,after,{mine=true,past=[],seed=0,bad=n
  const f=facts(Chess,fen,u,after,{sol:before?.pv?.slice(0,1)}),better=best&&!same?mine?`Better was ${spoken(best)}.`:`They should have played ${spoken(best)}.`:'';
  if(!f)return{verdict,text:'',better};
  const later=trade=>same||missed?'':futures(Chess,fen,before?.pv||[],[u,...(after?.pv||[])],mine,trade);
- let text=mine?HARM.test(f.tag)?words(f,seed):missed?`There was a forced checkmate here${before.mate>1?`, in ${before.mate} moves`:''}.`:quiet(Chess,fen,f,past,cost>=10,was,best,later):punish(f,Chess,g,after);
+ let text=mine?HARM.test(f.tag)?words(f,seed):missed?`There was a forced checkmate here${before.mate>1?`, in ${before.mate} moves`:''}.`:quiet(Chess,fen,f,past,cost>=10,was,best,later,same?null:before?.pv):punish(f,Chess,g,after);
  if(!mine&&/^Your best answer is [^:]+$/.test(text)){const l=later();if(l&&text.length+l.length+better.length+1<ROOM)text+=' '+l}
- const thin=text===NONE||text===DEEP,t=thin&&threat&&danger(Chess,fen,before,threat,mine);
+ const thin=text===NONE||text===DEEP||text.startsWith(ANSWER),t=thin&&threat&&danger(Chess,fen,before,threat,mine);
  if(t&&f.reply.from+f.reply.to===t.u)text=`You didn't stop their threat: ${t.text}.`;
  // what the better move does, if there is room for it: the box under the arrows holds three lines
- const why=better&&!missed&&point(Chess,fen,before,best,f,mine),full=why&&`${better.slice(0,-1)}: ${why}.`;
+ const why=better&&!missed&&point(Chess,fen,before,best,f,mine),then=text.startsWith(ANSWER)&&steps(Chess,fen,before.pv)[2],full=why?`${better.slice(0,-1)}: ${why}.`:then&&`${better.slice(0,-1)}, then ${spoken(then)}.`;
  return{verdict,text,better:full&&text.length+full.length<ROOM?full:better,tag:f.tag,thin}}
 const ROOM=126;
 // a result for a position, turned into the one after its best move
@@ -251,6 +251,8 @@ function reasonWhy(was,mid,g,f,best){const m=f.move,a=f.reply,me=f.me,opp=other(
  return''}
 // nothing on the board gives one clear reason: then say so, and how the game stands
 const NONE='There\'s no single reason here. You can play this, but the other move keeps a little more.',DEEP='There\'s no simple reason here, but Stockfish likes your position much less after it.';
+// their next two moves, when nothing else can be said: a fact, not a reason
+const ANSWER='They have a good answer: ',plan=l=>l[1]?`${ANSWER}${spoken(l[1])}${l[3]&&!(l[2].captured&&l[3].to===l[2].to)?`, then ${spoken(l[3])}`:''}.`:''; // taking back is no plan
 const drift=(was,now,big,took,go)=>was>=250&&now>=120?`${go} You\'re still ahead, but you give some of it back.`:was<=-250?`${go} You were in trouble already, and now it gets harder.`:took?`${go} Your position gets ${big?'much':'a bit'} worse.`:big?DEEP:NONE;
 /* two futures: the game after the better move and after the move played, as Stockfish sees them, about eight moves deep.
    The biggest difference between them is the reason, if both lines come to rest and the board shows it. mine: is it the player who went wrong?
@@ -292,8 +294,21 @@ function futures(Chess,fen,good,bad,mine,trade){const st=new Chess(fen),me=st.tu
  const cramped=(X,Z,id)=>{const b=where(X,id),p=where(Z,id),o=b&&p&&{b:reach(X.g,b),p:reach(Z.g,p)};return o&&o.p<=4&&o.b-o.p>=5?o:null};
  const low=all(st,me).map(q=>{const o=cramped(B,P,q.square);return o&&cramped(B.end,P.end,q.square)?{n:NAME[q.type],...o}:null}).filter(Boolean).sort((a,b)=>b.b-b.p-a.b+a.p)[0];if(low)return`${Y[0].toUpperCase()+Y.slice(1)} ${low.n} gets stuck: soon it reaches only ${low.p} ${low.p===1?'square':'squares'}, not ${low.b}.`;
  return''}
+// the moves of a line, as far as they can be played
+const steps=(Chess,fen,l,n=14)=>{const g=new Chess(fen),mv=[];for(const u of(l||[]).slice(0,n))try{mv.push(play(g,u))}catch{break}return mv};
+/* habits that cost time. Each was counted on 941 mistakes without a reason: it fits the move played far more often than the better move.
+   P, B: the moves after the move played and after the better one */
+function habit(Chess,fen,P,B){const was=new Chess(fen),m=P[0],me=m.color,at=(l,n)=>{const g=new Chess(fen);l.slice(0,n).forEach(x=>play(g,x.from+x.to+(x.promotion||'')));return g},p=NAME[m.piece];
+ let s=m.to,again=0;for(let i=1;i<P.length;i++)if(P[i].to===s)break;else if(P[i].from===s){if(P[i].captured)break;again||=i;s=P[i].to;if(s===m.from)return`Your ${p} ${i<7?'soon':'later'} goes back to ${s}, so you lose time.`}
+ const home=atHome(was,me);if(m.piece==='q'&&!m.captured&&home>1){if(again)return'Your queen comes out early and soon has to move again.';if(home>2)return`Your queen comes out early, while ${home===3?'three':'four'} of your knights and bishops are still at home.`}
+ const now=at(P,1),end=at(P,8),other=at(B,8),shut=all(now,me).find(q=>q.type==='b'&&q.square[1]===(me==='w'?'1':'8')&&!reach(now,q.square)&&was.get(q.square)?.type==='b'&&reach(was,q.square)&&end.get(q.square)?.type==='b'&&other.get(q.square)?.type!=='b');
+ if(shut)return`This shuts in your bishop on ${shut.square}, and it stays at home for a while.`;
+ const can=g=>(me==='w'?/[KQ]/:/[kq]/).test(g.fen().split(' ')[2]),castles=l=>l.some(x=>x.color===me&&x.san.startsWith('O-O'));
+ if(can(was)&&!can(at(P,99))&&!castles(P)&&castles(B)&&all(at(P,99),(me==='w'?'b':'w')).some(q=>q.type==='q'))return'Soon you can\'t castle any more, and your king stays in the middle.';
+ if(B[0].captured&&!m.captured&&P[1])return`You leave their ${NAME[B[0].captured]} on ${B[0].to}, and ${P[1].from===B[0].to?`it ${P[1].captured?`takes your ${NAME[P[1].captured]} on`:'gets away to'} ${P[1].to}`:`they go on with ${spoken(P[1])}`}.`;
+ return''}
 // nothing falls, yet the move costs something: the usual reasons, each checked on the board
-function quiet(Chess,fen,f,past,big,stood=0,best=null,later=()=>''){const was=new Chess(fen),m=f.move,a=f.reply,me=f.me,g=new Chess(fen);play(g,m.from+m.to+(m.promotion||''));play(g,a.from+a.to+(a.promotion||''));
+function quiet(Chess,fen,f,past,big,stood=0,best=null,later=()=>'',good=null){const was=new Chess(fen),m=f.move,a=f.reply,me=f.me,g=new Chess(fen);play(g,m.from+m.to+(m.promotion||''));play(g,a.from+a.to+(a.promotion||''));
  const nr=+fen.split(' ')[5],r=me==='w'?['1','2','3']:['8','7','6'],rights=fen.split(' ')[2],early=nr<=12,home=atHome(g,me),castles=m.san.startsWith('O-O');
  const hits=targets(g,a.to,me).filter(q=>q.type!=='k');if(hits.length>1&&a.piece!=='k'&&!g.attackers(a.to,me).some(s=>g.get(s).type!=='k'&&VAL[g.get(s).type]<=VAL[a.piece]))return`Their ${f.by} ${a.captured?'takes':'goes to'} ${a.captured?`your ${f.hit} on ${f.at}`:f.at} and attacks your ${names(hits.map(q=>NAME[q.type]))} at once.${g.attackers(a.to,me).some(s=>g.get(s).type==='k')?' If your king takes it, it gets pulled out into the open.':''}`;
  if(a.captured==='p'&&f.pawn&&!(f.took&&a.to===m.to)&&!f.swap)return`You lose a pawn: their ${f.by} takes it on ${f.at}.`;
@@ -305,7 +320,8 @@ function quiet(Chess,fen,f,past,big,stood=0,best=null,later=()=>''){const was=ne
  const why=reasonWhy(was,mid,g,f,best);if(why)return why;
  const l=later();if(l)return l;
  const go=`Their ${f.by} ${a.captured?`takes your ${f.hit} on`:'goes to'} ${f.at}.`,harm=a.captured&&later(true);if(harm)return`${go} ${harm}`;
- const fall=drift(stood,f.cp,big,a.captured,go);if(big)return fall;
+ const P=[m,...f.line],B=steps(Chess,fen,good),h=B.length&&!a.captured&&Math.abs(stood)<250&&habit(Chess,fen,P.slice(0,14),B);if(h)return h;
+ let fall=drift(stood,f.cp,big,a.captured,go);if(fall===DEEP||fall===NONE)fall=plan(P)||fall;if(big)return fall;
  if(early&&m.piece!=='p'&&'de'.includes(m.to[0])&&m.to[1]===r[2]){const q=g.get(m.to[0]+r[1]);if(q?.type==='p'&&q.color===me)return`Your ${f.piece} stands in front of your own ${m.to[0]}-pawn and holds up your other pieces.`}
  if(early&&'nbq'.includes(m.piece)&&home>=2&&past.some(p=>p.slice(2,4)===m.from))return`You moved the same ${f.piece} again while other pieces are still waiting at home.`;
  if(early&&m.piece==='p'&&m.from[0]==='f'&&m.from[1]===r[1]&&'eg'.includes(kingOf(g,me)[0])&&kingOf(g,me)[1]===r[0])return'Moving this pawn takes away some cover from your king.';
