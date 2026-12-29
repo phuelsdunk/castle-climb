@@ -9,13 +9,27 @@ export function dice(seed,text=''){let h=seed>>>0^2166136261;for(const c of text
 const bell=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r());
 // the logarithm of a gamma number (Marsaglia and Tsang): small shapes would round to 0 without it
 function gamma(a,r){const up=a<1?Math.log(1-r())/a:0,d=(a<1?a+1:a)-1/3,c=1/Math.sqrt(9*d);for(;;){const x=bell(r),v=(1+c*x)**3;if(v>0&&Math.log(1-r())<x*x/2+d-d*v+d*Math.log(v))return Math.log(d*v)+up}}
+// how much more than others of that rating somebody does something: 0 is average, 1 a usual difference. y: their 10 numbers, g: the mix of them that is only strength
+const habit=(f,y,g)=>{const l=STYLE.L[STYLE.F.indexOf(f)];return dot(l,y)/Math.sqrt(dot(l,l)-dot(l,g)**2/dot(g,g))};
+const strongAt=b=>STYLE.strong.map(l=>dot(l,b)),sizeAt=b=>Math.max(.1,dot(STYLE.size,b)),clip=(x,i)=>Math.max(-4*STYLE.sd[i],Math.min(4*STYLE.sd[i],x[AT[i]]));
 export function person(seed,elo){const r=dice(seed),b=basis(elo),z=STYLE.L[0].map(()=>bell(r)),own=bell(r)*STYLE.own;
  // which mix of the 10 numbers makes someone stronger: taken out, because how strong they are is up to the rating
- const g=STYLE.strong.map(l=>dot(l,b)),k=dot(z,g)/dot(g,g),size=Math.max(.1,dot(STYLE.size,b)),y=z.map((x,i)=>(x-k*g[i])*size),w=STYLE.L.map(l=>dot(l,y));
+ const g=strongAt(b),k=dot(z,g)/dot(g,g),size=sizeAt(b),y=z.map((x,i)=>(x-k*g[i])*size),w=STYLE.L.map(l=>dot(l,y));
  return{elo:elo+dot(STYLE.fix,b),pace:Math.exp(bell(r)*.13),
-  // how much more than others of that rating they do something (a feature by its name, or 'pace'): 0 is average, 1 a usual difference
-  habit(f){if(f==='pace')return-Math.log(this.pace)/.13;const i=STYLE.F.indexOf(f),l=STYLE.L[i];return w[i]/size/Math.sqrt(dot(l,l)-dot(l,g)**2/dot(g,g))},
+  // a feature by its name, or 'pace'
+  habit(f){return f==='pace'?-Math.log(this.pace)/.13:habit(f,y,g)/size},
   // what they add to the score of a move, from its features
-  lean:x=>w.reduce((s,v,i)=>s+v*Math.max(-4*STYLE.sd[i],Math.min(4*STYLE.sd[i],x[AT[i]])),0),
+  lean:x=>w.reduce((s,v,i)=>s+v*clip(x,i),0),
   // their own openings: the counted games of a position shared out again, the same way every time. A favourite is a move at that point of the game, so a setup they like comes back whatever you answer. Usual moves are likely favourites, and the more loyal they are, the more one move gets. Now and then (odd) they play like everyone else
   taste(h,ply){const l=Object.entries(h),n=l.reduce((s,[,c])=>s+c,0);if(!n)return h;const a=Math.exp(dot(STYLE.loyal[ply<2?ply:ply<6?2:3],b)+own),s=l.map(([u,c])=>c?gamma(a*c/n,dice(seed,ply+u)):-Infinity),t=Math.max(...s),e=s.map(x=>Math.exp(x-t)),q=e.reduce((s,x)=>s+x,0);return Object.fromEntries(l.map(([u],i)=>[u,(1-STYLE.odd)*n*e[i]/q+STYLE.odd*h[u]]))}}}
+
+// The other way round: which 10 numbers fit somebody's real moves? q adds up what their moves say: G, how far their choices lie from those of the average player, and H, how much that tells (upper half)
+export const blank=()=>({G:Array(10).fill(0),H:Array(55).fill(0)});
+// l: the moves with their features, p: the chance the average player gives each, j: the one that was played
+export function learn(q,l,p,j){const a=l.map(o=>STYLE.L[0].map((_,k)=>STYLE.L.reduce((s,r,i)=>s+r[k]*clip(o.x,i),0))),mu=a[0].map((_,k)=>a.reduce((s,r,i)=>s+p[i]*r[k],0));let n=0;
+ for(let k=0;k<10;k++){q.G[k]+=a[j][k]-mu[k];for(let m=k;m<10;m++)q.H[n++]+=a.reduce((s,r,i)=>s+p[i]*r[k]*r[m],0)-mu[k]*mu[m]}}
+// their habits, like habit() of a person. Few moves keep them close to 0. TRUST: how many moves count as one, learnt by predicting the other half of real players' games (tune() in tools/style/stylefit.py)
+const TRUST=1.6;
+export function read({G,H},elo){const b=basis(elo),g=strongAt(b),s=sizeAt(b),A=G.map((v,k)=>[...Array(10).fill(0),s*v/TRUST]);let n=0;for(let k=0;k<10;k++)for(let m=k;m<10;m++){const v=s*s*H[n++]/TRUST;A[k][m]=A[m][k]=v+(k===m?1:0)}
+ for(let k=0;k<10;k++)for(let i=0;i<10;i++)if(i!==k){const f=A[i][k]/A[k][k];for(let m=k;m<11;m++)A[i][m]-=f*A[k][m]}
+ const z=A.map((r,k)=>r[10]/r[k]),c=dot(z,g)/dot(g,g),y=z.map((v,i)=>v-c*g[i]);return f=>habit(f,y,g)}

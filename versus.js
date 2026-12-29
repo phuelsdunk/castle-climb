@@ -126,4 +126,4 @@ export function versus(x){let B=null,H=null,F=null,tab={},W={},iv=0,sure=0;const
  $('gsp').onclick=e=>{const d=e.target.closest('button')?.dataset;if(d?.sp)pick(d.sp);else if(d)more()};
  $('gmore').onclick=e=>{const k=e.target.closest('button')?.dataset.sp;if(k||e.target===$('gmore')||e.target.closest('.x'))$('gmore').close();if(k)pick(k)};
  $('gl').onclick=e=>{const o=rec(+e.target.closest('button')?.dataset.id);if(o)open(o)};
- return{list,move,level}}
+ return{list,move,level,weights:async k=>{await load();return W[k]||W.no}}}
