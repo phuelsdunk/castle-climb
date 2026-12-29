@@ -139,7 +139,7 @@ function reason(h,mv,end){const m=mv[0],r=mv[1],n=mv[2],left=(mv.length-1)/2;if(
    Each line is said only if the board shows it, and only about squares that the move really uses. null: no clear link */
 const between=(a,b)=>{const x=a.charCodeAt(0),y=+a[1],X=b.charCodeAt(0),Y=+b[1],dx=Math.sign(X-x),dy=Math.sign(Y-y),l=[];if(X-x&&Y-y&&Math.abs(X-x)!==Math.abs(Y-y))return l;for(let i=x+dx,j=y+dy;i!==X||j!==Y;i+=dx,j+=dy)l.push(String.fromCharCode(i)+j);return l};
 const turned=(fen,c)=>{const p=fen.split(' ');p[1]=c;p[3]='-';return p.join(' ')};
-export function story(Chess,past,sol){
+function story(Chess,past,sol){
  const g=new Chess(past.fen),fens=[g.fen()],mv=past.moves.map(u=>{const m=play(g,u);fens.push(g.fen());return m}),L=mv[mv.length-1];if(!L)return null;
  const before=new Chess(fens[fens.length-2]),now=g,me=now.turn(),opp=other(me),end=new Chess(now.fen()),line=sol.map(u=>play(end,u)),m=line[0],after=new Chess(now.fen());play(after,sol[0]);
  const lp=NAME[L.piece],p=NAME[m.piece],say=(tag,text)=>({tag,text}),gain=material(end,me)-material(now,me)>0||end.isCheckmate();

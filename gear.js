@@ -1,6 +1,6 @@
 // The gear your piece wears on Home. Puzzles decide the piece, each game rating gives one item, and the best rating so far gives its metal, so gear is never lost.
 // S.gp: the best rating of each group, once a game in it is finished. The pieces on the board stay plain.
-export const GEAR=[['bullet','sword'],['blitz','shield'],['rapid','cape'],['no','armour']];
+const GEAR=[['bullet','sword'],['blitz','shield'],['rapid','cape'],['no','armour']];
 const METAL=[['bronze','#c98a4b','#e9b983',0],['silver','#b4c2cc','#eef4f7',1000],['gold','#ffce4a','#fff0b8',1400],['diamond','#7fdcef','#e4fbff',1800]];
 // the metal for a best rating: 0 to 3, or -1 without a finished game
 export const metal=r=>r?METAL.findLastIndex(m=>r>=m[3]):-1;

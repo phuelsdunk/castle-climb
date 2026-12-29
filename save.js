@@ -9,6 +9,7 @@ export const adopt=o=>{const f=FRESH();for(const k in f)if(o&&o[k]!==null&&typeo
  if(Array.isArray(f.game?.mv)&&!f.games.some(g=>g?.id===1))f.games.push({id:1,sp:'no',mv:f.game.mv,side:f.game.side,elo:f.game.elo});f.game=null;
  f.games=f.games.filter(g=>g&&num(g.id)&&num(g.elo)&&Array.isArray(g.mv)&&SPEEDS[g.sp]&&(!SPEEDS[g.sp].t||Array.isArray(g.c))&&(!SPEEDS[g.sp].d||g.at>0)); // game: from when there was only one
  if(f.daily&&!(Array.isArray(f.daily.ids)&&Array.isArray(f.daily.done)))f.daily=null;
+ for(const k in f.gc)if(!Array.isArray(f.gc[k]))delete f.gc[k];for(const k in f.up)if(!Array.isArray(f.up[k]))delete f.up[k];
  f.om=f.om.filter(l=>l&&Array.isArray(l.m));
  f.lo=(o&&o.lo===undefined?f.om:f.lo).filter(l=>l&&Array.isArray(l.m)).map(l=>({w:l.w,m:l.m}));if(o&&o.lo===undefined)f.lo=f.lo.filter(l=>!Object.keys(f.ln).some(k=>k.startsWith(l.w+l.m.join('')))); // the climbs you lost. Older saves only have the mistakes
  if(o&&!o.cv)f.cp=Math.max(f.cp,fromFloors(floors(f))); // saves from before the castles

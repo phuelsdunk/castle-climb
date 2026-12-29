@@ -1,9 +1,10 @@
 // Materials, the eight castles, and the scene on the home screen.
+import {LIST} from './pieces-data.js';
 // a: light side, b: dark side, r: roof, l: lines
 export const MAT=[{k:'Wood',a:'#c98a4b',b:'#96602c',r:'#6b3f1c',l:'#4a2a12'},{k:'Brick',a:'#f0805c',b:'#bf5238',r:'#7d2a35',l:'#5a1a24'},{k:'Stone',a:'#d2c8b6',b:'#a59a86',r:'#4d6478',l:'#4a4236'},
  {k:'Iron',a:'#74859c',b:'#4b5a70',r:'#33405a',l:'#1c2433'},{k:'Bronze',a:'#d9875a',b:'#9a4f30',r:'#3f9482',l:'#4f2415'},{k:'Silver',a:'#e9f0f6',b:'#a9b8c9',r:'#6a5fa8',l:'#414e63'},{k:'Gold',a:'#ffd75e',b:'#e09f22',r:'#a8323e',l:'#6b4200'},{k:'Diamond',a:'#c9f6ff',b:'#76cdea',r:'#4b7fe0',l:'#23508c'}];
-export const STEPS=[0,6,15,30,50,80,115,150]; // floors you need for each castle
-export const stage=f=>STEPS.filter(x=>x<=f).length-1;
+const STEPS=[0,6,15,30,50,80,115,150]; // floors you need for each castle
+const stage=f=>STEPS.filter(x=>x<=f).length-1;
 // the castle in the scene behind the home screen, centred on x = 130, standing on y = 216
 export function castle(st,layer){const m=MAT[st],G=216,z=st*5/7; // z: how grand the shape is, 0 to 5
 
@@ -21,8 +22,8 @@ const NEED=[100,150,200,250,350,500,700,900]; // the points each castle took bef
 const sum=n=>NEED.slice(0,n).reduce((a,b)=>a+b,0);
 // how many castles stood with these points
 export const fromPoints=cp=>{let k=0;while(k<8&&cp>=sum(k+1))k++;return k};
-// where the player stands. n: castles finished, pl, up: the blocks and the built pieces of the next one (S.pl and S.up). own: the newest whole castle, -1 for none. next: the one being built, -1 when all stand. built, half: its blocks that stand and those that are started
-export const where=(n,pl={},up=[])=>{const b=Object.keys(pl).map(Number);return{own:n-1,next:n<8?n:-1,k:Math.min(n,7),built:b.filter(i=>up.includes(pl[i])),half:b.filter(i=>!up.includes(pl[i]))}};
+// where the player stands. n: castles finished, up: the built pieces of the next one (S.up), gc: the good climbs (S.gc). own: the newest whole castle, -1 for none. next: the one being built, -1 when all stand. built, half: its blocks that stand and those with a climb
+export const where=(n,up=[],gc={})=>{const k=Math.min(n,7),l=LIST[k].map(([,s])=>s.replaceAll(' ','')||'-'),b=[...l.keys()];return{own:n-1,next:n<8?n:-1,k,built:b.filter(i=>up.includes(l[i])),half:b.filter(i=>!up.includes(l[i])&&gc[l[i]]?.some(n=>n))}};
 // floors from the old opening towers become points, so that nobody loses the castle they had
 export function fromFloors(n){const p=STEPS.map((_,i)=>i?sum(i+1):0);if(n>=STEPS[7])return p[7];const i=stage(n);return Math.floor(p[i]+(p[i+1]-p[i])*(n-STEPS[i])/(STEPS[i+1]-STEPS[i]))}
 // the chunks of a castle's drawing from the ground up: [x, y, width, height, kind, layer]. kind: '' a piece of wall or tower, 'roof', or 'top' for a wall with battlements
@@ -37,16 +38,19 @@ const shape=([x,y,w,h,kind])=>kind==='roof'?`M${x} ${y+h}L${x+w/2} ${y}L${x+w} $
 // half: a started chunk, cut to a full row at the bottom and half a row on top
 const cutout=([x,y,w,h,kind,layer,half])=>{if(half){const t=h/3;return`<path d="M${x} ${y+h}v${-2*t}h${w/2}v${t}h${w/2}v${t}z"/>`}const e=kind==='roof'?17:kind==='top'?6:0,side=layer==='back'&&w===20?14:0;return`<rect x="${x-side}" y="${y-e}" width="${w+2*side+(kind==='roof'?2:0)}" height="${h+e}"/>`};
 const solid=(st,chunks,id)=>['back','front'].map(l=>{const c=chunks.filter(p=>p[5]===l);return c.length?`<clipPath id="${id}${l}">${c.map(cutout).join('')}</clipPath><g clip-path="url(#${id}${l})">${castle(st,l)}</g>`:''}).join('');
-// the blocks that can be started: on the ground or on built blocks (built: their numbers), so that nothing floats. Built ones are not among them
-export function open(st,built){const P=parts(st),on=new Set(built);return P.map((_,i)=>i).filter(i=>!on.has(i)&&P.every((q,j)=>on.has(j)||j===i||Math.abs(q[1]-P[i][1]-P[i][3])>.1||q[0]>=P[i][0]+P[i][2]||q[0]+q[2]<=P[i][0]))}
+// scaffolding: only where a block that stands or is started has nothing below it. The rest shows nothing
+const over=(p,q)=>Math.abs(q[1]+q[3]-p[1])<.1&&q[0]<p[0]+p[2]&&q[0]+q[2]>p[0],carries=(P,i,on)=>P.some((q,j)=>over(P[i],q)&&(on.has(j)||carries(P,j,on)));
+const poles=([x,y,w,h])=>{const D='#7a4a22',L='#c88a45',l=x+1.6,r=x+w-1.6,c=x+w/2,g=y+h;let d=`M${c-3} ${g}V${y+2}M${c+3} ${g}V${y+2}`;for(let a=y+5;a<g-1;a+=4)d+=`M${c-3} ${a}h6`;
+ // a ladder in a tower, a brace in a wall or the gate
+ return`<g fill="none">${w===21||w===28?`<path d="M${l} ${g}L${r} ${y+2}" stroke="${L}" stroke-width="1.6"/>`:`<path d="${d}" stroke="${D}" stroke-width="1.1"/>`}<path d="M${l} ${g}V${y}M${r} ${g}V${y}" stroke="${D}" stroke-width="2.2"/><path d="M${x} ${y+1.3}H${x+w}" stroke="${L}" stroke-width="2.6"/></g>`};
+const scaffold=(st,built,half)=>{const P=parts(st),on=new Set([...built,...half]);return P.map((p,i)=>!built.includes(i)&&carries(P,i,on)?poles(p):'').join('')};
 const standing=(st,built,half)=>{const P=parts(st);return[...built.map(i=>P[i]),...half.map(i=>[...P[i],1])]};
-// a castle on its own page: built blocks are solid, started ones half solid, free ones have a plus, the others are pale. label: what a screen reader says for each block
+// a castle on its own page: built blocks are solid, started ones half solid, and the rest is a faint shadow. label: what a screen reader says for each block
 // whole: is it finished? on: the block that is selected. grew: the blocks that were just worked on
-export function inside(st,built,half,whole,on=-1,grew=[],label=[]){const P=parts(st),m=MAT[st],up=i=>whole||built.includes(i),some=i=>!up(i)&&half.includes(i),free=whole?[]:open(st,built).filter(i=>!half.includes(i)),plus=p=>`<path d="M${p[0]+p[2]/2} ${p[1]+p[3]/2+(p[4]==='roof'?4:0)}m-3.4 0h6.8m-3.4-3.4v6.8" stroke="${m.l}" stroke-width="2.2" stroke-linecap="round"/>`;
- const ghost=P.map((p,i)=>{if(up(i))return'';const f=free.includes(i)||some(i);return`<path d="${shape(p)}" fill="#fff" fill-opacity="${f?.6:.12}" stroke="${m.l}" stroke-opacity="${f?.85:.28}" stroke-width=".7" stroke-dasharray="2.4 1.8"/>${free.includes(i)?plus(p):''}`}).join('');
- const lift=on<0?'':`<g class="lift">${up(on)||some(on)?solid(st,[some(on)?[...P[on],1]:P[on]],'lift'):''}<path d="${shape(P[on])}" fill="${up(on)||some(on)?'none':'#fff3c4'}" fill-opacity=".75" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>${free.includes(on)?plus(P[on]):''}</g>`;
- const taps=P.map((p,i)=>`<path class="part${grew.includes(i)?' grew':''}" data-p="${i}" d="${shape(p)}" ${up(i)||some(i)||free.includes(i)?'role="button" tabindex="0"':'role="img"'} aria-label="${label[i]||''}"/>`).join('');
- return`<svg viewBox="${st<2?'34 92 192 130':'24 42 212 180'}">${whole?castle(st):`<g opacity=".16">${castle(st)}</g><g>${ghost}</g>${solid(st,standing(st,built,half),'built')}`}${lift}${taps}</svg>`}
+export function inside(st,built,half,whole,on=-1,grew=[],label=[]){const P=parts(st),up=i=>whole||built.includes(i),some=i=>!up(i)&&half.includes(i);
+ const lift=on<0?'':`<g class="lift">${up(on)||some(on)?solid(st,[some(on)?[...P[on],1]:P[on]],'lift'):''}<path d="${shape(P[on])}" fill="${up(on)||some(on)?'none':'#ffce4a'}" fill-opacity=".75" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></g>`;
+ const taps=P.map((p,i)=>`<path class="part${grew.includes(i)?' grew':''}" data-p="${i}" d="${shape(p)}" role="button" tabindex="0" aria-label="${label[i]||''}"/>`).join('');
+ return`<svg viewBox="${st<2?'34 92 192 130':'24 42 212 180'}">${whole?castle(st):`<g opacity=".2">${castle(st)}</g>${scaffold(st,built,half)}${solid(st,standing(st,built,half),'built')}`}${lift}${taps}</svg>`}
 export const picture=st=>`<svg viewBox="${st<2?'34 92 192 130':'24 42 212 180'}" width="100%" height="100%" aria-hidden="true">${castle(st)}</svg>`;
 
 /* ---------- the scene behind the home screen: woods, the newest whole castle, and the next one being built ---------- */
@@ -56,9 +60,8 @@ const woods=l=>l.slice().sort((a,b)=>a[1]-b[1]).map(tree).join('');
 const FAR=[[232,190,.6,1],[250,186,.55,1],[268,184,.62,2],[288,182,.55,1],[306,183,.6,1],[326,186,.62,2],[345,188,.7,1],[62,190,.6,1],[80,192,.55,2],[100,194,.6,1]],SIDE=[[-60,232,1.1,2],[-28,228,1,0],[4,232,1.1,1],[28,226,.95,0],[392,232,1.1,0],[418,228,1,2],[448,232,1.1,1]];
 const NEAR=[[52,222,1,0],[72,226,1.1,2],[95,221,.95,0],[118,228,1.15,1],[340,232,1.1,0],[358,228,1,2]],MID=[[142,222,1,0],[166,227,1.1,2],[190,221,.95,0],[212,227,1.1,0],[236,223,1,2],[258,229,1.15,0],[282,226,1,1],[304,231,1.1,2],[322,226,.95,0]];
 const TOP=[134,133,104,98,88,86,76,68]; // the highest point of each drawing
-// a building site: only the pieces that stand, with scaffolding and a crane
-function site(st,built,half,x,y,k){const S=standing(st,built,half),cut=Math.min(216,...S.map(p=>p[1]+(p[6]?p[3]/3:0))),L=st>4?36:66,R=st>4?224:194,up=Math.min(200,Math.max(TOP[st]+30,cut-20)),m=MAT[st];let s=solid(st,S,'site');
- for(let a=L;a<=R+1;a+=(R-L)/4)s+=`<path d="M${a} 216V${up}" stroke="#7a4a22" stroke-width="2.6"/>`;for(let a=200;a>=up;a-=17)s+=`<path d="M${L-4} ${a}H${R+4}" stroke="#a8713a" stroke-width="2.6"/>`;
+// a building site: the pieces that stand, scaffolding where they need it, and a crane
+function site(st,built,half,x,y,k){const S=standing(st,built,half),cut=Math.min(216,...S.map(p=>p[1]+(p[6]?p[3]/3:0))),R=st>4?224:194,up=Math.min(200,Math.max(TOP[st]+30,cut-20)),m=MAT[st];let s=scaffold(st,built,half)+solid(st,S,'site');
  s+=`<path d="M${R+16} 216V${up-34}M${R+22} ${up-34}H${R-52}M${R+16} ${up-24}L${R-10} ${up-34}" stroke="#5a1a24" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M${R-46} ${up-34}v16" stroke="#5a1a24" stroke-width="1.6"/><rect x="${R-54}" y="${up-18}" width="16" height="10" fill="${m.a}" stroke="${m.l}"/>`;
  return`<g transform="translate(${x-130*k} ${y-216*k}) scale(${k})">${s}</g>`}
 export function scene(w,started){const{own,next,built,half}=w,f=started?1:0;

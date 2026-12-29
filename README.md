@@ -2,7 +2,7 @@
 
 A chess game that works offline: over 11,000 rated puzzles, XP and ranks, daily streaks, a three-minute rush and mistake review.
 
-Eight castles, from wood to diamond, with 146 pieces: each piece is one opening. Choose a free block and the opening you want to build there, start on its board and play good moves to the end of the known moves, three times as White and three times as Black. Your own moves are up to you. Later castles hold deeper and rarer openings, and together the pieces cover the whole opening book. Moves outside the book are judged by Stockfish in the browser.
+Eight castles, from wood to diamond, with 146 pieces: each piece is one opening. Every block has its own opening, the most played at the bottom, and you build them in any order: scaffolding holds up what has nothing below it yet. Tap a block, start on its board and play good moves to the end of the known moves, three times as White and three times as Black. Your own moves are up to you. Later castles hold deeper and rarer openings, and together the pieces cover the whole opening book. Moves outside the book are judged by Stockfish in the browser.
 
 Hints in three steps, a reason for every wrong move, an explorer that rates and explains any move, and games against an opponent that plays like people at the player's level, fitted on rated Lichess games with Stockfish's scores. The explanations are templates filled in from Stockfish's analysis and the board; no AI runs in the app.
 

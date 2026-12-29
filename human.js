@@ -27,10 +27,10 @@ export function think(T,left,start,ply,by=1,hope=.5,elo=1500){const n=(l,v)=>{co
  const e=Math.max(0,Math.min(2,(elo-900)/600)),l=T[Math.floor(e+Math.random()*.9999)][n([.03,.08,.17,.33,.6,.85],left/start)][n([12,24,44,80],ply)],f=l.filter(t=>t<9999),t=f[Math.random()*f.length|0];return Math.random()<(1-f.length/l.length)*2*(1-hope)||!f.length?null:Math.min(left*.8,Math.max(.15,(t+Math.random()-.5)*by))}
 // ---- the opening: what players of this rating really played in a position, from human-book.js
 const AB='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',num=c=>{const n=AB.indexOf(c);return n<32?n:32*1.33**(n-32)},cell=c=>{const n=AB.indexOf(c);return'abcdefgh'[n&7]+((n>>3)+1)};
-export const nameKey=ch=>{let x=2166136261;for(const c of ch.fen().split(' ').slice(0,4).join(' '))x=Math.imul(x^c.charCodeAt(0),16777619)>>>0;return[0,1,2,3,4].map(i=>AB[x>>>6*i&63]).join('')};
+const nameKey=ch=>{let x=2166136261;for(const c of ch.fen().split(' ').slice(0,4).join(' '))x=Math.imul(x^c.charCodeAt(0),16777619)>>>0;return[0,1,2,3,4].map(i=>AB[x>>>6*i&63]).join('')};
 export const table=s=>new Map(s.split(' ').map(e=>[e.slice(0,5),e.slice(5)]));
 // {e2e4: how many games}, those of nearby ratings count a little too
 export function habits(T,ch,elo){const s=T.get(nameKey(ch)),o={};if(s)for(let i=0;i<s.length;i+=13){let n=0;for(let k=0;k<11;k++)n+=num(s[i+2+k])*Math.exp(-(((400+200*k-Math.max(400,Math.min(2400,elo)))/170)**2)/2);o[cell(s[i])+cell(s[i+1])]=n}return o}
 // Real games and the fitted chances, mixed: the more games there are, the more they count. MIX games weigh as much as the fitted chances
-export const MIX=8;
+const MIX=8;
 export function mix(l,h,k=MIX){const n=Object.values(h).reduce((a,b)=>a+b,0);return l.map(o=>({u:o.u,p:(k*o.p+(h[o.u]||0))/(k+n)}))}

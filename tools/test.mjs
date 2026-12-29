@@ -32,7 +32,18 @@ assert.equal(adopt({...old,om:[null,{w:'w'},{w:'w',m:['e2e4']}]}).om.length,1); 
 // an older castle: finished lines become climbs, and castles that stood keep standing
 const {settle}=await import('../pieces.js');
 const s=adopt({...old,lv:5,ln:{'we2e4c7c5g1f3d7d6':1},pl:{},gc:{}});settle(s);
-assert.equal(s.lv,6);assert.equal(s.own,2);assert.deepEqual(s.gc.e2e4c7c5,[1,0]);assert.equal(Object.keys(s.ln).length,1);
+assert.equal(s.lv,7);assert.equal(s.own,2);assert.deepEqual(s.gc.e2e4c7c5,[1,0]);assert.equal(Object.keys(s.ln).length,1);
+
+// the castles: a block for every piece, the most played at the bottom, and a save from when the player chose the blocks keeps what it had
+const {parts,where}=await import('../castle.js'),{pieces,castleOf,raise}=await import('../pieces.js'),B=await import('../book.js');
+const games=p=>{let id=0,n=Infinity;for(const u of p.path){const e=B.kids(id).find(e=>e.m===u);n=e.n;id=e.to}return n};
+for(let k=0;k<8;k++){const l=pieces(k);assert.equal(l.length,parts(k).length);l.forEach((p,i)=>i&&assert.ok(games(l[i-1])>=games(p),`${p.name} in castle ${k}`))}
+const [a,b,c]=pieces(0).map(p=>p.key),t=adopt({...old,own:0,lv:6,pl:{0:{4:a,0:b}},up:{0:[a]},gc:{[a]:[3,3],[b]:[1,0],[c]:[3,3]}});
+settle(t);raise(t,0);assert.deepEqual(where(0,t.up[0],t.gc).built,[0,2]);assert.deepEqual(where(0,t.up[0],t.gc).half,[1]);assert.equal(castleOf(t,0).done,13);assert.deepEqual(t.pl,{0:{4:a,0:b}});
+
+// White's climbs in one copy and Black's in the other: together the piece stands
+const both=merge(adopt({...old,own:0,lv:7,gc:{[a]:[3,0]}}),adopt({...old,own:0,lv:7,at:2,gc:{[a]:[0,3]}}));raise(both,0);assert.deepEqual(both.up[0],[a]);
+const odd=adopt({...old,gc:{[a]:5,[b]:[1,0]},up:{0:null,1:[]}});assert.deepEqual([odd.gc,odd.up],[{[b]:[1,0]},{1:[]}]); // damaged climbs are left out
 
 // sw.js: every file of the app is stored, and the marks of the big ones are right
 const sw=read('sw.js').toString(),FILES=JSON.parse(/FILES=(\[.*?\])/.exec(sw)[1].replaceAll("'",'"')),DATA=JSON.parse(/DATA=(\{.*?\})/.exec(sw)[1].replaceAll("'",'"'));
