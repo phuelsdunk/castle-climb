@@ -89,4 +89,9 @@ assert.equal(why('rnbqkb1r/ppp2ppp/5n2/3p2B1/3P4/2N5/PP2PPPP/R2QKBNR b KQkq - 1 
 assert.equal(why('r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3','h8g8','f6e4 e1g1 e4f6 f3e5 d7d5 c4b5','d2d3 g8h8 e1g1 f8e7 f1e1 d7d6',10,90),'Your rook soon goes back to h8, so you lose time.');
 assert.equal(why('r3kbnr/pp2pp1p/1qB3p1/3pP3/3P2b1/5N2/PP3PPP/RNBQK2R b KQkq - 0 8','g4d7','b7c6 b1d2 b6b5 d2b3 e7e6 c1d2 f8h6 a2a4','c6d5 f8h6 b1c3 a8c8 d5b3 c8c3 b2c3 h6c1 a1c1',-53,711),"You don't take their bishop on c6, so you stay behind in pieces.");
 assert.equal(why('r1bq1rk1/pp1nbppp/2p1pn2/3p4/2PP1B2/2N1PN2/PP2BPPP/R2Q1RK1 b - - 6 8','g7g6','f6h5 a1c1 h5f4 e3f4 d5c4 e2c4 d8c7 g2g3 d7f6 f1e1','c4c5 f6h5 f4h6 h5g7 e3e4 d5e4 c3e4 f8e8 e2c4 d7f6',-28,113),'They have a good answer: pawn to c5, then bishop to h6.');
+// the person you play: one seed is always the same person, others differ, usual openings stay usual over many people, and nothing breaks at the lowest and highest ratings
+const {person}=await import('../human-style.js'),{FEATS,chances}=await import('../human.js'),usual={e2e4:600,d2d4:300,g1f3:100},x=FEATS.map((_,i)=>i%3/2);
+for(const r of[400,1400,2900]){const p=person(7,r),t=p.taste(usual,0);assert.deepEqual(t,person(7,r).taste(usual,0));assert.notEqual(p.lean(x),person(8,r).lean(x));
+ const l=Array.from({length:4000},(_,i)=>person(i,r)),m=l.reduce((a,q)=>a+q.taste(usual,0).e2e4,0)/4000;assert.ok(Math.abs(m-600)<25,`e4 ${m}`);assert.ok(l.every(q=>q.pace>.4&&q.pace<2.5&&Number.isFinite(q.lean(x))&&Math.abs(q.elo-r)<80))}
+assert.deepEqual(person(7,1400).taste({},0),{});assert.ok(chances([{u:'a',x},{u:'b',x:x.map(v=>-v)}],1400,FEATS.map(()=>[.1,0,0]),1e9,person(7,1400)).every(o=>o.p>=0&&o.p<=1));
 console.log('All good');process.exit();
