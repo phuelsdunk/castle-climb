@@ -5,7 +5,7 @@ import {where as stand,scene,road} from './castle.js';
 import {tree,size,puzzleDays,DAY} from './tree.js';
 import {castles} from './climb.js';
 import {FRESH,adopt,merge} from './save.js';
-import {versus,SPEEDS} from './versus.js';
+import {versus} from './versus.js';
 import {taken,takenRow} from './taken.js';
 import {dress,worn,item,goal,metal} from './gear.js';
 import {diary} from './diary.js';
@@ -231,10 +231,9 @@ function tip(x,y,d,turn,c,o){const t=d-(d<1.2?.19:.27),b=t-.33,k='#210a18',bar=(
   return`<g transform="translate(${x} ${y}) rotate(${turn})">${bar(k,.013)}${tri(b,.24,t,k,.126)}${tri(b,.24,t,o,.1)}${bar(c,0)}${tri(b-.015,.149,t-.102,c,.07)}</g>`}
 const begin=(ch,side,o)=>{if(view!=='play')show('play');G={ch,side,on:false,...o};flip=side==='b';sel=null;drag=null;$('promo').hidden=true;build();sync();return G};
 const AN=analysis({$,G:()=>G,say,acts,begin,sync,last,select,clr,draw,snd});
-const OP=openings({analyse:o=>AN.open(o),$,S:()=>S,G:()=>G,save,say,acts,sync,last,mark,clr,snd,gain,tick,badges,confetti,pop,show,toast,draw,fixIcon:svg('fix'),flipped:()=>flip,turn:()=>{flip=!flip},
- shake:()=>{$('board').classList.add('shake');later(380,()=>$('board').classList.remove('shake'))},
- begin});
-const CB=castles({$,S:()=>S,G:()=>G,begin,sync,last,select,mark,clr,draw,snd,say,acts,show,piece,save,gain,tick,badges,confetti,pop,toast,analyse:o=>AN.open(o),shake:()=>{$('board').classList.add('shake');later(380,()=>$('board').classList.remove('shake'))}});
+const shake=()=>{$('board').classList.add('shake');later(380,()=>$('board').classList.remove('shake'))};
+const OP=openings({analyse:o=>AN.open(o),$,S:()=>S,G:()=>G,save,say,acts,sync,last,mark,clr,snd,gain,tick,badges,show,toast,draw,flipped:()=>flip,shake,begin});
+const CB=castles({$,S:()=>S,G:()=>G,begin,sync,last,mark,clr,draw,snd,say,acts,show,piece,save,gain,tick,badges,confetti,pop,toast,analyse:o=>AN.open(o),shake});
 const VS=versus({$,S:()=>S,G:()=>G,begin,sync,last,snd,say,acts,save,gain,tick,badges,confetti,analyse:o=>AN.open(o),piece,toast,rank:()=>rank()[1],gear:t=>later(900,()=>{snd.up();confetti();const k=rank()[1];pop(dress(piece(k,'w',1),k,S.gp),'New gear!',t,'Put it on')}),view:()=>view,stop:()=>$('play').classList.add('fin')});
 const DI=diary({$,S:()=>S,view:()=>view,piece,puzzles:()=>BY,theme:p=>TH[p.t.find(t=>t!=='endgame')||p.t[0]]?.[0]||'Puzzle',analyse:o=>AN.open(o),puzzle:(p,tries)=>AN.open({fen:p.fen,main:p.mv,at:1,me:p.fen.split(' ')[1]==='w'?'b':'w',back:'puzzle',tree:marked({p,tries}),tries})});
 

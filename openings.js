@@ -12,7 +12,7 @@ export async function weigh(fen,u,past,at,reply){let a=await fish.sure(fen,900),
  const cost=price(),o={cost,cp:Math.max(a.cp,b.cp)-b.cp,best:a.best,text:'',better:''};if(cost<at)return o;try{const c=new Chess(fen);put(c,u);const end=c.isGameOver(),z=end?null:await fish.sure(c.fen(),1000,reply)||await fish.sure(c.fen(),1000),e=explain(Chess,fen,u,a,z,{past,bad:true,seed:past.length});o.text=e.text;o.reply=z?.pv[0]?.slice(0,4);
   if(a.best&&a.best!==u)o.better=spoken(put(new Chess(fen),a.best))}catch{}return o}
 
-export function openings(x){ // x: what app.js lends: $, S(), G(), save, say, acts, begin, sync, last, mark, clr, snd, gain, tick, badges, confetti, pop, piece, face, show, view, toast
+export function openings(x){ // x: what app.js lends: $, S(), G(), save, say, acts, begin, sync, last, mark, clr, snd, gain, tick, badges, show, toast, draw, flipped, shake, analyse
  const{$}=x;
  // a few lines have a famous name and are still bad: they don't count as good book moves
  const weak=(g,e)=>{const s=g.ch.turn()==='w'?1:-1;return fish.chance(s*B.evalOf(g.id))-fish.chance(s*B.evalOf(e.to))>=10};

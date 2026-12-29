@@ -81,4 +81,8 @@ const calm='e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 e1g1 g8f6 b1c3',is=(s,me)=>{const[c,m]
 assert.ok(is(calm,'w'));assert.ok(!is(calm,'b'));assert.ok(is(calm+' e8g8','b'));assert.ok(!is(calm.slice(0,-5),'w'));assert.ok(!is(calm+' c5f2','w'));
 // the book only grows: finished lines depend on what is there. A move that is rare in its position is in it too
 assert.ok(B.N>=224443&&B.N<64**3);assert.ok(ids('e2e4 e7e6 d2d3 d7d5 g1f3').at(-1)>0);
+// why a move was worse: pawns spoilt a few moves later, and what a trade cost. Lines from Stockfish
+const {explain}=await import('../explain.js'),why=(fen,u,good,bad,was,now)=>explain(Chess,fen,u,{cp:was,mate:0,pv:good.split(' ')},{cp:now,mate:0,pv:bad.split(' ')}).text;
+assert.equal(why('r2qkb1r/ppp2ppp/2n1bn2/3pp3/2P5/3P1NP1/PP2PPBP/RNBQ1RK1 b kq - 0 6','e5e4','d5c4 d1a4 f8d6 d3c4 e8g8 b1c3 h7h6 f1d1 d8e8 c3d5 f6d7 c1e3','f3g5 d5c4 g5e6 f7e6 d3c4 f8c5 b1c3 d8d1 f1d1 e4e3 c1e3 c5e3',16,120),'Soon their knight takes your bishop on e6. You take back and get two weak pawns on the e-file.');
+assert.equal(why('rnbqkb1r/ppp2ppp/5n2/3p2B1/3P4/2N5/PP2PPPP/R2QKBNR b KQkq - 1 5','h7h6','f8e7 e2e3 e8g8 f1d3 f8e8 g1e2 c7c6 e1g1 b8d7 h2h3 d7f8 f1e1 f6h5','g5f6 g7f6 e2e3 h6h5 g1e2 h5h4 e2f4 c7c6 f1d3 f8d6 e1g1 h8h6 f4h5',-30,112),'Their bishop takes your knight on f6, and you take back. Now you have two weak pawns on the f-file.');
 console.log('All good');process.exit();
