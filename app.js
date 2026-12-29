@@ -252,7 +252,7 @@ const settle=()=>CB.sync().then(ok=>ok&&fresh()); // the castle of an older save
 /* ---------- wiring ---------- */
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 $('back').onclick=()=>{if(R)endRush();else show(G?.vs&&!G.done?'home':tab)}; // an unfinished game is listed on Home
-$('start').onclick=e=>{const r=+e.target.dataset?.r;if(r){if(!P.length)return toast('The puzzles are still loading. Try again in a moment.');S.r=r;S.rd=START;save();next('rated')}};
+$('start').onclick=e=>{const r=+e.target.dataset?.r;if(r){if(!P.length)return toast('The puzzles are still loading. One moment.');S.r=r;S.rd=START;save();next('rated')}};
 $('rows').onclick=$('prow').onclick=e=>{const g=e.target.closest('button')?.dataset.g;if(!g||!P.length)return;
  if(!S.r){show('home');toast('Pick your strength first');return}g==='rush'?rush():g==='versus'?VS.menu():g==='diary'?show('diary'):next(g)};
 $('dback').onclick=()=>show('home');
@@ -266,7 +266,7 @@ $('copy').onclick=()=>{const c=btoa(unescape(encodeURIComponent(JSON.stringify(S
 $('restore').onclick=async()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('code').value.trim()))));if(typeof o.xp!=='number'||!o.seen)throw 0;const c={...adopt(o),era:S.era};await CB.sync(c);if(c.lv<7)return msg('The opening book didn\'t load. Reopen the game to try again.');S=merge(S,c);save();trophies();$('code').value='';msg('Progress restored. What you had here is kept too.')}catch{msg('That code doesn\'t look right. Copy it again in full.')}};
 let sure=0;$('reset').onclick=()=>{if(!sure){sure=1;$('reset').textContent='Tap again to erase everything';later(4000,()=>{sure=0;$('reset').textContent='Erase all progress'});return}const era=S.era+1;S=FRESH();S.era=era;save();show('home')};
 {let t='home';try{t=sessionStorage.getItem('tab')||t;sessionStorage.removeItem('tab')}catch{}show(['openings','train','badges','diary'].includes(t)?t:'home')}settle(); // after an update: the page you were on
-const fill=()=>fetched().then(()=>{const n=P.length-S.pc;if(S.pc&&n>0)toast(`${n.toLocaleString('en')} new puzzles added`);$('pcount').textContent=`${P.length.toLocaleString('en')} puzzles on this device. New ones arrive about once a month when you open the game online.`;S.pc=P.length;save();fresh();dispatchEvent(new Event('puzzles'))},()=>{$('start').hidden=true;toast('Puzzles didn\'t load. Go online or reopen the game to try again.');addEventListener('online',fill,{once:true})});fill();
+let waits=0;const fill=()=>fetched().then(()=>{const n=P.length-S.pc;if(S.pc&&n>0)toast(`${n.toLocaleString('en')} new puzzles added`);$('pcount').textContent=`${P.length.toLocaleString('en')} puzzles on this device. New ones arrive about once a month when you open the game online.`;S.pc=P.length;save();fresh();dispatchEvent(new Event('puzzles'))},()=>{$('start').hidden=true;if(!waits)toast('The puzzles load by themselves as soon as you\'re online.');waits=1;later(1e4,fill)});fill(); // no puzzles yet: it keeps trying
 
 /* ---------- updates: the app looks for a new version when it opens, when you come back to it and when you go to another page (at most once a minute), and changes over by itself, but never during a puzzle or game ---------- */
 if('serviceWorker'in navigator){const sw=navigator.serviceWorker,had=sw.controller;let iv=0,at=Date.now();
