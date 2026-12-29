@@ -75,6 +75,10 @@ for(const f in DATA)assert.equal(DATA[f],createHash('sha256').update(read(f)).di
 const {shaky,trap}=await import('../pieces.js'),book=s=>{const l=ids(s);return[l.at(-2),B.kids(l.at(-2)).find(e=>e.to===l.at(-1))]};
 for(const s of['f2f4','e2e4 c7c5 d2d4 c5d4 c2c3'])assert.ok(!shaky(...book(s))&&!trap(...book(s)),s);
 assert.ok(shaky(...book('e2e4 e7e6 d1f3')));assert.ok(!shaky(...book('e2e4 e7e6 d2d3 d7d5 g1f3')));
+// when is an opening finished? King safe, three pieces out, nothing being taken
+const {settled}=await import('../pieces.js'),{Chess}=await import('../chess.js'),after=s=>{const c=new Chess();let m;for(const u of s.split(' '))m=c.move({from:u.slice(0,2),to:u.slice(2,4)});return[c,m]};
+const calm='e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 e1g1 g8f6 b1c3',is=(s,me)=>{const[c,m]=after(s);return settled(c,me,m)};
+assert.ok(is(calm,'w'));assert.ok(!is(calm,'b'));assert.ok(is(calm+' e8g8','b'));assert.ok(!is(calm.slice(0,-5),'w'));assert.ok(!is(calm+' c5f2','w'));
 // the book only grows: finished lines depend on what is there. A move that is rare in its position is in it too
 assert.ok(B.N>=224443&&B.N<64**3);assert.ok(ids('e2e4 e7e6 d2d3 d7d5 g1f3').at(-1)>0);
 console.log('All good');process.exit();

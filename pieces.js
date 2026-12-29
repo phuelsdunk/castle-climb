@@ -1,6 +1,6 @@
 // What a castle asks for, and its pieces. A piece is one opening (pieces-data.js): it starts on the board of its name.
 // It is built after MIN good climbs as White and MIN as Black. A climb goes on from its board to the end of the book, through the pieces that branch off as well, and counts for the piece it started from.
-// Your own moves are free: any sound move counts. A good move from outside the book is fine too: the climb goes on until you have made MIN good moves.
+// Your own moves are free: any sound move counts, from outside the book too. Where the known moves end, the climb goes on until your opening is finished (settled()).
 // S.gc: the good climbs in a piece, {key: [as White, as Black]}.
 // S.ln holds the climbs that went all the way: 'w' or 'b' for your side, then the book moves from the first move of the game, then * if you ended it with a good move of your own that isn't in the book. The value is when you last finished it (1 in older saves).
 // S.up: the pieces that are built, {castle: [key]}. The key of a piece is its moves. Its block is its place in the list. S.pl (which block a piece was put on) is from when the player chose: keep it.
@@ -34,6 +34,11 @@ const stays=(p,d,l)=>p.rest&&d<2?l.filter(e=>home(e.to)===p.id):l; // d: how man
 export const leaves=(p,d,e)=>!stays(p,d,[e]).length;
 // your moves and the opponent's in a position of a climb
 export const mine=(p,d,id)=>stays(p,d,yours(id)),theirs=(p,d,id)=>stays(p,d,kids(id));
+
+// is your opening finished? Your king is castled or their queen is gone, three of your knights and bishops have left their first square, and nothing is being taken or in check. last: the last move
+const START={b:'n',g:'n',c:'b',f:'b'};
+export const settled=(ch,me,last)=>{const r=me==='w'?'1':'8',on=(s,t,c=me)=>{const p=ch.get(s);return p?.type===t&&p.color===c},all=ch.board().flat();
+ return!last?.captured&&!ch.isCheck()&&([...'bcgh'].some(f=>on(f+r,'k'))||!all.some(p=>p?.type==='q'&&p.color!==me))&&Object.entries(START).filter(([f,t])=>!on(f+r,t)).length>=3};
 
 /* ---------- what is done ---------- */
 const cutLine=l=>l.slice(1).match(/.{4}/g)||[];
