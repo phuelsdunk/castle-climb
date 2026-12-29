@@ -41,6 +41,11 @@ for(let k=0;k<8;k++){const l=pieces(k);assert.equal(l.length,parts(k).length);l.
 const [a,b,c]=pieces(0).map(p=>p.key),t=adopt({...old,own:0,lv:6,pl:{0:{4:a,0:b}},up:{0:[a]},gc:{[a]:[3,3],[b]:[1,0],[c]:[3,3]}});
 settle(t);raise(t,0);assert.deepEqual(where(0,t.up[0],t.gc).built,[0,2]);assert.deepEqual(where(0,t.up[0],t.gc).half,[1]);assert.equal(castleOf(t,0).done,13);assert.deepEqual(t.pl,{0:{4:a,0:b}});
 
+// Just play: a game counts for the last block it came through, and one that collects the rest only as long as no other block takes over
+const {gaps,needs,ways,reached,step}=await import('../pieces.js'),ids=s=>s.split(' ').reduce((a,m)=>[...a,step(a.at(-1),m)],[0]),name=(k,s)=>reached(pieces(k),ids(s))?.name;
+assert.equal(name(0,'e2e4 c7c5 g1f3 d7d6 d2d4'),'Sicilian with d6');assert.equal(name(0,'e2e4 e7e5'),undefined);assert.equal(name(1,'d2d4 g8f6'),'Other d4 Nf6 games');assert.equal(name(1,'d2d4 g8f6 c2c4 g7g6'),undefined);
+assert.deepEqual(gaps(FRESH(),0),[39,39]);assert.deepEqual(gaps(t,0),[32,33]);assert.ok(!needs(t,0,'w').some(p=>p.key===a));assert.ok(ways(pieces(0)).has(ids('e2e4 e7e5 g1f3').at(-1)));
+
 // White's climbs in one copy and Black's in the other: together the piece stands
 const both=merge(adopt({...old,own:0,lv:7,gc:{[a]:[3,0]}}),adopt({...old,own:0,lv:7,at:2,gc:{[a]:[0,3]}}));raise(both,0);assert.deepEqual(both.up[0],[a]);
 const odd=adopt({...old,gc:{[a]:5,[b]:[1,0]},up:{0:null,1:[]}});assert.deepEqual([odd.gc,odd.up],[{[b]:[1,0]},{1:[]}]); // damaged climbs are left out
