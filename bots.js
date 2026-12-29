@@ -31,12 +31,15 @@ export const HABIT={
 export const NAMES={India:'Malati Lilavati Didda Sugandha Vijjaka Harsha Bana Dandin Bhaskara Amaru',Persia:'Shirin Boran Denag Gordiya Mahin Bahram Khosrow Narseh Farhad Burzoy','the Arab world':'Layla Salma Lubna Jamila Buthayna Tariq Ziryab Ziyad Walid Hakam',
  Spain:'Leonor Urraca Jimena Elvira Sancho Ramiro Fruela',Italy:'Beatrice Guido Matteo',France:'Matilda Adela Odo Godfrey Ivo',England:'Edith Hilda Leofric',Scandinavia:'Sigrid Gunnar'};
 const ALL=Object.entries(NAMES).flatMap(([from,l])=>l.split(' ').map(name=>({name,from})));
-const CLEAR=.3; // from here on a habit is more than average. A second one below that is not named
+export const CLEAR=.3; // from here on a habit is more than average. A second one below that is not named
+// the title for some habits: a, the strongest, b, the second, and the words. held: the strongest so far stays it until another is clearly ahead
+export function title(z,keys=Object.keys(z),held){const l=keys.slice().sort((x,y)=>z[y]-z[x]);if(z[held]>CLEAR&&z[l[0]]-z[held]<CLEAR)l.sort((x,y)=>(y===held)-(x===held));const[a,b]=l,great=z[a]-z[b]>1;return{a,b,great,text:`${great?'Great ':z[b]>CLEAR?HABIT[b][0]+' ':''}${HABIT[a][1]}`}}
 // timed: only with a clock you can see how fast somebody plays
-export function bot(who,elo,timed){const p=person(who,elo),z=Object.fromEntries(Object.keys(HABIT).map(k=>[k,p.habit(k)])),[a,b]=Object.keys(HABIT).filter(k=>timed||k!=='pace').sort((x,y)=>z[y]-z[x]),great=z[a]-z[b]>1,adj=great?'Great ':z[b]>CLEAR?HABIT[b][0]+' ':'';
- const n=ALL[Math.floor(dice(who,'name')()*ALL.length)];return{...n,who,elo,timed,p,z,a,b,great,full:`${n.name} the ${adj}${HABIT[a][1]}`}}
+export function bot(who,elo,timed){const p=person(who,elo),z=Object.fromEntries(Object.keys(HABIT).map(k=>[k,p.habit(k)])),t=title(z,Object.keys(HABIT).filter(k=>timed||k!=='pace'));
+ const n=ALL[Math.floor(dice(who,'name')()*ALL.length)];return{...n,who,elo,timed,p,z,...t,full:`${n.name} the ${t.text}`}}
 const emblem=(k,x,y,s)=>`<g transform="translate(${x-20*s} ${y-20*s}) scale(${s})" fill="#fff6df" stroke="#4a2a2a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${HABIT[k][5].replaceAll('VAR',HABIT[k][4][0])}</g>`;
-function themed(slot,k,t){const[c,l]=HABIT[k][4],y=AT[t][0],g=DRAW[slot](t,['',c,l]);
+// metal: for your own gear, which keeps it on the edge
+export function themed(slot,k,t,metal){const[c,l]=HABIT[k][4],y=AT[t][0],g=DRAW[slot](t,!metal?['',c,l]:slot==='shield'?metal:['',c,metal[1]]);
  if(slot==='shield')return g.replace('#8b2b42',c).replace(/<path d="M36\.800 24\.500v10.*?<circle cx="36\.800" cy="28\.800"[^>]*>/,'').replace(/<\/g>$/,emblem(k,36.8,29.2,.29)+'</g>');
  return slot==='armour'?g+emblem(k,22.5,(y+35.5)/2+1.3,Math.min(.33,(35.5-y)/34)):slot==='cape'?g+emblem(k,8.2,35,.24)+emblem(k,36.8,35,.24):g} // the sword only has the colour
 // x.piece draws a plain piece, x.rank gives the piece for a rating
@@ -45,10 +48,13 @@ export function look(b,x){const r=dice(b.who,'gear'),l=Object.keys(DRAW),own=l.s
 // a first move in words
 const FILE=["queen's rook's","queen's knight's","queen's bishop's","queen's","king's","king's bishop's","king's knight's","king's rook's"];
 export const say=u=>{const f='abcdefgh'.indexOf(u[0]);return'18'.includes(u[1])?`The ${f<4?"queen's":"king's"} knight, ${{c:'towards the middle',f:'towards the middle',d:'in front of the queen',e:'in front of the king'}[u[2]]||'to the edge'}`:`The ${FILE[f]} pawn, ${Math.abs(u[3]-u[1])>1?'two squares':'one square'}`};
+// what a title means, and the bars
+export const meaning=(z,{a,b,great})=>`<b>${HABIT[a][1]}:</b> ${z[a]>CLEAR?HABIT[a][3]:'close to average in everything'}.${great?'<br><b>Great:</b> does that far more than anything else.':z[b]>CLEAR?`<br><b>${HABIT[b][0]}:</b> ${HABIT[b][3]}.`:''}`;
+export function bars(z){const bar=z=>{const n=Math.min(50,Math.abs(z)*20);return`<i class="br"><u style="left:${z<0?50-n:50}%;width:${n}%"></u></i>`},than=z=>z>CLEAR?'more than most':z<-CLEAR?'less than most':'about average';
+ return`<div class="cd"><div class="r soft" aria-hidden="true"><span></span><span>less<em>more</em></span></div>${Object.keys(HABIT).filter(h=>h!=='pace').map(h=>`<div class="r" role="img" aria-label="${HABIT[h][2]}: ${than(z[h])}"><span>${HABIT[h][2]}</span>${bar(z[h])}</div>`).join('')}</div>`}
 // known: the counted games of a position (habits() of human.js), or nothing where they can't be loaded
 export function about(b,x,known){const v=b.z.pace,fav=(s,ply)=>{const c=new Chess();if(s)c.move(s);const l=Object.entries(b.p.taste(known(c),ply));return l.length?say(l.reduce((a,o)=>o[1]>a[1]?o:a)[0]):''},w=fav('',0),k=fav('e4',1);
- const bar=z=>{const n=Math.min(50,Math.abs(z)*20);return`<i class="br"><u style="left:${z<0?50-n:50}%;width:${n}%"></u></i>`},than=z=>z>CLEAR?'more than most':z<-CLEAR?'less than most':'about average';
  return`<div class="who"><div>${look(b,x)}</div><h2>${b.full}</h2><p class="soft">Rating ${b.elo}${b.timed&&v>.5?', plays fast':b.timed&&v<-.5?', takes time to think':''}<br>From ${b.from}</p></div>
-<p class="cd"><b>${HABIT[b.a][1]}:</b> ${b.z[b.a]>CLEAR?HABIT[b.a][3]:'close to average in everything'}.${b.great?'<br><b>Great:</b> does that far more than anything else.':b.z[b.b]>CLEAR?`<br><b>${HABIT[b.b][0]}:</b> ${HABIT[b.b][3]}.`:''}</p>
-<h3>How ${b.name} plays</h3><div class="cd"><div class="r soft" aria-hidden="true"><span></span><span>less<em>more</em></span></div>${Object.keys(HABIT).filter(h=>h!=='pace').map(h=>`<div class="r" role="img" aria-label="${HABIT[h][2]}: ${than(b.z[h])}"><span>${HABIT[h][2]}</span>${bar(b.z[h])}</div>`).join('')}</div>${w&&k?`
+<p class="cd">${meaning(b.z,b)}</p>
+<h3>How ${b.name} plays</h3>${bars(b.z)}${w&&k?`
 <h3>Favourite first moves</h3><div class="cd"><p><small>As White</small>${w}</p><p><small>As Black, against the king's pawn</small>${k}</p></div>`:''}`}
