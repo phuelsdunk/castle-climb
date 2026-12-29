@@ -72,14 +72,13 @@ export function versus(x){let B=null,H=null,F=null,tab={},W={},iv=0,sure=0;const
  async function open(o){const p=SPEEDS[o.sp],id=o.id;delete jobs[id];
   const f=foe(o),g=x.begin(new Chess(),o.side,{vs:true,oid:id,sp:o.sp,tc:p.t||0,me0:o.side,elo:o.elo,seed:o.who,by:o.by,who:f?.p,mv:[],id:-1,name:''});let m=null;
   if(p.t||!f){$('pt').textContent=p.t?`${p.n} ${p.l}`:p.d?'Daily':'Play a game';$('pr').textContent=p.t?'':`About ${g.elo}`}else{$('pt').innerHTML=`<button class="bt" data-bot><span class="nw">${nameRow(f,x)}<small>${o.elo}, ${p.d?'Daily':'No clock'} ›</small></span></button>`;$('pr').textContent=''}$('hud').hidden=true;buttons();x.say('One moment…');
-  if(p.t){if(f)$('ca').innerHTML=`<button class="bt" data-bot><span class="a">${look(f,x)}</span><b class="nm" style="--n:${f.full.length}"><span class="nt">${f.full} ›</span><span class="n2"><small>${o.elo}</small><span class="tw"></span></span></b></button><span class="ck"></span>`;else row('ca',x.piece('b',other(o.side),1),`Stockfish <u>${o.elo}</u>`);row('cz',x.piece(x.rank(),o.side,1),'You');paint(g,clock(o))}
+  if(p.t){if(f)$('ca').innerHTML=`<button class="bt" data-bot><span class="a">${look(f,x)}</span><b class="nm" style="--n:${f.full.length}"><span class="nt">${f.full} ›</span><span class="n2"><small>${o.elo}</small><span class="tw"></span></span></b></button><span class="ck"></span>`;else $('ca').innerHTML=`<div class="a">${x.piece('b',other(o.side),1)}</div><b>Stockfish <u>${o.elo}</u><span class="tw"></span><small></small></b><span class="ck"></span>`;$('cz').innerHTML=`<button class="bt" data-me><span class="a">${x.hero()}</span><b>You<span class="tw"></span><small></small></b></button><span class="ck"></span>`;paint(g,clock(o))}
   for(const u of o.mv){try{m=push(g,u)}catch{break}}x.sync();if(m)x.last(m);
   await load();if(p.t&&!o.mv.length)await fish.start();if(!on(g)||!rec(id))return;
   if(p.t&&!o.at&&!o.mv.length&&o.side==='w'){o.at=Date.now();x.save()}
   // names of the openings, for the count of openings met
   if(B){g.id=0;for(const u of g.mv){const e=B.kids(g.id).find(e=>e.m===u.slice(0,4));g.id=e?e.to:-1;if(!e)break;g.name=B.nameOf(e.to)||g.name}}
   if(p.t)run();if(out(o))return timeout(g);turn(g)}
- const row=(i,a,n)=>$(i).innerHTML=`<div class="a">${a}</div><b>${n}<span class="tw"></span><small></small></b><span class="ck"></span>`;
  const buttons=()=>{sure=0;x.acts(['Give up',()=>{const g=x.G();if(!sure){sure=1;$('act').firstChild.textContent='Tap again to give up';setTimeout(()=>{if(sure&&on(g)&&!g.done)$('act').firstChild.textContent='Give up';sure=0},3000);return}sure=0;end(g,0,'You gave up')}])};
  function push(g,u){const e=B&&g.id>=0&&B.kids(g.id).find(e=>e.m===u.slice(0,4)),m=play(g.ch,u);g.mv.push(u);g.id=e?e.to:-1;if(e)g.name=B.nameOf(e.to)||g.name;return m}
  // how well you know what a book move leads to: floors built there, on the way there, and games met there
@@ -149,6 +148,7 @@ export function versus(x){let B=null,H=null,F=null,tab={},W={},iv=0,sure=0;const
   $('frd').innerHTML=`<div class="in"><i>${look(b,x)}</i><h2>${b.full}</h2><p class="soft">Rating ${b.elo}<br>${against(who)}</p><div id="fsp">${speeds()}</div><button data-about>About ${b.name} ›</button></div>`;
   $('frd').onclick=e=>{const d=e.target.closest('button')?.dataset;if(!d){if(e.target===$('frd'))$('frd').close();return}if('about'in d){$('frd').close();page({sp:f.by[1]?'b3':'no',side:'b',...l,...o,side:l?.side||'b'})}else{shut();d.sp?pick(d.sp,o):more(o)}};$('frd').showModal();$('frd').focus()}
  // a tap on the opponent opens the page about them. A clock keeps running
+ $('cz').addEventListener('click',e=>{if(e.target.closest('[data-me]'))x.show('badges')});
  for(const i of['ca','pt'])$(i).addEventListener('click',e=>{const g=x.G();if(!g?.vs||!e.target.closest('[data-bot]'))return;page({who:g.seed,elo:g.elo,sp:g.sp,side:g.me0,by:g.by},!g.done)});
  $('bclose').onclick=()=>$('bot').close();
  $('gsp').onclick=e=>{const d=e.target.closest('button')?.dataset;if(d?.sp)pick(d.sp);else if(d)more()};

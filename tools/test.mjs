@@ -2,7 +2,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
+import {spawnSync} from 'node:child_process';
 const root=new URL('../',import.meta.url),read=f=>fs.readFileSync(new URL(f,root));
+
+// app.js needs a browser, so only its syntax is checked: one name used twice stops the whole app. Through stdin, because --check lets that pass in a .js file
+{const c=spawnSync(process.execPath,['--input-type=module','--check'],{input:read('app.js')});assert.equal(c.status,0,String(c.stderr))}
 
 // a fake engine: the first search hangs until "stop" and answers a little later. Its answer must not count for the second one
 const later=setTimeout;let n=0;
