@@ -96,6 +96,11 @@ assert.deepEqual(person(7,1400).taste({},0),{});assert.ok(chances([{u:'a',x},{u:
   many.push(...K.map(read(q,1200)));T.push(...K.map(k=>p.habit(k)))}
  const size=l=>l.reduce((s,v)=>s+v*v,0);assert.ok(cor(many,T)>.8,`habits read back: ${cor(many,T)}`);assert.ok(size(few)<size(many));assert.ok(K.map(read(blank(),1200)).every(v=>v===0));
  const my={n:12,t:5,e:14400,...blank()};assert.deepEqual(adopt({...FRESH(),my}).my,my);assert.equal(adopt({...FRESH(),my:{...my,H:[1]}}).my,null);assert.equal(adopt({r:1}).my,null);assert.equal(merge({...FRESH(),my},{...FRESH(),at:9}).my.n,12)}
+// your own gear: the second best item changes, the best one never does, and the strongest habit stays until another is clearly ahead
+{const {dress,second}=await import('../gear.js'),{title,themed,HABIT}=await import('../bots.js'),svg='<svg viewBox="0 0 45 45" aria-hidden="true"><g fill="#fffaf0"><path d=""/><rect x="9.500" y="35.500" width="26" height="6" rx="3"/></g></svg>';
+ assert.equal(second({}),undefined);assert.equal(second({blitz:900}),'blitz');assert.equal(second({blitz:1500,rapid:1200,no:1300}),'no');
+ for(const t of'pnbrqk')for(const k in HABIT)for(const g of[['bullet','rapid'],['rapid','blitz'],['blitz','no'],['no','bullet']]){const got=[],h=dress(svg,t,{[g[0]]:1500,[g[1]]:1100},(s,...a)=>{got.push(s);return themed(s,k,...a)});assert.deepEqual(got,[{bullet:'sword',blitz:'shield',rapid:'cape',no:'armour'}[g[1]]]);assert.ok(h.includes(HABIT[k][4][0])&&!/undefined|NaN/.test(h))}
+ assert.equal(title({fled:1,pawn:1.2},undefined,'fled').a,'fled');assert.equal(title({fled:1,pawn:1.4},undefined,'fled').a,'pawn');assert.equal(title({fled:.1,pawn:.35},undefined,'fled').a,'pawn');assert.equal(title({fled:1,pawn:1.2}).a,'pawn')}
 // the bots: always the same name and look for one number, every piece can wear everything, and strong players get all titles too
 const {bot,look,about,HABIT,NAMES,say}=await import('../bots.js'),plain={piece:()=>'<svg viewBox="0 0 45 45" aria-hidden="true"><g fill="#fffaf0"><path d=""/><rect x="9.500" y="35.500" width="26" height="6" rx="3"/></g></svg>',rank:e=>'pnbrqk'[Math.min(5,e/500|0)]};
 assert.equal(new Set(Object.values(NAMES).join(' ').split(' ')).size,50);assert.equal(say('e2e4'),"The king's pawn, two squares");assert.equal(say('g8f6'),"The king's knight, towards the middle");

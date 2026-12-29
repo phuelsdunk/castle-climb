@@ -32,13 +32,14 @@ export const NAMES={India:'Malati Lilavati Didda Sugandha Vijjaka Harsha Bana Da
  Spain:'Leonor Urraca Jimena Elvira Sancho Ramiro Fruela',Italy:'Beatrice Guido Matteo',France:'Matilda Adela Odo Godfrey Ivo',England:'Edith Hilda Leofric',Scandinavia:'Sigrid Gunnar'};
 const ALL=Object.entries(NAMES).flatMap(([from,l])=>l.split(' ').map(name=>({name,from})));
 export const CLEAR=.3; // from here on a habit is more than average. A second one below that is not named
-// the title for some habits: a, the strongest, b, the second, and the words
-export function title(z,keys=Object.keys(z)){const[a,b]=keys.slice().sort((x,y)=>z[y]-z[x]),great=z[a]-z[b]>1;return{a,b,great,text:`${great?'Great ':z[b]>CLEAR?HABIT[b][0]+' ':''}${HABIT[a][1]}`}}
+// the title for some habits: a, the strongest, b, the second, and the words. held: the strongest so far stays it until another is clearly ahead
+export function title(z,keys=Object.keys(z),held){const l=keys.slice().sort((x,y)=>z[y]-z[x]);if(z[held]>CLEAR&&z[l[0]]-z[held]<CLEAR)l.sort((x,y)=>(y===held)-(x===held));const[a,b]=l,great=z[a]-z[b]>1;return{a,b,great,text:`${great?'Great ':z[b]>CLEAR?HABIT[b][0]+' ':''}${HABIT[a][1]}`}}
 // timed: only with a clock you can see how fast somebody plays
 export function bot(who,elo,timed){const p=person(who,elo),z=Object.fromEntries(Object.keys(HABIT).map(k=>[k,p.habit(k)])),t=title(z,Object.keys(HABIT).filter(k=>timed||k!=='pace'));
  const n=ALL[Math.floor(dice(who,'name')()*ALL.length)];return{...n,who,elo,timed,p,z,...t,full:`${n.name} the ${t.text}`}}
 const emblem=(k,x,y,s)=>`<g transform="translate(${x-20*s} ${y-20*s}) scale(${s})" fill="#fff6df" stroke="#4a2a2a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${HABIT[k][5].replaceAll('VAR',HABIT[k][4][0])}</g>`;
-function themed(slot,k,t){const[c,l]=HABIT[k][4],y=AT[t][0],g=DRAW[slot](t,['',c,l]);
+// metal: for your own gear, which keeps it on the edge
+export function themed(slot,k,t,metal){const[c,l]=HABIT[k][4],y=AT[t][0],g=DRAW[slot](t,!metal?['',c,l]:slot==='shield'?metal:['',c,metal[1]]);
  if(slot==='shield')return g.replace('#8b2b42',c).replace(/<path d="M36\.800 24\.500v10.*?<circle cx="36\.800" cy="28\.800"[^>]*>/,'').replace(/<\/g>$/,emblem(k,36.8,29.2,.29)+'</g>');
  return slot==='armour'?g+emblem(k,22.5,(y+35.5)/2+1.3,Math.min(.33,(35.5-y)/34)):slot==='cape'?g+emblem(k,8.2,35,.24)+emblem(k,36.8,35,.24):g} // the sword only has the colour
 // x.piece draws a plain piece, x.rank gives the piece for a rating

@@ -92,7 +92,7 @@ const svg=(k)=>`<svg viewBox="0 0 52 52" aria-hidden="true">${ico[k]}</svg>`;
 function home(){const k=rank(),st=streak(),w=stand(S.own,S.up[S.own],S.gc);
  $('cas').innerHTML=scene(w,S.own>0||w.built.length+w.half.length>0);const hb=$('cas').closest('.hero').getBoundingClientRect();$('cas').ownerSVGElement.setAttribute('preserveAspectRatio',hb.width/hb.height>4/3?'xMidYMax meet':'xMidYMax slice');$('road').innerHTML=road(w);
  {const n=size(S.pd,today),t=S.r&&P.length?daily().done.length:0;$('ptree').innerHTML=tree(n,t);$('ptree').setAttribute('aria-label',`Open Puzzles. Your apple tree: puzzles on ${n} of 7 days, ${t} of today's three done`)}
- $('masc').innerHTML=dress(piece(k[1],'w',1),k[1],S.gp);$('masc').setAttribute('aria-label',['Your ratings. Your piece: '+k[2],...worn(S.gp)].join(', '));$('sStreak').textContent=st?`${st}-day streak`:'Start a streak today';$('sRating').textContent=!S.r?'':S.n<PLACE?`Level check ${S.n}/${PLACE}`:`Rating ${S.r}`;
+ $('masc').innerHTML=dress(piece(k[1],'w',1),k[1],S.gp,MY.own());$('masc').setAttribute('aria-label',['Your ratings. Your piece: '+k[2],...worn(S.gp)].join(', '));$('sStreak').textContent=st?`${st}-day streak`:'Start a streak today';$('sRating').textContent=!S.r?'':S.n<PLACE?`Level check ${S.n}/${PLACE}`:`Rating ${S.r}`;
  $('start').hidden=!!S.r;$('rows').hidden=!S.r||!P.length;if(!S.r||!P.length)return;
  // the big button: first find the level, then today's three, then more puzzles
  const d=daily().done.length,[g,b,t]=S.n<PLACE?['rated','Find your level',`${S.n} of ${PLACE} puzzles done`]:d<3?['daily',"Today's three",`${d} of 3 done`]:['rated','Solve puzzles',`Today's three are done. Your rating is ${S.r}.`];
@@ -235,7 +235,7 @@ const AN=analysis({$,G:()=>G,say,acts,begin,sync,last,select,clr,draw,snd});
 const shake=()=>{$('board').classList.add('shake');later(380,()=>$('board').classList.remove('shake'))};
 const OP=openings({analyse:o=>AN.open(o),$,S:()=>S,G:()=>G,save,say,acts,sync,last,mark,clr,snd,gain,tick,badges,show,toast,draw,flipped:()=>flip,shake,begin});
 const CB=castles({$,S:()=>S,G:()=>G,begin,sync,last,mark,clr,draw,snd,say,acts,show,piece,save,gain,tick,badges,confetti,pop,toast,analyse:o=>AN.open(o),shake});
-const VS=versus({$,S:()=>S,G:()=>G,begin,sync,last,snd,say,acts,save,gain,tick,badges,confetti,analyse:o=>AN.open(o),piece,toast,rank:e=>(e?rankOf(e):rank())[1],gear:t=>later(900,()=>{snd.up();confetti();const k=rank()[1];pop(dress(piece(k,'w',1),k,S.gp),'New gear!',t,'Put it on')}),view:()=>view,stop:()=>$('play').classList.add('fin')});
+const VS=versus({$,S:()=>S,G:()=>G,begin,sync,last,snd,say,acts,save,gain,tick,badges,confetti,analyse:o=>AN.open(o),piece,toast,rank:e=>(e?rankOf(e):rank())[1],gear:t=>later(900,()=>{snd.up();confetti();const k=rank()[1];pop(dress(piece(k,'w',1),k,S.gp,MY.own()),'New gear!',t,'Put it on')}),view:()=>view,stop:()=>$('play').classList.add('fin')});
 const MY=mystyle({$,S:()=>S,view:()=>view,save,level:k=>VS.level(k),weights:k=>VS.weights(k)});
 const DI=diary({$,rank:e=>rankOf(e)[1],S:()=>S,view:()=>view,piece,puzzles:()=>BY,theme:p=>TH[p.t.find(t=>t!=='endgame')||p.t[0]]?.[0]||'Puzzle',analyse:o=>AN.open(o),puzzle:(p,tries)=>AN.open({fen:p.fen,main:p.mv,at:1,me:p.fen.split(' ')[1]==='w'?'b':'w',back:'puzzle',tree:marked({p,tries}),tries})});
 
