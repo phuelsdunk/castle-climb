@@ -3,8 +3,8 @@
 // then whatever else Stockfish finds good. Tapping one selects it, tapping it again plays it; tapping its line plays the line out.
 import {Chess} from './chess.js';
 import * as fish from './fish.js';
-import {play,explain,spoken,skipped} from './explain.js';
-const GOOD=/^(Best|Good|Checkmate)/,MISS=/^(Blunder|Mistake|Missed)/,cap=s=>s[0].toUpperCase()+s.slice(1),GOLD='#ffce4a',CARD='#136a76',START=new Chess().fen(),esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+import {esc,play,explain,spoken,skipped} from './explain.js';
+const GOOD=/^(Best|Good|Checkmate)/,MISS=/^(Blunder|Mistake|Missed)/,cap=s=>s[0].toUpperCase()+s.slice(1),GOLD='#ffce4a',CARD='#136a76',START=new Chess().fen();
 const score=(cp,mate)=>mate?`M${Math.abs(mate)}`:(cp>0?'+':cp<0?'−':'')+(Math.abs(cp)/100).toFixed(1);
 // A tree of marked moves for the explorer. lines: [{path: moves, tag: i => [rank, colour, text, words] for move i}]. Where lines share a move, the highest rank wins.
 // colour: the edge of the card and of the arrow, which is filled like the card, a name from TONE or any colour. '' is no edge, and no arrow unless it is selected. text: stands on the card, '' for none. words: what a screen reader says when there is no text.

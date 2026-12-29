@@ -1,11 +1,11 @@
 // The diary: every finished game (S.pg, the last 200) and every puzzle, day by day. A tap opens it in the explorer.
 // S.pp: the puzzles since the diary exists, {i: id, t: time, w: wrong tries [[move number, move]]}. Older ones are only in S.seen, without a date: they come last, under Earlier.
 import {Chess} from './chess.js';
-import {play} from './explain.js';
+import {esc,play} from './explain.js';
 import {playedTree} from './analysis.js';
 import {SPEEDS} from './versus.js';
 import {thumb} from './thumb.js';
-const dayOf=t=>new Date(t).toLocaleDateString('sv'),plural=(n,w)=>`${n.toLocaleString('en')} ${w}${n===1?'':'s'}`,esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const dayOf=t=>new Date(t).toLocaleDateString('sv'),plural=(n,w)=>`${n.toLocaleString('en')} ${w}${n===1?'':'s'}`;
 const fam=n=>n.split(': ')[0],kindOf=n=>(n.split(': ').slice(1).join(': ')).split(',')[0],band=v=>Math.floor(v/200)*200,range=b=>`${b}–${b+200}`;
 const NONE=()=>({show:'all',res:'',opp:null,pz:null,op:''});
 const count=(g,p)=>[g||!p?plural(g,'game'):'',p?plural(p,'puzzle'):''].filter(Boolean);
