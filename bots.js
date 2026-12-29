@@ -1,0 +1,54 @@
+// The name, the look and the About page of the person you play against. All of it comes from the one number that is saved (o.who) and the rating.
+// The strongest habit gives the noun and the theme of one piece of gear, the second strongest the adjective. First name and the other gear are chance.
+import {Chess} from './chess.js';
+import {person,dice} from './human-style.js';
+import {dress,DRAW,METAL,AT} from './gear.js';
+// each habit: adjective, noun, its name on the About page, what the bot does, its colour (dark, light) and its picture (40 x 40, VAR is the colour)
+export const HABIT={
+ castle:['Careful','Hermit','Castling','castles often',['#8a5a34','#ddb48c'],
+  '<path d="M20 4L3 20h5v16h24V20h5z"/><path d="M16 36V26a4 4 0 0 1 8 0v10z" fill="VAR"/>'],
+ capture:['Hungry','Merchant','Capturing','likes to capture',['#b8322f','#f3a19b'],
+  '<circle cx="20" cy="20" r="17"/><circle cx="20" cy="20" r="12" fill="none" stroke-width="1.800"/><path d="M20 11l7 9-7 9-7-9z" fill="VAR"/>'],
+ check:['Bold','Jester','Giving check','gives check often',['#7a48ae','#cdb0f0'],
+  '<path d="M9 29C10 20 7 15 1 20 0 9 11 4 17 13L20 9l3 4C29 4 40 9 39 20c-6-5-9 0-8 9z"/><path d="M20 9v20" fill="none" stroke-width="2"/><path d="M7 28h26v7H7z" fill="VAR"/><circle cx="2.500" cy="22" r="3.400" fill="VAR"/><circle cx="37.500" cy="22" r="3.400" fill="VAR"/>'],
+ fled:['Wary','Nomad','Saving pieces','moves attacked pieces to safety',['#dd7420','#ffc48c'],
+  '<path d="M20 7L2 35h36z"/><path d="M20 15l-8 20h16z" fill="VAR"/><path d="M20 7l-4-5M20 7l4-5" fill="none" stroke-width="2.600"/>'],
+ forward:['Fierce','Adventurer','Moving forward','likes to move forward',['#2f74bd','#a6d0f7'],
+  '<circle cx="20" cy="20" r="16.500"/><path d="M29 11l-5.500 12.500L11 29l5.500-12.500z" fill="VAR"/><circle cx="20" cy="20" r="1.800"/>'],
+ knight:['Nimble','Trickster','Using knights','likes using the knights',['#3a3a46','#a3a3b5'],
+  '<path d="M2 11c7-3 12-1 18 2 6-3 11-5 18-2 1 12-4 19-11 19-4 0-5-5-7-5s-3 5-7 5C6 30 1 23 2 11z"/><path d="M7.500 18q5-3 9 2-5 4-9-2zM32.500 18q-5-3-9 2 5 4 9-2z" fill="VAR"/>'],
+ bishop:['Sharp','Stargazer','Using bishops','likes using the bishops',['#27356e','#9fb0ee'],
+  '<path d="M20 2l5.300 11.700 12.700 1.500-9.400 8.700 2.500 12.600L20 30.200 8.900 36.500l2.500-12.600L2 15.200l12.700-1.500z"/>'],
+ rook:['Sturdy','Charioteer','Using rooks','likes using the rooks',['#6c7b86','#c9d6de'],
+  '<circle cx="20" cy="20" r="17"/><circle cx="20" cy="20" r="11.500" fill="VAR"/><path d="M20 8v24M8 20h24M11.500 11.500l17 17M28.500 11.500l-17 17" fill="none" stroke-width="2.600"/><circle cx="20" cy="20" r="4"/>'],
+ queen_move:['Royal','Vizier','Using the queen','likes using the queen',['#c2458f','#f7b3da'],
+  '<path d="M9 7h22v26H9z"/><path d="M5 3h30v6H5zM5 31h30v6H5z"/><path d="M14 14h12M14 19h12" fill="none" stroke-width="2"/><circle cx="24" cy="26" r="3.800" fill="VAR"/>'],
+ pawn:['Humble','Gardener','Early pawns','pushes pawns early',['#3f8f43','#a9e09c'],
+  '<path d="M20 38V19" fill="none" stroke-width="3.600"/><path d="M20 21C7 22 3 13 3 6c11 0 17 5 17 15zM20 27c0-10 6-14 17-14 0 9-5 15-17 14z"/>'],
+ pace:['Swift','Messenger','Playing fast','plays fast',['#1f93a5','#a0e6ee'],
+  '<path d="M3 8c13-5 26 0 35 12-8 1-10 2-12 5-4 0-6 1-8 5-3-2-6-1-9 1 0-5-1-8-4-10 2-1 3-2 3-4-3-2-5-5-5-9z"/><path d="M13 14c8 0 13 3 17 7M13 21c5 0 8 2 10 4" fill="none" stroke-width="2"/>']};
+// names from the way chess took from India to Europe, half of them women. No gods or prophets
+export const NAMES={India:'Malati Lilavati Didda Sugandha Vijjaka Harsha Bana Dandin Bhaskara Amaru',Persia:'Shirin Boran Denag Gordiya Mahin Bahram Khosrow Narseh Farhad Burzoy','the Arab world':'Layla Salma Lubna Jamila Buthayna Tariq Ziryab Ziyad Walid Hakam',
+ Spain:'Leonor Urraca Jimena Elvira Sancho Ramiro Fruela',Italy:'Beatrice Guido Matteo',France:'Matilda Adela Odo Godfrey Ivo',England:'Edith Hilda Leofric',Scandinavia:'Sigrid Gunnar'};
+const ALL=Object.entries(NAMES).flatMap(([from,l])=>l.split(' ').map(name=>({name,from})));
+const CLEAR=.3; // from here on a habit is more than average. A second one below that is not named
+// timed: only with a clock you can see how fast somebody plays
+export function bot(who,elo,timed){const p=person(who,elo),z=Object.fromEntries(Object.keys(HABIT).map(k=>[k,p.habit(k)])),[a,b]=Object.keys(HABIT).filter(k=>timed||k!=='pace').sort((x,y)=>z[y]-z[x]),great=z[a]-z[b]>1,adj=great?'Great ':z[b]>CLEAR?HABIT[b][0]+' ':'';
+ const n=ALL[Math.floor(dice(who,'name')()*ALL.length)];return{...n,who,elo,timed,p,z,a,b,great,full:`${n.name} the ${adj}${HABIT[a][1]}`}}
+const emblem=(k,x,y,s)=>`<g transform="translate(${x-20*s} ${y-20*s}) scale(${s})" fill="#fff6df" stroke="#4a2a2a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${HABIT[k][5].replaceAll('VAR',HABIT[k][4][0])}</g>`;
+function themed(slot,k,t){const[c,l]=HABIT[k][4],y=AT[t][0],g=DRAW[slot](t,['',c,l]);
+ if(slot==='shield')return g.replace('#8b2b42',c).replace(/<path d="M36\.800 24\.500v10.*?<circle cx="36\.800" cy="28\.800"[^>]*>/,'').replace(/<\/g>$/,emblem(k,36.8,29.2,.29)+'</g>');
+ return slot==='armour'?g+emblem(k,22.5,(y+35.5)/2+1.3,Math.min(.33,(35.5-y)/34)):slot==='cape'?g+emblem(k,8.2,35,.24)+emblem(k,36.8,35,.24):g} // the sword only has the colour
+// x.piece draws a plain piece, x.rank gives the piece for a rating
+export function look(b,x){const r=dice(b.who,'gear'),l=Object.keys(DRAW),own=l.splice(r()*4|0,1)[0],other=l[r()*3|0],m=METAL[r()*4|0],t=x.rank(b.elo),lay=s=>s===own?themed(s,b.a,t):s===other?DRAW[s](t,m):'';
+ return dress(x.piece(t,'w',1),t).replace('viewBox="-6.5 -7 53 53"','viewBox="-7.5 -8 56 54.5"').replace('<g fill',lay('cape')+'<g fill').replace(/<\/svg>$/,lay('armour')+lay('shield')+lay('sword')+'</svg>')}
+// a first move in words
+const FILE=["queen's rook's","queen's knight's","queen's bishop's","queen's","king's","king's bishop's","king's knight's","king's rook's"];
+export const say=u=>{const f='abcdefgh'.indexOf(u[0]);return'18'.includes(u[1])?`The ${f<4?"queen's":"king's"} knight, ${{c:'towards the middle',f:'towards the middle',d:'in front of the queen',e:'in front of the king'}[u[2]]||'to the edge'}`:`The ${FILE[f]} pawn, ${Math.abs(u[3]-u[1])>1?'two squares':'one square'}`};
+// known: the counted games of a position (habits() of human.js), or nothing where they can't be loaded
+export function about(b,x,known){const v=b.z.pace,fav=(s,ply)=>{const c=new Chess();if(s)c.move(s);const l=Object.entries(b.p.taste(known(c),ply));return l.length?say(l.reduce((a,o)=>o[1]>a[1]?o:a)[0]):''},w=fav('',0),k=fav('e4',1);
+ const bar=z=>{const n=Math.min(50,Math.abs(z)*20);return`<i class="br"><u style="left:${z<0?50-n:50}%;width:${n}%"></u></i>`},than=z=>z>CLEAR?'more than most':z<-CLEAR?'less than most':'about average';
+ return`<div class="who"><div>${look(b,x)}</div><h2>${b.full}</h2><p class="soft">Rating ${b.elo}${b.timed&&v>.5?', plays fast':b.timed&&v<-.5?', takes time to think':''}<br>From ${b.from}</p></div>
+<p class="cd"><b>${HABIT[b.a][1]}:</b> ${b.z[b.a]>CLEAR?HABIT[b.a][3]:'close to average in everything'}.${b.great?'<br><b>Great:</b> does that far more than anything else.':b.z[b.b]>CLEAR?`<br><b>${HABIT[b.b][0]}:</b> ${HABIT[b.b][3]}.`:''}</p>
+<h3>How ${b.name} plays</h3><div class="cd"><div class="r soft" aria-hidden="true"><span></span><span>less<em>more</em></span></div>${Object.keys(HABIT).filter(h=>h!=='pace').map(h=>`<div class="r" role="img" aria-label="${HABIT[h][2]}: ${than(b.z[h])}"><span>${HABIT[h][2]}</span>${bar(b.z[h])}</div>`).join('')}</div>${w&&k?`
+<h3>Favourite first moves</h3><div class="cd"><p><small>As White</small>${w}</p><p><small>As Black, against the king's pawn</small>${k}</p></div>`:''}`}

@@ -90,4 +90,12 @@ const {person}=await import('../human-style.js'),{FEATS,chances}=await import('.
 for(const r of[400,1400,2900]){const p=person(7,r),t=p.taste(usual,0);assert.deepEqual(t,person(7,r).taste(usual,0));assert.notEqual(p.lean(x),person(8,r).lean(x));
  const l=Array.from({length:4000},(_,i)=>person(i,r)),m=l.reduce((a,q)=>a+q.taste(usual,0).e2e4,0)/4000;assert.ok(Math.abs(m-600)<25,`e4 ${m}`);assert.ok(l.every(q=>q.pace>.4&&q.pace<2.5&&Number.isFinite(q.lean(x))&&Math.abs(q.elo-r)<80))}
 assert.deepEqual(person(7,1400).taste({},0),{});assert.ok(chances([{u:'a',x},{u:'b',x:x.map(v=>-v)}],1400,FEATS.map(()=>[.1,0,0]),1e9,person(7,1400)).every(o=>o.p>=0&&o.p<=1));
+// the bots: always the same name and look for one number, every piece can wear everything, and strong players get all titles too
+const {bot,look,about,HABIT,NAMES,say}=await import('../bots.js'),plain={piece:()=>'<svg viewBox="0 0 45 45" aria-hidden="true"><g fill="#fffaf0"><path d=""/><rect x="9.500" y="35.500" width="26" height="6" rx="3"/></g></svg>',rank:e=>'pnbrqk'[Math.min(5,e/500|0)]};
+assert.equal(new Set(Object.values(NAMES).join(' ').split(' ')).size,50);assert.equal(say('e2e4'),"The king's pawn, two squares");assert.equal(say('g8f6'),"The king's knight, towards the middle");
+for(const r of[400,1400,2900]){const l=Array.from({length:6000},(_,i)=>bot(i*7919,r,true)),n=new Set(l.map(b=>b.full.split(' the ')[1]));assert.ok(n.size>100,`${n.size} titles at ${r}`);
+ for(const h in HABIT){const s=Math.sqrt(l.reduce((a,b)=>a+b.z[h]**2,0)/6000);assert.ok(Math.abs(s-1)<.06,`${h} ${s}`)}
+ assert.ok(!Array.from({length:500},(_,i)=>bot(i,r,false)).some(b=>/Swift|Messenger/.test(b.full)));for(const b of l.slice(0,400))assert.ok(!/undefined|NaN|VAR/.test(look(b,plain)+about(b,plain,()=>usual)))}
+// these names are in saved games: they must stay
+assert.deepEqual([[7,1400,true],[123456789,2100,false],[4e9,700,true]].map(a=>bot(...a).full),['Khosrow the Wary Gardener','Burzoy the Bold Merchant','Matilda the Fierce Merchant']);assert.equal(say('b8d7'),"The queen's knight, in front of the queen");assert.ok(!about(bot(7,1400,true),plain,()=>({})).includes('first moves'));
 console.log('All good');process.exit();
