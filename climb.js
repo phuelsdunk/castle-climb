@@ -72,7 +72,7 @@ export function castles(x){const{$}=x;let B=null,M=null,look=null,at=-1,grew=nul
  /* a climb. key: its piece, '' for Just play. script: the moves of a line you lost, which the other side repeats as long as you do. Without a new one it is an old one every other time */
  async function climb(k,key,again){try{await book()}catch{return x.toast('The opening book didn\'t load. Reopen the game to try again.')}
   fish.start();const S=x.S(),free=key?null:M.needs(S,k,again.me),p=free?ANY:M.castleOf(S,k).l.find(p=>p.key===key),me=again?.me||p.me,old=M.lost(S,p,me),script=again?.path||(old.length&&Math.random()<.5?old[Math.random()*old.length|0].m:[]);
-  const g=x.begin(new Chess(),me,{cl:true,k,p,me,free,want:free&&M.ways(free),ids:[0],seen:M.been(S,me),script,id:0,mv:[],kn:0,good:0,name:'',part:'',fresh:[]});look=null;at=-1;
+  const g=x.begin(new Chess(),me,{k,p,me,free,want:free&&M.ways(free),ids:[0],seen:M.been(S,me),script,id:0,mv:[],kn:0,good:0,name:'',part:'',fresh:[]},{onMove:move});look=null;at=-1;
   $('pt').textContent='Climb';$('pr').textContent=WHO[me];$('hud').hidden=true;banner(`${MAT[k].k} castle`,p.name);x.acts();
   // first the way to the piece's board
   if(p.path.length)x.say(p.name,'Watch how it starts.');for(const u of p.path){await wait(g.mv.length?420:700);if(!live(g))return;const m=put(g.ch,u);g.mv.push(u);g.id=B.kids(g.id).find(e=>e.m===u).to;g.lm=m;g.name=B.nameOf(g.id)||g.name;show(m);x.snd.move()}
@@ -132,4 +132,4 @@ export function castles(x){const{$}=x;let B=null,M=null,look=null,at=-1,grew=nul
   after(g,r,g.free?['Play again',()=>just()]:[stands?'Climb again':'Next climb',()=>climb(g.k,p.key)])}
  function lose(g,m,v){g.on=false;g.lost=true;const S=x.S(),r=pay(g,false),mv=g.mv.slice(0,-1);S.ol++;S.lo=[...S.lo.filter(o=>o.w!==g.me||!o.m.every((u,i)=>u===mv[i])),{w:g.me,m:mv}].slice(-60);if(!S.om.some(o=>o.m.join()===mv.join()))S.om=[...S.om,{t:'',w:g.me,m:mv}].slice(-60);x.snd.bad();x.shake();x.mark('bad',m.to);if(v.reply)x.draw([[v.reply,'#ff5b3e']]);
   banner('Climb over','Try this line again','no');x.say(`${cap(spoken(m))} ${v.cost<COST&&!v.blind?'isn\'t good enough':'is a mistake'}`,`${v.text||'It costs more than half a pawn.'}${v.better?` Better was ${v.better}.`:''}`,'sad');after(g,r,['Try again',()=>(g.free?just:o=>climb(g.k,g.p.key,o))({me:g.me,path:mv})])}
- return{page,move,sync}}
+ return{page,sync}}

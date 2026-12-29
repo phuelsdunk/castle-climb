@@ -21,15 +21,15 @@ export function analysis(x){ // x: what app.js lends
  function open(o){const fen=o.fen||START,g=new Chess(fen),main=[];for(const u of o.main){try{play(g,u);main.push(u)}catch{try{play(g,u+'q');main.push(u+'q')}catch{break}}}
   const a=A={...o,fen,main,line:main.slice(),i:0,thr:new Map(),good:new Map(),nxt:new Map(),seen:new Map((o.seen||[]).map(([f,r])=>[f,Promise.resolve(r)])),side:o.me,book:fen===START,tips:new Map(),miss:new Map()};fish.start();if(a.tries)a.tries=[...a.tries].sort((p,q)=>p.i-q.i).map(t=>[...main.slice(0,t.i),t.u]);$('xh').classList.toggle('hunt',!!(a.hunt||a.tries));board();go(Math.min(o.at??0,main.length));if(a.hunt)a.busy=hunt(a);
   if(a.book&&!B)import('./book.js').then(b=>{B=b;if(live(a))rows()},()=>{})}
- function board(){const a=A;x.begin(new Chess(a.fen),a.side,{an:a});$('pt').textContent='Explorer';$('hud').hidden=false;$('ht').style.width='50%';$('pr').textContent='';$('xl').innerHTML='';$('xw').innerHTML='';
+ function board(){const a=A;x.begin(new Chess(a.fen),a.side,{an:a},{onMove:move,...(a.times?{slot:'clock'}:{taken:'joined'})}); // two clocks need a line for each player
+  $('pt').textContent='Explorer';$('hud').hidden=false;$('ht').style.width='50%';$('pr').textContent='';$('xl').innerHTML='';$('xw').innerHTML='';
   $('xn').hidden=!a.next;if(a.next)$('xn').textContent=a.next[0]}
  function go(i,film){const a=A,g=x.G();if(!live(a)||i<0||i>a.line.length)return;if(!film)a.film=0;const one=i===a.i+1;a.i=i;
   const ch=new Chess(a.fen);let m=null,before=a.fen;for(const u of a.line.slice(0,i)){before=ch.fen();m=play(ch,u)}
-  g.ch=ch;g.side=ch.turn();g.on=!ch.isGameOver();x.select(null);x.sync(one?m:null);times(a);if(m){x.last(m);if(one)x.snd.move()}else{x.clr('last','chk','hint','good','bad');x.draw([])}
+  g.ch=ch;g.side=ch.turn();g.on=!ch.isGameOver();x.select(null);x.sync(one?m:null,ch);times(a);if(m){x.last(m);if(one)x.snd.move()}else{x.clr('last','chk','hint','good','bad');x.draw([])}
   $('xb').disabled=!i;$('xf').disabled=i===a.line.length;spots(a);a.pick=null;a.quiet=!!film;rows();think(a,m,before)}
- // the clocks next to the captured pieces, as long as the line is the game. sync() has just drawn those rows again
- function times(a){const t=a.line.slice(0,a.i).join()===a.main.slice(0,a.i).join()&&a.times?.[a.i];a.took=t?t[2]:'';if(!t)return;const turn=x.G().side;
-  for(const[id,c]of[['ta',a.side==='w'?'b':'w'],['tz',a.side]]){const v=t[c==='w'?0:1];$(id).insertAdjacentHTML('beforeend',`<span class="xc${c===turn?' on':''}" role="img" aria-label="${c==='w'?'White':'Black'} has ${v} left">${v}</span>`)}}
+ // the clocks next to the captured pieces, as long as the line is the game
+ function times(a){const t=a.line.slice(0,a.i).join()===a.main.slice(0,a.i).join()&&a.times?.[a.i],i=a.side==='w'?0:1;a.took=t?t[2]:'';x.slot(t?{you:t[i],them:t[1-i],active:x.G().side===a.side?'you':'them'}:{})}
  const same=a=>a.line.join()===a.main.join();
  // ---- jumping between the player's own mistakes. a.miss: for each of their moves (counted from 1) whether it was one, once that is known
  const own=(a,i)=>i>0&&i<=a.main.length&&(a.fen.split(' ')[1]==='w')===(i%2>0)===(a.me==='w');
@@ -105,8 +105,8 @@ export function analysis(x){ // x: what app.js lends
   while(live(a)&&a.film===t&&a.i<end){go(a.i+1,a.i+1<end);if(a.i<end){a.film=t;await new Promise(r=>setTimeout(r,900))}}}
  const on=(id,f)=>$(id).addEventListener('click',e=>{if(live(A))f(e,A)});
  on('xb',(e,a)=>go(a.i-1));on('xf',(e,a)=>go(a.i+1));on('xpm',(e,a)=>jump(a,-1));on('xnm',(e,a)=>jump(a,1));on('xn',(e,a)=>a.next[1]());
- on('xflip',(e,a)=>{const i=a.i;a.side=a.side==='w'?'b':'w';board();a.i=i;go(i)});
+ on('xflip',(e,a)=>{a.side=a.side==='w'?'b':'w';x.flip();go(a.i)});
  on('xl',(e,a)=>{const b=e.target.closest('.mv');if(!b)return;if(b.getAttribute('aria-pressed')==='true')return move(b.dataset.u);a.pick=b.dataset.u;rows()});
  on('xw',(e,a)=>{const b=e.target.closest('button');if(!b)return;if(b.id==='xm'){let i=0;while(i<a.i&&a.line[i]===a.main[i])i++;a.line=a.main.slice();return go(i)}const o=choices(a).o,q=o.find(q=>q.u===a.pick)||o[0];film(q.u,q.t.pv)});
  addEventListener('keydown',e=>{if(!live(A)||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowLeft')go(A.i-1);else if(e.key==='ArrowRight')go(A.i+1);else return;e.preventDefault()});
- return{open,move}}
+ return{open}}

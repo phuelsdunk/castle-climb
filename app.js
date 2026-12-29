@@ -9,7 +9,7 @@ import {puzzles as getPuzzles,level} from './puzzles.js';
 import * as stored from './history.js';
 import {FRESH,adopt,merge} from './save.js';
 import {versus} from './versus.js';
-import {taken,takenRow} from './taken.js';
+import {board} from './board.js';
 import {dress,worn,item,goal,metal} from './gear.js';
 import {diary} from './diary.js';
 import {mystyle} from './mystyle.js';
@@ -123,32 +123,10 @@ function me(){MY.show();past();$('rts').innerHTML=ratings().map(o=>`<div${o.r?''
  $('snd').textContent=`Sound: ${S.snd?'on':'off'}`}
 
 /* ---------- board ---------- */
-let flip=false,sel=null,pcs={},cells={},drag=null;
-const FL='abcdefgh',xy=s=>{const x=FL.indexOf(s[0]),y=8-s[1];return flip?[7-x,7-y]:[x,y]};
-const put=(e,s)=>{const[x,y]=xy(s);e.style.transform=`translate(${x*100}%,${y*100}%)`};
-function build(){const c=$('sq');c.innerHTML='';cells={};for(let y=0;y<8;y++)for(let x=0;x<8;x++){const X=flip?7-x:x,Y=flip?7-y:y,s=FL[X]+(8-Y),b=document.createElement('button');b.dataset.s=s;if((X+Y)%2)b.className='d';if(y===7)b.innerHTML+=`<small>${s[0]}</small>`;if(x===0)b.innerHTML+=`<small class="r">${s[1]}</small>`;c.append(b);cells[s]=b}$('pcs').innerHTML='';pcs={};draw([]);$('play').classList.toggle('ex',!!G.an);$('play').classList.toggle('tc',!!G.tc);$('play').classList.remove('fin');$('cb').hidden=true}
-const NM={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'};
-function sync(mv){ // move one element, then reconcile the rest with the position
- if(mv&&pcs[mv.from]){pcs[mv.to]?.remove();pcs[mv.to]=pcs[mv.from];delete pcs[mv.from]}
- const now={};for(const row of G.ch.board())for(const q of row)if(q)now[q.square]=q.color+q.type;
- for(const s in pcs)if(!now[s]){pcs[s].remove();delete pcs[s]}
- for(const s in now){let e=pcs[s];if(!e){e=pcs[s]=document.createElement('div');$('pcs').append(e)}if(e.dataset.k!==now[s]){e.dataset.k=now[s];e.innerHTML=piece(now[s][1],now[s][0])}put(e,s)}
- for(const s in cells)cells[s].setAttribute('aria-label',s+(now[s]?` ${now[s][0]==='w'?'white':'black'} ${NM[now[s][1]]}`:' empty'));
- const t=taken(G.ch),me=flip?'b':'w';for(const[i,c]of[['ca',flip?'w':'b'],['cz',me]]){const h=takenRow(t,c,piece);$(i==='ca'?'ta':'tz').innerHTML=G.tc?'':h;const e=G.tc&&$(i).querySelector('.tw');if(e)e.innerHTML=h}}
-const clr=(...k)=>{for(const s in cells)cells[s].classList.remove(...k)};
-const mark=(k,...ss)=>ss.forEach(s=>cells[s]?.classList.add(k));
-function last(m){draw([]);clr('last','chk','hint','good','bad');mark('last',m.from,m.to);if(G.ch.inCheck()){const t=G.ch.turn();for(const s in pcs)if(pcs[s].dataset.k===t+'k')mark('chk',s)}}
-function select(s){clr('sel','to','cap');sel=s;if(!s)return;mark('sel',s);for(const m of G.ch.moves({square:s,verbose:true}))mark('to',m.to),m.captured&&mark('cap',m.to)}
-const mine=s=>G.ch.get(s)?.color===G.side;
-function tap(s){if(!G||!G.on)return;if(sel&&s!==sel&&!mine(s)){const f=sel;select(null);attempt(f,s)}else if(mine(s))select(s===sel?null:s);else select(null)}
-const at=e=>{const b=$('board').getBoundingClientRect(),x=(e.clientX-b.left)/b.width*8|0,y=(e.clientY-b.top)/b.height*8|0;if(e.clientX<b.left||e.clientY<b.top||x>7||y>7)return null;return flip?FL[7-x]+(y+1):FL[x]+(8-y)};
-$('sq').addEventListener('pointerdown',e=>{if(!G||!G.on||drag)return;const s=at(e);if(!s)return;e.preventDefault();
- if(mine(s)){drag={s,was:sel===s,id:e.pointerId,x:e.clientX,y:e.clientY,g:G};select(s);try{$('sq').setPointerCapture(e.pointerId)}catch{}}else tap(s)});
-$('sq').addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id||drag.g!==G)return;if(!drag.mv&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return;drag.mv=1;const el=pcs[drag.s],b=$('board').getBoundingClientRect(),w=b.width/8;if(!el)return;el.classList.add('drag');el.style.transform=`translate(${e.clientX-b.left-w/2}px,${e.clientY-b.top-w*(e.pointerType==='touch'?.9:.5)}px) scale(${e.pointerType==='touch'?1.35:1.1})`});
-const drop=e=>{const d=drag;if(!d||e.pointerId!==d.id)return;drag=null;const el=pcs[d.s];el?.classList.remove('drag');if(d.g!==G||!G.on)return;
- if(!d.mv){if(d.was)select(null);return}put(el,d.s);const t=e.type==='pointerup'?at(e):null;if(t&&t!==d.s){select(null);attempt(d.s,t)}};
-$('sq').addEventListener('pointerup',drop);$('sq').addEventListener('pointercancel',drop);
-$('sq').addEventListener('click',e=>{if(e.detail===0){const b=e.target.closest('button');b&&tap(b.dataset.s)}});
+const BD=board({$,piece:(...a)=>piece(...a)}),{sync,clr,mark,last,select,draw,shake}=BD;
+// a new game on the board. look: what the board shows around it and who gets the moves (board.js). G.on: may the player move? The board follows it
+const begin=(ch,side,o,look)=>{if(view!=='play')show('play');let on=false;const g=G=Object.defineProperty({ch,side,...o},'on',{get:()=>on,set:v=>{on=v;if(g===G)BD.lock(!v)}});
+ for(const[c,v]of[['ex',G.an],['vs',G.vs],['fin',0]])$('play').classList.toggle(c,!!v);$('cb').hidden=true;BD.open({ch,side,...look});return g};
 
 /* ---------- playing ---------- */
 const NAMES={rated:'Puzzle',daily:"Today's three",review:'Fix puzzle mistakes',rush:'Rush'};
@@ -160,26 +138,22 @@ function next(mode){let p,kind;
  else if(mode==='rush')p=near(600+R.score*55,x=>!R.used.has(x.id));
  else{const a=aim(S);p=near(a.at);kind=a.kind}
  load(p,mode,kind)}
-function load(p,mode,kind){if(view!=='play')show('play');const ch=new Chess(p.fen);
- G={p,mode,ch,side:ch.turn()==='w'?'b':'w',i:0,on:false,miss:false,help:0};const g=G;flip=G.side==='b';sel=null;drag=null;$('promo').hidden=true;build();sync();
+function load(p,mode,kind){const ch=new Chess(p.fen),g=begin(ch,ch.turn()==='w'?'b':'w',{p,mode,i:0,miss:false,help:0},{onMove:attempt});
  $('pt').textContent=kind==='place'?`Level check ${S.n+1} of ${PLACE}`:kind==='stretch'?'Stretch puzzle':NAMES[mode];$('pr').textContent=mode==='rush'?'':kind==='place'?p.r:`Rated ${p.r}`;$('hud').hidden=mode!=='rush';
  say(G.side==='w'?'White to move':'Black to move',kind==='stretch'?'This one is above your level. Take your time.':'Watch their last move, then find the best reply.');
  mode==='rush'?acts():(base(),fish.start());
  later(mode==='rush'?280:600,()=>{if(g===G){step();G.on=true}})}
 const base=()=>acts(...(G.wrong?[['Why not?',why]]:[]),...(G.hs>2?[]:[[['Hint','More help','Show the move'][G.hs||0],hint,0,G.hs===1&&!G.help&&!G.miss&&rated()?'counts as a miss':'']]),['Show answer',reveal]);
 function step(){G.hs=0;const u=G.p.mv[G.i++],m=G.ch.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});G.lm=m;sync(m);last(m);snd.move()}
-function attempt(f,t,pr){const c=G.ch.moves({square:f,verbose:true}).filter(m=>m.to===t);if(!c.length)return;if(G.op)return OP.move(f,t);
- if(c[0].promotion&&!pr){const g=G,box=$('promo');box.innerHTML='';for(const k of'qnrb'){const b=document.createElement('button');b.innerHTML=piece(k,G.side);b.setAttribute('aria-label','Promote to '+NM[k]);b.onclick=()=>{box.hidden=true;if(g===G)attempt(f,t,k)};box.append(b)}box.hidden=false;return}
- if(G.an)return AN.move(f+t+(pr||''));if(G.vs)return VS.move(f+t+(pr||''));if(G.cl)return CB.move(f+t+(pr||''));
- const m=G.ch.move({from:f,to:t,promotion:pr}),u=f+t+(pr||''),g=G;sync(m);G.on=false;
+function attempt(u){const f=u.slice(0,2),t=u.slice(2,4),g=G,m=G.ch.move({from:f,to:t,promotion:u[4]});sync(m);G.on=false;
  if(u===G.p.mv[G.i]||G.ch.isCheckmate()){last(m);mark('good',t);G.i++;
   if(G.i>=G.p.mv.length||G.ch.isCheckmate())return solved();
   snd.move();say('Yes!','Keep going.');G.wrong=null;G.hs=0;base();later(420,()=>{if(g===G){step();G.on=true}});return}
- snd.bad();clr('hint');mark('bad',t);$('board').classList.add('shake');later(380,()=>$('board').classList.remove('shake'));if(!(G.tries||=[]).some(t=>t.u===u&&t.i===G.i))G.tries.push({i:G.i,u});fail();
+ snd.bad();clr('hint');mark('bad',t);shake();if(!(G.tries||=[]).some(t=>t.u===u&&t.i===G.i))G.tries.push({i:G.i,u});fail();
  if(G.mode==='rush'){later(650,()=>{if(g===G&&R)R.lives?next('rush'):endRush()});return}
  say('Not that one','Take another look, or tap Why not? to see what goes wrong.','sad');
  const fen=G.ch.fen();G.wrong={u,r:G.ch.isGameOver()?Promise.resolve(null):fish.sure(fen,1500)};base();
- later(550,()=>{if(g!==G)return;G.ch.undo();clr('bad');const e=pcs[t];if(e){pcs[f]=e;delete pcs[t]}sync();G.on=true})}
+ later(550,()=>{if(g!==G)return;G.ch.undo();clr('bad');sync({from:t,to:f});G.on=true})}
 function rate(win){const was=rank(),old=S.r,t=today();if(S.last&&S.last<t)S.rd=rest(S.rd,Math.round((Date.parse(t)-Date.parse(S.last))/864e5));S.last=t;
  const u=update(S.r,S.rd,G.p.r,win,win?S.hot:S.cold);S.r=u.r;S.rd=u.rd;S.n++;S.cold=win?0:S.cold+1;S.hot=win?S.hot+1:0;if(S.n>=PLACE)S.peak=Math.max(S.peak,S.r);if(S.n===PLACE)G.placed=1;const k=rank();if(S.n>PLACE&&k[0]>was[0]){snd.up();confetti();pop(piece(k[1],'w',1),`You're a ${k[2]}!`,`Your best rating is ${S.peak}. The climb goes on.`,'Keep climbing')}return S.r-old}
 const range=()=>[Math.max(400,S.r-2*S.rd),S.r+2*S.rd].map(x=>Math.round(x/10)*10);
@@ -230,19 +204,10 @@ function endRush(){if(!R)return;clearInterval(R.iv);const n=R.score,best=n>S.rus
  pop(piece('r','w',n?1:'sad'),`${n} solved`,`${best&&n?'New best! ':`Best: ${S.rush}. `}+${x} XP`,'Done');if(best&&n){confetti();snd.up()}}
 
 /* ---------- opening mistakes: openings.js plays them on this board ---------- */
-function draw(l){ // arrows: [['e2e4','#ffce4a'],...], with a third colour for the edge in the explorer, where an arrow looks like its card
- $('arr').innerHTML=l.map(([u,c,o])=>{const[a,b]=xy(u.slice(0,2)),[p,q]=xy(u.slice(2,4)),d=Math.hypot(p-a,q-b),e=(p-a)/d,f=(q-b)/d,P=(l,s)=>`${(a+.5+e*l-f*s).toFixed(3)} ${(b+.5+f*l+e*s).toFixed(3)}`,h=d-.42;
-  const D=`M${P(.25,.09)}L${P(h,.09)}L${P(h,.24)}L${P(d-.06,0)}L${P(h,-.24)}L${P(h,-.09)}L${P(.25,-.09)}z`,path=(c,s,w)=>`<path fill="${c}" stroke="${s}" stroke-width="${w}" stroke-linejoin="round" opacity=".94" d="${D}"/>`;
-  return o?tip(a+.5,b+.5,d,Math.atan2(q-b,p-a)*180/Math.PI,c,o):path(c,'#3a2430',.04)}).join('')}
-// the explorer's arrow: a rounded arrow in the colour of the card (c), a coloured front edge (o) and a hairline around it. It stops early, so that the back of the head never lies on the line between two squares
-function tip(x,y,d,turn,c,o){const t=d-(d<1.2?.19:.27),b=t-.33,k='#210a18',bar=(c,g)=>`<rect x="${.25-g}" y="${-.085-g}" width="${b-.19+g}" height="${.17+2*g}" rx="${.05+g}" fill="${c}"/>`,tri=(x,h,t,c,w)=>`<path d="M${x} ${h}L${t} 0L${x} ${-h}z" fill="${c}" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`;
-  return`<g transform="translate(${x} ${y}) rotate(${turn})">${bar(k,.013)}${tri(b,.24,t,k,.126)}${tri(b,.24,t,o,.1)}${bar(c,0)}${tri(b-.015,.149,t-.102,c,.07)}</g>`}
-const begin=(ch,side,o)=>{if(view!=='play')show('play');G={ch,side,on:false,...o};flip=side==='b';sel=null;drag=null;$('promo').hidden=true;build();sync();return G};
-const AN=analysis({$,G:()=>G,say,acts,begin,sync,last,select,clr,draw,snd});
-const shake=()=>{$('board').classList.add('shake');later(380,()=>$('board').classList.remove('shake'))};
-const OP=openings({analyse:o=>AN.open(o),$,S:()=>S,G:()=>G,save,say,acts,sync,last,mark,clr,snd,gain,tick,show,toast,draw,flipped:()=>flip,shake,begin});
+const AN=analysis({$,G:()=>G,say,acts,begin,sync,last,select,clr,draw,snd,slot:BD.slot,flip:BD.flip});
+const OP=openings({analyse:o=>AN.open(o),$,S:()=>S,G:()=>G,save,say,acts,sync,last,mark,clr,snd,gain,tick,show,toast,draw,shake,begin});
 const CB=castles({$,S:()=>S,G:()=>G,begin,sync,last,mark,clr,draw,snd,say,acts,show,piece,save,gain,tick,confetti,pop,toast,analyse:o=>AN.open(o),shake});
-const VS=versus({$,S:()=>S,G:()=>G,begin,sync,last,snd,say,acts,save,gain,tick,confetti,analyse:o=>AN.open(o),piece,toast,rank:e=>rankOf(e)[1],hero,show,rows,gear:t=>later(900,()=>{snd.up();confetti();pop(hero(),'New gear!',t,'Put it on')}),view:()=>view,stop:()=>$('play').classList.add('fin')});
+const VS=versus({$,S:()=>S,G:()=>G,begin,sync,last,slot:BD.slot,snd,say,acts,save,gain,tick,confetti,analyse:o=>AN.open(o),piece,toast,rank:e=>rankOf(e)[1],hero,show,rows,gear:t=>later(900,()=>{snd.up();confetti();pop(hero(),'New gear!',t,'Put it on')}),view:()=>view,stop:()=>$('play').classList.add('fin')});
 const MY=mystyle({$,S:()=>S,view:()=>view,save,level:k=>VS.level(k),weights:k=>VS.weights(k)});
 const DI=diary({$,past:()=>stored.keep(S).then(stored.all),again:o=>VS.again(o),page:o=>VS.page(o),rank:e=>rankOf(e)[1],S:()=>S,view:()=>view,piece,puzzles:()=>BY,theme:p=>TH[p.t.find(t=>t!=='endgame')||p.t[0]]?.[0]||'Puzzle',analyse:o=>AN.open(o),puzzle:(p,tries)=>AN.open({fen:p.fen,main:p.mv,at:1,me:p.fen.split(' ')[1]==='w'?'b':'w',back:'puzzle',tree:marked({p,tries}),tries})});
 

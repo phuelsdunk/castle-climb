@@ -91,6 +91,18 @@ for(const s of['f2f4','e2e4 c7c5 d2d4 c5d4 c2c3'])assert.ok(!shaky(...book(s))&&
 assert.ok(shaky(...book('e2e4 e7e6 d1f3')));assert.ok(!shaky(...book('e2e4 e7e6 d2d3 d7d5 g1f3')));
 // when is an opening finished? King safe, three pieces out, nothing being taken
 const {settled}=await import('../pieces.js'),{Chess}=await import('../chess.js'),after=s=>{const c=new Chess();let m;for(const u of s.split(' '))m=c.move({from:u.slice(0,2),to:u.slice(2,4)});return[c,m]};
+// the board, in a page made of empty elements: taps and drags become moves, a locked board gives none, a pawn at the end asks first, and both rows show the right captures
+{const el=()=>{const c=new Set(),on={},q={};return{on,c,style:{},dataset:{},kids:[],children:[],append(e){this.kids.push(e)},remove(){},setAttribute(k,v){this[k]=v},setPointerCapture(){},
+   classList:{add:(...l)=>l.forEach(k=>c.add(k)),remove:(...l)=>l.forEach(k=>c.delete(k)),toggle:(k,v)=>v?c.add(k):c.delete(k)},addEventListener:(k,f)=>on[k]=f,getBoundingClientRect:()=>({left:0,top:0,width:80,height:80}),
+   querySelector:s=>q[s]??=el(),get firstChild(){return q.first??=el()},get lastChild(){return q.last??=el()}}},ids={},$=i=>ids[i]??=el();
+ globalThis.document={createElement:el};const {board}=await import('../board.js'),b=board({$,piece:()=>'<svg></svg>'}),moves=[],sq=$('sq'),onMove=u=>moves.push(u);
+ const at=(s,flip)=>{const x='abcdefgh'.indexOf(s[0]),y=8-s[1];return{clientX:(flip?7-x:x)*10+5,clientY:(flip?7-y:y)*10+5,pointerId:1,type:'pointerup',preventDefault(){}}};
+ const drag=(f,t,flip)=>{sq.on.pointerdown(at(f,flip));sq.on.pointermove(at(t,flip));sq.on.pointerup(at(t,flip))},tap=s=>{sq.on.pointerdown(at(s));sq.on.pointerup(at(s))};
+ const c=new Chess();b.open({ch:c,side:'w',onMove});drag('e2','e4');assert.deepEqual(moves,[]);b.lock(false);drag('e2','e5');drag('e7','e5');assert.deepEqual(moves,[]);drag('e2','e4');tap('d2');tap('d4');assert.deepEqual(moves,['e2e4','d2d4']);
+ b.flip();drag('g1','f3',true);assert.equal(moves.pop(),'g1f3');
+ b.open({ch:new Chess('7k/P7/8/8/8/8/8/K7 w - - 0 1'),side:'w',onMove});b.lock(false);$('promo').kids=[];drag('a7','a8');assert.equal($('promo').hidden,false);assert.equal(moves.length,2);$('promo').kids[1].onclick();assert.equal(moves.pop(),'a7a8n');
+ const [d]=after('e2e4 d7d5 e4d5');b.open({ch:d,side:'b',onMove,slot:'clock'});assert.match($('tz').querySelector('.tw').innerHTML,/^$/);assert.match($('ta').querySelector('.tw').innerHTML,/Captured: 1 pawn, 1 ahead/);
+ b.slot({them:'1:00',you:'0:09',active:'you',low:true});const k=$('tz').querySelector('.ck');assert.equal(k['aria-label'],'Black has 0:09 left');assert.ok(k.c.has('on')&&k.c.has('lo'));delete globalThis.document}
 const calm='e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 e1g1 g8f6 b1c3',is=(s,me)=>{const[c,m]=after(s);return settled(c,me,m)};
 assert.ok(is(calm,'w'));assert.ok(!is(calm,'b'));assert.ok(is(calm+' e8g8','b'));assert.ok(!is(calm.slice(0,-5),'w'));assert.ok(!is(calm+' c5f2','w'));
 // the book only grows: finished lines depend on what is there. A move that is rare in its position is in it too

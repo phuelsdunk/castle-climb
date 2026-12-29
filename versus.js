@@ -39,8 +39,7 @@ const other=c=>c==='w'?'b':'w',bare=(ch,c)=>{const l=ch.board().flat().filter(p=
 // who you play in a game (saved, or from the diary): nobody in games from before every opponent was somebody
 export const foe=o=>o.who>=0?bot(o.who,o.elo,!!SPEEDS[o.sp].t,o.by?.[0]>0?o.by:undefined):null;
 // a name on one row, as big as fits
-// more: with an arrow that stays at the last word
-export const nameRow=(b,x,more)=>`<b class="nm" style="--n:${b.full.length+(more?2:0)}"><i>${look(b,x)}</i><span class="nt">${b.full}${more?'&nbsp;<u>›</u>':''}</span></b>`;
+export const nameRow=(b,x)=>`<b class="nm" style="--n:${b.full.length}"><i>${look(b,x)}</i><span class="nt">${b.full}</span></b>`;
 // the game that needs you first, for the red button on Home: one with a clock, or else a daily game with less than SOON for your move
 const SOON=3*36e5,ends=o=>o.at+SPEEDS[o.sp].d*DAY,yours=o=>(o.mv.length%2?'b':'w')===o.side;
 export const urgent=(games,now=Date.now())=>games.find(o=>SPEEDS[o.sp].t)||games.filter(o=>SPEEDS[o.sp].d&&yours(o)&&ends(o)-now<SOON).sort((a,b)=>ends(a)-ends(b))[0];
@@ -64,7 +63,7 @@ export function versus(x){let B=null,H=null,F=null,W={},iv=0,sure=0;const{$}=x,o
  const state=o=>`${out(o)} ${SPEEDS[o.sp].t?clock(o).mine:yours(o)}`,redraw=()=>{if(x.view()==='home')x.rows()};
  // the small timer on the Home button, seen from the other pages
  function badge(){const o=urgent(x.S().games),e=$('ntm');e.hidden=!o||x.view()==='home'||!!out(o);if(e.hidden)return;const m=Math.max(1,Math.round((ends(o)-Date.now())/6e4)),t=SPEEDS[o.sp].t?show(clock(o).me):m<60?m+'m':Math.round(m/60)+'h';if(e.textContent!==t)e.textContent=t}
- function paint(g,c){for(const[i,v,on]of[['ca',c.op,!c.mine],['cz',c.me,c.mine]]){const e=$(i).querySelector('.ck'),t=show(v);if(e.textContent!==t)e.textContent=t;e.className='ck'+(on&&!g.done?v<20000?' on lo':' on':'')}}
+ const paint=(g,c)=>x.slot({them:show(c.op),you:show(c.me),active:!g.done&&(c.mine?'you':'them'),low:(c.mine?c.me:c.op)<20000});
  function timeout(g){const s=out(rec(g.oid)),win=s>0?g.me0:other(g.me0);if(bare(g.ch,win))return end(g,.5,s>0?'They ran out of time, but you have too few pieces left to win':'You ran out of time, but they have too few pieces left to win');end(g,s>0?1:0,s>0?'They ran out of time':'You ran out of time')}
  // ---- new games
  function mini(o){const c=new Chess();let m=null;for(const u of o.mv)try{m=play(c,u)}catch{break}return[c,thumb(c,m,o.side==='b',x.piece)]}
@@ -97,9 +96,9 @@ export function versus(x){let B=null,H=null,F=null,W={},iv=0,sure=0;const{$}=x,o
  function fresh(sp,b){const S=x.S(),p=SPEEDS[sp],o={id:Math.max(Date.now(),...S.games.map(g=>g.id+1)),sp,mv:[],side:(S.gw+S.gl+S.gd+S.games.length)%2?'b':'w',elo:near(level(p.k)),who:Math.random()*2**32>>>0};if(b){o.who=b.who;o.by=root(S,b);o.side=b.side||o.side;o.elo=lives(S,b).now[p.k]}o.st=life(o.who,o.by||[o.elo,+!!p.t,o.id,p.k],b?games(S,b.who):[]).can[p.k];S.fs[sp]=(S.fs[sp]||0)+1;if(p.d)o.at=Date.now();if(p.t)Object.assign(o,{c:[p.t*1000,p.t*1000],tm:[],at:0,due:0,flag:0});S.games.push(o);x.save();open(o)}
  // ---- a game on the board
  async function open(o){const p=SPEEDS[o.sp],id=o.id;delete jobs[id];
-  const f=foe(o),g=x.begin(new Chess(),o.side,{vs:true,oid:id,sp:o.sp,tc:p.t||0,me0:o.side,elo:o.elo,st:o.st||o.elo,seed:o.who,by:o.by,who:f&&person(o.who,o.st||o.elo),mv:[],id:-1,name:''});let m=null;
-  if(p.t||!f){$('pt').textContent=p.t?`${p.n} ${p.l}`:p.d?'Daily':'Play a game';$('pr').textContent=p.t?'':`About ${g.elo}`}else{$('pt').innerHTML=`<button class="bt" data-bot><span class="nw">${nameRow(f,x)}<small>${o.elo}, ${p.d?'Daily':'No clock'} ›</small></span></button>`;$('pr').textContent=''}$('hud').hidden=true;buttons();x.say('One moment…');
-  if(p.t){if(f)$('ca').innerHTML=`<button class="bt" data-bot><span class="a">${look(f,x)}</span><b class="nm" style="--n:${f.full.length}"><span class="nt">${f.full} ›</span><span class="n2"><small>${o.elo}</small><span class="tw"></span></span></b></button><span class="ck"></span>`;else $('ca').innerHTML=`<div class="a">${x.piece('b',other(o.side),1)}</div><b>Stockfish <u>${o.elo}</u><span class="tw"></span><small></small></b><span class="ck"></span>`;$('cz').innerHTML=`<button class="bt" data-me><span class="a">${x.hero()}</span><b>You<span class="tw"></span><small></small></b></button><span class="ck"></span>`;paint(g,clock(o))}
+  const f=foe(o),who=f&&person(o.who,o.st||o.elo),g=x.begin(new Chess(),o.side,{vs:true,oid:id,sp:o.sp,tc:p.t||0,me0:o.side,elo:o.elo,st:o.st||o.elo,seed:o.who,by:o.by,who,mv:[],id:-1,name:''},{onMove:move,slot:p.t?'clock':'turn',players:{
+   them:f?{face:look(f,x),name:f.full+' ›',onTap:()=>page({who:g.seed,id,elo:g.elo,sp:g.sp,side:g.me0,by:g.by},!g.done)}:{face:x.piece('b',other(o.side),1),name:'Stockfish'},you:{face:x.hero(),name:'You',onTap:()=>x.show('badges')}}});let m=null;
+  $('pt').textContent=p.t?`${p.n} ${p.l}`:p.n;$('pr').textContent=`Rated ${o.elo}`;$('hud').hidden=true;buttons();if(p.t)paint(g,clock(o));
   for(const u of o.mv){try{m=push(g,u)}catch{break}}x.sync();if(m)x.last(m);
   await load();if(p.t&&!o.mv.length)await fish.start();if(!on(g)||!rec(id))return;
   if(p.t&&!o.at&&!o.mv.length&&o.side==='w'){o.at=Date.now();x.save()}
@@ -118,8 +117,8 @@ export function versus(x){let B=null,H=null,F=null,W={},iv=0,sure=0;const{$}=x,o
   const w=W[k]||W.no,s=w&&await fish.depths(g.ch.fen(),ms);if(!s||!Object.keys(s).length)return n?Object.entries(h).map(([u,c])=>({u,p:c/n})):null;g.hope=hopeOf(s);return mix(chances(features(g.ch,s,g.mv.at(-1),g.mv.at(-2)),g.st,w,left,g.who),h)}
  async function choose(g,ms,left){const l=await odds(g,ms,left);if(!l?.length)return null;const k=B&&g.id>=0?B.kids(g.id):[];
   const w=l.map(o=>{const e=o.p>=.08&&k.find(e=>e.m===o.u);return o.p/(e?1+.25*Math.min(4,known(g,e)):1)});let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while(i<l.length-1&&(r-=w[i])>0)i++;return l[i].u}
- async function turn(g){if(g.ch.isGameOver())return over(g);const o=rec(g.oid),p=SPEEDS[g.sp],mine=g.ch.turn()===g.me0,yours=`Your move as ${g.me0==='w'?'White':'Black'}`;
-  x.say(mine?yours:'They\'re thinking…',mine&&p.d?`You have ${span(o.at+p.d*DAY-Date.now())} for this move.`:'');if(p.t)$('cz').querySelector('small').textContent=mine?yours:'';if(mine){g.on=true;return}
+ async function turn(g){if(g.ch.isGameOver())return over(g);const o=rec(g.oid),p=SPEEDS[g.sp],mine=g.ch.turn()===g.me0;
+  if(!p.t)x.slot(mine?{you:p.d?span(o.at+p.d*DAY-Date.now()):'Your move',active:'you'}:{});if(mine){g.on=true;return}
   g.on=false;const job=jobs[g.oid]={hid:false},t=Date.now();let left=0,ms=1500,plan=550;
   if(p.t){left=o.c[ix(other(o.side))]/1000;
    if(!o.at)await fish.start(); // it is White: the clocks start with its first move, with Stockfish ready
@@ -133,7 +132,7 @@ export function versus(x){let B=null,H=null,F=null,W={},iv=0,sure=0;const{$}=x,o
   // a slow device costs them time, but not while the app was away. It can cost them the game
   const end=p.t&&r.at?job.hid?r.due:Math.max(r.due,Date.now()):Date.now(),had=p.t&&r.at?r.c[ix(turnOf(r))]:0;if(u&&had&&end-r.at>=had){r.flag=1;r.due=r.at+had;x.save()}
   if(r.flag){if(on(g))timeout(g);else redraw();return}
-  if(!u){if(p.t){x.S().games=x.S().games.filter(q=>q!==r);x.save();g.done=true;x.stop()}if(on(g))x.say('No opponent here',p.t?'Stockfish can\'t run in this view, so the clock is off. This game doesn\'t count.':'Stockfish can\'t run in this view. Your game is kept.','sad');return}
+  if(!u){if(p.t){x.S().games=x.S().games.filter(q=>q!==r);x.save();g.done=true}if(on(g))x.stop(),x.say('No opponent here',p.t?'Stockfish can\'t run in this view, so the clock is off. This game doesn\'t count.':'Stockfish can\'t run in this view. Your game is kept.','sad');return}
   after(g,u,end)}
  function after(g,u,now){const o=rec(g.oid),p=SPEEDS[g.sp];
   if(p.t){const i=ix(turnOf(o));if(o.at)o.c[i]=Math.max(1,o.c[i]-(now-o.at)+p.inc*1000);o.tm?.push(Math.round(o.c[i]/100));o.at=now;o.due=0;o.flag=0}
@@ -145,7 +144,7 @@ export function versus(x){let B=null,H=null,F=null,W={},iv=0,sure=0;const{$}=x,o
  function end(g,s,why){if(g.done)return;g.on=false;g.done=true;x.stop();delete jobs[g.oid];const S=x.S(),p=SPEEDS[g.sp],old=level(p.k),n=p.k!=='no'?S.gs[p.k]?.n||0:S.gn,o=rec(g.oid);
   const luck=s-1/(1+10**((g.elo-old)/400)),now=Math.round(lim(old+(n<10?48:24)*luck,400,2900)),t=Date.now();played(S,g.seed,s,t,p.k,now-old);S.rh[p.k]=[...(S.rh[p.k]||[[t-1,old]]),[t,now]].slice(-5000);if(p.k!=='no')S.gs[p.k]={r:now,n:n+1};else{S.gr=now;S.gn++}
   const was=metal(S.gp[p.k]);S.gp[p.k]=Math.max(S.gp[p.k]||0,now);const got=metal(S.gp[p.k]);if(got>was)x.gear(`Your piece on Home now has a ${nameOf(p.k,got)}`.replace(/a (\w+ armour)/,'$1')+`, for your ${{bullet:'Bullet',blitz:'Blitz',rapid:'Rapid',no:'Daily and No clock'}[p.k]} games.`);
-  if(p.t){const c=clock(o);paint(g,c);o.tm?.push(Math.max(0,Math.round((turnOf(o)===o.side?c.me:c.op)/100)));$('cz').querySelector('small').textContent=''}S.games=S.games.filter(q=>q!==o);
+  if(p.t){const c=clock(o);paint(g,c);o.tm?.push(Math.max(0,Math.round((turnOf(o)===o.side?c.me:c.op)/100)))}else x.slot();S.games=S.games.filter(q=>q!==o);
   if(g.mv.length)S.pg=[...S.pg.filter(q=>q.id!==g.oid),{id:g.oid,t,sp:g.sp,mv:g.mv.join(' '),side:g.me0,elo:g.elo,who:g.seed,by:g.by,s,d:now-old,why,n:g.name||'',...(o.tm&&{tm:o.tm})}].slice(-200); // for the diary
   s===1?S.gw++:s?S.gd++:S.gl++;
   const f=g.name&&fam(g.name);if(f)S.gk[f]=(S.gk[f]||0)+1;const xp=g.mv.length<10&&!s?0:s===1?40:s?20:8;x.tick();s?x.snd.good():x.snd.bad();
@@ -177,11 +176,8 @@ export function versus(x){let B=null,H=null,F=null,W={},iv=0,sure=0;const{$}=x,o
  function invite(who){const S=x.S(),b=pal(who),l=last(S,who),o={who,...(l&&{side:other(l.side)})},now=lives(S,o).now;
   $('frd').innerHTML=`<div class="in"><i>${look(b,x)}</i><h2>${b.full}</h2><p class="soft">${against(who)}<br>Their rating at each speed:</p><div id="fsp">${speeds(k=>now[k])}</div><button data-about>About ${b.name} ›</button></div>`;
   $('frd').onclick=e=>{const d=e.target.closest('button')?.dataset;if(!d){if(e.target===$('frd'))$('frd').close();return}if('about'in d){$('frd').close();page({sp:AS[root(S,o)[3]],side:'b',...l,who})}else{shut();d.sp?pick(d.sp,o):more(o)}};$('frd').showModal();$('frd').focus()}
- // a tap on the opponent opens the page about them. A clock keeps running
- $('cz').addEventListener('click',e=>{if(e.target.closest('[data-me]'))x.show('badges')});
- for(const i of['ca','pt'])$(i).addEventListener('click',e=>{const g=x.G();if(!g?.vs||!e.target.closest('[data-bot]'))return;page({who:g.seed,id:g.oid,elo:g.elo,sp:g.sp,side:g.me0,by:g.by},!g.done)});
  $('bclose').onclick=()=>$('bot').close();
  $('pg').onclick=e=>{const d=e.target.closest('button')?.dataset,m=mate;if(!d){if(e.target===$('pg'))$('pg').close();return}
   if(d.sp){$('pg').close();pick(d.sp,m)}else if(d.fr)invite(+d.fr);else if('more'in d)more();else{x.view()==='home'?menu():$('pg').close();if(m)invite(m.who)}};
  $('rows').addEventListener('click',e=>{const o=rec(+e.target.closest('button')?.dataset.id);if(o)open(o)});
- return{menu,home:atHome,badge:()=>{badge();if(timed())run()},move,level,again,page:async o=>{await load();page(o)},weights:async k=>{await load();return W[k]||W.no}}}
+ return{menu,home:atHome,badge:()=>{badge();if(timed())run()},level,again,page:async o=>{await load();page(o)},weights:async k=>{await load();return W[k]||W.no}}}
