@@ -253,7 +253,7 @@ function* reasonWhy(was,mid,g,f,best){const m=f.move,a=f.reply,me=f.me,opp=other
  if(a.piece==='r'&&a.from[0]!==a.to[0]&&openFile(g,a.to))yield`Their rook takes the open ${a.to[0]}-file, where no pawn is in its way.`;
  if(a.piece==='n'&&firm(g,a.to,opp))yield`${go}, and none of your pawns can chase it away.`;
  if('nbrq'.includes(m.piece)){const x=reach(was,m.from),y=reach(mid,m.to);if(y<=4&&x-y>=4)yield`Your ${p} can do less from ${m.to}: it reaches ${y} ${y===1?'square':'squares'} there, and ${x} before.`}
- if(m.piece==='p'&&m.captured){const o=doubled(was,me),n=doubled(mid,me);if(n.length>o.length&&mid.attackers(m.to,opp).length===0)yield`This leaves two of your pawns on the ${m.to[0]}-file, one behind the other.`}}
+ if(m.piece==='p'&&m.captured&&!(best?.piece==='p'&&best.to===m.to)){const o=doubled(was,me),n=doubled(mid,me);if(n.length>o.length&&mid.attackers(m.to,opp).length===0)yield`This leaves two of your pawns on the ${m.to[0]}-file, one behind the other.`}}
 // nothing on the board gives one clear reason: then say so, and how the game stands
 const NONE='There\'s no single reason here. You can play this, but the other move keeps a little more.',DEEP='There\'s no simple reason here, but Stockfish likes your position much less after it.';
 const PLANS=/^It was time to (chase|get two)|^You give up your strong pair|^You moved the same/; // true, but a threat matters more
@@ -331,7 +331,7 @@ function* aims(Chess,fen,P,B){const was=new Chess(fen),m=P[0],b=B[0],me=m.color,
  if(b.san.startsWith('O-O')&&'de'.includes(k[0]))yield'It was time to castle: your king is still in the middle.';
  const behind=(g,s)=>pawns(g,me).some(q=>Math.abs(col(q.square)-col(s))===1&&row(q.square,me)<=row(s,me)),weak=m.piece==='p'&&!m.captured&&pawns(mid,me).find(q=>'cdef'.includes(q.square[0])&&row(q.square,me)>2&&!behind(mid,q.square)&&behind(was,q.square)&&!pawns(was,opp).some(o=>o.square[0]===q.square[0]));
  if(weak)yield`Now no other pawn can guard your pawn on ${weak.square}, so it stays weak.`;
- const opens=m.piece==='p'&&P.slice(1,9).some(x=>x.color===me&&x.piece==='b'&&!was.attackers(x.to,me).includes(x.from)&&mid.attackers(x.to,me).includes(x.from));
+ const opens=m.piece==='p'&&P.slice(1,9).some(x=>x.color===me&&x.piece==='b'&&(x.to===m.from||!was.attackers(x.to,me).includes(x.from))&&mid.attackers(x.to,me).includes(x.from));
  if(m.piece==='p'&&!opens&&'abgh'.includes(m.to[0])&&!m.captured&&home>1&&(atHome(good,me)<home||b.san.startsWith('O-O')))yield`This pawn move doesn't help your pieces get out, and ${home>2?'most of them':'two of them'} are still at home.`;
  const slow=m.piece==='p'?!'de'.includes(m.to[0]):atHome(mid,me)>=home;if(home>1&&!m.captured&&slow&&atHome(good,me)<home)yield`It was time to bring out another piece: ${home>3?'four':home>2?'three':'two'} of your knights and bishops are still at home.`;
  if(+fen.split(' ')[5]<=12&&m.piece==='p'&&'ah'.includes(m.to[0])&&!m.captured&&row(m.to,me)>3&&(b.piece!=='p'||'cdef'.includes(b.to[0])))yield'This pawn move at the edge of the board does little for your pieces or for the centre.';

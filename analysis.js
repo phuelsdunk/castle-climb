@@ -82,7 +82,7 @@ export function analysis(x){ // x: what app.js lends
   if(!r||m&&!r0){a.seen.delete(fen);a.seen.delete(before);a.tips.set(fen,{none:true});rows();if(m)note(cap(spoken(m)),'','The engine can\'t run in this view, so there\'s no explanation.');return}
   // after your own mistake, or with nothing to say yet: a short look at the other good moves and at what the other side was threatening. Only then, so other moves don't wait
   const e=tell(a,m,before,i,r0,r),bad=e&&m.color===a.me&&!GOOD.test(e.verdict);
-  if(bad&&!a.good.has(before)){const l=await fish.many(before,4,250);if(!ok())return;a.good.set(before,l)}
+  if(bad&&!a.good.has(before)){const l=await fish.many(before,4,250);if(!ok())return;a.good.set(before,l);if(a.thr.has(before))tell(a,m,before,i,r0,r)}
   if((bad||e?.thin)&&!a.thr.has(before)){const s=skipped(Chess,before),t=s&&await fish.ask(s,250,undefined,12);if(!ok())return;a.thr.set(before,t);if(t||bad)tell(a,m,before,i,r0,r)}
   if(m&&!r.over&&!a.nxt.has(fen)&&tell(a,m,before,i,r0,r)?.plan){const s=answered(Chess,fen,r),t=s&&await fish.ask(s,250,undefined,12);if(!ok())return;a.nxt.set(fen,t&&{...t,to:r.pv[0]});if(t)tell(a,m,before,i,r0,r)}
   if(r.over)return;
