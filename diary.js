@@ -19,7 +19,7 @@ export function diary(x){const{$}=x;let F=NONE(),blocks=[],shown=0,y=0,look=null
  const tally=l=>count(l.filter(o=>o.g).length,l.filter(o=>o.p).length);
  const name=d=>d===dayOf(Date.now())?'Today':d===dayOf(Date.now()-864e5)?'Yesterday':new Date(d+'T12:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',...(d.slice(0,4)!==dayOf(Date.now()).slice(0,4)&&{year:'numeric'})});
  function game({g}){const c=new Chess();let m=null;for(const u of g.mv.split(' '))try{m=play(c,u)}catch{break}const p=SPEEDS[g.sp],k=g.s===1?'w':g.s?'e':'l',f=foe(g),how=p.t?`${p.n} ${p.l}`:p.d?p.l[0].toUpperCase()+p.l.slice(1):p.n;
-  return`<button class="g" data-g="${g.id}">${thumb(c,m,g.side==='b',x.piece)}<span><b>${g.s===1?'You won':g.s?'A draw':'You lost'} <small class="${k}">${g.d<0?'−'+-g.d:'+'+g.d}</small></b><span class="soft two">${esc(g.n||g.why)}</span>${f?`${nameRow(f,x)}<span class="soft">${g.elo} · ${how}</span>`:`<em>${how}, against ${g.elo}</em>`}</span><span class="c">›</span></button>`}
+  return`<div class="g"><button class="all" data-g="${g.id}" aria-label="${g.s===1?'You won':g.s?'A draw':'You lost'}${f?' against '+f.full:''}, look back at the game"></button>${thumb(c,m,g.side==='b',x.piece)}<span><b>${g.s===1?'You won':g.s?'A draw':'You lost'} <small class="${k}">${g.d<0?'−'+-g.d:'+'+g.d}</small></b><span class="soft two">${esc(g.n||g.why)}</span>${f?`<button class="who1" data-w="${g.id}">${nameRow(f,x,1)}</button><span class="soft">${g.elo} · ${how}</span>`:`<em>${how}, against ${g.elo}</em>`}</span><span class="c">›</span></div>`}
  function puzzle({p,res}){const c=new Chess(p.fen);let m=null;try{m=play(c,p.mv[0])}catch{}const t=x.theme(p),bad=res==='bad';
   return`<button data-p="${p.id}" aria-label="${t}, rated ${p.r}, ${bad?'missed':'solved'}">${thumb(c,m,c.turn()==='b',x.piece)}<b>${t}</b><small><i class="${bad?'no':'ok'}"></i>${p.r}</small></button>`}
  // boards are drawn a few at a time, while you scroll
@@ -46,7 +46,8 @@ export function diary(x){const{$}=x;let F=NONE(),blocks=[],shown=0,y=0,look=null
  $('dflt').onclose=()=>{scrollTo(0,0);list('filter')};
  $('dtags').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(k){set(k,k==='show'?'all':k==='op'?F.op:'');list('filter')}};
  $('dl').onclick=e=>{const d=e.target.closest('button')?.dataset;if(!d)return;y=scrollY;
-  if(d.g){const g=x.S().pg.find(g=>g.id===+d.g),main=g?.mv.split(' ');if(g)x.analyse({main,at:0,me:g.side,hunt:true,tree:playedTree(main,g.side)})}
+  if(d.w)x.page(x.S().pg.find(g=>g.id===+d.w));
+  else if(d.g){const g=x.S().pg.find(g=>g.id===+d.g),main=g?.mv.split(' ');if(g)x.analyse({main,at:0,me:g.side,hunt:true,next:foe(g)&&x.again(g),tree:playedTree(main,g.side)})}
   else if(d.p){const o=x.S().pp.find(o=>o.i===d.p);x.puzzle(x.puzzles()[d.p],(o?.w||[]).map(([i,u])=>({i,u})))}};
  const today=()=>{const S=x.S(),d=dayOf(Date.now()),n=l=>l.filter(o=>dayOf(o.t)===d).length,g=n(S.pg.slice(-60)),p=n(S.pp.slice(-300));return g||p?'Today: '+[g&&plural(g,'game'),p&&plural(p,'puzzle')].filter(Boolean).join(', '):'All your games and puzzles'};
  return{list,today}}

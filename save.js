@@ -5,7 +5,7 @@ import {SPEEDS} from './versus.js';
 import {puzzleDays} from './tree.js';
 const num=Number.isFinite; // a progress code can hold anything, and these numbers go straight onto the page
 const floors=s=>Object.values(s.op).reduce((a,b)=>a+b,0);
-export const FRESH=()=>({r:0,rd:0,cold:0,hot:0,last:'',peak:0,n:0,xp:0,ok:0,run:0,bestRun:0,day:'',days:0,bestDay:0,rush:0,fixed:0,pc:0,seen:{},miss:[],th:{},bd:[],daily:null,snd:true,op:{},om:[],lo:[],ow:0,ol:0,of:0,era:0,at:0,gr:0,gn:0,gw:0,gl:0,gd:0,gk:{},gs:{},gp:{},pg:[],pp:[],fs:{},games:[],game:null,cp:0,cv:1,cc:{},vd:{},own:0,lv:0,ln:{},pl:{},up:{},gc:{},pd:{},my:null});
+export const FRESH=()=>({r:0,rd:0,cold:0,hot:0,last:'',peak:0,n:0,xp:0,ok:0,run:0,bestRun:0,day:'',days:0,bestDay:0,rush:0,fixed:0,pc:0,seen:{},miss:[],th:{},bd:[],daily:null,snd:true,op:{},om:[],lo:[],ow:0,ol:0,of:0,era:0,at:0,gr:0,gn:0,gw:0,gl:0,gd:0,gk:{},gs:{},gp:{},pg:[],pp:[],fs:{},games:[],game:null,cp:0,cv:1,cc:{},vd:{},own:0,lv:0,ln:{},pl:{},up:{},gc:{},pd:{},my:null,fr:{}});
 export const adopt=o=>{const f=FRESH();for(const k in f)if(o&&o[k]!==null&&typeof o[k]===typeof f[k]&&Array.isArray(o[k])===Array.isArray(f[k]))f[k]=o[k];
  if(Array.isArray(f.game?.mv)&&!f.games.some(g=>g?.id===1))f.games.push({id:1,sp:'no',mv:f.game.mv,side:f.game.side,elo:f.game.elo});f.game=null;
  f.games=f.games.filter(g=>g&&num(g.id)&&num(g.elo)&&Array.isArray(g.mv)&&SPEEDS[g.sp]&&(!SPEEDS[g.sp].t||Array.isArray(g.c))&&(!SPEEDS[g.sp].d||g.at>0)); // game: from when there was only one
@@ -16,6 +16,7 @@ export const adopt=o=>{const f=FRESH();for(const k in f)if(o&&o[k]!==null&&typeo
  if(o&&!o.cv)f.cp=Math.max(f.cp,fromFloors(floors(f))); // saves from before the castles
  if(o&&o.own===undefined)f.own=fromPoints(f.cp); // and from when points built them: a finished castle stays finished
  f.pg=f.pg.filter(g=>g&&num(g.id)&&num(g.elo)&&typeof g.mv==='string'&&SPEEDS[g.sp]).map(g=>({...g,d:+g.d||0}));f.pp=f.pp.filter(o=>o&&o.i&&o.t);if(o&&!o.pd)f.pd=puzzleDays(f.pp);
+ f.fr=Object.fromEntries(Object.entries(f.fr).filter(([k,v])=>k>=0&&v&&num(v.e)&&num(v.t)&&num(v.by?.[0])&&Array.isArray(v.r)&&v.r.length===3&&v.r.every(num)));
  {const m=f.my,l=(a,n)=>Array.isArray(a)&&a.length===n&&a.every(num);if(m&&!(m.n>0&&num(m.n)&&num(m.t)&&num(m.e)&&l(m.G,10)&&l(m.H,55)))f.my=null} // how you play. Without it, your games are looked at again
  f.gs={...f.gs};for(const k in f.gs)f.gs[k]={r:+f.gs[k]?.r||0,n:+f.gs[k]?.n||0};
  f.gp={...f.gp};for(const k of['bullet','blitz','rapid'])if(f.gs[k]?.r)f.gp[k]=Math.max(f.gp[k]||0,f.gs[k].r);if(f.gn)f.gp.no=Math.max(f.gp.no||0,f.gr); // the best game ratings, for the gear
@@ -30,6 +31,7 @@ export function merge(a,b){if(!b)return a;if(!a)return b;if((a.era||0)!==(b.era|
  const r=(n.n||0)>=(o.n||0)?n:o;for(const k of['r','rd','n','cold','hot','last'])if(k in r)m[k]=r[k]; // the rating of whoever has solved more
  const g=(n.gn||0)>=(o.gn||0)?n:o;for(const k of['gr','gn'])if(k in g)m[k]=g[k];
  m.my=(a.my?.n||0)>=(b.my?.n||0)?a.my:b.my;
+ m.fr={...a.fr};for(const k in b.fr||{}){const p=m.fr[k],q=b.fr[k];m.fr[k]=p?{...(p.t>=q.t?p:q),r:p.r.map((v,i)=>Math.max(v,q.r[i]))}:q}
  m.gs={...o.gs,...n.gs};for(const k in o.gs)if(o.gs[k].n>(n.gs?.[k]?.n||0))m.gs[k]=o.gs[k];
  const d=(n.day||'')===(o.day||'')?(n.days||0)>=(o.days||0)?n:o:(n.day||'')>(o.day||'')?n:o;m.day=d.day||'';m.days=d.days||0;
  // a mistake that the newer copy has cleared stays cleared; one that only the older copy knows is kept if the newer never saw it
