@@ -51,7 +51,7 @@ export function versus(x){let B=null,H=null,F=null,tab={},W={},iv=0,sure=0;const
  const out=o=>{const p=SPEEDS[o.sp];if(p.d)return turnOf(o)===o.side&&Date.now()>o.at+p.d*DAY?-1:0;if(!p.t)return 0;const c=clock(o);return c.op<=0?1:c.me<=0?-1:0}; // 1: the opponent ran out of time, -1: you did
  function tick(){const g=x.G(),o=timed(),v=x.view();
   if(g?.tc&&!g.done&&rec(g.oid)){paint(g,clock(rec(g.oid)));if(out(rec(g.oid)))timeout(g)}
-  else if(v!=='play'&&(badge(),o)){const e=v==='home'&&$('rows').querySelector(`[data-id="${o.id}"]`);if(!e)return;if(e.dataset.x!==state(o))redraw();else if(!out(o))e.querySelector('.c').textContent=show(clock(o).me)}
+  else if(v!=='play'&&(badge(),o)){const l=v==='home'?[...$('rows').querySelectorAll(`[data-id="${o.id}"]`)]:[];if(!l.length)return;if(l[0].dataset.x!==state(o))redraw();else if(!out(o))for(const e of l)e.querySelector('.c').textContent=show(clock(o).me)}
   else{clearInterval(iv);iv=0}}
  const run=()=>{if(!iv)iv=setInterval(tick,100)};
  // whose turn it is and whether time ran out: when it changes, the list on Home is drawn again
@@ -75,13 +75,13 @@ export function versus(x){let B=null,H=null,F=null,tab={},W={},iv=0,sure=0;const
   w.className='';w.style.cssText=`width:${width}px;left:${r?r.left:(innerWidth-width)/2}px`;const h=w.offsetHeight,up=r&&r.top-h-10>=top,low=r&&!up&&r.bottom+10+h<=end;
   w.className=up?'':low?'low':'free';w.style.top=(up?r.top-h-10:low?r.bottom+10:r?top:Math.max(top,(top+end-h)/2))+'px';w.style.maxHeight=up||low?'':end-top+'px'}
  addEventListener('resize',()=>{if($('pg').open)point()});
- // your games as rows, all but one
- const cards=no=>x.S().games.filter(o=>o!==no).sort((a,b)=>!!SPEEDS[b.sp].t-!!SPEEDS[a.sp].t||(b.id-a.id)).map(o=>{const p=SPEEDS[o.sp],[c,b]=mini(o),z=out(o),fin=z||c.isGameOver(),mine=p.t?clock(o).mine:yours(o),f=foe(o);
+ // your unfinished games as rows
+ const cards=()=>(x.S().games.length?'<h3 class="yg">Your games</h3>':'')+x.S().games.slice().sort((a,b)=>!!SPEEDS[b.sp].t-!!SPEEDS[a.sp].t||(b.id-a.id)).map(o=>{const p=SPEEDS[o.sp],[c,b]=mini(o),z=out(o),fin=z||c.isGameOver(),mine=p.t?clock(o).mine:yours(o),f=foe(o);
    return`<button class="g" data-id="${o.id}" data-x="${state(o)}">${b}<span>${f?nameRow(f,x):`<b>Stockfish ${o.elo}</b>`}<span class="soft">${f?`${o.elo} · `:''}${p.t?p.n+' '+p.l:p.d?p.l:'No clock'}, you play ${o.side==='w'?'White':'Black'}</span>${takenRow(taken(c),o.side,x.piece,true)}<em class="${p.t?'live':''}">${z<0?'Your time ran out':z>0?'Their time ran out':fin?'Finished. See how it ended':p.t&&o.at?'Clock is running':mine?'Your move'+(p.d?`, ${span(o.at+p.d*DAY-Date.now())} left`:''):'They\'re thinking…'}</em></span><span class="c${p.t?' live':''}">${p.t&&!fin?show(clock(o).me):'›'}</span></button>`}).join('');
- // for Home: the red button with the game that needs you first, if there is one, and the rows with the others
+ // for Home: the red button with the game that needs you first, if there is one, and the rows with all of them
  function atHome(){const o=urgent(x.S().games);if(timed()){load();fish.start();run()}if(!o)return['',cards()];
   const p=SPEEDS[o.sp],f=foe(o),z=out(o),mine=p.t?clock(o).mine:true;
-  return[`<button class="big ug" data-id="${o.id}" data-x="${state(o)}"><i>${f?look(f,x):x.piece('b',other(o.side),1)}</i><span>Back to ${f?f.name:'your game'}<small>${p.t?p.n+' '+p.l:p.l}, ${z<0?'your time ran out':z>0?'their time ran out':mine?'your move':'they\'re thinking'}</small></span>${z?'':`<span class="c">${p.t?show(clock(o).me):span(ends(o)-Date.now())}</span>`}</button>`,cards(o)]}
+  return[`<button class="big ug" data-id="${o.id}" data-x="${state(o)}"><i>${f?look(f,x):x.piece('b',other(o.side),1)}</i><span>Back to ${f?f.name:'your game'}<small>${p.t?p.n+' '+p.l:p.l}, ${z<0?'your time ran out':z>0?'their time ran out':mine?'your move':'they\'re thinking'}</small></span>${z?'':`<span class="c">${p.t?show(clock(o).me):span(ends(o)-Date.now())}</span>`}</button>`,cards()]}
  const groups=[['bullet','under 3 minutes'],['blitz','minutes'],['rapid','minutes'],['no','days for each move']];
  // mate: the friend the speed is for, if any
  let mate;
