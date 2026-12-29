@@ -53,12 +53,31 @@ export const say=u=>{const f='abcdefgh'.indexOf(u[0]);return'18'.includes(u[1])?
 export const meaning=(z,{a,b,great})=>`<b>${HABIT[a][1]}:</b> ${z[a]>CLEAR?HABIT[a][3]:'close to average in everything'}.${great?'<br><b>Great:</b> does that far more than anything else.':z[b]>CLEAR?`<br><b>${HABIT[b][0]}:</b> ${HABIT[b][3]}.`:''}`;
 export function bars(z){const bar=z=>{const n=Math.min(50,Math.abs(z)*20);return`<i class="br"><u style="left:${z<0?50-n:50}%;width:${n}%"></u></i>`},than=z=>z>CLEAR?'more than most':z<-CLEAR?'less than most':'about average';
  return`<div class="cd"><div class="r soft" aria-hidden="true"><span></span><span>less<em>more</em></span></div>${Object.keys(HABIT).filter(h=>h!=='pace').map(h=>`<div class="r" role="img" aria-label="${HABIT[h][2]}: ${than(z[h])}"><span>${HABIT[h][2]}</span>${bar(z[h])}</div>`).join('')}</div>`}
-// known: the counted games of a position (habits() of human.js), or nothing where they can't be loaded
+// The openings they reach most, against the usual moves of the other side. B: book.js, known: the counted games of a position (habits() of human.js).
+// Two names say little, so there the setup is the name, if it is a well-known one
+const SETUP=/(London System|Colle System|Torre Attack|Barry Attack|Veresov|Stonewall Attack|Budapest Gambit)/;
+export function family(n){const[f,v='']=n.split(': '),s=/^(Queen's Pawn Game|Indian Defense)$/.test(f)&&v.match(SETUP);return s?[s[1],'']:[f,v.split(',')[0].replace(/ Variation$/,'')]}
+// where the games from these moves on end up: [[name, chance], ...], the most likely first. DEEP: half moves from the start, CUT: rarer ways count for the name they have so far
+const DEEP=8,CUT=.01;
+function reached(p,side,start,known,B){const ch=new Chess(),got={},go=(id,name,pr,ply)=>{const h=known(ch),n=Object.values(h).reduce((a,c)=>a+c,0);
+  if(ply>=DEEP||n<20||pr<CUT){const[f,v]=family(name),o=got[f]??={p:0,v:{}};o.p+=pr;o.v[v]=(o.v[v]||0)+pr;return}
+  const l=B.kids(id);for(const[u,c]of Object.entries(ch.turn()===side?p.taste(h,ply):h)){if(c/n<.002)continue;const e=l.find(e=>e.m===u);ch.move({from:u.slice(0,2),to:u.slice(2,4)});go(e?e.to:-1,e&&B.nameOf(e.to)||name,pr*c/n,ply+1);ch.undo()}};
+ let id=0,name='';for(const u of start){ch.move({from:u.slice(0,2),to:u.slice(2,4)});id=B.kids(id).find(e=>e.m===u)?.to??-1;name=B.nameOf(id)||name}
+ go(id,name,1,start.length);
+ // a variant only if most of those games go there
+ return Object.entries(got).filter(([f])=>f).map(([f,{p,v}])=>{const[t,q]=Object.entries(v).sort((a,b)=>b[1]-a[1])[0];return[t&&t!=='Normal'&&q>=.6*p?`${f} (${t})`:f,p]}).sort((a,b)=>b[1]-a[1])}
+// In three steps with a pause before each, so that a clock on the page behind keeps running smoothly
+export async function favourites(b,known,B){const top=h=>Object.entries(h).sort((a,b)=>b[1]-a[1])[0],ch=new Chess(),first=b.p.taste(known(ch),0),w=top(first);if(!w)return'';
+ const u=w[0];ch.move({from:u.slice(0,2),to:u.slice(2,4)});const r=top(known(ch))?.[0],same=r&&u[0]===r[0]&&+u[1]+ +r[1]===9&&+u[3]+ +r[3]===9;
+ const row=([n,p])=>`<span class="fv"><span>${n}</span><em>${p>=.95?'nearly always':Math.max(1,Math.round(p*10))+' in 10'}</em></span>`,part=(t,l)=>l.length?`<p><small>${t}</small>${l.map(row).join('')}</p>`:'';
+ const list=async(side,start)=>{await new Promise(r=>setTimeout(r));const l=reached(b.p,side,start,known,B),q=l.filter(o=>o[1]>=.1).slice(0,3);return q.length?q:l.slice(0,1)};
+ return`<h3>Favourite openings</h3><p class="soft">In about how many of 10 games</p><div class="cd">${part('As White, first move',[[say(u),w[1]/Object.values(first).reduce((a,c)=>a+c,0)]])}${r?part(`As White, if you answer ${same?'the same way':'with '+say(r).replace('The','the').replace(', two squares','')}`,await list('w',[u,r])):''}${part("As Black, against the king's pawn",await list('b',['e2e4']))}${part("As Black, against the queen's pawn",await list('b',['d2d4']))}</div>`}
 // tie: your score against them and the buttons
 // l: their life (life.js), with a place for the graph of their rating
-export function about(b,x,known,tie='',l){const v=b.z.pace,fav=(s,ply)=>{const c=new Chess();if(s)c.move(s);const l=Object.entries(b.p.taste(known(c),ply));return l.length?say(l.reduce((a,o)=>o[1]>a[1]?o:a)[0]):''},w=fav('',0),k=fav('e4',1);
+// Their openings come afterwards (favourites()), because they take a moment
+export function about(b,x,tie='',l){const v=b.z.pace;
  return`<div class="who"><div>${look(b,x)}</div><h2>${b.full}</h2><p class="soft">Rating ${b.elo}${b.timed&&v>.5?', plays fast':b.timed&&v<-.5?', takes time to think':''}<br>From ${b.from}${l?`, ${l.age} years old, started at ${l.start}`:''}</p>${tie}</div>
 <p class="cd">${meaning(b.z,b)}</p>
 ${l?'<h3>Rating over time</h3><div class="rg"></div>':''}
-<h3>How ${b.name} plays</h3>${bars(b.z)}${w&&k?`
-<h3>Favourite first moves</h3><div class="cd"><p><small>As White</small>${w}</p><p><small>As Black, against the king's pawn</small>${k}</p></div>`:''}`}
+<h3>How ${b.name} plays</h3>${bars(b.z)}
+<div class="fav"></div>`}
