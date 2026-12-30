@@ -14,7 +14,7 @@ const two=(t,n)=>t.split(' ').reduce((a,w)=>{const l=a.at(-1);l&&(l+' '+w).lengt
 const same=l=>{let n=0;while(l.length&&l[0][n]!==undefined&&l.every(w=>w[n]===l[0][n]))n++;return n};
 const wind=l=>['east','south-east','south','south-west','west','north-west','north','north-east'][(Math.round(Math.atan2(l[24][1]-l[0][1],l[24][0]-l[0][0])/Math.PI*4)+8)%8];
 /* Puzzles wait on the roads. r: 'continent:road' to {t: since when, k: which of QUESTS, i: its puzzle once you have looked, p: you sneaked past, m: you missed it}.
- One comes with most new roads and one every day, for BACK days at most when you were away. After BORED days it gets bored and leaves. One you missed stays until it is solved cleanly, here or on the Puzzles page */
+ One comes with most new roads and one every day, for BACK days at most when you were away. After BORED days it gets bored and leaves. One you missed stays until it is solved cleanly, here or in a puzzle camp */
 export const BORED=7,BACK=3,MOST=6,DAY=864e5;
 export const tidy=(r,miss,now)=>{for(const k in r)if(r[k].m?!miss.includes(r[k].i):now-r[k].t>BORED*DAY)delete r[k];return MOST-Object.values(r).filter(v=>!v.m).length};
 export const TRIES=3; // after that many the road appears without a win, so that nobody is stuck
@@ -120,8 +120,8 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),stage=$('mstage
  const chip=(X,Y,k,t,w,f,g,h)=>`${tap(`data-do="${k}"`,` transform="translate(${X} ${Y})"`,t)}<rect x="${-w/2-4}" y="-34" width="${w+8}" height="68" fill="transparent"/><rect x="${-w/2}" y="-19" width="${w}" height="44" rx="22" fill="${g}"/><rect x="${-w/2}" y="-23" width="${w}" height="44" rx="22" fill="${f}"/><text y="7" font-size="24" fill="${h}">${t}</text></g>`,RED=['#ff5b3e','#7c2417','#2a0a06'],BLUE=['#136a76','#062f37','#fff'];
  const offer=()=>{const v=sits(meet.e),[X,Y]=meet.e.pts[12];return v?chip(X-78,Y+58,'solve',v.m?'Try again':'Solve',128,...RED)+chip(X+72,Y+58,'past',v.m?'Walk on':'Sneak past',150,...BLUE):''};
  // what the camp has
- const stalls=()=>{const[X,Y]=c.w.camps[tent],n=x.camp.left();return[['daily',n?`Today's three, ${3-n} of 3`:"Today's three, done"],['rated','Solve puzzles'],['rush','Three-minute rush']].map(([k,t],i)=>chip(X,Y+56+i*70,k,t,262,...(i===(n?0:1)?RED:BLUE))).join('')};
- const visit=async i=>{if(tent===i)return shut();const l=here===i?[]:way(i);if(!l)return x.toast('You can see it, but no road leads there yet.');if(l.length)await walk(l);if(here!==i||meet&&l.length||$('openings').hidden)return;meet=null;tent=i;draw();const[X,Y]=c.w.camps[i];look(undefined,[X,Y+60])},shut=()=>{tent='';draw();look()};
+ const stalls=()=>{const[X,Y]=c.w.camps[tent],red=x.camp.left()?0:1;return x.camp.list().map(([k,t],i)=>chip(X,Y+56+i*70,k,t,320,...(i===red?RED:BLUE))).join('')};
+ const visit=async i=>{if(tent===i)return shut();const l=here===i?[]:way(i);if(!l)return x.toast('You can see it, but no road leads there yet.');if(l.length)await walk(l);if(here!==i||meet&&l.length||$('openings').hidden)return;meet=null;tent=i;draw();const[X,Y]=c.w.camps[i];look(undefined,[X,Y+110])},shut=()=>{tent='';draw();look()};
 
  /* walking */
  const ride=async(e,i,u0=0,u1=1)=>{const m=$('mme');if(calm||!m)return;if(e.k!=='r'){const g=gate(i,e);m.setAttribute('transform',spot(g[0],g[1]+8));await wait(250);m.style.transition='opacity .35s';m.style.opacity=0;return wait(420)}

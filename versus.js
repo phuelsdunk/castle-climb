@@ -165,12 +165,12 @@ export function versus(x){let B=null,H=null,F=null,W={},iv=0,sure=0;const{$}=x,o
   x.gain(xp);if(s===1)x.confetti();x.save();study()}
  // ---- Fix game mistakes. fx of a finished game in S.pg: null until Stockfish has looked through it, then the biggest mistakes that aren't fixed yet, as the number of moves played before each. Games from before 9.16 and very short ones have none
  const steps=o=>(o.fx||[]).map(i=>({o,i,who:foe(o)?.name||'Stockfish',times:times(o)})),waiting=()=>x.S().pg.flatMap(o=>o.fx||[]).length;
- // from the Puzzles page: the newest game first
- function fixes(){const done=['Done',()=>x.show('train'),1],l=x.S().pg.slice().reverse().flatMap(steps);if(l.length)x.fix(l,[done],done)}
+ // from a puzzle camp: the newest game first
+ function fixes(){const done=['Done',()=>x.show('openings'),1],l=x.S().pg.slice().reverse().flatMap(steps);if(l.length)x.fix(l,[done],done)}
  // while the end of a game or a main page is open. What was cut short goes on the next time
  let busy=false,dead=false;const calm=()=>!document.hidden&&(x.view()!=='play'||!!x.G()?.vs&&x.G().done);
  async function study(){if(busy||dead)return;busy=true;try{for(let o;calm()&&(o=x.S().pg.findLast(o=>o.fx===null));){const l=[],a={fen:new Chess().fen(),main:o.mv.split(' '),me:o.side,seen:new Map(),miss:new Map()},r=await hunt(a,calm,(i,cost)=>{if(a.miss.get(i)&&cost>=10)l.push([cost,i-1])}); // a missed checkmate that still wins costs nothing: the move would count as right
-   dead=r===null;if(!r)break;const q=x.S().pg.find(g=>g.id===o.id);if(!q)continue;q.fx=worst(l);x.save();const g=x.G();if(g?.oid===o.id)g.found?.(q);else if(x.view()==='train')x.train()}}finally{busy=false}}
+   dead=r===null;if(!r)break;const q=x.S().pg.find(g=>g.id===o.id);if(!q)continue;q.fx=worst(l);x.save();const g=x.G();if(g?.oid===o.id)g.found?.(q)}}finally{busy=false}}
  document.addEventListener('visibilitychange',study);
  // ---- people you met: rematches and friends (friends.js)
  const today=()=>new Date().toDateString(),AS={bullet:'b1',blitz:'b3',rapid:'r10',no:'no'},pal=k=>{const S=x.S(),by=root(S,{who:+k});return foe({who:+k,elo:lives(S,{who:+k}).now[by[3]],by,sp:AS[by[3]]})},shut=()=>{for(const i of['frd','bot','pg'])if($(i).open)$(i).close()};
