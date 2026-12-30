@@ -1,7 +1,7 @@
 import {SVGLoader,ShapeUtils} from './three.js';
-import {TRICKS} from '../../../land-data.js';
-import {THINGS,LOOK} from '../../../signs.js';
-// The 3D models of the map, made by code from a few solid shapes, in the colours of the drawings in land.js. No state: main.js puts them on the land.
+import {TRICKS} from './land-data.js';
+import {THINGS,LOOK} from './signs.js';
+// The 3D models of the map, made by code from a few solid shapes, in the colours of the drawings in land.js. No state: world.js puts them on the land.
 // x to the right, y away from you, z up, one step is one step of the map. The foot of a model stands at 0, 0, 0 and its front looks towards you (-y)
 const BR=['#f58c66','#bf5238','#a8323e','#5a1a24','#ffb08c'],ST=['#ddd4c4','#a0957f','#4d6f9c','#4a4236','#f5efe2'],WO=['#d99a58','#96602c','#8a4a24','#4a2a12','#f0bb80'],IR=['#8b9bb2','#4b5a70','#33405a','#1c2433','#b9c6d8'],CM=['#fff3dc','#d3b68c','#d6533c','#5a1a24','#ffffff'],DK=['#7a659c','#4b3c63','#8f78ad','#2c2040','#8f78ad'],LI=['#e9d3a0','#c2a066','#8a5fbf','#3a2500','#fffaf0'];
 const NIGHT='#24110f',GOLD='#ffce4a',RED='#ff5b3e';
@@ -119,7 +119,11 @@ export const MODELS={
  post:()=>{cyl(0,0,0,2.8,46,WO[0],2.8,0,6);box(8,-1,36,28,3,13,'#f0bb80');box(-9,-1,19,26,3,12,WO[0])},
  bridge:()=>deck(WO),
  pier:()=>{for(let i=0;i<17;i++)box(0,-4-i*8,7+(i%2)*.6,30,7,2.500,i%2?WO[0]:WO[4]);for(const y of[-30,-70,-110,-138])for(const x of[-13,13])cyl(x,y,-26,2.4,40,WO[3],2.4,0,6)},
- pad:()=>{cyl(0,0,-4,16.500,7,'#a8362a',15,'#ff6a4d',20)},pad2:()=>{cyl(0,0,-4,16.500,7,'#5f3f8f',15,'#c4a6f0',20)},
+ pad:()=>{cyl(0,0,-4,16.500,7,'#a8362a',15,'#ff6a4d',20)},pad0:()=>{cyl(0,0,-4,16.500,7,'#8f8a5c',15,'#f7f2d4',20)},pad3:()=>{cyl(0,0,-4,16.500,7,'#c98a12',15,'#ffce4a',20)},
+ // around a level that isn't finished yet, and one dot of a ship lane
+ ring:()=>{for(const[q,w]of[[24,4],[32,2.500]]){const n=28,p=(i,r)=>[r*Math.cos(i/n*2*Math.PI),r*Math.sin(i/n*2*Math.PI),0];for(let i=0;i<n;i++)quad(p(i,q),p(i,q+w),p(i+1,q+w),p(i+1,q),GOLD)}},dot:()=>{const p=i=>[5*Math.cos(i/8*2*Math.PI),5*Math.sin(i/8*2*Math.PI),0];for(let i=0;i<8;i++)tri([0,0,0],p(i),p(i+1),'#c9f3ee')},
+ chest:()=>{box(0,0,0,52,32,22,'#a9653a');for(let i=0;i<5;i++){const a=i/5*Math.PI,b=(i+1)/5*Math.PI,p=t=>[16*Math.cos(t),22+13*Math.sin(t)];quad([-26,...p(a)],[26,...p(a)],[26,...p(b)],[-26,...p(b)],i%2?'#bd7646':'#a9653a')}for(const x of[-26,26]){const l=Array.from({length:6},(_,i)=>[x,16*Math.cos(i/5*Math.PI),22+13*Math.sin(i/5*Math.PI)]);for(let i=2;i<6;i++)tri(l[0],l[i-1],l[i],'#8a4f28')}for(const x of[-17,17])box(x,0,0,5,33,23,GOLD);box(0,-16.500,14,11,3,13,GOLD)},
+pad2:()=>{cyl(0,0,-4,16.500,7,'#5f3f8f',15,'#c4a6f0',20)},
  pool:()=>{const n=20,p=i=>[Math.cos(i/n*2*Math.PI),Math.sin(i/n*2*Math.PI),0];for(let i=0;i<n;i++)tri([0,0,0],p(i),p(i+1),'#0b3f3c')},won:()=>move(0,0,0,()=>flag(0,0,0),1.9),gold:()=>move(0,0,0,()=>flag(0,0,0,GOLD),1.9),
  pawn:()=>{const w='#fffaf0';lathe(0,0,0,[[17,0],[17.500,5],[15,8],[10,10],[7,20],[5,30]],w,18);cyl(0,0,29,9,3.500,w,8.5,0,18);ball(0,0,40,9.500,w,9.5,9.5,16);for(const x of[-3.600,3.600])ball(x,-8.800,42,1.700,'#210a18');for(let i=0;i<4;i++){const f=a=>[a*3.6,-9.2+Math.abs(a)*.5,37.300+a*a*1.5-.6];beam(f(-1+i*.5),f(-.5+i*.5),.75,'#210a18',4)}},
  puff:()=>{for(const[x,y,z,r]of[[0,0,0,60],[62,8,-10,44],[-62,-4,-12,42],[28,34,6,40],[-26,-30,-4,40],[104,2,-22,24]])ball(x,y,z,r,'#ffffff',r*.85,r*.6,12)}};

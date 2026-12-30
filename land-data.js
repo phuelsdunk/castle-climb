@@ -1,10 +1,10 @@
 // The lands of the opening map and what stands in them, written by hand. tools/map/world.mjs makes the continents for it.
 // A number is the place of a piece in LIST (pieces-data.js), counted through all castles. tools/test.mjs checks that the land still fits.
-// The continents, by White's first move. seed: the continent that world.mjs makes again, roads3: which road network its 3D map has, hub: the harbour, at: where it lies in the world, rock: the colour of the cliffs
+// The continents, by White's first move. seed: the continent that world.mjs makes again, roads: which road network it has, hub: the harbour, at: where it lies in the world, rock: the colour of the cliffs
 export const LANDS=[
-{name:"King's Continent",seed:1,roads3:55,hub:58,at:[500,0],rock:0},
-{name:"Queen's Continent",seed:12,hub:43,at:[0,5500],rock:2},
-{name:'English Isle',seed:12,hub:42,at:[4200,6100],rock:1}];
+{name:"King's Continent",seed:1,roads:55,hub:58,at:[500,0],rock:0},
+{name:"Queen's Continent",seed:12,roads:22,hub:43,at:[0,5500],rock:2},
+{name:'English Isle',seed:12,roads:1061,hub:42,at:[4200,6100],rock:1}];
 export const WORLD=[6900,10200];
 // The lands on them. on: the continent, hub: the first place, tops: the openings that start there (what branches off follows by itself), hue: the colour, lore: names in the countryside, tricks: the names of its puzzle places in the order of THEMES, turn: which themes are easy here (TRICKS)
 export const REGIONS=[

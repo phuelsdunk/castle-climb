@@ -30,7 +30,7 @@ Curiosity predicted enjoyment best in the study above, so the openings became a 
 - **Few choices at a time:** two to four roads at each stop, all equally good, because in chess there are many good moves.
 - **The world is bigger than what you know:** zoomed out you see dark shapes of land and your own trail in colour, and only harbours let you sail on.
 - **Real secrets:** tunnels and magic gates join openings that really reach the same positions. They come from the opening book, not from us.
-- **Nobody gets stuck:** after three tries the road appears without a win. No prizes by chance, no waiting, no missing out. The eye button shows the whole land to anyone who wants it, and Just play stays open to every opening.
+- **Nobody gets stuck:** after three tries the road appears without a win. No prizes by chance, no waiting, no missing out. The whole land can be seen from the start, and the pigeon tower plays any opening.
 
 ## Learning
 
