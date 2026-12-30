@@ -51,7 +51,7 @@ Never: how good the move is. That would be a hint.
 | New game | pieces being set up |
 | Mistake | one low knock, the same for every mistake |
 | Solved, fixed, climbed, a draw | three quick knocks, rising |
-| Won, or something to celebrate | three knocks rising to two together |
+| Won, or something to celebrate | four knocks rising, one more, then three together: a little ta-daa |
 | Lost | two calm knocks down, then the king falls over |
 
 The tunes are one recording with a clear note in it, played at different speeds, like a wooden bar.
