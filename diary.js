@@ -27,7 +27,7 @@ export function diary(x){const{$}=x;let F=NONE(),blocks=[],shown=0,y=0,look=null
   return`<button data-p="${p.id}" aria-label="${t}, rated ${p.r}, ${bad?'missed':'solved'}">${thumb(c,m,c.turn()==='b',x.piece)}<b>${t}</b><small><i class="${bad?'no':'ok'}"></i>${p.r}</small></button>`}
  // boards are drawn a few at a time, while you scroll
  function grow(n=9){const l=blocks.slice(shown,shown+n);shown+=l.length;$('dl').insertAdjacentHTML('beforeend',l.map(f=>f()).join(''));$('dend').hidden=shown>=blocks.length}
- function list(from){if(from==='play'&&$('dl').firstChild){scrollTo(0,y);return}if(from==='home')F=NONE();
+ function list(from){if(from==='play'&&$('dl').firstChild){scrollTo(0,y);return}if(from==='badges')F=NONE();
   if(era!==x.S().era){era=x.S().era;old={pg:[],pp:[]}} // all progress was erased
   if(from)x.past().then(o=>{const n=old.pg.length+old.pp.length;old=o;if(o.pg.length+o.pp.length!==n&&x.view()==='diary'){list();if($('dflt').open)panel()}},()=>{}); // the save's part shows at once, older days follow below it
   const l=all(),v=l.filter(o=>fits(o)),days=new Map(),was=from?0:shown;for(const o of v){const d=o.t?dayOf(o.t):'';days.has(d)?days.get(d).push(o):days.set(d,[o])}

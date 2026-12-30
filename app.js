@@ -47,7 +47,7 @@ let S=FRESH();
 const save=()=>{S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 // the app can be open twice: take over what the other copy saved. A game that went on there is closed here
 const pull=()=>{let o;try{o=adopt(JSON.parse(localStorage.getItem(KEY)))}catch{return}if(o.at<=S.at)return;S=merge(S,o);
- if(G?.vs&&!G.done&&S.games.find(g=>g.id===G.oid)?.mv.join()!==G.mv.join())show('home');else fresh();settle()};
+ if(G?.vs&&!G.done&&S.games.find(g=>g.id===G.oid)?.mv.join()!==G.mv.join())show('openings');else fresh();settle()};
 addEventListener('storage',e=>{if(e.key===KEY)pull()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull();else stored.keep(S).catch(()=>{})});stored.keep(S).catch(()=>{}); // what the save will drop one day goes to the diary's own storage
 const streak=()=>S.day>=today(-1)?S.days:0;
 
@@ -77,38 +77,29 @@ function pop(art,h,t,btn,f){$('pop').innerHTML=`<div class="m">${art}</div><h2>$
 function gain(x){S.xp+=x}
 
 /* ---------- views ---------- */
-let view='home',tab='home',G=null,R=null; // tab: the page a puzzle or game was started from, where Back leads
-const fresh=()=>({home,openings:()=>CB.page(),badges:me,diary:()=>DI.list()})[view]?.();
+let view='openings',tab='openings',G=null,R=null; // tab: the page a puzzle or game was started from, where Back leads
+const fresh=()=>({openings:()=>CB.page(),badges:me,diary:()=>DI.list()})[view]?.();
 let look=()=>{}; // looks for a new version, set at the end of this file
-function show(v){const from=view;view=v;if(v!=='play'){tab=v;look()}for(const i of['home','openings','badges','diary','play'])$(i).hidden=i!==v;document.querySelector('nav').hidden=v==='play'||v==='diary';
- document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
- if(v!=='play'){G=null;if(R){clearInterval(R.iv);R=null}}scrollTo(0,0);({home,openings:()=>CB.page(),badges:me,diary:()=>DI.list(from)})[v]?.();if(v!=='play'){VS.badge();VS.study();MY.study()}}
-const ico={solve:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#2b8a8a"/><path d="M14 14h12v12H14zM26 26h12v12H26z" fill="#fffaf0"/><path d="M26 14h12v12H26zM14 26h12v12H14z" fill="#ffce4a"/>',versus:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#8b2b42"/><path d="M10 38h15l-2-3c-1-4-2-6-2-9h-7c0 3-1 5-2 9z" fill="#fffaf0"/><circle cx="17.500" cy="20" r="5.500" fill="#fffaf0"/><path d="M27 38h15l-2-3c-1-4-2-6-2-9h-7c0 3-1 5-2 9z" fill="#ffce4a"/><circle cx="34.500" cy="20" r="5.500" fill="#ffce4a"/>',flag:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#ffce4a"/><path d="M16 12h20M16 10v5M36 10v5" stroke="#3a2500" stroke-width="3" stroke-linecap="round"/><rect x="12" y="14" width="28" height="25" rx="5" fill="#fffaf0"/><path d="M19 27l5 5 9-10" stroke="#ff5b3e" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
- diary:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#ffce4a"/><path d="M15 13h19a3 3 0 013 3v20a3 3 0 01-3 3H15z" fill="#fffaf0" stroke="#3a2500" stroke-width="2.600" stroke-linejoin="round"/><path d="M20 13v26" stroke="#3a2500" stroke-width="2.600"/><path d="M25 21h7M25 27h7" stroke="#ff5b3e" stroke-width="3" stroke-linecap="round"/>'};
+function show(v){const from=view;view=v;if(v!=='play'){tab=v;look()}for(const i of['openings','badges','diary','play'])$(i).hidden=i!==v;
+ if(v!=='play'){G=null;if(R){clearInterval(R.iv);R=null}}scrollTo(0,0);({openings:()=>CB.page(),badges:me,diary:()=>DI.list(from)})[v]?.();if(v!=='play'){VS.badge();VS.study();MY.study()}}
+const ico={diary:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#ffce4a"/><path d="M15 13h19a3 3 0 013 3v20a3 3 0 01-3 3H15z" fill="#fffaf0" stroke="#3a2500" stroke-width="2.600" stroke-linejoin="round"/><path d="M20 13v26" stroke="#3a2500" stroke-width="2.600"/><path d="M25 21h7M25 27h7" stroke="#ff5b3e" stroke-width="3" stroke-linecap="round"/>'};
 const svg=(k)=>`<svg viewBox="0 0 52 52" aria-hidden="true">${ico[k]}</svg>`;
-// your piece with its gear, the same on Home and in a game
+// your piece with its gear, the same on the map and in a game
 const hero=()=>{const t=rank()[1];return dress(piece(t,'w',1),t,S.gp,MY.own())};
-function home(){const k=rank(),st=streak();
- $('masc').innerHTML=hero();$('masc').setAttribute('aria-label',['Your ratings. Your piece: '+k[2],...worn(S.gp)].join(', '));$('sStreak').textContent=st?`${st}-day streak`:'Start a streak today';$('sRating').textContent=S.n?`Rating ${S.r}`:'';rows()}
-function rows(){$('rows').hidden=!P.length;if(!P.length)return;
- // the big button: a game that can't wait, or else today's three, then more puzzles
- const d=daily().done.length,[g,b,t]=d<3?['daily',"Today's three",`${d} of 3 done`]:['rated','Solve puzzles',`Today's three are done. Your rating is ${S.r}.`],[first,games]=VS.home();
- $('rows').innerHTML=(first||`<button class="big" data-g="${g}"><span>${b}<small>${t}</small></span></button>`)+games
- +(first?row(g,svg(g==='daily'?'flag':'solve'),b,t,'›'):'')+row('versus',svg('versus'),'Play a game','Fast, slow or without a clock',S.gr||'New')
- +row('diary',svg('diary'),'Diary',DI.today(),'›')}
+// on Me: the games that aren't finished, and the diary
+function rows(){$('rows').innerHTML=VS.cards()+row('diary',svg('diary'),'Diary',DI.today(),'›')}
 const row=(g,i,b,s,e)=>`<button class="row" data-g="${g}">${i}<span><b>${b}</b><span class="soft">${s}</span></span><em>${e}</em></button>`;
-// what the puzzle camps on the map have (map.js): [what, its text]. left: how many of today's three wait
-const camp={left:()=>P.length?3-daily().done.length:0,list:()=>{const n=camp.left(),m=missed().length,f=VS.waiting();return[['daily',n?`Today's three, ${3-n} of 3`:"Today's three, done"],['rated','Solve puzzles'],['rush','Three-minute rush'+(S.rush?`, best ${S.rush}`:'')],...m?[['review',`Fix puzzle mistakes, ${m}`]]:[],...f?[['games',`Fix game mistakes, ${f}`]]:[]]},
- go:k=>!P.length?toast('The puzzles are still loading. One moment.'):k==='rush'?rush():k==='games'?VS.fixes():next(k)};
+// what happens at the places for puzzles and games on the map (SPOTS in land-data.js). left: how much waits there, who: the opponent who stands there
+const spots={left:k=>!P.length?0:k==='daily'?3-daily().done.length:k==='fix'?VS.waiting()+S.om.length+missed().length:0,who:(k,i)=>/easy|medium|hard/.test(k)?VS.sits(k,i):'',
+ go(k,i){if(/easy|medium|hard/.test(k))return VS.meet(k,i);if(!P.length)return toast('The puzzles are still loading. One moment.');if(k==='rush')return rush();if(k!=='fix')return next(k);
+  // the repair shop: moments from your games first, then openings, then puzzles
+  VS.waiting()?VS.fixes():S.om.length?OP.fix():missed().length?next('review'):toast('Nothing to repair. Well done!')}};
 // all five ratings: puzzles, and one for each group of games
 const ratings=()=>{const k=rank(),nx=RANK.find(r=>r[0]>k[0]);return[{n:'Puzzles',r:S.n?S.r:0,i:piece(k[1],'w').replace('0 0 45 45','4 3 37 39'),t:S.n<PLACE?'Still finding your level':nx?`${k[2]}. ${nx[2]} at ${nx[0]}`:'King, the highest'},
  ...[['bullet','Bullet'],['blitz','Blitz'],['rapid','Rapid'],['no','Daily and No clock','Daily']].map(([g,n,s])=>({n,s,r:!S.gp[g]?0:g==='no'?S.gr:S.gs[g]?.r||0,i:item(g,metal(S.gp[g])),t:goal(g,S.gp[g])}))]};
-// a tap on your piece on Home
-function bubble(){const d=$('mine'),m=$('masc').getBoundingClientRect(),z=d.querySelector('i'),w=d.querySelector('div');$('mh').textContent='Your '+rank()[2];$('mr').innerHTML=ratings().map(o=>`<span${o.r?'':' class="no"'}>${o.i}<b>${o.r||'–'}</b><small>${o.s||o.n}</small></span>`).join('');z.innerHTML=$('masc').innerHTML;d.showModal(),d.focus();
- z.style.cssText=`left:${m.left}px;top:${m.top}px;width:${m.width}px;height:${m.height}px`;const fits=m.bottom+w.offsetHeight+18<innerHeight;w.classList.toggle('by',!fits);const r=Math.min(innerWidth-(fits?m.right:m.left-10),innerWidth-16-w.offsetWidth);w.style.right=r+'px';w.style.setProperty('--tip',innerWidth-r-m.left-m.width/2-12+'px');w.style.top=Math.max(8,Math.min(m.bottom+10,innerHeight-w.offsetHeight-12))+'px'} // no room below: beside the piece
 // your rating over time, first for the speed you played last
 function past(){const now=Date.now(),l=Object.entries(S.rh).filter(([,p])=>p.length),of=k=>k==='no'?S.gr:S.gs[k]?.r;$('rgh').hidden=!l.length;if(l.length)graph($('rgr'),{lines:Object.fromEntries(l.map(([k,p])=>[k,[...p,[now,of(k)||p.at(-1)[1]]]])),k:l.reduce((a,b)=>b[1].at(-1)[0]>a[1].at(-1)[0]?b:a)[0]},now)}
-function me(){MY.show();past();$('rts').innerHTML=ratings().map(o=>`<div${o.r?'':' class="no"'}>${o.i}<span><b>${o.n}</b><small>${o.t}</small></span><em>${o.r||'–'}</em></div>`).join('');
+function me(){rows();$('mst').textContent=streak()?`${streak()}-day streak`:'';MY.show();past();$('rts').innerHTML=ratings().map(o=>`<div${o.r?'':' class="no"'}>${o.i}<span><b>${o.n}</b><small>${o.t}</small></span><em>${o.r||'–'}</em></div>`).join('');
  const now=S.snd?BOARDS[S.sb]?S.sb:'soft':'';for(const b of $('snd').children)b.setAttribute('aria-pressed',b.dataset.b===now)}
 
 /* ---------- board ---------- */
@@ -201,7 +192,7 @@ const AN=analysis({$,G:()=>G,say,acts,begin,sync,last,select,clr,draw,snd,slot:B
 // a puzzle on a road of the map (map.js): like any rated puzzle the first time (first), and without a rating when you come back for it
 const quest=(id,t,s,first)=>{if(!P.length)return void toast('The puzzles are still loading. One moment.');begun();const p=BY[id]||near(aim(S).at);load(p,'quest');G.first=first;base();say(t,s);return p.id};
 const OP=openings({analyse:o=>AN.open(o),$,S:()=>S,G:()=>G,save,say,acts,sync,last,mark,clr,snd,gain,tick,show,toast,draw,begin});
-const CB=castles({$,S:()=>S,G:()=>G,begin,sync,last,mark,clr,draw,snd,say,acts,show,piece,save,gain,tick,confetti,pop,toast,quest,camp,hero,analyse:o=>AN.open(o)});
+const CB=castles({$,S:()=>S,G:()=>G,begin,sync,last,mark,clr,draw,snd,say,acts,show,piece,save,gain,tick,confetti,pop,toast,quest,spots,hero,analyse:o=>AN.open(o)});
 const VS=versus({fix:OP.games,$,S:()=>S,G:()=>G,begin,sync,last,slot:BD.slot,snd,say,acts,save,gain,tick,confetti,analyse:o=>AN.open(o),piece,toast,rank:e=>rankOf(e)[1],hero,show,rows,gear:t=>later(1500,()=>{snd.up();confetti();pop(hero(),'New gear!',t,'Put it on')}),view:()=>view,stop:()=>$('play').classList.add('fin')});
 const MY=mystyle({$,S:()=>S,view:()=>view,save,level:k=>VS.level(k),weights:k=>VS.weights(k)});
 const DI=diary({$,past:()=>stored.keep(S).then(stored.all),again:o=>VS.again(o),page:o=>VS.page(o),rank:e=>rankOf(e)[1],S:()=>S,view:()=>view,piece,puzzles:()=>BY,theme:p=>TH[p.t.find(t=>t!=='endgame')||p.t[0]]?.[0]||'Puzzle',analyse:o=>AN.open(o),puzzle:(p,tries)=>AN.open({fen:p.fen,main:p.mv,at:1,me:other(p.fen.split(' ')[1]),back:'puzzle',tree:marked({p,tries}),tries})});
@@ -209,23 +200,21 @@ const DI=diary({$,past:()=>stored.keep(S).then(stored.all),again:o=>VS.again(o),
 const settle=()=>CB.sync().then(ok=>ok&&fresh()); // the castle of an older save
 
 /* ---------- wiring ---------- */
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
-$('back').onclick=()=>{if(R)endRush();else if(G?.mode==='quest'&&!G.over)flee();else show(G?.vs&&!G.done?'home':tab)}; // an unfinished game is listed on Home
-$('rows').onclick=e=>{const g=e.target.closest('button')?.dataset.g;if(!g||!P.length)return;
- g==='versus'?VS.menu():g==='diary'?show('diary'):next(g)};
-$('dback').onclick=()=>show('home');
-$('tomap').onclick=()=>show('openings');
-$('cfix').onclick=()=>OP.fix();
+$('back').onclick=()=>{if(R)endRush();else if(G?.mode==='quest'&&!G.over)flee();else show(tab)};
+$('rows').onclick=e=>{if(e.target.closest('[data-g=diary]'))show('diary')};
+$('dback').onclick=$('tome').onclick=()=>show('badges');$('mback').onclick=()=>show('openings');
 const msg=t=>$('setmsg').textContent=t;
-$('masc').onclick=bubble;$('mine').onclick=e=>{if(e.target.closest('#mgo')){$('mine').close();show('badges')}else if(!e.target.closest('#mine div'))$('mine').close()};
 // Off and the boards, each with a pawn on felt, wood or stone. A tap plays a move and a capture
 $('snd').innerHTML=Object.entries({'':'Off',...BOARDS}).map(([k,n])=>`<button data-b="${k}"><i class="${k}">${k?piece('p','w'):'<svg viewBox="0 0 45 45" aria-hidden="true"><path d="M8 17h7l10-8v27l-10-8H8z" fill="#c4e4e4"/><path d="M31 17l9 11M40 17l-9 11" stroke="#c4e4e4" stroke-width="3.5" stroke-linecap="round"/></svg>'}</i>${n}</button>`).join('');
 $('snd').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.b;S.snd=!!k;if(k)S.sb=k;save();me();snd.move({piece:'n'});clearTimeout(taste);taste=setTimeout(()=>snd.move({piece:'r',captured:'p'}),450)};let taste;
 $('copy').onclick=()=>{const c=btoa(unescape(encodeURIComponent(JSON.stringify(S))));navigator.clipboard?.writeText(c).then(()=>msg('Copied. Paste it into the other copy.'),()=>{$('code').value=c;$('code').select();msg('Select the code above and copy it.')})};
 // the code joins what is here, so an old one can't undo anything. Its castle is brought up to date first, and both diaries are stored, because the save has no room for all of it
 $('restore').onclick=async()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('code').value.trim()))));if(typeof o.xp!=='number'||!o.seen)throw 0;const c={...adopt(o),era:S.era};await CB.sync(c);if(c.lv<7)return msg('The opening book didn\'t load. Reopen the game to try again.');const l=await stored.keep(S).then(()=>stored.keep(c)).then(stored.all).catch(()=>({pg:[]}));S=merge(S,c,l.pg.map(g=>g.id));save();me();$('code').value='';msg('Progress restored. What you had here is kept too.')}catch{msg('That code doesn\'t look right. Copy it again in full.')}};
-let sure=0;$('reset').onclick=()=>{if(!sure){sure=1;$('reset').textContent='Tap again to erase everything';later(4000,()=>{sure=0;$('reset').textContent='Erase all progress'});return}const era=S.era+1;S=FRESH();S.era=era;save();stored.wipe().catch(()=>{});show('home')};
-{let t='home';try{t=sessionStorage.getItem('tab')||t;sessionStorage.removeItem('tab')}catch{}show(['openings','badges','diary'].includes(t)?t:'home')}settle(); // after an update: the page you were on
+let sure=0;$('reset').onclick=()=>{if(!sure){sure=1;$('reset').textContent='Tap again to erase everything';later(4000,()=>{sure=0;$('reset').textContent='Erase all progress'});return}const era=S.era+1;S=FRESH();S.era=era;save();stored.wipe().catch(()=>{});show('openings')};
+{let t='';try{t=sessionStorage.getItem('tab')||t;sessionStorage.removeItem('tab')}catch{}
+ // the very first time, before anything is saved: progress stays with the icon
+ if(!S.mp.at&&!S.n&&!$('tip').hidden)pop(hero(),'Welcome!','Add this game to your Home Screen before you start, because your progress stays with the icon. iPhone: tap Share, then Add to Home Screen. Android: open the browser menu, then Install.','Let\'s go');
+ show(['badges','diary'].includes(t)?t:'openings')}settle(); // after an update: the page you were on
 let waits=0;const fill=()=>fetched().then(()=>{const n=ALL.length-S.pc;if(S.pc&&n>0)toast(`${n.toLocaleString('en')} new puzzles added`);$('pcount').textContent=`${ALL.length.toLocaleString('en')} puzzles on this device. New ones arrive about once a month when you open the game online.`;S.pc=Math.max(S.pc,ALL.length);save();fresh();dispatchEvent(new Event('puzzles'))},()=>{if(!waits)toast('The puzzles load by themselves as soon as you\'re online.');waits=1;later(1e4,fill)});fill(); // no puzzles yet: it keeps trying
 
 /* ---------- updates: the app looks for a new version when it opens, when you come back to it and when you go to another page (at most once a minute), and changes over by itself, but never during a puzzle or game ---------- */
