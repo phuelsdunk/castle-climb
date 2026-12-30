@@ -4,7 +4,6 @@ import {Chess} from './chess.js';
 import * as fish from './fish.js';
 import {esc,cap,COLOR,spoken,play as put} from './explain.js';
 import {weigh,LIMIT,NOBOOK} from './openings.js';
-import {thumb} from './thumb.js';
 import {touch} from './sound.js';
 import {MAT,where,picture} from './castle.js';
 import {map} from './map.js';
@@ -24,8 +23,7 @@ export function castles(x){const{$}=x;let B=null,M=null;const live=g=>g===x.G();
 
  /* the map. pieces(): all pieces in the order of LIST. built: does it stand, by: good climbs as White and Black, found of names: its variations. tally(): two copies of a save together can have all climbs of a piece */
  const pieces=()=>{const S=x.S();tally(S);return MAT.flatMap((_,k)=>M.castleOf(S,k).l.map(p=>({...p,k,built:p.built||k<S.own,by:(S.gc[p.key]||[0,0]).map(n=>Math.min(n,M.MIN))})))};
- const board=p=>{const c=new Chess();let m=null;for(const u of p.path)m=put(c,u);return thumb(c,m,false,x.piece)};
- const at=i=>pieces()[i],MP=map(x,{pieces,board,climb:i=>climb(at(i).k,at(i).key),explore:i=>explore(at(i).k,at(i))});
+ const at=i=>pieces()[i],MP=map(x,{pieces,climb:i=>climb(at(i).k,at(i).key),explore:i=>explore(at(i).k,at(i))});
  function page(){if(M)return MP.page();book().then(()=>{if(!$('openings').hidden)page()},()=>x.toast(NOBOOK))}
 
  // a piece in the explorer: every variation that can come up in it, and what you did with it. It starts on the piece's board
@@ -104,7 +102,7 @@ export function castles(x){const{$}=x;let B=null,M=null;const live=g=>g===x.G();
  function pay(g,done){const S=x.S();for(const n of g.fresh)S.vd[n]=1;x.tick();if(g.p!==ANY)visit(g.p.key);if(!done)return{up:-1,built:[]};S.lo=S.lo.filter(o=>o.w!==g.me||!o.m.every((u,i)=>u===g.mv[i])); // went past the mistake and to the end
   if(g.part){const key=`${g.k}|${g.part}`;S.cc[key]=(S.cc[key]||0)+1}
   if(g.kn)S.ln[g.me+g.mv.slice(0,g.kn).map(u=>u.slice(0,4)).join('')+(g.own?'*':'')]=Date.now();if(g.p!==ANY)(S.gc[g.p.key]??=[0,0])[+(g.me==='b')]++;
-  const built=g.k<S.own?[]:M.raise(S,g.k),p=M.castleOf(S,g.k).l.find(p=>p.key===g.p.key);if(p)MP.news(built.some(q=>q.key===p.key)?'Built! It is a block of your castle now.':p.got===1?'Your flag stands here now.':'Good climb!');return{p,news:p?.got>g.p.got,built,up:tally(S)}}
+  const built=g.k<S.own?[]:M.raise(S,g.k),p=M.castleOf(S,g.k).l.find(p=>p.key===g.p.key);return{p,news:p?.got>g.p.got,built,up:tally(S)}}
  const game=(g,next)=>['Explore',()=>{const S=x.S();x.analyse({main:g.mv,at:g.mv.length-1,me:g.me,hunt:true,back:'climb',next,tree:chart(S,g.p,M.linesOf(S,g.p),g)})}];
  function after(g,r,again){x.acts(game(g,again),['Map',()=>x.show('openings')],[...again,1]);x.gain(4+g.good+(g.fresh.length?4:0));
   if(r.up>=0)party(r.up);else if(r.built.length){x.confetti();for(const p of r.built)x.toast(`${p.name} is built`)}x.save()}
