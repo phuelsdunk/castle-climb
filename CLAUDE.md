@@ -6,7 +6,8 @@ The player uses the website: https://phuelsdunk.github.io/castle-climb/ (GitHub 
 
 ## Rules for every change
 - Version: `V` in `sw.js`, written as big.small (`castle-climb-5.4`). Without a new number phones keep the old version.
-  - Raise it once per release, meaning once each time work goes to `main`, not for every commit. Collect small changes on the branch and release them together. If the number on the branch is already higher than on `main`, leave it. Right before the merge, pull `main` and check that the branch is still higher: another branch may have been released meanwhile (`tests.yml` turns red on `main` when the number stayed the same).
+  - Raise it only when the app itself changes. Work that touches only `tools`, `docs` or `.md` files goes to `main` without a new number.
+  - Raise it once per release, meaning once each time a change to the app goes to `main`, not for every commit. Collect small changes on the branch and release them together. If the number on the branch is already higher than on `main`, leave it. Right before the merge, pull `main` and check that the branch is still higher: another branch may have been released meanwhile (`tests.yml` turns red on `main` when the number stayed the same).
   - Small (5.4 to 5.5, and 5.9 to 5.10): fixes, wording and small improvements. The monthly puzzles leave the number alone: phones fetch them by themselves (`puzzles.js`).
   - Big (5.10 to 6.0): only something the player would call new, such as a new page or a new way to play.
   - Never go back or use a number again. Version 5.4 came after 53, when the numbers were still whole.
