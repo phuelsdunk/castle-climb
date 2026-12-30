@@ -6,17 +6,17 @@ export const LANDS=[
 {name:"Queen's Continent",seed:91,hub:43,at:[0,4000],rock:2},
 {name:'English Isle',seed:12,hub:42,at:[2950,4300],rock:1}];
 export const WORLD=[5000,7600];
-// The lands on them. on: the continent, hub: the first place, tops: the openings that start there (what branches off follows by itself), hue: the colour, icon: the drawing on the world map, lore: names in the countryside
+// The lands on them. on: the continent, hub: the first place, tops: the openings that start there (what branches off follows by itself), hue: the colour, lore: names in the countryside
 export const REGIONS=[
-{name:'Open Games',icon:'palace',on:0,hub:26,tops:[8,9,31,34,54,62,73,119,120],hue:104,lore:['Lantern Hills','Bell Meadows']},
-{name:'Sicily',icon:'city',on:0,hub:0,tops:[],hue:168,lore:['Whispering Wood','Stormwind']},
-{name:'France',icon:'iron',on:0,hub:6,tops:[],hue:78,lore:['Vineyard Slopes','Lavender Rise']},
-{name:'Caro-Kann',icon:'fort',on:0,hub:4,tops:[],hue:190,lore:['The Grey Fells','Stillwater']},
-{name:'Wild Woods',icon:'hall',on:0,hub:58,tops:[17,22,37,56],hue:142,lore:['Tanglewood','Owl Hollow']},
-{name:'London Shores',icon:'clock',on:1,hub:43,tops:[24,35,70,69,71,88,93,95,25,53,55,57],hue:178,lore:['Misty Downs','Lamplight Heath']},
-{name:'Indian Lands',icon:'temple',on:1,hub:13,tops:[12,14,28,33,66],hue:80,lore:['The Amber Plain','Tiger Grass']},
-{name:"Queen's Gambit",icon:'keep',on:1,hub:3,tops:[],hue:136,lore:['The Royal Woods','Crownfield']},
-{name:'English Isle',icon:'stable',on:2,hub:42,tops:[1,5,40],hue:126,lore:['Heather Moor','Kingsbarrow']}];
+{name:'Open Games',on:0,hub:26,tops:[8,9,31,34,54,62,73,119,120],hue:104,lore:['Lantern Hills','Bell Meadows']},
+{name:'Sicily',on:0,hub:0,tops:[],hue:168,lore:['Whispering Wood','Stormwind']},
+{name:'France',on:0,hub:6,tops:[],hue:78,lore:['Vineyard Slopes','Lavender Rise']},
+{name:'Caro-Kann',on:0,hub:4,tops:[],hue:190,lore:['The Grey Fells','Stillwater']},
+{name:'Wild Woods',on:0,hub:58,tops:[17,22,37,56],hue:142,lore:['Tanglewood','Owl Hollow']},
+{name:'London Shores',on:1,hub:43,tops:[24,35,70,69,71,88,93,95,25,53,55,57],hue:178,lore:['Misty Downs','Lamplight Heath']},
+{name:'Indian Lands',on:1,hub:13,tops:[12,14,28,33,66],hue:80,lore:['The Amber Plain','Tiger Grass']},
+{name:"Queen's Gambit",on:1,hub:3,tops:[],hue:136,lore:['The Royal Woods','Crownfield']},
+{name:'English Isle',on:2,hub:42,tops:[1,5,40],hue:126,lore:['Heather Moor','Kingsbarrow']}];
 // pieces that don't start with the moves of the place they belong to
 export const NEAR={41:11,67:3};
 // a place: its drawing, its name on the map and what it is about

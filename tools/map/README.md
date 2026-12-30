@@ -1,6 +1,6 @@
 # The opening map
 
-Three continents with nine lands, made by code from fixed numbers. `land/0.json` to `land/2.json` (one continent each) and `land/all.json` (the shapes for the world map) are the result; never edit them by hand.
+Three continents with nine lands, made by code from fixed numbers. `land/0.json` to `land/2.json` (one continent each) and `land/all.json` (where each place is, and the ship lanes) are the result; never edit them by hand.
 
 - `node world.mjs` makes all of them again, always exactly the same, in a few seconds. `node world.mjs 0` makes one continent and leaves `all.json` as it is, so finish with the full run.
 - `node world.mjs find 0` tries many numbers for a continent for 40 seconds and prints the best three, lowest score first. Put the one you like into `seed` in `land-data.js` and run `node world.mjs`.
@@ -14,6 +14,7 @@ Three continents with nine lands, made by code from fixed numbers. `land/0.json`
 4. **Tunnels and magic gates:** pairs of places that reach the same positions by other moves; the rare ones are gates.
 5. **Borders:** a spot belongs to the land of the nearest place, with a frayed line.
 6. **The rest:** mountains, woods, animals and small things on free ground.
+7. **Ship lanes:** from harbour to harbour, the shortest way over water that keeps off the coasts and off the other lanes.
 
 The score of a continent: roads side by side, more than four ways, places apart from their land, ways through other places and long ways are bad.
 

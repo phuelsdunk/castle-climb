@@ -26,6 +26,7 @@ Curiosity predicted enjoyment best in the study above, so the openings became a 
 - **You see a little, not everything:** the fog shows the first bit of every road, and a side quest shows a place far away.
 - **Nobody tells you what a place is:** no panel and no board. You find out by playing, and then its name stands on the map.
 - **Few choices at a time:** two to four roads at each stop, all equally good, because in chess there are many good moves.
+- **The world is bigger than what you know:** zoomed out you see dark shapes of land and your own trail in colour, and only harbours let you sail on.
 - **Real secrets:** tunnels and magic gates join openings that really reach the same positions. They come from the opening book, not from us.
 - **Nothing is locked and nothing is random:** no prizes by chance, no waiting, no missing out. The eye button shows the whole land to anyone who wants it.
 
