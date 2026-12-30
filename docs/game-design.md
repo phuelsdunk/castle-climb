@@ -41,6 +41,6 @@ No study about chess sounds was found. These are about short sounds in general.
 | Real-life sounds are learned faster, but people expected them to annoy more after many repeats ([study](https://experts.nau.edu/en/publications/earcons-versus-auditory-icons-in-communicating-computing-events-l/)) | Quiet, and recordings take turns (the taking turns is our own idea) |
 | A delay of about 20 milliseconds after a touch can be noticed ([study](https://epub.uni-regensburg.de/59003/3/3678299.3678331.pdf)) | A WAV that waits ready in memory |
 
-Our own ideas: the hand, the weight of the piece, the clock and the opponent's touch change the sound a little. It never depends on how good a move is during play, because that would be a hint.
+Our own ideas: winning is a short rising tune and losing two calm knocks before the king falls, all played with real pieces. The hand, the weight of the piece, the clock and the opponent's touch change the sound a little. It never depends on how good a move is during play, because that would be a hint.
 
 Measured by us: how sharp a normal move is (an estimate, lower is softer) was 1.0 for a set of heavy pieces, 1.2 for the recordings of Soft, 1.4 for Wood and 2.1 for Clear. The heavy set lost because most of its sound is below 400 Hz, which small phone speakers hardly play. So check every new sound above 500 Hz too: the first knock for mistakes was about 11 dB weaker there than a normal move, and was replaced.

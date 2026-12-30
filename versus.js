@@ -156,7 +156,7 @@ export function versus(x){let B=null,H=null,F=null,W={},iv=0,sure=0;const{$}=x,o
   if(p.t){const c=clock(o);paint(g,c);o.tm?.push(Math.max(0,Math.round((turnOf(o)===o.side?c.me:c.op)/100)))}else x.slot();S.games=S.games.filter(q=>q!==o);
   if(g.mv.length)S.pg=[...S.pg.filter(q=>q.id!==g.oid),{id:g.oid,t,sp:g.sp,mv:g.mv.join(' '),side:g.me0,elo:g.elo,who:g.seed,by:g.by,s,d:now-old,why,n:g.name||'',...(o.tm&&{tm:o.tm}),...(g.mv.length>=SHORT&&{fx:null})}].slice(-200); // for the diary
   s===1?S.gw++:s?S.gd++:S.gl++;
-  const f=g.name&&fam(g.name);if(f)S.gk[f]=(S.gk[f]||0)+1;const xp=g.mv.length<SHORT&&!s?0:s===1?40:s?20:8;x.tick();s?x.snd.good():x.snd.fall();
+  const f=g.name&&fam(g.name);if(f)S.gk[f]=(S.gk[f]||0)+1;const xp=g.mv.length<SHORT&&!s?0:s===1?40:s?20:8;x.tick();s===1?x.snd.up():s?x.snd.good():x.snd.fall();
   const f1=foe(o),[title,text]=ending({s,why,name:f1?.name||'Stockfish',above:g.elo-old,n:g.mv.length,now,best:S.gp[p.k],last:S.pg.slice(-5).map(q=>q.s)});
   x.say(title,`${text} Rating ${now} (${now>=old?'+':''}${now-old})${s&&xp?`, +${xp} XP`:''}.`);
   const main=g.mv.slice(),tm=times({...o,mv:main.join(' ')}),go=()=>pick(g.sp),next=f1?again(o):['Play again',go],bye=[...(f1?[['New opponent',go]]:[]),[f1?'Rematch':'Play again',f1?()=>rematch(o,t=>{turned(next,o);x.say(`${f1.name} says no`,`“${t}”`);const b=$('act').lastChild;b.disabled=true;b.textContent='No rematch'}):go,1]];x.acts(['Explore',()=>x.analyse({main,at:0,me:g.me0,hunt:true,next,times:tm,tree:playedTree(main,g.me0)})],...bye);

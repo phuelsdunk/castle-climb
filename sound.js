@@ -1,4 +1,4 @@
-// Every sound of the app. The pieces are recordings of real ones (sounds.wav, made by tools/sound), the rest are plain tones.
+// Every sound of the app. All of them are recordings of real pieces (sounds.wav, made by tools/sound), also the little tunes.
 // A move sounds after the piece and its weight, the piece it takes, the hand that puts it down and the time left on the clock. Never after how good it is: that would be a hint.
 import {lim} from './life.js';
 // where each recording is in sounds.wav: [start, length] in seconds
@@ -26,6 +26,8 @@ export function notes(m,{f=0,left,board='soft'}={}){const out=[],s=part(left??60
  else{t=put(0,m.piece,f,m.captured);if(m.promotion)t=put(t+.26*close,m.promotion,f)}
  if(/[+#]/.test(m.san))put(t+.14*close,is('k')||is('q')?'r':m.promotion||m.piece,Math.max(-1,f-.8)); // check: a quiet second knock
  return out}
+// a little tune: the recording with the clearest note, played faster for a higher one. gap: between two notes, t: when it begins
+const tune=(l,gap,t=0)=>l.map((r,i)=>({t:t+i*gap,l:[TAKES.soft[4]],v:.6,r,cut:7000,s:1}));
 // set(): {on, board}, what the player chose
 export function sounds(set){let ac,wav,hand=0;const old={};
  // Phones allow sound only from a real touch: the end of a tap or a click, not its start, and not a move that arrives later. So every one of them wakes it, also after a call or another app took it away
@@ -34,21 +36,19 @@ export function sounds(set){let ac,wav,hand=0;const old={};
  for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,wake,{capture:true,passive:true});
  addEventListener('pointerdown',()=>{hand=0},{capture:true,passive:true}); // a new touch, a new hand
  // a sound that had to wait too long is dropped, or they would all come at once
- const soon=(play,file)=>{if(!set().on)return;const w=wake(),at=Date.now(),go=()=>{if(ac.state==='running'&&(!file||wav)&&Date.now()-at<400)try{play()}catch{}};if(!ac)return;if(!w&&(!file||wav))go();else Promise.all([w,file&&load()]).then(go)};
- const tone=(f,t,l)=>soon(()=>{const o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime+t;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.16,a);g.gain.exponentialRampToValueAtTime(.001,a+l);o.connect(g).connect(ac.destination);o.start(a);o.stop(a+l)});
- // one recording, never the same one twice in a row, each time in a slightly different tone
- const hit=(o,late=0)=>{const id=o.l[0][0],l=o.l.filter(q=>q!==old[id]),[from,len]=old[id]=(l.length?l:o.l)[Math.random()*(l.length||o.l.length)|0],b=ac.createBufferSource(),c=ac.createBiquadFilter(),g=ac.createGain(),r=o.r*2**((Math.random()*.4-.2)/12),a=ac.currentTime+late+o.t,s=len*o.s,e=a+s/r;
+ const all=(l,late)=>{if(!set().on)return;const w=wake(),at=Date.now(),go=()=>{if(ac.state==='running'&&wav&&Date.now()-at<400)try{l.forEach(o=>hit(o,late))}catch{}};if(!ac)return;if(!w&&wav)go();else Promise.all([w,load()]).then(go)};
+ // one recording, never the same one twice in a row, each time in a slightly different tone. One that stands alone keeps its tone, or the tunes would be false
+ const hit=(o,late=0)=>{const id=o.l[0][0],l=o.l.filter(q=>q!==old[id]),[from,len]=old[id]=(l.length?l:o.l)[Math.random()*(l.length||o.l.length)|0],b=ac.createBufferSource(),c=ac.createBiquadFilter(),g=ac.createGain(),r=o.r*2**(o.l.length>1?(Math.random()*.4-.2)/12:0),a=ac.currentTime+late+o.t,s=len*o.s,e=a+s/r;
   b.buffer=wav;b.playbackRate.value=r;c.type='lowpass';c.frequency.value=Math.min(o.cut,ac.sampleRate/2);g.gain.setValueAtTime(o.v,a);g.gain.setValueAtTime(o.v,Math.max(a+.02,e-.05));g.gain.linearRampToValueAtTime(0,e);b.connect(c).connect(g).connect(ac.destination);b.start(a,from,s)};
- const all=(l,late)=>soon(()=>l.forEach(o=>hit(o,late)),true);
  return{
   // the board says how firmly the piece was put down. It counts for the next move
   hand:f=>{hand=f},
   // f: the hand of somebody else. Their piece slides over the board, so it lands a little later
   move(m,{f,left}={}){const own=f===undefined;all(notes(m,{f:own?hand:f,left,board:set().board}),own?0:.1);hand=0},
-  // the tones come after the piece has landed
-  good:()=>[523,659,784].forEach((f,i)=>tone(f,.12+i*.08,.16)),
+  // solved, built or finished, once the piece has landed, and something to celebrate, like a won game
+  good:()=>all(tune([.75,.94,1.12],.09),.2),up:()=>all([...tune([.67,.84,1],.13),...tune([1.34,.67],0,.42)],.25),
   // one low knock after the piece has landed, the same for every mistake. Not the deepest recording: small speakers can't play it
-  bad:()=>all([{t:0,l:[TAKES.soft[0]],v:.6,r:.72,cut:2500,s:1}],.32),up:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.12,.3)),
+  bad:()=>all([{t:0,l:[TAKES.soft[0]],v:.6,r:.72,cut:2500,s:1}],.32),
   start:()=>all([{t:0,l:TAKES.start,v:.6,r:1,cut:1500,s:1}]),
-  // the king falls over: a lost game
-  fall:()=>all([{t:0,l:TAKES.king,v:.8,r:1,cut:1500,s:1}],.5)}}
+  // a lost game: two calm knocks down, and the king falls over
+  fall:()=>all([...tune([.94,.7],.2),{t:.48,l:TAKES.king,v:.9,r:1,cut:3000,s:1}],.35)}}
