@@ -34,9 +34,10 @@ style() { # human-style.js. Stockfish needs hours for its 193,448 positions
   node "$T/style/put.mjs" "$APP" . "$D/new"; node "$T/compare.mjs" "$D/new"; }
 
 life() { # prints what life.js was set from; its numbers are put in by hand
-  mkdir -p "$D/life/sp" "$D/life/mix" "$D/life/blitz"; cd "$D/life/mix"
+  mkdir -p "$D"/life/{sp,mix,blitz,months}; cd "$D/life/months"
   for m in 201{3,4}-{01,02,03,04,05,06,07,08,09,10,11,12}; do [ -s $m.txt ] || echo "bash $T/life/get.sh $m"; done | xargs -r -P2 -d'\n' -I{} bash -c '{}'
   for f in 20*.txt; do [ -s ../blitz/$f ] || awk '$2=="z"{print $1,$3,$4,$5}' $f > ../blitz/$f; done
+  cp -u 2013-{07,08,09,10,11,12}.txt 2014-{01,02,03,04,05}.txt ../mix # how the speeds move together was measured on these
   snaps; cd "$D/life"; for i in 0 1 2 3; do [ -s sp/$i.txt ] || bash "$T/life/sp.sh" "$D/style" $i "$D/life/sp"; done
   python3 "$T/life/fit.py" blitz; python3 "$T/life/speeds.py" .; node "$T/life/check.mjs"; }
 

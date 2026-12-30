@@ -8,8 +8,8 @@ for a,b in ('bz','zr','br','rc','zc','rd','zd'):
     x=np.array([(p[a],p[b]) for p in R.values() if a in p and b in p],float)
     if len(x)<100:print(N[a],N[b],len(x),'too few');continue
     d=x[:,1]-x[:,0];m=x.mean(1);print(f'{N[a]:7} {N[b]:9} {len(x):6} players  r {np.corrcoef(x.T)[0,1]:.2f}  second minus first by mean level:',[f'{lo}: {np.median(d[(m>=lo)&(m<hi)]):+.0f}' for lo,hi in((0,1000),(1000,1300),(1300,1600),(1600,1900),(1900,2200),(2200,3500)) if ((m>=lo)&(m<hi)).sum()>30],' spread around that',round((np.percentile(d-np.interp(m,[900,1150,1450,1750,2050,2350],[np.median(d[abs(m-c)<150]) if (abs(m-c)<150).sum()>9 else 0 for c in(900,1150,1450,1750,2050,2350)]),84)-np.percentile(d-np.median(d),16))/2))
-    if a+b in('bz','zr'): # both rows of GAP in life.js
-        C=(900,1150,1450,1750,2050,2350);g=[np.median(d[abs(m-c)<150]) for c in C];e=d-np.interp(m,C,g);print('   GAP',np.round(g).tolist(),'at',C,'spread',[round(float(np.subtract(*np.percentile(e[abs(m-c)<300],[84,16]))/2)) for c in(700,1300,1900,2400)],'at',(700,1300,1900,2400))
+    if a+b in('bz','zr'): # the second row of GAP in life.js; the first is the line above
+        C=(900,1150,1450,1750,2050,2350);B=(0,1000,1300,1600,1900,2200,3500);e=d-np.interp(m,C,[np.median(d[(m>=l)&(m<h)]) for l,h in zip(B,B[1:])]);print('   spread at 700, 1300, 1900, 2400:',[round(float(np.subtract(*np.percentile(e[abs(m-c)<100],[84,16]))/2)) for c in(700,1300,1900,2400)])
 t=[(p['b'],p['z'],p['r']) for p in R.values() if all(s in p for s in 'bzr')];t=np.array(t,float);print(len(t),'with all three; correlations\n',np.corrcoef(t.T).round(2))
 # do the speeds rise and fall together? same players month by month
 M=defaultdict(lambda:defaultdict(list));fs=sorted(glob.glob(D+'/mix/20*.txt'))
