@@ -30,5 +30,11 @@ The score of a continent: roads side by side, more than four ways, places apart 
 
 A new seed moves the places, never the progress: the save knows places by their moves (`S.mp`). After a change run `node tools/test.mjs`: it checks that every piece and puzzle place has one place, the openings can be reached without a puzzle, every stop can be reached by road, none has more than four ways and the moves on the roads are right.
 
-## The test with three.js (`three/`)
-A page of its own, not part of the app: the first continent drawn by the graphics chip, with the same pictures and drawings (`three/main.js`). Everything on the land is a card that always looks at you, so without a tilt it looks like the map of the app. `three/three.js` holds only the parts of three.js 0.188 that the page needs: `npm i three@0.188.0 esbuild`, then `npx esbuild entry.js --bundle --minify --format=esm --legal-comments=inline --outfile=three.js`.
+## The map in 3D (`three/`, a test)
+A page of its own, not part of the app: the first continent as a real 3D world, made by code only from the same fixed numbers.
+- **Land** (`three/main.js`): `world.mjs` also writes `three/N.relief`, the heights: for every spot (16 steps wide) how far inside the coast and each of the three cliffs it lies, as four signed bytes. From that the page builds the terraces, cliffs and beaches, and works out where roads need stairs and rivers fall.
+- **Colours of the ground:** `node three/bake.cjs` paints `0.ground`, `0.small.webp` and `ground.json` with `ground()` of `land.js`, without what is a model in 3D. Run it after `world.mjs` or a change in `ground()`.
+- **Models** (`three/models.js`): every place, tree, animal and thing, made from boxes, cylinders, cones and balls in the colours of the drawings.
+- **three.js:** `three/three.js` holds only the parts of version 0.188 that the page needs (`three/entry.js`): `npm i three@0.188.0 esbuild`, then `npx esbuild entry.js --bundle --minify --format=esm --legal-comments=inline --outfile=three.js`.
+
+Only the first continent has its colours so far. `1.relief` and `2.relief` are written with every run, so they are there when the others follow.
