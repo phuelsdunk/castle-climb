@@ -4,6 +4,7 @@ import * as fish from './fish.js';
 import {explain,skipped,answered,spoken,play as put} from './explain.js';
 let B=null;const book=async()=>B??=await import('./book.js');
 export const LIMIT=5.5; // points of winning chance a move of your own may cost, about 0.6 pawns in an equal position. The explorer says "not the best" from here too
+export const NOBOOK='The opening book didn\'t load. Reopen the game to try again.';
 const pick=a=>a[Math.random()*a.length|0];
 
 // what a move costs, by Stockfish: {cost, cp, text, best, better, reply}, or {blind} where it can't run. at: from this cost on it is a mistake. reply: the answer to explain it with
@@ -28,7 +29,7 @@ export function openings(x){ // x: what app.js lends: $, S(), G(), save, say, ac
  function move(u){const g=x.G();if(!g.on)return;g.on=false;fixed(g,u,san(g,u))}
 
  /* mistakes to fix: find a good move in a position that was lost before */
- async function fix(){try{await book()}catch{return x.toast('The opening book didn\'t load. Reopen the game to try again.')}fish.start();const S=x.S(),o=pick(S.om);if(!o){x.show('openings');x.toast('No opening mistakes left');return}
+ async function fix(){try{await book()}catch{return x.toast(NOBOOK)}fish.start();const S=x.S(),o=pick(S.om);if(!o){x.show('openings');x.toast('No opening mistakes left');return}
   const g=setup({fix:o},o.w);replay(g,o.m);g.on=true;$('hud').hidden=true;$('pt').textContent='Fix opening mistakes';$('pr').textContent=`${S.om.length} left`;
   x.say('You slipped here. What\'s better?',g.name);x.acts(['Show answer',()=>{answer(g);x.acts(['Next',fix,1])}],['Explore',()=>explore(g.mv)])}
  async function answer(g){g.on=false;const l=next(g).slice(0,4);if(l.length){x.draw(l.map(e=>[e.m,'#ffce4a']));x.say('Any of these','Book: '+l.map(e=>san(g,e.m)).join(', ')+'. This one stays on your list.');return}
@@ -39,5 +40,5 @@ export function openings(x){ // x: what app.js lends: $, S(), G(), save, say, ac
 
  /* the explorer, from a position in an opening */
  const explore=mv=>x.analyse({main:mv.slice(),at:mv.length,me:x.G().me,next:['Next mistake',fix]});
- $('oex').onclick=async()=>{try{await book()}catch{return x.toast('The opening book didn\'t load. Reopen the game to try again.')}x.analyse({main:[],at:0,me:'w'})};
+ $('oex').onclick=async()=>{try{await book()}catch{return x.toast(NOBOOK)}x.analyse({main:[],at:0,me:'w'})};
  return{fix}}

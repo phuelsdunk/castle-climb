@@ -1,8 +1,9 @@
 // Turns Stockfish's answer to a wrong puzzle move into plain words, and a puzzle's solution into hints.
 // facts() works out what happens and claims only what it can see on the board; words() picks a sentence for it.
-export const NAME={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'};
+export const NAME={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'},COLOR={w:'White',b:'Black'};
+export const other=c=>c==='w'?'b':'w',cap=s=>s[0].toUpperCase()+s.slice(1);
 export const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'); // text that is safe to put on the page
-const VAL={p:1,n:3,b:3,r:5,q:9,k:0},other=c=>c==='w'?'b':'w';
+const VAL={p:1,n:3,b:3,r:5,q:9,k:0};
 export const play=(g,u)=>g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});
 const material=(g,c)=>g.board().flat().reduce((a,q)=>a+(q?(q.color===c?1:-1)*VAL[q.type]:0),0);
 const near=s=>{const x=s.charCodeAt(0),y=+s[1],l=[];for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const X=x+a,Y=y+b;if((a||b)&&X>96&&X<105&&Y>0&&Y<9)l.push(String.fromCharCode(X)+Y)}return l};
@@ -123,7 +124,7 @@ export function hints(Chess,fen,sol,{themes=[],first=false,past=null}={}){
   :m.captured&&!h.attackers(m.to,opp).length?look(...IDEA.hangingPiece):m.captured?look('a good capture','what you take is worth more than what you give'):h.inCheck()?look('a strong check','see where their king has to go'):look(...IDEA.quietMove);
  const st=past&&story(Chess,past,sol),tale=st&&!/^(king moved|own piece|already there)$/.test(st.tag)?st.text+' ':'';
  const job=h.isCheckmate()?'It can give checkmate.':king&&names?`It can give check and attack the ${names} at the same time.`:king?'It has a strong check.':m.captured?`It can take a ${NAME[m.captured]}.`:names?`It can attack the ${names}.`:m.promotion?'It can reach the last row.':'It has a strong quiet move.';
- const what=`${p[0].toUpperCase()+p.slice(1)} ${m.captured?`takes the ${NAME[m.captured]} on`:'to'} ${m.to}${m.promotion?`, making a ${NAME[m.promotion]}`:''}${h.isCheckmate()?', checkmate':king?', check':''}.`;
+ const what=`${cap(p)} ${m.captured?`takes the ${NAME[m.captured]} on`:'to'} ${m.to}${m.promotion?`, making a ${NAME[m.promotion]}`:''}${h.isCheckmate()?', checkmate':king?', check':''}.`;
  return[idea+(goal?' '+goal:''),`${tale}Use your ${p} on ${m.from}. ${job}`,what+(names&&!h.isCheckmate()?` It also attacks the ${names}.`:'')+reason(h,mv,end)]}
 // why the move works, read from the solution: what they can do about it and what you get
 function reason(h,mv,end){const m=mv[0],r=mv[1],n=mv[2],left=(mv.length-1)/2;if(!r)return end||!m.captured||h.attackers(m.to,h.turn()).length?'':' Nothing can take it back.';
@@ -173,7 +174,7 @@ const SHAKY=/^(line|forked|bad trade|pawns fall)$/; // read from the line: if th
 const atHome=(g,c)=>all(g,c).filter(q=>(q.type==='n'&&'bg'.includes(q.square[0])||q.type==='b'&&'cf'.includes(q.square[0]))&&q.square[1]===(c==='w'?'1':'8')).length;
 const chance=cp=>100/(1+Math.exp(-.00368208*cp));
 export function explain(Chess,fen,u,before,after,{mine=true,past=[],seed=0,bad=null,threat=null,next:soon=null,good=null}={}){
- const g=new Chess(fen),m=play(g,u),name=spoken(m),cap=s=>s[0].toUpperCase()+s.slice(1);
+ const g=new Chess(fen),m=play(g,u),name=spoken(m);
  if(g.isCheckmate())return{verdict:'Checkmate',text:`${cap(name)} ends the game.`};
  let best=null;try{best=before?.pv?.length?play(new Chess(fen),before.pv[0]):null}catch{}
  const was=before?.cp??0,now=after?-after.cp:0,top=Math.max(was,now),cost=chance(top)-chance(now),missed=before?.mate>0&&!(after?.mate<0),same=best&&best.from===m.from&&best.to===m.to&&best.promotion===m.promotion;
@@ -344,12 +345,14 @@ function centre(was,P,B){const me=P[0].color,y=me==='w'?'4':'5',pair=g=>{const o
 // the better move attacks a bigger piece, and it has to go
 function chase(was,B){const[b,n]=B,me=b.color;if(b.captured||!n||n.piece==='k'||VAL[n.piece]<=VAL[b.piece]||was.attackers(n.from,me).some(s=>VAL[was.get(s).type]<VAL[n.piece]))return'';
  const g=new was.constructor(was.fen());play(g,b.from+b.to+(b.promotion||''));return g.attackers(n.from,me).includes(b.to)?`It was time to chase their ${NAME[n.piece]} away from ${n.from}.`:''}
+// the points won and lost so far, after each move of a line
+const sums=(l,me)=>{let n=0;return l.map(x=>n+=(x.color===me?1:-1)*((x.captured?VAL[x.captured]:0)+(x.promotion?VAL[x.promotion]-1:0)))};
 // a pawn that falls later and never comes back, while the better move keeps it
-function short(P,B){const me=P[0].color,sum=l=>{let n=0;return l.map(x=>n+=(x.color===me?1:-1)*((x.captured?VAL[x.captured]:0)+(x.promotion?VAL[x.promotion]-1:0)))},p=sum(P),b=sum(B);
+function short(P,B){const me=P[0].color,p=sums(P,me),b=sums(B,me);
  if(p.at(-1)!==-1||b.at(-1)<0||P.at(-1).captured||B.at(-1).captured)return'';
  const i=P.findIndex((x,i)=>x.color!==me&&x.captured==='p'&&p.slice(i).every(n=>n<0));return i>1?`A few moves later, their ${NAME[P[i].piece]} takes your pawn on ${P[i].to}, and you stay a pawn short.`:i===1||P.some(x=>x.captured)?'In the end you\'re a pawn short.':''}
 // a pawn that they take within a few moves and that you never win back, or one that the better move wins: both lines are read up to where nothing is taken
-function falls(was,P,B){const me=P[0].color,sum=l=>{let n=0;return l.map(x=>n+=(x.color===me?1:-1)*((x.captured?VAL[x.captured]:0)+(x.promotion?VAL[x.promotion]-1:0)))},p=sum(P),b=sum(B),rest=l=>{for(let i=l.length-2;i>3;i--)if(!l[i].captured&&!l[i+1].captured)return i;return-1},i=rest(P),j=rest(B);
+function falls(was,P,B){const me=P[0].color,p=sums(P,me),b=sums(B,me),rest=l=>{for(let i=l.length-2;i>3;i--)if(!l[i].captured&&!l[i+1].captured)return i;return-1},i=rest(P),j=rest(B);
  if(i<0||j<0||b[j]-p[i]<1||P[0].captured&&P[0].captured!=='p')return'';
  const k=P.findIndex((x,n)=>n<=7&&x.color!==me&&x.captured==='p'&&(x.to===P[0].to||was.get(x.to)?.color===me)&&p[n-1]===0&&p.slice(n,i+1).every(v=>v<0));
  if(p[i]===-1&&b[j]>=0&&k>0)return`${k===1?'Now':k<5?'Soon':'A few moves later,'} their ${NAME[P[k].piece]} takes your pawn on ${P[k].to}, and you don't get it back.`;
@@ -443,7 +446,7 @@ function praise(Chess,fen,m,g,after,mine,seed){const p=NAME[m.piece],back=after?
  if(m.san.startsWith('O-O'))return`The king gets to safety, and the rook joins the game.`;
  const l=points(Chess,fen,m,g,after,mine);
  if(!l.length)return m.piece==='k'?FILLER[3]:FILLER[seed%3];
- const s=l.slice(0,2).join(', and ').replace(', and nothing can take back, and',', nothing can take back, and');return s[0].toUpperCase()+s.slice(1)+'.'}
+ const s=l.slice(0,2).join(', and ').replace(', and nothing can take back, and',', nothing can take back, and');return cap(s)+'.'}
 // the things a move does, the most telling ones first
 function points(Chess,fen,m,g,after,mine){const was=new Chess(fen),me=m.color,opp=other(me),own=mine?'your':'their',their=mine?'their':'your',p=NAME[m.piece],l=[],early=+fen.split(' ')[5]<=12;
  const back=after?.pv?.[0]?.slice(2,4)===m.to;

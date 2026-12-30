@@ -2,11 +2,11 @@
 // A climb shows the moves to the piece's board, then you play on to the end of the book. A mistake ends it. A good move from outside the book is fine. Where the known moves end, Stockfish plays on for the other side until your opening is finished (settled() in pieces.js), for MORE of your moves at most. A line that ends on a named variation counts as it is.
 import {Chess} from './chess.js';
 import * as fish from './fish.js';
-import {esc,spoken,play as put} from './explain.js';
-import {weigh,LIMIT} from './openings.js';
+import {esc,cap,COLOR,spoken,play as put} from './explain.js';
+import {weigh,LIMIT,NOBOOK} from './openings.js';
 import {thumb} from './thumb.js';
 import {MAT,inside,where,picture} from './castle.js';
-const wait=ms=>new Promise(r=>setTimeout(r,ms)),cap=s=>s[0].toUpperCase()+s.slice(1),short=n=>n.includes(': ')?n.split(': ')[1].split(', ').pop():n,num=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+export const wait=ms=>new Promise(r=>setTimeout(r,ms)),short=n=>n.includes(': ')?n.split(': ')[1].split(', ').pop():n,num=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 export const fam=n=>n.split(': ')[0];
 export const STEP=new Set(["King's Pawn Game","Queen's Pawn Game","King's Knight Opening",'Indian Defense',"King's Knight Opening: Normal Variation",'Indian Defense: Normal Variation']); // names that are only on the way to an opening
 export const COST=8.5; // points of winning chance, about a pawn in an even game: from here a book move is a mistake. Your own moves have to be better (LIMIT)
@@ -15,7 +15,6 @@ const ANY={key:'',name:'Just play',path:[],id:-1}; // a game from the first move
 export const climbs=(S,f)=>Object.keys(S.cc).reduce((a,k)=>a+(k.slice(2)===f?S.cc[k]:0),0); // good climbs in an opening, in all castles
 
 const GLASS='<svg viewBox="10 10 32 32" aria-hidden="true"><circle cx="23" cy="23" r="10" fill="none" stroke="currentColor" stroke-width="4"/><path d="M31 31l8 8" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>';
-const WHO={w:'White',b:'Black'};
 export function castles(x){const{$}=x;let B=null,M=null,look=null,at=-1,grew=null;const live=g=>g===x.G();
  const book=async(S=x.S())=>{if(!M){const m=await import('./pieces.js');B=await import('./book.js');M=m}if(S.lv<7){M.settle(S);tally(S);x.save()}};
  // up: a castle that is finished
@@ -24,7 +23,7 @@ export function castles(x){const{$}=x;let B=null,M=null,look=null,at=-1,grew=nul
 
  /* the castle's page. tally(): two copies of a save together can have all climbs of a piece */
  function page(){const S=x.S();if(M)tally(S);const top=where(S.own).k;if(look===null||look>top)look=top;const k=look,whole=k<S.own,m=MAT[k],w=where(k,S.up[k],S.gc);
-  if(!M)book().then(()=>{if(!$('openings').hidden)page()},()=>x.toast('The opening book didn\'t load. Reopen the game to try again.'));
+  if(!M)book().then(()=>{if(!$('openings').hidden)page()},()=>x.toast(NOBOOK));
   const c=M&&M.castleOf(S,k),names=!c?[]:c.l.map(p=>`${p.name}, ${whole||p.built?'built':p.got?'started':'not built yet'}`);
   $('ch').textContent=`${m.k} castle`;$('cprev').disabled=k<1;$('cnext').disabled=k>=top;$('cpic').innerHTML=inside(k,w.built,w.half,whole,at,grew?.k===k?grew.b:[],names);if(c)grew=null;
   $('cpt').textContent=whole?'This castle stands.':c?`${c.done} of ${c.all} climbs done`:'';$('cbar').hidden=whole;$('cbi').style.cssText=`width:${c?100*c.done/c.all:0}%;background:${m.a}`;
@@ -53,7 +52,7 @@ export function castles(x){const{$}=x;let B=null,M=null,look=null,at=-1,grew=nul
  function chart(S,p,l,g){const lost=M.lost(S,p),{next,on}=M.atlas(p),N=new Map(),L=new Map(),got=new Set(),node=id=>N.get(id)||N.set(id,{m:{},did:{}}).get(id),name=id=>on.has(id)&&!STEP.has(B.nameOf(id))?B.nameOf(id):'';
   const fresh=(id,to)=>name(to)&&name(to)!==B.nameOf(id)||leads(to),leads=id=>{if(!L.has(id)){L.set(id,false);L.set(id,Object.values(next.get(id)||{}).some(to=>fresh(id,to)))}return L.get(id)};
   for(const[id,m]of next)for(const u in m)if(fresh(id,m[u]))(node(id).m[u]=node(m[u])).tag=[.5,'new','','Not played yet'];
-  const walk=(path,f)=>{let id=0;path.forEach((u,i)=>{const to=B.kids(id).find(e=>e.m===u)?.to;if(!to)return id=-1;f(node(id).m[u]=node(to),i,to);id=to})},put=(n,t,me)=>{if(!n.tag||t[0]>n.tag[0])n.tag=t;(n.did[t[2]||t[3]]??=new Set()).add(WHO[me])};
+  const walk=(path,f)=>{let id=0;path.forEach((u,i)=>{const to=B.kids(id).find(e=>e.m===u)?.to;if(!to)return id=-1;f(node(id).m[u]=node(to),i,to);id=to})},put=(n,t,me)=>{if(!n.tag||t[0]>n.tag[0])n.tag=t;(n.did[t[2]||t[3]]??=new Set()).add(COLOR[me])};
   for(const t of l)walk(t.path,(n,i,id)=>{const mine=(i%2?'b':'w')===t.me;got.add(name(id));put(n,mine?[3,'ok','','Played']:[4,'ok','','Answered'],t.me)});
   for(const o of lost)if(o.m.length)walk(o.m,(n,i)=>{if(i===o.m.length-1||n.tag?.[1]!=='ok')put(n,[7,'lost','Lost here'],o.w)});
   const SAY={'Lost here':'You made a mistake after this as',Played:'Played as',Answered:'Answered as'};
@@ -68,12 +67,12 @@ export function castles(x){const{$}=x;let B=null,M=null,look=null,at=-1,grew=nul
   return root}
 
  // from the first move: any opening, and the other side steers to a block that still misses climbs. The side that misses more comes up more
- const just=async again=>{try{await book()}catch{return x.toast('The opening book didn\'t load. Reopen the game to try again.')}const S=x.S(),k=where(S.own).k,[w,b]=M.gaps(S,k);climb(k,'',again||{me:Math.random()*(w+b||2)<(w+b?w:1)?'w':'b',path:[]})};$('cplay').onclick=()=>just();
+ const just=async again=>{try{await book()}catch{return x.toast(NOBOOK)}const S=x.S(),k=where(S.own).k,[w,b]=M.gaps(S,k);climb(k,'',again||{me:Math.random()*(w+b||2)<(w+b?w:1)?'w':'b',path:[]})};$('cplay').onclick=()=>just();
  /* a climb. key: its piece, '' for Just play. script: the moves of a line you lost, which the other side repeats as long as you do. Without a new one it is an old one every other time */
- async function climb(k,key,again){try{await book()}catch{return x.toast('The opening book didn\'t load. Reopen the game to try again.')}
+ async function climb(k,key,again){try{await book()}catch{return x.toast(NOBOOK)}
   fish.start();const S=x.S(),free=key?null:M.needs(S,k,again.me),p=free?ANY:M.castleOf(S,k).l.find(p=>p.key===key),me=again?.me||p.me,old=M.lost(S,p,me),script=again?.path||(old.length&&Math.random()<.5?old[Math.random()*old.length|0].m:[]);
   const g=x.begin(new Chess(),me,{k,p,me,free,want:free&&M.ways(free),ids:[0],seen:M.been(S,me),script,id:0,mv:[],kn:0,good:0,name:'',part:'',fresh:[]},{onMove:move});look=null;at=-1;
-  $('pt').textContent='Climb';$('pr').textContent=WHO[me];$('hud').hidden=true;banner(`${MAT[k].k} castle`,p.name);x.acts();
+  $('pt').textContent='Climb';$('pr').textContent=COLOR[me];$('hud').hidden=true;banner(`${MAT[k].k} castle`,p.name);x.acts();
   // first the way to the piece's board
   if(p.path.length)x.say(p.name,'Watch how it starts.');for(const u of p.path){await wait(g.mv.length?420:700);if(!live(g))return;const m=put(g.ch,u);g.mv.push(u);g.id=B.kids(g.id).find(e=>e.m===u).to;g.lm=m;g.name=B.nameOf(g.id)||g.name;show(m);x.snd.move()}
   g.kn=g.mv.length;if(!free)g.part=fam(g.name||p.name);const n=B.nameOf(g.id);if(n&&!STEP.has(n)&&!S.vd[n]){g.fresh.push(n);banner('New opening',p.name,'new')}
@@ -127,7 +126,7 @@ export function castles(x){const{$}=x;let B=null,M=null,look=null,at=-1,grew=nul
  function party(up){x.confetti();x.snd.up();x.pop(picture(up),`${MAT[up].k} castle built!`,up<7?`It stands whole on your home screen. Next comes ${MAT[up+1].k.toLowerCase()}, with new openings.`:'All eight castles stand. You made it to the very top.','Keep climbing')}
  // m: your move that ended it, if one did
  function end(g,m,note=''){g.on=false;const S=x.S(),r=pay(g,true),p=r.p,n=g.fresh.length,stands=!p||p.built||g.k<S.own;S.ow++;x.snd.good();if(m)x.mark('good',m.to);
-  banner(`${g.p.name}, as ${WHO[g.me]}`,!p?'No block this time':r.built.some(q=>q.key===p.key)?'Piece built!':r.news?'Good climb!':'Climbed again',r.news?'new':'');
+  banner(`${g.p.name}, as ${COLOR[g.me]}`,!p?'No block this time':r.built.some(q=>q.key===p.key)?'Piece built!':r.news?'Good climb!':'Climbed again',r.news?'new':'');
   x.say(m?`${cap(spoken(m))}. Good move!`:'You made it to the end!',[p?note:note.replace(' It counts.',''),stands?'':`${p.got} of ${p.all} climbs done.`,`${num(g.good,'good move')}${n?` and ${n} ${n>1?'discoveries':'discovery'}`:''}.`].filter(Boolean).join(' '));
   after(g,r,g.free?['Play again',()=>just()]:[stands?'Climb again':'Next climb',()=>climb(g.k,p.key)])}
  function lose(g,m,v){g.on=false;g.lost=true;const S=x.S(),r=pay(g,false),mv=g.mv.slice(0,-1);S.ol++;S.lo=[...S.lo.filter(o=>o.w!==g.me||!o.m.every((u,i)=>u===mv[i])),{w:g.me,m:mv}].slice(-60);if(!S.om.some(o=>o.m.join()===mv.join()))S.om=[...S.om,{t:'',w:g.me,m:mv}].slice(-60);x.snd.bad();x.shake();x.mark('bad',m.to);if(v.reply)x.draw([[v.reply,'#ff5b3e']]);

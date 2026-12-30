@@ -3,7 +3,8 @@
 // Hidden: what they can really do (a random walk that leans upwards for weaker, younger and newer players) and their form of the day. Shown: the rating, which follows the results of games against others.
 // Measured on the ratings of 7,825 Blitz players of Lichess over two years and of 40,000 who play several speeds, see tools/life. The sizes for age come from studies.
 import {dice,bell} from './human-style.js';
-const DAY=864e5,WALK=55,FORM=27,LAST=21,K=32,PAST=365,lim=(v,a,b)=>Math.min(b,Math.max(a,v));
+const DAY=864e5,WALK=55,FORM=27,LAST=21,K=32,PAST=365;
+export const lim=(v,a,b)=>Math.min(b,Math.max(a,v));
 const at=(x,X,Y)=>{if(x<=X[0])return Y[0];const i=X.findIndex(v=>v>=x);return i<0?Y.at(-1):Y[i-1]+(Y[i]-Y[i-1])*(x-X[i-1])/(X[i]-X[i-1])};
 export const RATINGS=['bullet','blitz','rapid','no'];
 // points a year: the average of a level, and what age and the years since they started add to it. MEAN is what those two add on average, so that the average stays as measured

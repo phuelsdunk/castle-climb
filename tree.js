@@ -1,8 +1,8 @@
 // The apple tree on Home. Its size: on how many of the last 7 days at least DAY puzzles were done (S.pd). Its apples: today's three.
 export const DAY=3;
-const date=t=>new Date(t).toLocaleDateString('sv');
+export const dayOf=t=>new Date(t).toLocaleDateString('sv');
 // the days on which enough puzzles were done, from the diary. S.pd keeps them, because the diary moves a puzzle to the day it was last solved
-export const puzzleDays=pp=>{const n={};for(const o of pp){const d=date(o.t);n[d]=(n[d]||0)+1}return Object.fromEntries(Object.entries(n).filter(([,c])=>c>=DAY).map(([d])=>[d,1]))};
+export const puzzleDays=pp=>{const n={};for(const o of pp){const d=dayOf(o.t);n[d]=(n[d]||0)+1}return Object.fromEntries(Object.entries(n).filter(([,c])=>c>=DAY).map(([d])=>[d,1]))};
 // 0 to 7. day(-1) is the date of yesterday. Today counts once it is done, so the tree never shrinks because you haven't played yet
 export const size=(pd,day)=>{const from=pd[day(0)]?0:1;return[0,1,2,3,4,5,6].filter(i=>pd[day(-from-i)]).length};
 

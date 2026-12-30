@@ -1,5 +1,6 @@
 // The captured pieces next to every board, and who is ahead in points.
-const V={p:1,n:3,b:3,r:5,q:9},SET={p:8,n:2,b:2,r:2,q:1},KIND=Object.keys(V),NAME={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen'},other=c=>c==='w'?'b':'w';
+import {NAME,other} from './explain.js';
+const V={p:1,n:3,b:3,r:5,q:9},SET={p:8,n:2,b:2,r:2,q:1},KIND=Object.keys(V);
 // got: what White (w) and Black (b) have captured, lead: White's points minus Black's.
 // It is what is missing from a full set, so it also works for a puzzle, where the moves before are unknown. A promoted pawn is not a captured one:
 // promotions among the known moves are counted (_history belongs to chess.js, which is part of the app), an extra piece shows the others.
