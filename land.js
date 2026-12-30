@@ -5,6 +5,8 @@ const BR=['#f58c66','#bf5238','#a8323e','#5a1a24','#ffb08c'],ST=['#ddd4c4','#a09
 const sh=(w,x=0)=>`<ellipse cx="${x+w*.18}" cy="3" rx="${w*1.08}" ry="${w*.36}" fill="#0b3f3c" opacity=".38"/>`;
 // a finished level: red, or gold with both colours
 export const won=(x,y,gold)=>`<g transform="translate(${x} ${y}) scale(1.900)"><ellipse cx="1" cy=".500" rx="5" ry="1.800" fill="#0b3f3c" opacity=".4"/>${gold?flag(0,0).replace('#ff5b3e','#ffce4a').replace('#c93f2b','#d99a1c'):flag(0,0)}</g>`;
+// a locked chest on the road
+export const chest=()=>`<ellipse cx="3" cy="3" rx="32" ry="9" fill="#0b3f3c" opacity=".4"/><path d="M-26-22h52V2h-52z" fill="#a9653a"/><path d="M12-22h14V2H12z" fill="#8a4f28"/><path d="M-28-22q0-20 16-20h24q16 0 16 20z" fill="#d9925a"/><path d="M12-42q16 0 16 20H16q0-14-8-20z" fill="#b9743f"/><path d="M-28-24h56v5h-56zM-20-41h6V2h-6zM14-41h6V2h-6z" fill="#ffce4a"/><rect x="-7" y="-28" width="14" height="15" rx="3" fill="#ffe9a0" stroke="#a8690a" stroke-width="2"/><path d="M0-23v5" stroke="#5a3204" stroke-width="3.500" stroke-linecap="round"/>`;
 export const flag=(x,y,l='#5a1a24')=>`<path d="M${x} ${y}v-20" stroke="${l}" stroke-width="2.400"/><path d="M${x+1} ${y-20}q6-2 11 1t11 0l-4 5 4 6q-6 2-11 0t-11 0z" fill="#ff5b3e"/><path d="M${x+1} ${y-12}q6-2 11 0t9 0l2 3q-6 2-11 0t-11 0z" fill="#c93f2b"/>`;
 const win=(x,y,l,k=1)=>`<path d="M${x-5*k} ${y+14*k}v${-9*k}a${5*k} ${5*k} 0 01${10*k} 0v${9*k}z" fill="#ffcf66" stroke="${l}" stroke-width="1.800"/><path d="M${x} ${y}v${14*k}" stroke="${l}" stroke-width="1.300"/>`;
 const gate=(x,y,w)=>`<path d="M${x-w-3} ${y}v${-w*1.3}a${w+3} ${w+3} 0 01${2*w+6} 0v${w*1.3}z" fill="#8a7d6a"/><path d="M${x-w} ${y}v${-w*1.3}a${w} ${w} 0 01${2*w} 0v${w*1.3}z" fill="#24110f"/>`;

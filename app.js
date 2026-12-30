@@ -142,7 +142,9 @@ function load(p,mode,kind){const ch=new Chess(p.fen),g=begin(ch,other(ch.turn())
  say(G.side==='w'?'White to move':'Black to move',kind==='stretch'?'This one is above your level. Take your time.':'Watch their last move, then find the best reply.');
  mode==='rush'?acts():(base(),fish.start());
  later(mode==='rush'?280:600,()=>{if(g===G){step();G.on=true}})}
-const base=()=>acts(...(G.wrong?[['Why not?',why]]:[]),...(G.hs>2?[]:[[['Hint','More help','Show the move'][G.hs||0],hint,0,G.hs===1&&!G.help&&!G.miss&&rated()?'counts as a miss':'']]),['Show answer',reveal]);
+const base=()=>acts(...(G.wrong?[['Why not?',why]]:[]),...(G.hs>2?[]:[[['Hint','More help','Show the move'][G.hs||0],hint,0,G.hs===1&&!G.help&&!G.miss&&rated()?'counts as a miss':'']]),G.mode==='quest'?['Run away',flee,0,G.first&&!G.miss&&!G.help?'counts as a miss':'']:['Show answer',reveal]);
+// from a puzzle on the road: back to the map, and the puzzle stays
+function flee(){if(!G.miss)fail();const{d}=G;CB.quest('fled');show('openings');toast(d?`It waits for you on the road. Rating ${S.r} (${d})`:'It waits for you on the road.')}
 function step(){G.hs=0;const u=G.p.mv[G.i++],m=put1(G.ch,u);G.lm=m;sync(m);last(m);snd.move(m,{f:touch()})}
 function attempt(u){const f=u.slice(0,2),t=u.slice(2,4),g=G,m=put1(G.ch,u);sync(m);G.on=false;snd.move(m);
  if(u===G.p.mv[G.i]||G.ch.isCheckmate()){last(m);mark('good',t);G.i++;
@@ -156,16 +158,16 @@ function attempt(u){const f=u.slice(0,2),t=u.slice(2,4),g=G,m=put1(G.ch,u);sync(
 function rate(win){const was=rank(),old=S.r,t=today();if(S.last&&S.last<t)S.rd=rest(S.rd,Math.round((Date.parse(t)-Date.parse(S.last))/864e5));S.last=t;
  const u=update(S.r,S.rd,G.p.r,win,win?S.hot:S.cold);S.r=u.r;S.rd=u.rd;S.n++;S.cold=win?0:S.cold+1;S.hot=win?S.hot+1:0;if(S.n>=PLACE)S.peak=Math.max(S.peak,S.r);if(S.n===PLACE)G.placed=1;const k=rank();if(S.n>PLACE&&k[0]>was[0]){snd.up();confetti();pop(piece(k[1],'w',1),`You're a ${k[2]}!`,`Your best rating is ${S.peak}. The climb goes on.`,'Keep climbing')}return S.r-old}
 const range=()=>[Math.max(400,S.r-2*S.rd),S.r+2*S.rd].map(x=>Math.round(x/10)*10);
-const rated=()=>G.mode==='daily'||G.mode==='rated';
+const rated=()=>G.mode==='daily'||G.mode==='rated'||G.mode==='quest'&&G.first;
 // note the puzzle for the diary, with the wrong tries
 function jot(){const i=G.p.id,w=(G.tries||[]).map(t=>[t.i,t.u]),old=S.pp.find(o=>o.i===i);S.pp=[...S.pp.filter(o=>o!==old),{i,t:Date.now(),...((w.length||old?.w)&&{w:w.length?w:old.w})}].slice(-1500);Object.assign(S.pd,puzzleDays(S.pp.slice(-DAY)))} // the newest come last, so these tell whether today counts
-function fail(){jot();if(G.miss){save();return}G.miss=true;S.run=0;S.seen[G.p.id]=1;if(!S.miss.includes(G.p.id))S.miss.push(G.p.id);
+function fail(){jot();if(G.miss){save();return}G.miss=true;if(G.mode==='quest')CB.quest('missed');S.run=0;S.seen[G.p.id]=1;if(!S.miss.includes(G.p.id))S.miss.push(G.p.id);
  if(G.mode==='rush'){R.lives--;hud()}else if(!G.help&&rated())G.d=rate(false);save()}
 // flying west can put the date back a day: that is no new day. A day further ahead was a wrong clock
 function tick(){const y=today();if(S.day<y||S.day>today(1)){S.days=S.day===today(-1)?S.days+1:1;S.day=y;S.bestDay=Math.max(S.bestDay,S.days);if(S.days>1)toast(`${S.days}-day streak!`)}}
-function solved(){const clean=!G.miss&&!G.help,p=G.p;S.seen[p.id]=1;S.ok++;jot();
+function solved(){G.over=true;const clean=!G.miss&&!G.help,p=G.p;S.seen[p.id]=1;S.ok++;jot();
  tick();
- if(clean){S.run++;S.bestRun=Math.max(S.bestRun,S.run);for(const t of p.t)S.th[t]=(S.th[t]||0)+1;if(G.mode==='review'){S.miss=S.miss.filter(i=>i!==p.id);S.fixed++}}
+ if(clean){S.run++;S.bestRun=Math.max(S.bestRun,S.run);for(const t of p.t)S.th[t]=(S.th[t]||0)+1;if(G.mode==='review'||G.mode==='quest'&&!G.first){S.miss=S.miss.filter(i=>i!==p.id);S.fixed++}}
  snd.good();
  if(G.mode==='rush'){R.score++;hud();save();const g=G;later(320,()=>{if(g===G&&R)next('rush')});return}
  let d=G.d;if(clean&&rated())d=rate(true);
@@ -173,7 +175,7 @@ function solved(){const clean=!G.miss&&!G.help,p=G.p;S.seen[p.id]=1;S.ok++;jot()
  if(G.mode==='daily'){const D=S.daily;if(!D.done.includes(p.id))D.done.push(p.id);if(D.done.length===3){x+=30;confetti()}}
  gain(x);save();
  const t=p.t.find(t=>t!=='endgame')||p.t[0],bits=[`+${x} XP`];if(d)bits.push(`rating ${S.r} (${d>0?'+':''}${d})`);if(clean&&S.run>2)bits.push(`${S.run} in a row`);
- if(G.mode==='quest'){const t=CB.quest()||'Solved!';save();say(t.split('! ')[0].replace(/!?$/,'!'),t.split('! ')[1]||'The road goes on.')}
+ if(G.mode==='quest'){const t=CB.quest(clean?'won':'solved');save();say(clean?'You did it!':'Solved',`${bits.join(', ')}. ${t}`)}
  else say(clean?pick(['Brilliant!','You saw it!','Clean finish!','Sharp!']):'Solved',bits.join(', ')+(t?`. ${TH[t][0]}: ${TH[t][1]}`:''));
  const{mode}=G,nx=()=>next(mode),pl=G.placed;finish(G,()=>pl?placed(nx):nx());$('act').lastChild.focus({preventScroll:true})}
 const now=()=>({sol:G.p.mv.slice(G.i),themes:G.p.t,first:G.i===1});
@@ -205,8 +207,8 @@ function endRush(){if(!R)return;clearInterval(R.iv);const n=R.score,best=n>S.rus
 
 /* ---------- opening mistakes: openings.js plays them on this board ---------- */
 const AN=analysis({$,G:()=>G,say,acts,begin,sync,last,select,clr,draw,snd,slot:BD.slot,flip:BD.flip});
-// a side quest on the map: a puzzle a little below your level, without a rating
-const quest=([t,s])=>{if(!P.length)return toast('The puzzles are still loading. One moment.');load(near((S.r||900)-100),'quest');say(t,s)};
+// a puzzle on a road of the map (map.js): like any rated puzzle the first time (first), and without a rating when you come back for it
+const quest=(id,t,s,first)=>{if(!P.length)return void toast('The puzzles are still loading. One moment.');if(!S.r){S.r=900;S.rd=START}const p=BY[id]||near(aim(S).at);load(p,'quest');G.first=first;base();say(t,s);return p.id};
 const OP=openings({analyse:o=>AN.open(o),$,S:()=>S,G:()=>G,save,say,acts,sync,last,mark,clr,snd,gain,tick,show,toast,draw,begin});
 const CB=castles({$,S:()=>S,G:()=>G,begin,sync,last,mark,clr,draw,snd,say,acts,show,piece,save,gain,tick,confetti,pop,toast,quest,hero,analyse:o=>AN.open(o)});
 const VS=versus({fix:OP.games,train,$,S:()=>S,G:()=>G,begin,sync,last,slot:BD.slot,snd,say,acts,save,gain,tick,confetti,analyse:o=>AN.open(o),piece,toast,rank:e=>rankOf(e)[1],hero,show,rows,gear:t=>later(1500,()=>{snd.up();confetti();pop(hero(),'New gear!',t,'Put it on')}),view:()=>view,stop:()=>$('play').classList.add('fin')});
@@ -217,7 +219,7 @@ const settle=()=>CB.sync().then(ok=>ok&&fresh()); // the castle of an older save
 
 /* ---------- wiring ---------- */
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
-$('back').onclick=()=>{if(R)endRush();else show(G?.vs&&!G.done?'home':tab)}; // an unfinished game is listed on Home
+$('back').onclick=()=>{if(R)endRush();else if(G?.mode==='quest'&&!G.over)flee();else show(G?.vs&&!G.done?'home':tab)}; // an unfinished game is listed on Home
 $('start').onclick=e=>{const r=+e.target.dataset?.r;if(r){if(!P.length)return toast('The puzzles are still loading. One moment.');S.r=r;S.rd=START;save();next('rated')}};
 $('rows').onclick=$('prow').onclick=e=>{const g=e.target.closest('button')?.dataset.g;if(!g||!P.length)return;
  if(!S.r){show('home');toast('Pick your strength first');return}g==='rush'?rush():g==='versus'?VS.menu():g==='diary'?show('diary'):g==='games'?VS.fixes():next(g)};

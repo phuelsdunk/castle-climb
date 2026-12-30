@@ -167,5 +167,5 @@ export const PLACES={
 90:['tents',"King's Indian Camp"],
 114:['house','Attack with e6'],
 121:['temple','Neo-Catalan']};
-// the side quests: a title and what it is about
-export const QUESTS=[['The broken cart','Solve it and the road is free.'],['The locked chest','The right moves open it.'],["The farmer's riddle",'Nobody in the village has found the answer.'],['Lost in the city','Find the way out.'],['The gatekeeper','Solve it and you may pass.'],['The old map','Something is drawn on the back.'],['A light in the tower','Somebody up there likes puzzles.']];
+// who or what waits on the road with a puzzle: a title and what it is about. The first is a black piece, the others are drawings in land.js
+export const QUESTS=[['','A stranger on the road','Solve their puzzle and they step aside.'],['chest','A locked chest','The right moves open it.'],['cart','A broken cart','Solve it and the wheels turn again.']];
