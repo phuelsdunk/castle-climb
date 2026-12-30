@@ -7,7 +7,7 @@ import {root} from './friends.js';
 import {RATINGS} from './life.js';
 const num=Number.isFinite; // a progress code can hold anything, and these numbers go straight onto the page
 const floors=s=>Object.values(s.op).reduce((a,b)=>a+b,0);
-export const FRESH=()=>({r:0,rd:0,cold:0,hot:0,last:'',peak:0,n:0,xp:0,ok:0,run:0,bestRun:0,day:'',days:0,bestDay:0,rush:0,fixed:0,pc:0,seen:{},miss:[],th:{},bd:[],daily:null,snd:true,op:{},om:[],lo:[],ow:0,ol:0,of:0,era:0,at:0,gr:0,gn:0,gw:0,gl:0,gd:0,gk:{},gs:{},gp:{},pg:[],pp:[],fs:{},games:[],game:null,cp:0,cv:1,cc:{},vd:{},own:0,lv:0,ln:{},pl:{},up:{},gc:{},pd:{},my:null,fr:{},rh:{}});
+export const FRESH=()=>({r:0,rd:0,cold:0,hot:0,last:'',peak:0,n:0,xp:0,ok:0,run:0,bestRun:0,day:'',days:0,bestDay:0,rush:0,fixed:0,pc:0,seen:{},miss:[],th:{},bd:[],daily:null,snd:true,sb:'soft',op:{},om:[],lo:[],ow:0,ol:0,of:0,era:0,at:0,gr:0,gn:0,gw:0,gl:0,gd:0,gk:{},gs:{},gp:{},pg:[],pp:[],fs:{},games:[],game:null,cp:0,cv:1,cc:{},vd:{},own:0,lv:0,ln:{},pl:{},up:{},gc:{},pd:{},my:null,fr:{},rh:{}});
 // your ratings over time, S.rh: {speed: [[when, rating], ...]}. Saves from before version 9 get them back from the diary, which knows what every game changed
 function history(f,had){const o={};for(const k of RATINGS){let r=k==='no'?f.gr:f.gs[k]?.r;const l=had?(Array.isArray(f.rh[k])?f.rh[k]:[]).filter(p=>Array.isArray(p)&&num(p[0])&&num(p[1])):[],g=had?[]:f.pg.filter(g=>SPEEDS[g.sp].k===k&&num(g.t));
  for(let i=g.length;r&&i--;){l.unshift([g[i].t,r]);r-=g[i].d;if(!i)l.unshift([g[0].t-1,r])}if(l.length)o[k]=l}return o}

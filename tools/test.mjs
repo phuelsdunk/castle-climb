@@ -87,7 +87,7 @@ const odd=adopt({...old,gc:{[a]:5,[b]:[1,0]},up:{0:null,1:[]}});assert.deepEqual
 
 // sw.js: every file of the app is stored, and the marks of the big ones are right
 const sw=read('sw.js').toString(),FILES=JSON.parse(/FILES=(\[.*?\])/.exec(sw)[1].replaceAll("'",'"')),DATA=JSON.parse(/DATA=(\{.*?\})/.exec(sw)[1].replaceAll("'",'"'));
-const app=fs.readdirSync(root).filter(f=>/\.(js|json|html|wasm|woff2|mp3|png|webmanifest)$/.test(f)&&!['sw.js','puzzles.json'].includes(f));
+const app=fs.readdirSync(root).filter(f=>/\.(js|json|html|wasm|woff2|wav|png|webmanifest)$/.test(f)&&!['sw.js','puzzles.json'].includes(f));
 assert.deepEqual([...FILES.filter(f=>f!=='./'),...Object.keys(DATA)].sort(),app.sort(),'FILES and DATA in sw.js');
 for(const f in DATA)assert.equal(DATA[f],createHash('sha256').update(read(f)).digest('hex').slice(0,8),`the mark of ${f} in sw.js`);
 // weak book moves: known ones are fine, rare ones without a name go to Stockfish
@@ -96,6 +96,14 @@ for(const s of['f2f4','e2e4 c7c5 d2d4 c5d4 c2c3'])assert.ok(!shaky(...book(s))&&
 assert.ok(shaky(...book('e2e4 e7e6 d1f3')));assert.ok(!shaky(...book('e2e4 e7e6 d2d3 d7d5 g1f3')));
 // when is an opening finished? King safe, three pieces out, nothing being taken
 const {settled}=await import('../pieces.js'),{Chess}=await import('../chess.js'),after=s=>{const c=new Chess();let m;for(const u of s.split(' '))m=c.move({from:u.slice(0,2),to:u.slice(2,4)});return[c,m]};
+// the sounds: every recording lies inside the file, every kind of move has its sound, heavy pieces are deeper, and the hand counts
+{const {notes,force,touch,BOARDS}=await import('../sound.js'),end=(read('sounds.wav').length-44)/2/22050,mv=(fen,u)=>new Chess(fen).move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}),
+  one=(p,o)=>notes({piece:p},o)[0],check=l=>{for(const n of l){assert.ok(n.l.length&&n.l.every(([a,b])=>a>=0&&b>0&&a+b<=end));assert.ok([n.t,n.v,n.r,n.cut,n.s].every(v=>v>=0)&&n.v>0&&n.v<1.5&&n.s<=1)}return l};
+ for(const board in BOARDS)for(const k of['bullet','blitz','rapid','no'])for(const f of[-1,0,1])for(const piece of'pnbrqk')for(const captured of[undefined,...'pnbrq'])check(notes({piece,captured,san:'x+'},{f,k,board}));
+ const gap=(fen,u)=>{const l=check(notes(mv(fen,u)));assert.equal(l.length,2,u);return l[1].t},c='r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1';assert.ok(gap(c,'e1c1')>gap(c,'e1g1'));
+ assert.ok(gap('k7/8/8/3pP3/8/8/8/K7 w - d6 0 1','e5d6')>.1);gap('8/P7/8/8/8/8/k7/7K w - - 0 1','a7a8n');gap('7k/8/8/8/8/8/8/R6K w - - 0 1','a1a8'); // en passant, a new piece, check
+ assert.ok(one('p').r>one('r').r&&one('r').r>one('k').r);assert.ok(one('n',{f:1}).v>one('n',{f:-1}).v);assert.ok(notes({piece:'q',captured:'p'})[0].r>notes({piece:'p',captured:'q'})[0].r);
+ const go=v=>force(Array.from({length:10},(_,i)=>[i*16,i*.016*v,0]),150);assert.ok(go(1)===-1&&Math.abs(go(6))<.05&&go(40)===1&&force([],0)<0);for(let i=0;i<50;i++)assert.ok(Math.abs(touch(3,99))<=1)}
 // the board, in a page made of empty elements: taps and drags become moves, a locked board gives none, a pawn at the end asks first, and both rows show the right captures
 {const el=()=>{const c=new Set(),on={},q={};return{on,c,style:{},dataset:{},kids:[],children:[],append(e){this.kids.push(e)},remove(){},setAttribute(k,v){this[k]=v},setPointerCapture(){},
    classList:{add:(...l)=>l.forEach(k=>c.add(k)),remove:(...l)=>l.forEach(k=>c.delete(k)),toggle:(k,v)=>v?c.add(k):c.delete(k)},addEventListener:(k,f)=>on[k]=f,getBoundingClientRect:()=>({left:0,top:0,width:80,height:80}),
@@ -247,7 +255,7 @@ const sha=t=>createHash('sha256').update(t).digest('hex').slice(0,8);
  assert.deepEqual(fx(p),[[0,2],null,undefined,[0],undefined]);for(const m of[merge(p,q),merge(q,p)])assert.deepEqual(fx(m),[[2],[0],undefined,[0],undefined,null])}
 // on the board: a sound move takes the mistake off the list of its game, and after the last one come the buttons that were handed over
 {const ids={},$=i=>ids[i]??={},no=()=>{},S={...FRESH(),pg:[{id:1,mv:'e2e4 e7e5 g1f3 b8c6',side:'w',fx:[0,2]}]};let G,move,acts;const {openings}=await import('../openings.js'),l=[0,2].map(i=>({o:S.pg[0],i,who:'Mira'}));
- const x=new Proxy({$,S:()=>S,G:()=>G,begin:(ch,side,o,look)=>{move=look.onMove;return G={ch,side,...o}},acts:(...a)=>{acts=a},snd:{good:no,bad:no}},{get:(o,k)=>o[k]??no}),end=[['Rematch',no,1]];
+ const x=new Proxy({$,S:()=>S,G:()=>G,begin:(ch,side,o,look)=>{move=look.onMove;return G={ch,side,...o}},acts:(...a)=>{acts=a},snd:{good:no,bad:no,move:no}},{get:(o,k)=>o[k]??no}),end=[['Rematch',no,1]];
  await openings(x).games(l,end,end[0]);for(const[u,left,title]of[['d2d4',[2],'1 of 2'],['b1c3',[],'2 of 2']]){assert.equal(ids.pr.textContent,title);move(u);for(let n=0;n<100&&S.pg[0].fx.length>left.length;n++)await new Promise(f=>later(f,20));assert.deepEqual(S.pg[0].fx,left);if(left.length){assert.equal(acts[0][0],'Next');await acts[0][1]()}}
  assert.equal(acts[0],end[0])}
 console.log('All good');process.exit();

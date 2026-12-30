@@ -16,6 +16,7 @@ import {bot,look,about,favourites} from './bots.js';
 import {friend,last,score,plays,likes,befriend,leave,played,excuse,shy,root,games,lives} from './friends.js';
 import {person} from './human-style.js';
 import {life,lim} from './life.js';
+import {touch} from './sound.js';
 import {graph} from './graph.js';
 // k: which rating and which fit (Daily and No clock share theirs: both leave you all the time you want), s and l: the name, short and long, t: seconds for each player, inc: extra seconds per move, d: days for each move,
 // as: the clock whose thinking times it uses, by: how much longer or shorter they are (only where too few real games have this clock)
@@ -101,7 +102,7 @@ export function versus(x){let B=null,H=null,F=null,W={},iv=0,sure=0;const{$}=x,o
  function more(b){mate=b;const l=Object.entries(SPEEDS);bubble(`<div class="hd"><button data-back aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg></button><h2 id="pgh">All speeds</h2></div><p class="soft">3+2 means 3 minutes, plus 2 seconds for every move.</p>`+groups.map(([k,t])=>{const m=l.filter(([,s])=>s.k===k&&(s.t||s.d));return`<div class="gr"><p><b>${m[0][1].n}</b><span>${t}</span><em>${b?lives(x.S(),b).now[k]:level(k)}</em></p><div>${m.map(([id,s])=>`<button data-sp="${id}" aria-label="${s.n} ${s.l}">${s.s}</button>`).join('')}</div></div>`}).join('')+'<div class="gr"><div><button data-sp="no">No clock</button></div></div>')}
  function pick(k,b){const t=SPEEDS[k].t&&timed();if(t){if(out(t)||mini(t)[0].isGameOver()){open(t);return}x.toast('Finish your game with a clock first');return}fresh(k,b)}
  // b: somebody you know, {who, side}, with their rating of today. Otherwise somebody new. o.st: what they can really do today, which stays hidden: form and luck set it apart from the rating
- function fresh(sp,b){const S=x.S(),p=SPEEDS[sp],o={id:Math.max(Date.now(),...S.games.map(g=>g.id+1)),sp,mv:[],side:(S.gw+S.gl+S.gd+S.games.length)%2?'b':'w',elo:near(level(p.k)),who:Math.random()*2**32>>>0};if(b){o.who=b.who;o.by=root(S,b);o.side=b.side||o.side;o.elo=lives(S,b).now[p.k]}o.st=life(o.who,o.by||[o.elo,+!!p.t,o.id,p.k],b?games(S,b.who):[]).can[p.k];S.fs[sp]=(S.fs[sp]||0)+1;if(p.d)o.at=Date.now();if(p.t)Object.assign(o,{c:[p.t*1000,p.t*1000],tm:[],at:0,due:0,flag:0});S.games.push(o);x.save();open(o)}
+ function fresh(sp,b){const S=x.S(),p=SPEEDS[sp],o={id:Math.max(Date.now(),...S.games.map(g=>g.id+1)),sp,mv:[],side:(S.gw+S.gl+S.gd+S.games.length)%2?'b':'w',elo:near(level(p.k)),who:Math.random()*2**32>>>0};if(b){o.who=b.who;o.by=root(S,b);o.side=b.side||o.side;o.elo=lives(S,b).now[p.k]}o.st=life(o.who,o.by||[o.elo,+!!p.t,o.id,p.k],b?games(S,b.who):[]).can[p.k];S.fs[sp]=(S.fs[sp]||0)+1;if(p.d)o.at=Date.now();if(p.t)Object.assign(o,{c:[p.t*1000,p.t*1000],tm:[],at:0,due:0,flag:0});S.games.push(o);x.save();x.snd.start();open(o)}
  // ---- a game on the board
  async function open(o){const p=SPEEDS[o.sp],id=o.id;delete jobs[id];
   const f=foe(o),who=f&&person(o.who,o.st||o.elo),g=x.begin(new Chess(),o.side,{vs:true,oid:id,sp:o.sp,tc:p.t||0,me0:o.side,elo:o.elo,st:o.st||o.elo,seed:o.who,by:o.by,who,mv:[],id:-1,name:''},{onMove:move,slot:p.t?'clock':'turn',players:{
@@ -142,11 +143,11 @@ export function versus(x){let B=null,H=null,F=null,W={},iv=0,sure=0;const{$}=x,o
   if(r.flag){if(on(g))timeout(g);else redraw();return}
   if(!u){if(p.t){x.S().games=x.S().games.filter(q=>q!==r);x.save();g.done=true}if(on(g))x.stop(),x.say('No opponent here',p.t?'Stockfish can\'t run in this view, so the clock is off. This game doesn\'t count.':'Stockfish can\'t run in this view. Your game is kept.','sad');return}
   after(g,u,end)}
- function after(g,u,now){const o=rec(g.oid),p=SPEEDS[g.sp];
+ function after(g,u,now){const o=rec(g.oid),p=SPEEDS[g.sp],theirs=g.ch.turn()!==g.me0,quick=p.t&&o.at?(p.t/40+p.inc)*1000/Math.max(100,now-o.at):1; // compared with an even share of the clock
   if(p.t){const i=ix(turnOf(o));if(o.at)o.c[i]=Math.max(1,o.c[i]-(now-o.at)+p.inc*1000);o.tm?.push(Math.round(o.c[i]/100));o.at=now;o.due=0;o.flag=0}
   if(p.d)o.at=now;const m=push(g,u);g.last=m.san;o.mv=g.mv.slice();x.save();
   if(!on(g)){redraw();return}
-  x.sync(m);x.last(m);x.snd.move();turn(g)}
+  x.sync(m);x.last(m);x.snd.move(m,{k:p.k,f:theirs?touch(g.who?.habit('pace'),quick):undefined});turn(g)}
  function move(u){const g=x.G();if(!g.on)return;if(out(rec(g.oid)))return timeout(g);g.on=false;after(g,u,Date.now())}
  function over(g){const c=g.ch;if(c.isCheckmate())return end(g,c.turn()===g.me0?0:1,'Checkmate');end(g,.5,c.isStalemate()?'Stalemate':c.isThreefoldRepetition()?'The same position came three times':c.isInsufficientMaterial()?'Too few pieces left to win':'Fifty quiet moves')}
  function end(g,s,why){if(g.done)return;g.on=false;g.done=true;x.stop();delete jobs[g.oid];const S=x.S(),p=SPEEDS[g.sp],old=level(p.k),n=p.k!=='no'?S.gs[p.k]?.n||0:S.gn,o=rec(g.oid);

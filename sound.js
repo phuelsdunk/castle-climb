@@ -1,0 +1,52 @@
+// Every sound of the app. The pieces are recordings of real ones (sounds.wav, made by tools/sound), the rest are plain tones.
+// A move sounds after the piece and its weight, the piece it takes, the hand that puts it down and the speed of the game. Never after how good it is: that would be a hint.
+import {lim} from './life.js';
+// where each recording is in sounds.wav: [start, length] in seconds
+const TAKES={soft:[[.02,.245],[.285,.245],[.55,.245],[.815,.245],[1.08,.245]],click:[[1.345,.112]],take:[[1.477,.236],[1.733,.325],[2.078,.325]],wood:[[2.423,.205],[2.648,.205],[2.873,.205],[3.098,.205],[3.323,.205]],clear:[[3.548,.205],[3.773,.205],[3.998,.205],[4.223,.205]],deep:[[4.448,.225],[4.693,.225]],king:[[4.938,.275]],start:[[5.233,.612]]};
+export const BOARDS={soft:'Soft',wood:'Wood',clear:'Clear'};
+// the weight of a piece: [half tones up, loudness, its recordings on the Soft board: the bright ones for light pieces]
+const WEIGHT={p:[2.5,.92,[1,4]],n:[1,.92,[1,3]],b:[.5,.92,[1,3,4]],r:[-1,1.04,[0,3]],q:[-2.2,1.1,[0,2]],k:[-3,1.14,[0,2]]};
+// how much of a recording is heard, and how close together the two parts of a capture or castling are
+const SPEED={bullet:[.5,.6],blitz:[.75,.8]};
+// how firmly a dragged piece was put down, from -1 (gentle) over 0 (like a tap) to 1. h: [[ms, x, y]] in squares, end: when it was let go.
+// The hand slows down just before that, so the fastest part of the last 150 ms counts. 6 squares a second is normal
+export function force(h,end){const l=h.filter(p=>end-p[0]<150);let v=.1;for(let i=1,j=0;i<l.length;i++){while(j<i-1&&l[i][0]-l[j+1][0]>=30)j++;const t=l[i][0]-l[j][0];if(t>=16)v=Math.max(v,Math.hypot(l[i][1]-l[j][1],l[i][2]-l[j][2])/t*1000)}return lim(Math.log2(v/6)/2,-1,1)}
+// somebody else's hand. pace: how quick they are compared with others (habit('pace') of a person), quick: this move compared with their usual, 2 is twice as fast
+export const touch=(pace=0,quick=1)=>lim(pace*.4+lim(Math.log2(quick)*.15,-.4,.4)+(Math.random()-.5)*.8,-1,1);
+// what is heard for a move of chess.js: [{t: when, l: which recordings, v: loudness, r: speed, cut: highest tone, s: which part}]. f: the hand, k: the speed of the game
+export function notes(m,{f=0,k='',board='soft'}={}){const out=[],[part,close]=SPEED[k]||[1,1];
+ const put=(t,p,f,took)=>{const[up,loud,own]=WEIGHT[p],v=.6*2**(f*.6)*loud,r=2**((f*1.5+up)/12);
+  // the hit sounds like the piece that is taken, the landing like the piece that takes
+  if(took){const u=WEIGHT[took][0];out.push({t,l:TAKES.take,v:v*.75,r:2**((f*1.5+u*1.4)/12),cut:2200*2**(f*1.2+u*.35),s:.3*part+.1});t+=.095*close}
+  out.push({t,l:board==='soft'?own.map(i=>TAKES.soft[i]):TAKES[board],v:f>0?v*(1-.3*f):v,r,cut:(board==='soft'?5000:14000)*2**((f<0?f*2.6:f*1.8)+up*.25),s:part});
+  if(f>0)out.push({t,l:TAKES.click,v:.34*f,r:1,cut:9000,s:part});if(k==='no')out.push({t,l:TAKES.deep,v:v*.3,r,cut:1400,s:1});return t};
+ const is=c=>m.flags?.includes(c);let t;
+ if(is('k')||is('q')){put(0,'k',f);t=put((is('q')?.36:.2)*close,'r',f)} // a long castling takes the rook further
+ else if(is('e')){put(0,'p',f);t=put(.2*close,'p',Math.max(-1,f-.7))} // en passant: the pawn lands first, then the other one is taken away
+ else{t=put(0,m.piece,f,m.captured);if(m.promotion)t=put(t+.26*close,m.promotion,f)}
+ if(/[+#]/.test(m.san))put(t+.14*close,is('k')||is('q')?'r':m.promotion||m.piece,Math.max(-1,f-.8)); // check: a quiet second knock
+ return out}
+// set(): {on, board}, what the player chose
+export function sounds(set){let ac,wav,hand=0;const old={};
+ // Phones allow sound only from a real touch: the end of a tap or a click, not its start, and not a move that arrives later. So every one of them wakes it, also after a call or another app took it away
+ const wake=()=>{if(!set().on)return;try{if(!ac){ac=new(window.AudioContext||webkitAudioContext)();load()}if(ac.state!=='running')return ac.resume()?.catch(()=>{})}catch{}};
+ let busy;const load=()=>busy??=fetch('sounds.wav').then(r=>r.arrayBuffer()).then(b=>new Promise((y,n)=>ac.decodeAudioData(b,y,n))).then(b=>{wav=b},()=>{busy=null});
+ for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,wake,{capture:true,passive:true});
+ addEventListener('pointerdown',()=>{hand=0},{capture:true,passive:true}); // a new touch, a new hand
+ // a sound that had to wait too long is dropped, or they would all come at once
+ const soon=(play,file)=>{if(!set().on)return;const w=wake(),at=Date.now(),go=()=>{if(ac.state==='running'&&(!file||wav)&&Date.now()-at<400)try{play()}catch{}};if(!ac)return;if(!w&&(!file||wav))go();else Promise.all([w,file&&load()]).then(go)};
+ const tone=(f,t=0,l=.12,ty='triangle')=>soon(()=>{const o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime+t;o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(.16,a);g.gain.exponentialRampToValueAtTime(.001,a+l);o.connect(g).connect(ac.destination);o.start(a);o.stop(a+l)});
+ // one recording, never the same one twice in a row, each time in a slightly different tone
+ const hit=(o,late=0)=>{const id=o.l[0][0],l=o.l.filter(q=>q!==old[id]),[from,len]=old[id]=(l.length?l:o.l)[Math.random()*(l.length||o.l.length)|0],b=ac.createBufferSource(),c=ac.createBiquadFilter(),g=ac.createGain(),r=o.r*2**((Math.random()*.4-.2)/12),a=ac.currentTime+late+o.t,s=len*o.s,e=a+s/r;
+  b.buffer=wav;b.playbackRate.value=r;c.type='lowpass';c.frequency.value=Math.min(o.cut,ac.sampleRate/2);g.gain.setValueAtTime(o.v,a);g.gain.setValueAtTime(o.v,Math.max(a+.02,e-.05));g.gain.linearRampToValueAtTime(0,e);b.connect(c).connect(g).connect(ac.destination);b.start(a,from,s)};
+ const all=(l,late)=>soon(()=>l.forEach(o=>hit(o,late)),true);
+ return{
+  // the board says how firmly the piece was put down. It counts for the next move
+  hand:f=>{hand=f},
+  // f: the hand of somebody else. Their piece slides over the board, so it lands a little later
+  move(m,{f,k}={}){const own=f===undefined;all(notes(m,{f:own?hand:f,k,board:set().board}),own?0:.1);hand=0},
+  // the tones come after the piece has landed
+  good:()=>[523,659,784].forEach((f,i)=>tone(f,.12+i*.08,.16)),bad:()=>tone(150,.12,.25,'sawtooth'),up:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.12,.3)),
+  start:()=>all([{t:0,l:TAKES.start,v:.6,r:1,cut:1500,s:1}]),
+  // the king falls over: a lost game
+  fall:()=>all([{t:0,l:TAKES.king,v:.8,r:1,cut:1500,s:1}],.5)}}

@@ -43,7 +43,7 @@ export function openings(x){ // x: what app.js lends: $, S(), G(), save, say, ac
   const a=await fish.ask(g.ch.fen(),700);if(!live(g))return;if(a?.best){x.draw([[a.best,'#ffce4a']]);x.say(san(g,a.best.slice(0,4)),'Stockfish\'s pick. This one stays on your list.')}else x.say('No answer here','Stockfish can\'t run in this view.')}
  async function fixed(g,u,name){x.mark('sel',u.slice(0,2),u.slice(2,4));x.say('Hmm, '+name+'…','Checking it.');const bad=await judge(g,u);if(!live(g))return;x.clr('sel');
   if(bad){x.snd.bad();x.shake();x.say(`${name} isn't it`,bad.text?bad.text+' Try another.':bad.cp?`It costs about ${(bad.cp/100).toFixed(1)} pawns. Try another.`:'That isn\'t in the book. Try another.','sad');g.on=true;return}
-  const m=push(g,u);x.sync(m);x.last(m);x.mark('good',u.slice(2,4));g.fix.clear();x.tick();x.snd.good();$('pr').textContent=g.fix.count();x.say('That\'s the one!',`+5 XP. ${name} is ${g.id<0?'sound':'a book move'}.`);x.acts(...g.fix.next);x.gain(5);x.save()}
+  const m=push(g,u);x.sync(m);x.last(m);x.snd.move(m);x.mark('good',u.slice(2,4));g.fix.clear();x.tick();x.snd.good();$('pr').textContent=g.fix.count();x.say('That\'s the one!',`+5 XP. ${name} is ${g.id<0?'sound':'a book move'}.`);x.acts(...g.fix.next);x.gain(5);x.save()}
 
  /* the explorer, from a position in an opening */
  const explore=mv=>x.analyse({main:mv.slice(),at:mv.length,me:x.G().me,back:'opening',next:['Next mistake',fix]});

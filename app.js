@@ -10,6 +10,7 @@ import * as stored from './history.js';
 import {FRESH,adopt,merge} from './save.js';
 import {versus} from './versus.js';
 import {board} from './board.js';
+import {sounds,touch,BOARDS} from './sound.js';
 import {dress,worn,item,goal,metal} from './gear.js';
 import {diary} from './diary.js';
 import {mystyle} from './mystyle.js';
@@ -66,16 +67,7 @@ function daily(){
  return S.daily}
 
 /* ---------- sound ---------- */
-// Phones allow sound only from a real touch: the end of a tap or a click, not its start, and not a move that arrives later. So every one of them wakes it, also after a call or another app took it away
-let AC,KING;const wake=()=>{if(!S.snd)return;try{if(!AC){AC=new(window.AudioContext||webkitAudioContext)();fetch('king.mp3').then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(b=>{KING=b}).catch(()=>{})}if(AC.state!=='running')return AC.resume()?.catch(()=>{})}catch{}};
-for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,wake,{capture:true,passive:true});
-const ring=(f,t,l,ty)=>{try{const o=AC.createOscillator(),g=AC.createGain(),a=AC.currentTime+t;o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(.16,a);g.gain.exponentialRampToValueAtTime(.001,a+l);o.connect(g).connect(AC.destination);o.start(a);o.stop(a+l)}catch{}};
-// a sound that had to wait too long is dropped, or they would all come at once
-const tone=(f,t=0,l=.12,ty='triangle')=>{if(!S.snd)return;const w=wake(),at=Date.now();if(!AC)return;if(!w)ring(f,t,l,ty);else w.then(()=>{if(AC.state==='running'&&Date.now()-at<400)ring(f,t,l,ty)})};
-const snd={move:()=>{tone(620,0,.09);tone(310,0,.12)},good:()=>[523,659,784].forEach((f,i)=>tone(f,i*.08,.16)),bad:()=>tone(150,0,.25,'sawtooth'),
- // the king falls over: a lost game
- fall:()=>{if(!S.snd||!KING||AC.state!=='running')return;const b=AC.createBufferSource(),g=AC.createGain();b.buffer=KING;g.gain.value=.6;b.connect(g).connect(AC.destination);b.start()},
- up:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.12,.3))};
+const snd=sounds(()=>({on:S.snd,board:BOARDS[S.sb]?S.sb:'soft'}));
 
 /* ---------- toasts, pop-ups ---------- */
 let tq=[],tb=0;
@@ -124,10 +116,10 @@ function bubble(){const d=$('mine'),m=$('masc').getBoundingClientRect(),z=d.quer
 // your rating over time, first for the speed you played last
 function past(){const now=Date.now(),l=Object.entries(S.rh).filter(([,p])=>p.length),of=k=>k==='no'?S.gr:S.gs[k]?.r;$('rgh').hidden=!l.length;if(l.length)graph($('rgr'),{lines:Object.fromEntries(l.map(([k,p])=>[k,[...p,[now,of(k)||p.at(-1)[1]]]])),k:l.reduce((a,b)=>b[1].at(-1)[0]>a[1].at(-1)[0]?b:a)[0]},now)}
 function me(){MY.show();past();$('rts').innerHTML=ratings().map(o=>`<div${o.r?'':' class="no"'}>${o.i}<span><b>${o.n}</b><small>${o.t}</small></span><em>${o.r||'–'}</em></div>`).join('');
- $('snd').textContent=`Sound: ${S.snd?'on':'off'}`}
+ const now=S.snd?BOARDS[S.sb]?S.sb:'soft':'';for(const b of $('snd').children)b.setAttribute('aria-pressed',b.dataset.b===now)}
 
 /* ---------- board ---------- */
-const BD=board({$,piece:(...a)=>piece(...a)}),{sync,clr,mark,last,select,draw,shake}=BD;
+const BD=board({$,piece:(...a)=>piece(...a),hand:snd.hand}),{sync,clr,mark,last,select,draw,shake}=BD;
 // a new game on the board. look: what the board shows around it and who gets the moves (board.js). G.on: may the player move? The board follows it
 const begin=(ch,side,o,look)=>{if(view!=='play')show('play');let on=false;const g=G=Object.defineProperty({ch,side,...o},'on',{get:()=>on,set:v=>{on=v;if(g===G)BD.lock(!v)}});
  for(const[c,v]of[['ex',G.an],['vs',G.vs],['fin',0]])$('play').classList.toggle(c,!!v);$('cb').hidden=true;BD.open({ch,side,...look});return g};
@@ -148,11 +140,11 @@ function load(p,mode,kind){const ch=new Chess(p.fen),g=begin(ch,other(ch.turn())
  mode==='rush'?acts():(base(),fish.start());
  later(mode==='rush'?280:600,()=>{if(g===G){step();G.on=true}})}
 const base=()=>acts(...(G.wrong?[['Why not?',why]]:[]),...(G.hs>2?[]:[[['Hint','More help','Show the move'][G.hs||0],hint,0,G.hs===1&&!G.help&&!G.miss&&rated()?'counts as a miss':'']]),['Show answer',reveal]);
-function step(){G.hs=0;const u=G.p.mv[G.i++],m=put1(G.ch,u);G.lm=m;sync(m);last(m);snd.move()}
-function attempt(u){const f=u.slice(0,2),t=u.slice(2,4),g=G,m=put1(G.ch,u);sync(m);G.on=false;
+function step(){G.hs=0;const u=G.p.mv[G.i++],m=put1(G.ch,u);G.lm=m;sync(m);last(m);snd.move(m,{f:touch()})}
+function attempt(u){const f=u.slice(0,2),t=u.slice(2,4),g=G,m=put1(G.ch,u);sync(m);G.on=false;snd.move(m);
  if(u===G.p.mv[G.i]||G.ch.isCheckmate()){last(m);mark('good',t);G.i++;
   if(G.i>=G.p.mv.length||G.ch.isCheckmate())return solved();
-  snd.move();say('Yes!','Keep going.');G.wrong=null;G.hs=0;base();later(420,()=>{if(g===G){step();G.on=true}});return}
+  say('Yes!','Keep going.');G.wrong=null;G.hs=0;base();later(420,()=>{if(g===G){step();G.on=true}});return}
  snd.bad();clr('hint');mark('bad',t);shake();if(!(G.tries||=[]).some(t=>t.u===u&&t.i===G.i))G.tries.push({i:G.i,u});fail();
  if(G.mode==='rush'){later(650,()=>{if(g===G&&R)R.lives?next('rush'):endRush()});return}
  say('Not that one','Take another look, or tap Why not? to see what goes wrong.','sad');
@@ -191,7 +183,7 @@ async function why(){const g=G,w=G?.wrong;if(!g.on||!w)return;g.on=false;select(
  const f=facts(Chess,g.ch.fen(),w.u,r,now());let n=0;
  const back=()=>{if(g!==G)return;while(n--)g.ch.undo();sync();last(g.lm);g.on=true;base();say('Your turn again','Can you find something better?')};
  if(!f){g.on=true;base();say('No answer here','Stockfish can\'t run in this view.','sad');return}
- const go=m=>{n++;sync(m);last(m);snd.move()};go(put1(g.ch,w.u));mark('bad',w.u.slice(2,4));
+ const go=m=>{n++;sync(m);last(m);snd.move(m,{f:touch()})};go(put1(g.ch,w.u));mark('bad',w.u.slice(2,4));
  const l=(f.line||[]).slice(0,f.show+1);let i=0;const nx=()=>{if(g!==G)return;if(i<l.length){const m=l[i++];go(g.ch.move({from:m.from,to:m.to,promotion:m.promotion}));if(m.color!==f.me)draw([[m.from+m.to,'#ff5b3e']]);later(i<l.length?900:200,nx)}else{say('Here\'s why',words(f,g.p.id.charCodeAt(0)+g.p.id.charCodeAt(1)+g.i),'sad');acts(['Got it',back,1])}};later(600,nx)}
 function reveal(){if(!G.on)return;const g=G,{mode}=G;G.on=false;select(null);fail();say('Here\'s the idea','It\'s saved under Fix puzzle mistakes so you can try again.');acts();
  if(mode==='daily'&&!S.daily.done.includes(G.p.id))S.daily.done.push(G.p.id);save();
@@ -228,7 +220,9 @@ $('tocas').onclick=()=>show('openings');$('ptree').onclick=()=>show('train');
 $('cfix').onclick=()=>OP.fix();
 const msg=t=>$('setmsg').textContent=t;
 $('masc').onclick=bubble;$('mine').onclick=e=>{if(e.target.closest('#mgo')){$('mine').close();show('badges')}else if(!e.target.closest('#mine div'))$('mine').close()};
-$('snd').onclick=()=>{S.snd=!S.snd;save();me();snd.good()};
+// Off and the boards, each with a pawn on felt, wood or stone. A tap plays a move and a capture
+$('snd').innerHTML=Object.entries({'':'Off',...BOARDS}).map(([k,n])=>`<button data-b="${k}"><i class="${k}">${k?piece('p','w'):'<svg viewBox="0 0 45 45" aria-hidden="true"><path d="M8 17h7l10-8v27l-10-8H8z" fill="#c4e4e4"/><path d="M31 17l9 11M40 17l-9 11" stroke="#c4e4e4" stroke-width="3.5" stroke-linecap="round"/></svg>'}</i>${n}</button>`).join('');
+$('snd').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.b;S.snd=!!k;if(k)S.sb=k;save();me();snd.move({piece:'n'});clearTimeout(taste);taste=setTimeout(()=>snd.move({piece:'r',captured:'p'}),450)};let taste;
 $('copy').onclick=()=>{const c=btoa(unescape(encodeURIComponent(JSON.stringify(S))));navigator.clipboard?.writeText(c).then(()=>msg('Copied. Paste it into the other copy.'),()=>{$('code').value=c;$('code').select();msg('Select the code above and copy it.')})};
 // the code joins what is here, so an old one can't undo anything. Its castle is brought up to date first, and both diaries are stored, because the save has no room for all of it
 $('restore').onclick=async()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('code').value.trim()))));if(typeof o.xp!=='number'||!o.seen)throw 0;const c={...adopt(o),era:S.era};await CB.sync(c);if(c.lv<7)return msg('The opening book didn\'t load. Reopen the game to try again.');const l=await stored.keep(S).then(()=>stored.keep(c)).then(stored.all).catch(()=>({pg:[]}));S=merge(S,c,l.pg.map(g=>g.id));save();me();$('code').value='';msg('Progress restored. What you had here is kept too.')}catch{msg('That code doesn\'t look right. Copy it again in full.')}};

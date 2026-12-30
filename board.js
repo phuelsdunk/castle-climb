@@ -2,8 +2,9 @@
 // Sizes, spacing and what was captured are no settings: they are the same everywhere (index.html, taken.js). The small boards in lists are in thumb.js.
 import {taken,takenRow} from './taken.js';
 import {NAME,COLOR,other} from './explain.js';
+import {force} from './sound.js';
 const FL='abcdefgh';
-export function board(x){const{$,piece}=x;let st=null,flip=false,sel=null,pcs={},cells={},drag=null,locked=true,got={},ck={};
+export function board(x){const{$,piece,hand}=x;let st=null,flip=false,sel=null,pcs={},cells={},drag=null,locked=true,got={},ck={};
  // ch: the position, side: who sits at the bottom, onMove: gets the player's move, like e2e4 or e7e8q
  // players: {them, you}, each {face, name, onTap}. slot: 'clock' or 'turn' (whose move it is), filled by slot(). taken: 'joined' puts both players' captures on one line below the board
  function open(o){st={...o};locked=true;setup()}
@@ -34,10 +35,10 @@ export function board(x){const{$,piece}=x;let st=null,flip=false,sel=null,pcs={}
   const box=$('promo');box.innerHTML='';for(const k of'qnrb'){const b=document.createElement('button');b.innerHTML=piece(k,st.ch.turn());b.setAttribute('aria-label','Promote to '+NAME[k]);b.onclick=()=>{box.hidden=true;if(!locked)st.onMove(f+t+k)};box.append(b)}box.hidden=false}
  const at=e=>{const b=$('board').getBoundingClientRect(),x=(e.clientX-b.left)/b.width*8|0,y=(e.clientY-b.top)/b.height*8|0;if(e.clientX<b.left||e.clientY<b.top||x>7||y>7)return null;return flip?FL[7-x]+(y+1):FL[x]+(8-y)};
  $('sq').addEventListener('pointerdown',e=>{if(locked||drag)return;const s=at(e);if(!s)return;e.preventDefault();
-  if(mine(s)){drag={s,was:sel===s,id:e.pointerId,x:e.clientX,y:e.clientY};select(s);try{$('sq').setPointerCapture(e.pointerId)}catch{}}else tap(s)});
- $('sq').addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;if(!drag.mv&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return;drag.mv=1;const el=pcs[drag.s],b=$('board').getBoundingClientRect(),w=b.width/8;if(!el)return;el.classList.add('drag');el.style.transform=`translate(${e.clientX-b.left-w/2}px,${e.clientY-b.top-w*(e.pointerType==='touch'?.9:.5)}px) scale(${e.pointerType==='touch'?1.35:1.1})`});
+  if(mine(s)){drag={s,was:sel===s,id:e.pointerId,x:e.clientX,y:e.clientY};select(s);drag.h=[];try{$('sq').setPointerCapture(e.pointerId)}catch{}}else tap(s)});
+ $('sq').addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;if(!drag.mv&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return;drag.mv=1;const el=pcs[drag.s],b=$('board').getBoundingClientRect(),w=b.width/8;drag.h.push([e.timeStamp,e.clientX/w,e.clientY/w]);if(!el)return;el.classList.add('drag');el.style.transform=`translate(${e.clientX-b.left-w/2}px,${e.clientY-b.top-w*(e.pointerType==='touch'?.9:.5)}px) scale(${e.pointerType==='touch'?1.35:1.1})`});
  const drop=e=>{const d=drag;if(!d||e.pointerId!==d.id)return;drag=null;const el=pcs[d.s];if(el){el.classList.remove('drag');put(el,d.s)}if(locked)return;
-  if(!d.mv){if(d.was)select(null);return}const t=e.type==='pointerup'?at(e):null;if(t&&t!==d.s){select(null);attempt(d.s,t)}};
+  if(!d.mv){if(d.was)select(null);return}const t=e.type==='pointerup'?at(e):null;if(t&&t!==d.s){select(null);hand?.(force(d.h,e.timeStamp));attempt(d.s,t)}};
  $('sq').addEventListener('pointerup',drop);$('sq').addEventListener('pointercancel',drop);
  $('sq').addEventListener('click',e=>{if(e.detail===0){const b=e.target.closest('button');b&&tap(b.dataset.s)}});
  function draw(l){ // arrows: [['e2e4','#ffce4a'],...], with a third colour for the edge in the explorer, where an arrow looks like its card
