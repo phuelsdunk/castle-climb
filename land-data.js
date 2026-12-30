@@ -9,23 +9,32 @@ export const WORLD=[6900,10200];
 // The lands on them. on: the continent, hub: the first place, tops: the openings that start there (what branches off follows by itself), hue: the colour, lore: names in the countryside, tricks: the names of its puzzle places in the order of THEMES, turn: which themes are easy here (TRICKS)
 export const REGIONS=[
 {name:'Open Games',on:0,hub:26,tops:[8,9,31,34,54,62,73,119,120],hue:104,lore:['Lantern Hills','Bell Meadows'],
- turn:1,tricks:["Two-Pronged Inn", "The Swift Crown", "The Open Larder", "The Knighting Hall", "The Iron Shackle", "The King's Crypt", "The Hidden Door", "The Spider's Tower", "Spitroast Hut", "The Generous Miller", "Shepherd's Whistle", "Honeypot Hut"]},
+ turn:1,tricks:["Two-Pronged Inn", "The Swift Crown", "The Open Larder", "The Knighting Hall", "The Iron Shackle", "The King's Crypt", "The Hidden Door", "The Spider's Tower", "Spitroast Hut", "The Generous Miller", "Shepherd's Whistle", "Honeypot Hut"],
+ games:[["Miller's Green",5],["Bellmead Lists",0],["Blackthorn Keep",2],["Goose Common",7]]},
 {name:'Sicily',on:0,hub:0,tops:[],hue:168,lore:['Whispering Wood','Stormwind'],
- turn:1,tricks:["Trident House", "The Quick Dagger", "The Lost Coin", "The Page's Oath", "The Nailed Banner", "Tomb of Seven Kings", "The Drawn Curtain", "The Lion's Cage", "The Olive Skewer", "The Vintner's Gift", "The Siren's Hut", "The Mousetrap"]},
+ turn:1,tricks:["Trident House", "The Quick Dagger", "The Lost Coin", "The Page's Oath", "The Nailed Banner", "Tomb of Seven Kings", "The Drawn Curtain", "The Lion's Cage", "The Olive Skewer", "The Vintner's Gift", "The Siren's Hut", "The Mousetrap"],
+ games:[["Lemon Square",1],["The Lists of Palermo",2],["Etna's Shadow",4],["Norman Tiltyard",8]]},
 {name:'France',on:0,hub:6,tops:[],hue:78,lore:['Vineyard Slopes','Lavender Rise'],
- turn:2,tricks:["Twin Arrow Keep", "The Swift Verdict", "The Unwatched Vault", "Coronation Tower", "The Tailor's Pin", "Old King's Rest", "The Hollow Haystack", "The Rabbit Snare", "Row of Spears", "The Last Loaf", "The Fox's Errand", "The Baited Hook"]},
+ turn:2,tricks:["Twin Arrow Keep", "The Swift Verdict", "The Unwatched Vault", "Coronation Tower", "The Tailor's Pin", "Old King's Rest", "The Hollow Haystack", "The Rabbit Snare", "Row of Spears", "The Last Loaf", "The Fox's Errand", "The Baited Hook"],
+ games:[["Lavender Green",3],["The Lists of Avignon",4],["Château Noir",0],["Ravenstone",11]]},
 {name:'Caro-Kann',on:0,hub:4,tops:[],hue:190,lore:['The Grey Fells','Stillwater'],
- turn:2,tricks:["The Two-Headed Eagle", "The Sudden Bell", "The Unlocked Gate", "The Ladder of Crowns", "The Cobbler's Nail", "The Empty Throne", "The Loose Shutter", "The Fishing Weir", "The Straight Arrow", "The Burnt Bridge", "The False Alarm", "Moth and Candle"]},
+ turn:2,tricks:["The Two-Headed Eagle", "The Sudden Bell", "The Unlocked Gate", "The Ladder of Crowns", "The Cobbler's Nail", "The Empty Throne", "The Loose Shutter", "The Fishing Weir", "The Straight Arrow", "The Burnt Bridge", "The False Alarm", "Moth and Candle"],
+ games:[["Acorn Green",2],["Baker's Field",6],["Grimwall",8],["Duckpond Green",4]]},
 {name:'Wild Woods',on:0,hub:58,tops:[17,22,37,56],hue:142,lore:['Tanglewood','Owl Hollow'],
- turn:0,tricks:["Pitchfork Farm", "Kingfall Cottage", "The Forgotten Purse", "Squire's Climb", "House of Stocks", "Hall of Fallen Kings", "The Hidden Archer", "Huntsman's Snare", "The Long Lance", "Tower of the Bold Gift", "The Piper's Tower", "The Golden Bait"]},
+ turn:0,tricks:["Pitchfork Farm", "Kingfall Cottage", "The Forgotten Purse", "Squire's Climb", "House of Stocks", "Hall of Fallen Kings", "The Hidden Archer", "Huntsman's Snare", "The Long Lance", "Tower of the Bold Gift", "The Piper's Tower", "The Golden Bait"],
+ games:[["Willow Green",0],["Stag Field",1],["Wolfsmoor Keep",5],["Foxglove Lists",10]]},
 {name:'London Shores',on:1,hub:43,tops:[24,35,70,69,71,88,93,95,25,53,55,57],hue:178,lore:['Misty Downs','Lamplight Heath'],
- turn:0,tricks:["The Forked Oar", "The Quick Tide", "The Stray Barrel", "The Cabin Boy", "The Anchor Chain", "The Drowned Crown", "The Lifting Fog", "The Lobster Pot", "The Harpoon Tower", "The Sunken Gold", "The Wrecker's Lamp", "The Mermaid's Song"]},
+ turn:0,tricks:["The Forked Oar", "The Quick Tide", "The Stray Barrel", "The Cabin Boy", "The Anchor Chain", "The Drowned Crown", "The Lifting Fog", "The Lobster Pot", "The Harpoon Tower", "The Sunken Gold", "The Wrecker's Lamp", "The Mermaid's Song"],
+ games:[["Cheapside Green",9],["Smithfield",5],["The Black Tower",3],["Ravenscourt",6]]},
 {name:'Indian Lands',on:1,hub:13,tops:[12,14,28,33,66],hue:80,lore:['The Amber Plain','Tiger Grass'],
- turn:1,tricks:["The Twin Tusks", "The Monsoon Flash", "The Fallen Mango", "The Mahout's Rise", "The Tethered Elephant", "The Marble Tomb", "The Parting Reeds", "The Tiger Pit", "The Bamboo Spear", "The Spice Offering", "The Peacock's Dance", "The Jasmine Lure"]},
+ turn:1,tricks:["The Twin Tusks", "The Monsoon Flash", "The Fallen Mango", "The Mahout's Rise", "The Tethered Elephant", "The Marble Tomb", "The Parting Reeds", "The Tiger Pit", "The Bamboo Spear", "The Spice Offering", "The Peacock's Dance", "The Jasmine Lure"],
+ games:[["Banyan Green",10],["Peacock Field",9],["Nightjar Fort",7],["Mango Court",8]]},
 {name:"Queen's Gambit",on:1,hub:3,tops:[],hue:136,lore:['The Royal Woods','Crownfield'],
- turn:2,tricks:["The Royal Scissors", "The Royal Decree", "The Forgotten Jewel", "The Golden Stairs", "The Hat Pin", "The Toppled Statue", "The Parted Hedge", "The Birdcage", "The Royal Lancers", "The Queen's Gift", "The Dropped Glove", "The Poisoned Chalice"]},
+ turn:2,tricks:["The Royal Scissors", "The Royal Decree", "The Forgotten Jewel", "The Golden Stairs", "The Hat Pin", "The Toppled Statue", "The Parted Hedge", "The Birdcage", "The Royal Lancers", "The Queen's Gift", "The Dropped Glove", "The Poisoned Chalice"],
+ games:[["Rose Green",6],["Crown Field",3],["The Iron Court",9],["Gauntlet Field",11]]},
 {name:'English Isle',on:2,hub:42,tops:[1,5,40],hue:126,lore:['Heather Moor','Kingsbarrow'],
- turn:0,tricks:["The Toasting Fork", "The Short Reign", "The Unminded Pie", "The Kitchen Boy", "The Brooch House", "Barrow of Kings", "The Arrow Slit", "The Foxhole", "The Longbow Tower", "The Knight's Farewell", "The Jester's Trick", "Lady of the Lake"]}];
+ turn:0,tricks:["The Toasting Fork", "The Short Reign", "The Unminded Pie", "The Kitchen Boy", "The Brooch House", "Barrow of Kings", "The Arrow Slit", "The Foxhole", "The Longbow Tower", "The Knight's Farewell", "The Jester's Trick", "Lady of the Lake"],
+ games:[["Maypole Green",11],["Camlann Field",7],["Stormhold",1],["Dragonmere",10]]}];
 // pieces that don't start with the moves of the place they belong to
 export const NEAR={41:11,67:3};
 // a place: its drawing, its name on the map and what it is about
@@ -185,6 +194,9 @@ export const THEMES=[['Fork','One piece attacks two at once, so only one can get
 export const LEVELS=['Easy','Medium','Hard'],BAND=[1100,1600]; // the rating of the puzzles: under the first, up to the second, and above
 // 'T', the land, the theme in base 36: its land, theme, difficulty and name
 export const TRICKS=Object.fromEntries(REGIONS.flatMap((g,r)=>g.tricks.map((name,t)=>['T'+r+t.toString(36),{r,t,lv:((t>>2)+g.turn)%3,name}])));
-for(const i in TRICKS)PLACES[i]=['trick'+TRICKS[i].lv,TRICKS[i].name];
-// the places for puzzles and games, once in every land and on its roads, the last two once on every continent ('S', the land, the number here): [what happens there (app.js), its name]. Number 1 is gone
-export const SPOTS=[['daily',"Today's three"],null,['rush','Rush'],['easy','Easy game'],['medium','Medium game'],['hard','Hard game'],['fix','Repair shop'],['see','Fortune teller'],['post','Pigeon tower']];
+for(const i in TRICKS)PLACES[i]=[i,TRICKS[i].name];
+// the stops for puzzles and games on the roads of every land, the last two once on every continent ('S', the land, the number here): [what happens there (app.js), its name]
+export const SPOTS=[['daily',"Today's three"],['game'],['rush','Rush'],['game'],['game'],['game'],['fix','Repair shop'],['see','Fortune teller'],['post','Pigeon tower']];
+// the places for games: the land, the event (EVENTS in events.js), how hard, and the name. Numbers 3, 4 and 5 are easy, medium and hard in every land, 1 is one of them, so that every event is there once easy, once medium and once hard
+export const GAMES=Object.fromEntries(REGIONS.flatMap((g,r)=>g.games.map(([name,e],i)=>['S'+r+[3,4,5,1][i],{r,e,lv:i<3?i:r%3,name}])));
+export const spotName=i=>GAMES[i]?.name||SPOTS[i[2]][1];

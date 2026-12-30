@@ -8,7 +8,7 @@ Three continents with nine lands, made by code from fixed numbers. `land/0.json`
 - `node tiles.cjs` turns the drawings of the land into the pictures the app shows (`land/N.webp`, `land/N.tiles`, `land/tiles.json`) and writes their marks into `sw.js`. Run it after `world.mjs` and after every change of a drawing in `ground()` in `land.js`. Needs Playwright.
 - Safari's engine runs on Linux too: `apt install webkit2gtk-driver xvfb`, then `WebKitWebDriver` with its `MiniBrowser`. It has no touch, but shows how long a frame takes. In December 2026 a frame took a second there while Chrome was fine.
 - `data/tricks.json`: where the puzzle places belong, made by `tools/tricks`.
-- `node shot.cjs` puts pictures into `out/`: the first steps on a phone and a computer, and the whole world without fog. Needs Playwright.
+- `node shot.cjs` puts pictures into `out/`: the first steps on a phone and a computer, and the whole world with every road there. Needs Playwright.
 
 ## How a continent is made (`world.mjs`)
 1. **Land:** a few humps, bent and frayed by noise. The sea gets deeper towards the edge, so no coast is cut straight. Rivers run downhill to the sea in soft bends (`stream()`), and where one meets a cliff it goes straight down its face as a waterfall (`descend()`, which also makes the stairs of the roads).
@@ -26,7 +26,8 @@ The score of a continent: roads side by side, more than four ways, places apart 
 |---|---|
 | Names and drawings of the places, lands, colours, seeds, where a continent lies | `land-data.js` |
 | A drawing: places (`DR`) and small things (`ASSETS`: how many, how big, where they may stand) | `land.js` |
-| Walking, fog, puzzles on the roads, places for puzzles and games | `map.js` |
+| The puzzle places: which building and thing | `signs.js` |
+| Walking, puzzles on the roads, places for puzzles and games | `map.js` |
 
 A new seed moves the places, never the progress: the save knows places by their moves (`S.mp`). After a change run `node tools/test.mjs`: it checks that every piece and puzzle place has one place, the openings can be reached without a puzzle, every stop can be reached by road, none has more than four ways and the moves on the roads are right.
 
@@ -34,7 +35,8 @@ A new seed moves the places, never the progress: the save knows places by their 
 A page of its own, not part of the app: the first continent as a real 3D world, made by code only from the same fixed numbers.
 - **Land** (`three/main.js`): `world.mjs` also writes `three/N.relief`, the heights: for every spot (16 steps wide) how far inside the coast and each of the three cliffs it lies, as four signed bytes. From that the page builds the terraces, cliffs and beaches, and works out where roads need stairs and rivers fall.
 - **Colours of the ground:** `node three/bake.cjs` paints `0.ground`, `0.small.webp` and `ground.json` with `ground()` of `land.js`, without what is a model in 3D. Run it after `world.mjs` or a change in `ground()`.
-- **Models** (`three/models.js`): every place, tree, animal and thing, made from boxes, cylinders, cones and balls in the colours of the drawings.
+- **Models** (`three/models.js`): every place, tree, animal and thing, made from boxes, cylinders, cones and balls in the colours of the drawings. The things on the puzzle places are the shapes of `signs.js`, cut out of thick board.
+- **Turning:** two fingers that twist, or the slider.
 - **three.js:** `three/three.js` holds only the parts of version 0.188 that the page needs (`three/entry.js`): `npm i three@0.188.0 esbuild`, then `npx esbuild entry.js --bundle --minify --format=esm --legal-comments=inline --outfile=three.js`.
 
 Only the first continent has its colours so far. `1.relief` and `2.relief` are written with every run, so they are there when the others follow.

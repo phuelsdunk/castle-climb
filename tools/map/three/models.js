@@ -1,3 +1,6 @@
+import {SVGLoader,ShapeUtils} from './three.js';
+import {TRICKS} from '../../../land-data.js';
+import {THINGS,LOOK} from '../../../signs.js';
 // The 3D models of the map, made by code from a few solid shapes, in the colours of the drawings in land.js. No state: main.js puts them on the land.
 // x to the right, y away from you, z up, one step is one step of the map. The foot of a model stands at 0, 0, 0 and its front looks towards you (-y)
 const BR=['#f58c66','#bf5238','#a8323e','#5a1a24','#ffb08c'],ST=['#ddd4c4','#a0957f','#4d6f9c','#4a4236','#f5efe2'],WO=['#d99a58','#96602c','#8a4a24','#4a2a12','#f0bb80'],IR=['#8b9bb2','#4b5a70','#33405a','#1c2433','#b9c6d8'],CM=['#fff3dc','#d3b68c','#d6533c','#5a1a24','#ffffff'],DK=['#7a659c','#4b3c63','#8f78ad','#2c2040','#8f78ad'],LI=['#e9d3a0','#c2a066','#8a5fbf','#3a2500','#fffaf0'];
@@ -39,6 +42,20 @@ const lamb=(x,y,a)=>move(x,y,0,()=>spin(a,()=>{for(const[u,v]of[[-6,-3],[-6,3],[
 const cabin=(roof,light)=>{box(0,0,0,58,34,28,LI[0]);gable(0,0,28,58,34,28,roof,LI[0]);arch(-4,-17,0,8,23,'#2a1712');win(16,-17,8,.9)};
 const wheel=(x,y,z,r)=>move(x,y,z,()=>lean(Math.PI/2,()=>{cyl(0,0,-1.5,r,3,WO[2]);cyl(0,0,-2,r*.7,4,WO[0])}));
 const boat=(k,sail1,sail2)=>{const deck=(z,w,l)=>[[-l,0,z+4],[-l*.7,-w,z],[0,-w*1.15,z-1],[l*.62,-w*.8,z+1],[l,0,z+6],[l*.62,w*.8,z+1],[0,w*1.15,z-1],[-l*.7,w,z]];move(0,0,0,()=>{loft([deck(-9,9,36),deck(2,16,48),deck(13,19,55)],(j)=>j?WO[0]:WO[1],WO[4]);cyl(0,0,10,2.6,94,WO[3],2,0,7);const sheet=(l,c)=>{for(let i=1;i<l.length-1;i++){tri(l[0],l[i],l[i+1],c);tri(l[0],l[i+1],l[i],c)}};sheet([[3,0,98],[22,-13,84],[42,-20,54],[45,-16,30],[24,-9,22],[4,0,20]],sail1);sheet([[-3,0,88],[-24,-9,64],[-37,-12,30],[-20,-6,20],[-4,0,20]],sail2);flag(0,0,102)},k)};
+/* the puzzle places: the same buildings and the same big things as in the drawings (LOOK and THINGS in signs.js), the things cut out of thick board */
+const WALLS=[[LI[0],LI[1],'#8a5fbf'],['#ddd4c4','#a0957f','#7a4fb0'],['#6d5a86','#4b3c63','#47306e']],reader=new SVGLoader();
+const thing=(k,z)=>THINGS[k].forEach(([c,d],n)=>{for(const m of d.match(/M[^M]*/g)){const p=reader.parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${m}"/></svg>`).paths[0].subPaths[0].getPoints(4);if(p.length>2&&p[0].equals(p.at(-1)))p.pop();const f=ShapeUtils.triangulateShape(p,[]),y=2.500+n*.7,v=(q,s)=>[q.x*1.15,s*y,z-q.y*1.15];for(const s of[-1,1])for(const t of f)tri(...t.map(i=>v(p[i],s)),c);p.forEach((q,i)=>{const w=p[(i+1)%p.length];quad(v(q,-1),v(w,-1),v(w,1),v(q,1),c)})}});
+const BUILT={
+ hut:m=>{box(0,0,0,52,34,24,m[0]);gable(0,0,24,52,34,24,m[2],m[0]);arch(-10,-17,0,7,18,NIGHT);return[70,12,-18.500,12]},
+ inn:m=>{box(0,0,0,58,36,36,m[0]);gable(0,0,36,58,36,20,m[2],m[0]);arch(-12,-18,0,7,18,NIGHT);win(-12,-18,22,.8);win(14,-18,22,.8);return[78,14,-19.500,9]},
+ tower:m=>{cyl(0,0,0,23,48,m[0],23,m[1]);cyl(0,0,46,28,8,m[1],28,m[0]);arch(0,-23,0,7,18,NIGHT);return[76,0,-24,30]},
+ keep:m=>{box(0,0,0,62,40,34,m[0],m[1]);teeth(62,40,34,m);for(const x of[-31,31])for(const y of[-18,18])cyl(x,y,0,11,44,m[0],11,m[1]);arch(0,-20,0,8,20,NIGHT);return[64,14,-21.500,22]},
+ hall:m=>{box(0,0,0,78,46,8,m[1],m[0]);box(0,4,8,60,30,24,m[0]);for(const x of[-32,-11,11,32])cyl(x,-17,8,3.500,24,m[0]);gable(0,0,32,72,44,16,m[2],m[0]);arch(0,-11,8,6,17,NIGHT);return[70,21,-12.500,18]},
+ tomb:m=>{ball(0,6,0,52,'#69b98a',36,40,14);box(0,-24,0,38,16,24,m[0],m[1]);cyl(0,-24,22,15,6,m[1],9);arch(0,-32,0,10,20,NIGHT);return[60,14,-33.500,17]},
+ barn:m=>{box(0,0,0,62,38,28,m[0]);gable(0,0,28,62,38,28,m[2],m[0]);box(-8,-19.300,0,26,1.500,19,NIGHT);beam([-20,-20.500,0],[4,-20.500,19],1.300,'#f0bb80');beam([4,-20.500,0],[-20,-20.500,19],1.300,'#f0bb80');return[78,19,-20.500,13]},
+ gate:m=>{box(0,0,26,50,18,10,m[0],m[1]);for(const x of[-1,1]){box(x*20,0,0,14,18,28,m[0]);cyl(x*33,0,0,13,44,m[0],13,m[1])}teeth(50,18,36,m);arch(0,-9.500,0,13,26,NIGHT);return[66,-33,-14,24]},
+ dock:m=>{cyl(0,0,-1,58,2.500,'#5fc3cf',56,'#8fe0dc',18);for(const x of[-34,34])for(const y of[-14,14])cyl(x,y,0,2.500,13,WO[3],2.500,0,6);box(0,0,12,82,38,4,WO[0],WO[4]);box(-6,2,16,46,26,20,m[0]);gable(-6,2,36,46,26,18,m[2],m[0]);arch(-14,-11,16,6,15,NIGHT);return[74,5,-12.500,26]}};
+const puzzle=i=>{const{r,t,lv}=TRICKS[i],[b,k]=LOOK(r,t),[z,x,y,h]=BUILT[b](WALLS[lv]);jigsaw(x,y,h,.8);thing(k,z)};
 export const MODELS={
  palace:()=>castle(['#fff3dc','#d9bb8c','#d9576a','#6b2f45','#fffaf0']),gate:()=>castle(ST),low:()=>castle(ST,-1),keep:()=>move(0,0,0,()=>castle(BR),.84),
  fort:()=>{box(0,0,0,76,34,30,WO[0],WO[1]);teeth(76,34,30,WO);arch(0,-17,0,9,21,NIGHT,WO[3]);for(const x of[-38,38])for(const y of[-15,15]){cyl(x,y,0,12,42,WO[1]);cone(x,y,42,15.5,19,WO[2])}},
@@ -57,14 +74,11 @@ export const MODELS={
  onion:()=>{box(0,0,0,62,40,34,BR[0],BR[1]);for(const[x,y]of[[-22,-8],[22,-8],[-22,12],[22,12]]){cyl(x,y,34,9.500,15,CM[0]);dome(x,y,48,10.500,'#3f9d92')}cyl(0,2,34,14,28,CM[0]);dome(0,2,61,17,GOLD);arch(0,-20,0,8,20,NIGHT,BR[3]);win(-20,-20,9);win(20,-20,9)},
  volcano:()=>volcano(),hill:()=>volcano(.52),
  pelican:()=>{cyl(0,0,-3,72,5,'#d9d2a0');cyl(0,0,1,62,2,'#4fb3c0');for(const x of[-5,8])cyl(x,0,2,1.700,16,'#e09f22',1.7,0,5);ball(-2,0,30,27,'#ffffff',15,15);beam([16,0,34],[24,0,62],7,'#ffffff',8);ball(25,0,68,10.500,'#ffffff');loft([[[32,-5,64],[32,5,64],[34,0,74]],[[62,-1,54],[62,1,54],[62,0,58]]],GOLD);ball(28,-9,71,1.700,'#210a18');ball(28,9,71,1.700,'#210a18');ball(-8,-13,32,17,'#dfe6ea',5,9)},
- trick0:()=>move(0,0,0,()=>{cabin('#8a5fbf');jigsaw(0,-12,50,1.7)},.88),
- trick1:()=>{turret(30,8,0,15,64,['#8a5fbf','#5f3f8f','#8a5fbf','#3a2460','#b08ae0'],1);move(-12,0,0,()=>{box(0,0,0,54,34,30,LI[0]);gable(0,0,30,54,34,28,'#8a5fbf',LI[0]);arch(-8,-17,0,8,24,'#2a1712');win(14,-17,9,.9);jigsaw(-6,-12,52,1.8)})},
- trick2:()=>{turret(-27,8,0,13,58,DK,0);turret(28,8,0,13,46,DK,0);turret(0,0,0,23,86,DK,1);arch(0,-23,0,9,26,'#120a1c',DK[1]);for(const x of[-7,7])box(x,-23,38,5,2,4,RED);jigsaw(0,-23,54,1.6)},
  S0:()=>{tent(0,0,46,80,'#fff3dc',RED,0);flag(0,0,77,'#5fa9a6')},
  S2:()=>{cyl(0,0,0,32,12,ST[0],32,ST[4]);cyl(0,0,12,25,6,'#a8703a');cyl(0,0,78,25,6,'#a8703a');lathe(0,0,18,[[18,0],[17,12],[4,30],[17,48],[18,60]],(j)=>j<1?'#ffb03a':'#d8f2f2');for(let i=0;i<4;i++){const a=i*Math.PI/2+.8;cyl(21*Math.cos(a),21*Math.sin(a),18,1.700,60,'#4a2a12',1.7,0,6)}},
- S3:()=>{cyl(0,0,0,50,6,'#3b7f50',50,'#8fe0b0',22);for(let i=0;i<12;i++){const a=i/12*2*Math.PI;if(i!==9)cyl(47*Math.cos(a),47*Math.sin(a),5,2.4,14,'#c98a4b',2.4,0,6)}flag(-47,-6,8)},
- S4:()=>{const n=24;cyl(0,0,0,50,4,'#a59a86',50,GOLD,n);for(let i=0;i<n;i++){const a=i/n*2*Math.PI,b=(i+1)/n*2*Math.PI,p=(r,z,q)=>[r*Math.cos(q),r*.8*Math.sin(q),z];if(i>=16&&i<=19)continue;quad(p(52,0,a),p(52,0,b),p(52,30,b),p(52,30,a),'#d2c8b6');quad(p(52,30,a),p(52,30,b),p(36,8,b),p(36,8,a),'#e8dfcc');ball(...p(45,24,a),4,['#ff5b3e',GOLD,'#5fa9a6','#fff3dc','#8a5fbf'][i%5],4,4,6)}flag(-40,22,28);flag(40,22,28)},
- S5:()=>move(0,0,0,()=>castle(DK),.84),
+ S3:()=>{cyl(0,0,0,52,6,'#3b7f50',52,'#8fe0b0',22);for(let i=0;i<12;i++){const a=i/12*2*Math.PI;if(i!==9)cyl(48*Math.cos(a),48*Math.sin(a),5,2.4,13,'#c98a4b',2.4,0,6)}cyl(30,8,5,4,28,'#7a4a22',3.5,0,7);ball(30,8,50,20,'#3fa37a');ball(25,4,56,14,'#74d3a4');cyl(-6,0,5,2.4,70,'#fff3dc',2,0,7);ball(-6,0,77,4.5,GOLD);for(let i=0;i<8;i++){const a=i/8*2*Math.PI,p=k=>[-6+28*k*Math.cos(a),28*k*Math.sin(a),74-68*k**1.6];for(let j=0;j<4;j++)beam(p(j/4),p((j+1)/4),1.2,i%2?GOLD:RED,4)}},
+ S4:()=>{cyl(0,0,0,60,4,'#d9b36a',60,'#f1d494',22);tent(-30,16,25,54,'#fff3dc','#5fa9a6',0);flag(-30,16,53,GOLD);tent(31,16,25,54,'#fff3dc',RED,0);flag(31,16,53,GOLD);for(const x of[-42,1,44])cyl(x,-22,3,2.4,18,WO[3],2.4,0,6);for(let i=0;i<8;i++)box(-36.6+i*10.75,-22,9,10.75,2,8,i%2?'#fff3dc':i%4?RED:'#5fa9a6')},
+ S5:()=>castle(DK),
  S6:()=>{cabin('#3f9d92');move(0,-15,46,()=>{roll(.8,()=>{beam([0,-4,-16],[0,-4,18],2.6,'#c98a4b');box(0,-4,16,17,8,9,'#9fb0b6')});roll(-.8,()=>{beam([0,-6,-16],[0,-6,-6],2.4,'#c98a4b');box(0,-6,-7,12,3,3,'#8f6a3a');box(0,-6,-4,5,2,24,'#d8e4e6')})})},
  S7:()=>{tent(0,0,44,78,'#5f3f8f','#7a56ad',0);cyl(0,-38,0,7,7,'#c98a12',4);ball(0,-38,16,11,'#a5ecff');for(let i=0;i<9;i++){const a=-1.2+i*.48;ball(3+9*Math.cos(a+1.6),0,91+9*Math.sin(a+1.6),2.2+1.6*Math.sin(i/8*Math.PI),GOLD,2,2.2+1.6*Math.sin(i/8*Math.PI),6)}},
  S8:()=>{cyl(0,0,0,25,56,ST[0]);cone(0,0,56,31,34,RED);for(const[x,z]of[[-9,16],[9,18],[-8,36],[9,37]])arch(x,-23.500,z,4.5,11,'#2a1712');for(const[x,y,z]of[[32,-8,62],[-30,-6,70]]){ball(x,y,z,7,'#ffffff',4.5,4.5);ball(x+6,y,z+4,3.2,'#ffffff');quad([x-2,y,z+2],[x+3,y,z+2],[x,y-12,z+11],[x-6,y-12,z+10],'#e8eef2');quad([x+3,y,z+2],[x-2,y,z+2],[x-6,y+12,z+10],[x,y+12,z+11],'#e8eef2')}},
@@ -109,4 +123,4 @@ const pine=([a,b])=>{cyl(0,0,-3,4,16,'#7a4a22',3.5,0,7);cone(0,0,9,16.500,26,a,1
 const oak=(a,b)=>{cyl(0,0,-3,6,30,'#7a4a22',4,0,7);ball(-11,2,38,15,a,14,13);ball(11,1,38,15,a,14,13);ball(0,-4,48,16,b,15,14);ball(0,8,40,14,a,13,13)};
 const deck=m=>{const h=x=>9-9*(x/33)**2;for(let i=0;i<11;i++){const x=-30+i*6;box(x,0,h(x)-1,5.400,21,3,i%2?m[0]:m[4])}for(const y of[-10.500,10.500]){for(let i=0;i<6;i++){const a=-33+i*11,b=a+11;beam([a,y,h(a)+10],[b,y,h(b)+10],1.700,m[1],5)}for(const x of[-32,-16,0,16,32])cyl(x,y,h(x)-8,1.900,19,m[1],1.9,0,5)}};
 // the corners (three for each face) and colours of a model
-export const make=id=>{P=[];C=[];M=[];MODELS[id]();return{position:new Float32Array(P),color:new Float32Array(C)}};
+export const make=id=>{P=[];C=[];M=[];TRICKS[id]?puzzle(id):MODELS[id]();return{position:new Float32Array(P),color:new Float32Array(C)}};

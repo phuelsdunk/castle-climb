@@ -4,31 +4,22 @@
 import * as T from './three.js';
 import {make} from './models.js';
 import {ASSETS,near} from '../../../land.js';
-import {PLACES,LANDS,REGIONS,SPOTS} from '../../../land-data.js';
+import {PLACES,LANDS,REGIONS,GAMES,spotName} from '../../../land-data.js';
 const $=i=>document.getElementById(i),get=f=>fetch(f).then(r=>{if(!r.ok)throw Error(f);return r}),json=f=>get(f).then(r=>r.json()),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const NEAR=.645,MOST=1.6,SHARP=.3,FOV=30,WIDE=.42; // sizes on the screen, as in map.js. SHARP: from where on the sharp squares are there
 const say=t=>{$('say').textContent=t;$('say').hidden=!t};
 try{
 const [w,all,ix,relief,paint,small]=await Promise.all([json('../../../land/0.json'),json('../../../land/all.json'),json('ground.json'),get('0.relief').then(r=>r.arrayBuffer()).then(b=>new Int8Array(b)),get('0.ground').then(r=>r.blob()),get('0.small.webp').then(r=>r.blob())]);
 T.ColorManagement.enabled=false; // the colours go through as they are
-const K=near(w),me=LANDS[0],hub=String(me.hub),W=w.w,H=w.h,DPR=Math.min(2,devicePixelRatio||1),time={value:0},veiled={value:1},close={value:1}; // close: 1 near the land, 0 far above it
+const K=near(w),me=LANDS[0],hub=String(me.hub),W=w.w,H=w.h,DPR=Math.min(2,devicePixelRatio||1),time={value:0};
 const gl=new T.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:'high-performance'});gl.outputColorSpace=T.LinearSRGBColorSpace;gl.setPixelRatio(DPR);gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFShadowMap;gl.shadowMap.autoUpdate=false;
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(FOV,1,1,1e5),add=o=>{scene.add(o);return o};
 const sun=add(new T.DirectionalLight(0xffffff,.62*Math.PI)),SUN=[-.52,-.42,.74];add(sun.target);add(new T.AmbientLight(0xffffff,.6*Math.PI));sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=4;sun.shadow.bias=-.0006;
 const canvas=(a,b)=>{const c=document.createElement('canvas');c.width=a;c.height=b;return c},tex=c=>{const t=new T.CanvasTexture(c);t.colorSpace='';t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=4;return t};
 const paper=async b=>{const i=await createImageBitmap(b),c=canvas(i.width,i.height);c.getContext('2d').drawImage(i,0,0);i.close();return tex(c)};
 
-/* the fog: a map of what is known (mask) with an edge that drifts. Every material asks it how much of a spot can be seen */
-const SOFT=10,veil=canvas(W/SOFT|0,H/SOFT|0),ink=veil.getContext('2d'),mask=new T.CanvasTexture(veil);mask.colorSpace='';
-const FOG=`uniform float ft,fz,fo;uniform sampler2D fm;float fh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float fn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(fh(i),fh(i+vec2(1,0)),f.x),mix(fh(i+vec2(0,1)),fh(i+vec2(1,1)),f.x),f.y);}
-vec3 shroud(vec3 c,vec2 p){if(fo<.5)return c;vec2 q=p/420.;float a=fn(q+ft*.03)*.6+fn(q*2.3-ft*.05)*.4;vec2 u=p/vec2(${W}.,${H}.)+vec2(0.,1.)+(a-.5)*.022;vec2 b=smoothstep(0.,.05,u)*smoothstep(0.,.05,1.-u);float k=texture2D(fm,clamp(u,0.,1.)).a*b.x*b.y;return mix(c,mix(vec3(.024,.184,.216),vec3(.09,.33,.38),smoothstep(.45,.85,a)*.55*fz),(1.-k)*mix(.8,.95,fz));}`;
-const fogs={ft:time,fz:close,fo:veiled,fm:{value:mask}};
-const lit=o=>{const m=new T.MeshLambertMaterial(o);m.onBeforeCompile=s=>{Object.assign(s.uniforms,fogs);s.vertexShader='varying vec2 fp;\n'+s.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
- vec4 fq=vec4(transformed,1.);
- #ifdef USE_INSTANCING
- fq=instanceMatrix*fq;
- #endif
- fp=(modelMatrix*fq).xy;`);s.fragmentShader=`varying vec2 fp;${FOG}\n`+s.fragmentShader.replace('#include <opaque_fragment>','outgoingLight=shroud(outgoingLight,fp);\n#include <opaque_fragment>')};return m};
+const lit=o=>new T.MeshLambertMaterial(o);
+const NOISE='uniform float ft;float fh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float fn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(fh(i),fh(i+vec2(1,0)),f.x),mix(fh(i+vec2(0,1)),fh(i+vec2(1,1)),f.x),f.y);}';
 
 /* how high the land is. f(k): how far inside step k a spot lies, k=0 is the coast */
 const C=16,NX=W/C,NY=H/C,LOW=13,RISE=[0,...w.levels.map(l=>l[1])],BASE=RISE.map((_,k)=>LOW+RISE.slice(0,k+1).reduce((a,b)=>a+b)),SHORE=-.3;
@@ -54,20 +45,20 @@ const drop=q=>{q.land.material=plain;q.mat.map.dispose();q.mat.dispose();q.mat=n
 
 /* the sea: lighter near the coast, with foam on the shore and small waves */
 const deep=new T.DataTexture(Uint8Array.from(relief,v=>v+128),NX,NY);deep.magFilter=deep.minFilter=T.LinearFilter;deep.needsUpdate=true;
-const OUT=9000,sea=add(new T.Mesh(new T.PlaneGeometry(W+2*OUT,H+2*OUT),new T.ShaderMaterial({uniforms:{...fogs,d:{value:deep}},vertexShader:'varying vec2 p;void main(){vec4 q=modelMatrix*vec4(position,1.);p=q.xy;gl_Position=projectionMatrix*viewMatrix*q;}',fragmentShader:`precision highp float;varying vec2 p;uniform sampler2D d;${FOG}
+const OUT=9000,sea=add(new T.Mesh(new T.PlaneGeometry(W+2*OUT,H+2*OUT),new T.ShaderMaterial({uniforms:{ft:time,d:{value:deep}},vertexShader:'varying vec2 p;void main(){vec4 q=modelMatrix*vec4(position,1.);p=q.xy;gl_Position=projectionMatrix*viewMatrix*q;}',fragmentShader:`precision highp float;varying vec2 p;uniform sampler2D d;${NOISE}
 void main(){vec2 q=p/vec2(230.,96.);q.x+=mod(floor(q.y),2.)*.5+ft*.02;vec2 c=floor(q),f=fract(q);float r=fh(mod(c,512.));f-=vec2(.35+.3*r,.5);float x=f.x*230.,y=f.y*96.,a=abs(y-abs(sin(x*.09))*7.),w=fwidth(p.x);
 float line=(1.-smoothstep(1.6,1.6+1.5*w,a))*(1.-smoothstep(26.,34.,abs(x)))*max(0.,sin(ft*.7+r*40.))*step(.45,r);
 vec2 u=vec2(p.x,-p.y)/vec2(${W}.,${H}.)+.5/vec2(${NX}.,${NY}.);float s=u.x<0.||u.y<0.||u.x>1.||u.y>1.?-.6:(texture2D(d,u).r*255.-128.)/127.*.6;s+=(fn(p/60.)-.5)*.02;float e=fwidth(s);
 vec3 o=mix(vec3(.09,.435,.486),vec3(.16,.54,.58),smoothstep(-.3-e,-.3+e,s));o=mix(o,vec3(.25,.66,.68),smoothstep(-.17-e,-.17+e,s));o=mix(o,vec3(.48,.82,.81),smoothstep(-.075-e,-.075+e,s));
 float foam=-.018-.014*sin(ft*.9+fn(p/140.)*9.);o=mix(o,vec3(.95,1.,.98),smoothstep(foam-e,foam+e,s)*.9);
-gl_FragColor=vec4(shroud(mix(o,vec3(.79,.95,.93),line*.4*(1.-smoothstep(3.,7.,w))*step(s,-.17)),p),1.);}`})));sea.position.set(W/2,-H/2,0);
+gl_FragColor=vec4(mix(o,vec3(.79,.95,.93),line*.4*(1.-smoothstep(3.,7.,w))*step(s,-.17)),1.);}`})));sea.position.set(W/2,-H/2,0);
 
 /* the models. put() collects where each one stands; gather() hands those near the screen to the graphics chip */
 const TALL=1.25; // seen from above everything looks squat, so it stands a little taller
 const solid=lit({vertexColors:true,flatShading:true,side:T.DoubleSide}),shapes={},shape=id=>shapes[id]??=geo(make(id),1),sets={};
 const put=(id,x,y,k=1,o={})=>{(sets[id]??=[]).push({x,y,z:o.z??ground(x,y)-1.5,k,a:o.a||0,h:o.h||k*(/pad|halo|pier|ship|bridge/.test(id)?1:TALL),small:o.small})},loose=(id,m=solid)=>{const e=add(new T.Mesh(shape(id),m));e.castShadow=false;return e};
 const mills=[],V=(x,y,z)=>new T.Vector3(x,y,z);
-for(const[i,[x,y0]]of Object.entries(w.at)){if(i[0]==='J')continue;const stall=i[0]==='S',harbour=i===hub,what=stall?'S'+i[2]:PLACES[i][0],k=K(y0)*(what==='volcano'?1:.88);
+for(const[i,[x,y0]]of Object.entries(w.at)){if(i[0]==='J')continue;const stall=i[0]==='S',harbour=i===hub,what=GAMES[i]?'S'+(3+GAMES[i].lv):stall?'S'+i[2]:PLACES[i][0],k=K(y0)*(what==='volcano'?1:.88);
  put(stall?'pad2':'pad',x,y0,K(y0),{z:ground(x,y0)});if(!stall)put('halo',x,y0,K(y0),{z:Math.max(...[[0,0],[40,0],[-40,0],[0,40],[0,-40]].map(([a,b])=>floor(x+a,y0+b)).filter(z=>z<ground(x,y0)+15))+.5});if(harbour){put('ship',x-130,y0+176,k,{z:0});put('pier',x,y0,1,{z:ground(x,y0)-9});continue}
  const y=y0-(what==='volcano'?120:what==='city'?52:42)*K(y0),z=ground(x,y0)-1.5;put(what,x,y,k,{z});if(what==='mill'){const s=loose('sails');s.scale.setScalar(k);s.position.set(x,-y-26*k,z+66*k*TALL);mills.push(s)}}
 for(const[x,y,q,c]of w.t)put('pn'+c,x,y,q,{small:1,a:x});for(const[x,y,q,c]of w.o)put('ok'+c,x,y,q,{small:1,a:x});for(const[x,y,q,v]of w.M)put('mt'+v,x,y,q,{a:x%2?Math.PI:0});
@@ -98,10 +89,7 @@ const air=new T.MeshLambertMaterial({color:0xffffff,emissive:0x8fb0b8,transparen
 
 const links={};for(const e of w.ways)if(e.k==='r')for(const[a,b]of[[e.a,e.b],[e.b,e.a]])(links[a]??=[]).push([b,e]);
 const trip=(from,to)=>{const was={[from]:null},l=[from];for(const i of l){if(i===to)break;for(const[j,e]of links[i]||[])if(!(j in was)){was[j]=[i,e];l.push(j)}}if(!(to in was))return null;const o=[];for(let i=to;was[i];i=was[i][0])o.unshift([was[i][0],i,was[i][1]]);return o};
-const known=new Set(),born=[],punch=(x,y,r)=>{x/=SOFT;y/=SOFT;r/=SOFT;if(r<.1)return;const q=ink.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,'#fff');q.addColorStop(.55,'#fff');q.addColorStop(.8,'#fff8');q.addColorStop(1,'#fff0');ink.fillStyle=q;ink.fillRect(x-r,y-r,2*r,2*r);mask.needsUpdate=true};
-const find=(i,now)=>{if(known.has(i)||!w.at[i])return;known.add(i);const[x,y]=w.at[i],l=[[x,y-(i[0]==='J'?0:30),i[0]==='J'?130:200]];if(i===hub)l.push([x-120,y+130,215],...lane.map(q=>[...q,170]));for(const[j,e]of links[i]||[])if(known.has(j))for(const q of e.pts.filter((_,n)=>n%5===0))l.push([...q,115]);if(now)for(const q of l)punch(...q);else born.push({l,t:performance.now()})};
-const around=(i,far)=>{const dist={[i]:0},l=[i];for(const a of l)for(const[b,e]of links[a]||[]){const s=dist[a]+Math.hypot(w.at[a][0]-w.at[b][0],w.at[a][1]-w.at[b][1]);if(s<far&&!(b in dist)){dist[b]=s;l.push(b)}}for(const a of l)find(a,1)};
-const MILL='86';around(hub,1100);around(MILL,700);
+const MILL='86';
 
 /* where you look: x, y of the land in the middle of the screen, Z: the size, tilt and turn in degrees */
 const start=w.at[hub],eye={x:start[0],y:start[1]-60,Z:NEAR};let tilt=46,turn=0,vw=1,vh=1,aim=null,goal=null,glide=null,here=hub,walk=null;const up=new T.Vector3(),v3=new T.Vector3();
@@ -113,21 +101,24 @@ const size=()=>{vw=innerWidth;vh=innerHeight;gl.setSize(vw,vh,false);cam.aspect=
 const at=(X,Y)=>{v3.set(X/vw*2-1,1-Y/vh*2,.5).unproject(cam).sub(cam.position);const k=(MID-cam.position.z)/v3.z;return[cam.position.x+v3.x*k,-(cam.position.y+v3.y*k)]},on=(x,y,z=MID)=>{v3.set(x,-y,z).project(cam);return[(v3.x+1)/2*vw,(1-v3.y)/2*vh]};
 const zoom=(Z,X,Y)=>{const a=at(X,Y);eye.Z=Z;place();const b=at(X,Y);eye.x+=a[0]-b[0];eye.y+=a[1]-b[1];place()};
 const fly=(i)=>{const[x,y]=w.at[i];goal={x,y:y-60,Z:Math.max(eye.Z,NEAR)};aim=glide=null};
-$('harbour').onclick=()=>fly(hub);$('mill').onclick=()=>fly(MILL);$('fog').onclick=e=>{veiled.value=1-veiled.value;e.target.setAttribute('aria-pressed',!veiled.value)};$('tilt').oninput=e=>{tilt=+e.target.value;got=null};$('turn').oninput=e=>turn=+e.target.value;
+$('harbour').onclick=()=>fly(hub);$('mill').onclick=()=>fly(MILL);$('tilt').oninput=e=>{tilt=+e.target.value;got=null};$('turn').oninput=e=>turn=+e.target.value;
+// a: degrees, around the spot X, Y of the screen
+const twist=(a,X,Y)=>{const p=at(X,Y);turn=((turn+a+540)%360+360)%360-180;place();const q=at(X,Y);eye.x+=p[0]-q[0];eye.y+=p[1]-q[1];place();$('turn').value=turn};
 const STEPS=[0,.14,.3,NEAR,1,MOST],step=n=>{const Z=aim?.Z??eye.Z,l=n>0?STEPS.find(z=>z>Z*1.05):STEPS.findLast(z=>z<Z/1.05);if(l!==undefined)aim={Z:Math.max(least(),l),X:vw/2,Y:vh/2};goal=null};$('more').onclick=()=>step(1);$('less').onclick=()=>step(-1);
 const go=to=>{const l=trip(walk?walk.l[walk.n][1]:here,to);if(!l||!l.length&&!walk)return;const now=walk?[walk.l[walk.n]]:[];walk={l:[...now,...l],n:0,u:walk?walk.u:0};goal=null;walk.follow=true};
 /* fingers, mouse and wheel */
-const c=$('c'),hands=new Map();let pinch=null,moved=0,last=0;const two=()=>{const[a,b]=[...hands.values()];return{d:Math.hypot(a.x-b.x,a.y-b.y)||1,X:(a.x+b.x)/2,Y:(a.y+b.y)/2}};
-c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);hands.set(e.pointerId,{x:e.clientX,y:e.clientY});if(hands.size===1)moved=0;else moved=99;pinch=hands.size===2?two():null;goal=glide=aim=null;if(walk)walk.follow=false};
+const c=$('c'),hands=new Map();let pinch=null,moved=0,last=0;const two=()=>{const[a,b]=[...hands.values()];return{a:Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI,d:Math.hypot(a.x-b.x,a.y-b.y)||1,X:(a.x+b.x)/2,Y:(a.y+b.y)/2}};
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);hands.set(e.pointerId,{x:e.clientX,y:e.clientY});if(hands.size===1)moved=0;else moved=99;pinch=hands.size===2?{...two(),t:0}:null;goal=glide=aim=null;if(walk)walk.follow=false};
 c.onpointermove=e=>{const h=hands.get(e.pointerId);if(!h)return;const x=h.x,y=h.y;h.x=e.clientX;h.y=e.clientY;if(hands.size===1){moved+=Math.hypot(h.x-x,h.y-y);if(moved<6)return;const a=at(x,y),b=at(h.x,h.y),t=performance.now(),s=Math.max(8,t-last);last=t;eye.x+=a[0]-b[0];eye.y+=a[1]-b[1];glide=[(a[0]-b[0])/s*.6+(glide?.[0]||0)*.4,(a[1]-b[1])/s*.6+(glide?.[1]||0)*.4];place()}
- else if(hands.size===2){const q=two(),a=at(pinch.X,pinch.Y),b=at(q.X,q.Y);eye.x+=a[0]-b[0];eye.y+=a[1]-b[1];place();zoom(eye.Z*q.d/pinch.d,q.X,q.Y);pinch=q}};
+ else if(hands.size===2){const q=two(),a=at(pinch.X,pinch.Y),b=at(q.X,q.Y);eye.x+=a[0]-b[0];eye.y+=a[1]-b[1];place();zoom(eye.Z*q.d/pinch.d,q.X,q.Y);const t=(q.a-pinch.a+540)%360-180;pinch={...q,t:pinch.t+t,on:pinch.on}; // the first few degrees are only a hand that isn't quite still
+  if(pinch.on)twist(t,q.X,q.Y);else if(Math.abs(pinch.t)>8)pinch.on=1}};
 const lift=e=>{if(!hands.delete(e.pointerId))return;pinch=null;if(hands.size)return glide=null;if(performance.now()-last>60)glide=null;if(e.type==='pointerup'&&moved<6)tap(e.clientX,e.clientY)};c.onpointerup=lift;c.onpointercancel=lift;
 c.addEventListener('wheel',e=>{e.preventDefault();goal=null;aim={Z:(aim?.Z??eye.Z)*Math.exp(-Math.max(-80,Math.min(80,e.deltaY*(e.deltaMode?20:1)))*(e.ctrlKey?.012:.003)),X:e.clientX,Y:e.clientY}},{passive:false});
-const tap=(X,Y)=>{if(eye.Z<WIDE){aim={Z:NEAR,X,Y};return}let best=null,b=1e9;for(const i in w.at){if(i[0]==='J'||veiled.value&&!known.has(i))continue;const[x,y]=w.at[i],k=eye.Z*K(y),[a,q]=on(x,y,ground(x,y)),s=Math.max(0,Math.abs(a-X)-50*k)+Math.max(0,Y-q-22*k,q-115*k-Y);if(s<b){b=s;best=i}}if(b<14)go(best)};
+const tap=(X,Y)=>{if(eye.Z<WIDE){aim={Z:NEAR,X,Y};return}let best=null,b=1e9;for(const i in w.at){if(i[0]==='J')continue;const[x,y]=w.at[i],k=eye.Z*K(y),[a,q]=on(x,y,ground(x,y)),s=Math.max(0,Math.abs(a-X)-50*k)+Math.max(0,Y-q-22*k,q-115*k-Y);if(s<b){b=s;best=i}}if(b<14)go(best)};
 
 /* the names stay letters of the page: always sharp */
-const names=Object.entries(w.at).filter(([i])=>i[0]!=='J'&&i[0]!=='T').map(([i,[x,y]])=>({i,x,y:y+(i===hub?-120:16*K(y)+6),t:i[0]==='S'?SPOTS[i[2]][1]:PLACES[i][1]})),lands=w.lands.map(([r])=>{const ids=Object.keys(w.in).filter(i=>w.in[i]===r&&w.at[i]),l=ids.map(i=>w.at[i]);return{land:1,l:ids,t:REGIONS[r].name,x:l.reduce((a,q)=>a+q[0],0)/l.length,y:l.reduce((a,q)=>a+q[1],0)/l.length}});
-const label=()=>{const close=eye.Z>=WIDE;for(const n of[...names,...lands]){const[X,Y]=on(n.x,n.y,n.z??=ground(n.x,n.y)),v=!!n.land!==close&&(!veiled.value||(n.land?n.l.some(i=>known.has(i)):known.has(n.i)))&&X>-70&&X<vw+70&&Y>-30&&Y<vh+10;if(v){if(!n.e){n.e=document.createElement('b');n.e.textContent=n.t;if(n.land)n.e.className='land';$('names').append(n.e)}n.e.style.transform=`translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`}else if(n.e){n.e.remove();n.e=null}}};
+const names=Object.entries(w.at).filter(([i])=>i[0]!=='J'&&i[0]!=='T').map(([i,[x,y]])=>({i,x,y:y+(i===hub?-120:16*K(y)+6),t:i[0]==='S'?spotName(i):PLACES[i][1]})),lands=w.lands.map(([r])=>{const ids=Object.keys(w.in).filter(i=>w.in[i]===r&&w.at[i]),l=ids.map(i=>w.at[i]);return{land:1,l:ids,t:REGIONS[r].name,x:l.reduce((a,q)=>a+q[0],0)/l.length,y:l.reduce((a,q)=>a+q[1],0)/l.length}});
+const label=()=>{const close=eye.Z>=WIDE;for(const n of[...names,...lands]){const[X,Y]=on(n.x,n.y,n.z??=ground(n.x,n.y)),v=!!n.land!==close&&X>-70&&X<vw+70&&Y>-30&&Y<vh+10;if(v){if(!n.e){n.e=document.createElement('b');n.e.textContent=n.t;if(n.land)n.e.className='land';$('names').append(n.e)}n.e.style.transform=`translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`}else if(n.e){n.e.remove();n.e=null}}};
 // which squares are needed
 const near4=()=>{const l=[at(0,0),at(vw,0),at(0,vh),at(vw,vh)],a=Math.min(...l.map(q=>q[0])),b=Math.max(...l.map(q=>q[0])),e=Math.min(...l.map(q=>q[1])),f=Math.max(...l.map(q=>q[1])),t=performance.now(),m=SIDE*.4;let want=null,far=1e9;for(const q of squares){const v=eye.Z>=SHARP&&q.x+SIDE>a-m&&q.x<b+m&&q.y+SIDE>e-m&&q.y<f+m;if(v){q.seen=t;if(!q.mat&&!q.busy){const s=Math.hypot(q.x+SIDE/2-eye.x,q.y+SIDE/2-eye.y);if(s<far){far=s;want=q}}}else if(q.mat&&t-q.seen>4000)drop(q)}if(want&&making<2)sharpen(want)};
 
@@ -139,16 +130,15 @@ const frame=t=>{requestAnimationFrame(frame);const dt=Math.min(.05,(t-was)/1000|
  if(glide&&!hands.size){eye.x+=glide[0]*dt*1000;eye.y+=glide[1]*dt*1000;const k=Math.exp(-dt*3.5);glide=[glide[0]*k,glide[1]*k];if(Math.hypot(...glide)*eye.Z<.01)glide=null}
  let[x,y]=w.at[here],z=ground(x,y)+2,hop=Math.abs(Math.sin(t/520))*(calm?0:5);
  if(walk){const[a,b,e]=walk.l[walk.n],p=e.a===a?e.fine:[...e.fine].reverse(),long=e.long??=p.reduce((s,q,i)=>i?s+Math.hypot(q[0]-p[i-1][0],q[1]-p[i-1][1]):0,0)||1;walk.u=Math.min(1,walk.u+dt*300/long);const f=walk.u*(p.length-1),i=Math.min(p.length-2,f|0),r=f-i,m=n=>p[i][n]+(p[i+1][n]-p[i][n])*r;x=m(0);y=m(1);z=m(2)+1;hop=Math.abs(Math.sin(t/110))*12;
-  if(walk.follow){eye.x+=(x-eye.x)*(1-Math.exp(-dt*3));eye.y+=(y-40-eye.y)*(1-Math.exp(-dt*3))}if(walk.u>=1){here=b;find(b);for(const[j]of links[b]||[])find(j);walk.u=0;if(++walk.n>=walk.l.length)walk=null}}
+  if(walk.follow){eye.x+=(x-eye.x)*(1-Math.exp(-dt*3));eye.y+=(y-40-eye.y)*(1-Math.exp(-dt*3))}if(walk.u>=1){here=b;walk.u=0;if(++walk.n>=walk.l.length)walk=null}}
  place();gather();kid.position.set(x,-y,z+hop);spot.position.set(x,-y,z+.8);flow.offset.y=time.value*.9%1;
  for(const s of mills)s.rotation.y=calm?0:t/2600;
  {const f=calm?0:(t/2600)%(2*lane.length-2),back=f>=lane.length-1,q=back?2*lane.length-2-f:f,i=Math.min(lane.length-2,q|0),r=q-i,[a,b]=[lane[i],lane[i+1]];ship.position.set(a[0]+(b[0]-a[0])*r,-(a[1]+(b[1]-a[1])*r),Math.sin(t/400)*2);ship.rotation.set(calm?0:Math.sin(t/700)*.06,0,Math.atan2(a[1]-b[1],b[0]-a[0])+(back?Math.PI:0))}
- close.value=smooth(.12,.4,eye.Z);air.opacity=.6*(1-smooth(.5,.9,eye.Z));for(const q of clouds){q.m.visible=air.opacity>.01;q.m.position.set((q.x+time.value*q.v)%(W+2000)-1000,-q.y,q.z)}
- if(born.length){for(const b of born)for(const[x,y,r]of b.l)punch(x,y,r*Math.min(1,(t-b.t)/700));while(born.length&&t-born[0].t>750)born.shift()}
+ air.opacity=.6*(1-smooth(.5,.9,eye.Z));for(const q of clouds){q.m.visible=air.opacity>.01;q.m.position.set((q.x+time.value*q.v)%(W+2000)-1000,-q.y,q.z)}
  near4();label();gl.render(scene,cam);
  if(t-told>1000){const l=shots.sort((a,b)=>a-b);if(told&&l.length)$('fps').textContent=`${Math.round(l.length*1000/(t-told))} frames a second, slowest ${Math.round(l.at(-1))} ms, sharpness ${dots}`;
   // a phone that can't keep up gets fewer dots
   slow=told&&l.length*1000/(t-told)<40?slow+1:0;if(slow===3&&dots>1){dots=Math.max(1,dots-.5);slow=0;gl.setPixelRatio(dots);gl.setSize(vw,vh,false)}shots=[];told=t}};
-size();window.MAP={eye,w,gl,ground,squares,go,on,here:()=>here,known};say('');requestAnimationFrame(frame);
+size();window.MAP={eye,w,gl,ground,squares,go,on,here:()=>here,turn:()=>turn};say('');requestAnimationFrame(frame);
 c.addEventListener('webglcontextlost',e=>{e.preventDefault();say('The graphics chip stopped the map. Reload the page.')});
 }catch(e){console.error(e);say('The map didn\'t load. This test needs a browser with WebGL 2.')}

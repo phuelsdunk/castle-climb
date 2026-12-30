@@ -18,7 +18,10 @@ import {person} from './human-style.js';
 import {life,lim} from './life.js';
 import {touch} from './sound.js';
 import {graph} from './graph.js';
-import {SPOTS,REGIONS} from './land-data.js';
+import {GAMES,REGIONS,spotName} from './land-data.js';
+import {EVENTS,TWOFOLD,half,guest,stand,sideOf} from './events.js';
+import {pieces} from './pieces.js';
+import {LIST} from './pieces-data.js';
 // k: which rating and which fit (Daily and No clock share theirs: both leave you all the time you want), s and l: the name, short and long, t: seconds for each player, inc: extra seconds per move, d: days for each move,
 // as: the clock whose thinking times it uses, by: how much longer or shorter they are (only where too few real games have this clock)
 const live=(k,n,l)=>Object.fromEntries(l.map(([id,s,l,t,inc=0,as,by=1])=>[id,{k,n,s,l,t,inc,as:as||t+'+'+inc,by}]));
@@ -31,7 +34,7 @@ const show=ms=>{ms=Math.max(0,ms);if(ms<10000)return'0:0'+(Math.floor(ms/100)/10
 // both clocks for the explorer, for every position of a finished game: White's, Black's and how long the last move took. Nothing for games without a clock or from before they were saved
 // o.tm: tenths of a second left for the player who moved, after each move, and at the end what the other one had left
 export function times(o){const p=SPEEDS[o.sp],n=o.mv.split(' ').length,l=o.tm;if(!p.t||!Array.isArray(l)||l.length!==n+1||!l.every(Number.isFinite))return;
- const at=i=>i<0?p.t*10:l[i],took=t=>t<10?t/10+' s':t<595?Math.round(t/10)+' s':show(Math.round(t/10)*1000);
+ const at=i=>i<0?p.t*10*(i<-1?1:o.od||1):l[i],took=t=>t<10?t/10+' s':t<595?Math.round(t/10)+' s':show(Math.round(t/10)*1000);
  return Array.from({length:n+1},(_,i)=>{const c=[at(i-1),at(i===n?i:i-2)].map(t=>show(t*100));if(i%2===0)c.reverse();
   return[...c,i&&!(i===1&&o.side==='b')?took(Math.max(0,at(i-3)+p.inc*10-at(i-1))):'']})} // their first move as White is free: the clocks start with it
 // a new opponent is about as strong as you, at most 100 points away and mostly closer
@@ -54,7 +57,7 @@ export const nameRow=(b,x)=>`<b class="nm" style="--n:${b.full.length}"><i>${loo
 const ends=o=>o.at+SPEEDS[o.sp].d*DAY,yours=o=>(o.mv.length%2?'b':'w')===o.side;
 export const urgency=(o,c,now=Date.now())=>{const p=SPEEDS[o.sp];return p.t?c.mine?c.me:1e9+c.me:!yours(o)?1e15:p.d?Math.max(1e10,1e10+ends(o)-now):1e14};
 export function versus(x){let B=null,H=null,F=null,W={},iv=0,sure=0;const{$}=x,on=g=>g===x.G(),jobs={};
- const rec=id=>x.S().games.find(o=>o.id===id),timed=()=>x.S().games.filter(o=>SPEEDS[o.sp].t),at=i=>i&&x.S().games.find(o=>o.pl===i); // at: the game that is going on at a place of the map
+ const rec=id=>x.S().games.find(o=>o.id===id),timed=()=>x.S().games.filter(o=>SPEEDS[o.sp].t),at=i=>i?queue(x.S().games.filter(o=>o.pl===i)):[]; // at: the games that are going on at a place of the map, the most urgent first
  const level=(k='no')=>{const S=x.S();return S.gs[k]?.r||S.gr||Math.round(lim((S.r||900)-250,400,2600))}; // game ratings run lower than puzzle ratings. A new speed starts at your rating without a clock
  const load=async()=>{try{B??=await import('./book.js')}catch{}try{const m=await import('./human-book.js');H??=table(m.HABITS);W.no=W.rapid=m.WEIGHTS}catch{}try{F??=await import('./human-fast.js');Object.assign(W,F.WEIGHTS)}catch{}};
  document.addEventListener('visibilitychange',()=>{for(const id in jobs)jobs[id].hid=true;tick();if(!document.hidden&&x.view()==='badges')x.rows()});
@@ -69,13 +72,13 @@ export function versus(x){let B=null,H=null,F=null,W={},iv=0,sure=0;const{$}=x,o
   if(was!==states())return redraw();badge();for(const e of document.querySelectorAll('#rows .c.live,#pg .c.live')){const o=rec(+e.closest('[data-id]').dataset.id);if(o&&!out(o))e.textContent=show(clock(o).me)}}
  const run=()=>{if(!iv)iv=setInterval(tick,100)};
  // whose turn it is and whether time ran out in the games with a clock: when it changes, the lists and the map are drawn again
- let was;const states=()=>timed().map(o=>`${o.id} ${out(o)} ${clock(o).mine}`).join(),redraw=()=>{was=states();badge();if(x.view()==='badges')x.rows();if(x.view()==='openings'){x.map();if($('pg').open&&$('pg').querySelector('[data-id]'))$('pg').firstChild.innerHTML=list()}};
+ let was;const states=()=>timed().map(o=>`${o.id} ${out(o)} ${clock(o).mine}`).join(),redraw=()=>{was=states();badge();if(x.view()==='badges')x.rows();if(x.view()==='openings'){x.map();if($('pg').open&&$('pg').querySelector('[data-id]'))$('pg').firstChild.innerHTML=list(shown)}};
  const mine=o=>SPEEDS[o.sp].t?clock(o).mine:yours(o),queue=l=>l.map(o=>[urgency(o,SPEEDS[o.sp].t&&clock(o)),o]).sort((a,b)=>a[0]-b[0]).map(e=>e[1]);
  // what a game is waiting for, short
  const tells=o=>{const p=SPEEDS[o.sp];return out(o)?'time is up':!mine(o)?'thinking…':p.d?span(ends(o)-Date.now())+' left':'your move'};
- // the sign on the map with the game that needs you first, and during a game the button to the next one with a clock
+ // the sign on the map with the game that needs you first, and during a game the button to the next one with a clock, or the next board of the same event
  function badge(){const say=(e,o,more)=>{e.hidden=!o;if(!o)return;const h=`<b>${foe(o)?.name||'Stockfish'}</b> ${SPEEDS[o.sp].t&&!out(o)&&mine(o)?show(clock(o).me):tells(o)}${more?` <i>+${more}</i>`:''}`;if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}},v=x.view(),l=x.S().games,g=x.G();
-  say($('ntm'),v==='openings'&&queue(l)[0],l.length-1);beside=v==='play'&&g?.vs?queue(timed().filter(o=>o.id!==g.oid))[0]:null;say($('oth'),beside,0);$('ph').classList.toggle('also',!!beside)}
+  say($('ntm'),v==='openings'&&queue(l)[0],l.length-1);beside=v==='play'&&g?.vs?queue(l.filter(o=>o.id!==g.oid&&(SPEEDS[o.sp].t||o.ev&&o.ev===g.ev)))[0]:null;say($('oth'),beside,0);$('ph').classList.toggle('also',!!beside)}
  let beside=null;$('oth').onclick=()=>beside&&open(beside);
  const paint=(g,c)=>x.slot({them:show(c.op),you:show(c.me),active:!g.done&&(c.mine?'you':'them'),low:(c.mine?c.me:c.op)<20000});
  function timeout(g){const s=out(rec(g.oid)),win=s>0?g.me0:other(g.me0);if(bare(g.ch,win))return end(g,.5,s>0?'They ran out of time, but you have too few pieces left to win':'You ran out of time, but they have too few pieces left to win');end(g,s>0?1:0,s>0?'They ran out of time':'You ran out of time')}
@@ -83,34 +86,53 @@ export function versus(x){let B=null,H=null,F=null,W={},iv=0,sure=0;const{$}=x,o
  function mini(o){const c=new Chess();let m=null;for(const u of o.mv)try{m=play(c,u)}catch{break}return[c,thumb(c,m,o.side==='b',x.piece)]}
  // the four speeds you pick most often, in the order of all speeds so that the buttons stay put
  // theirs: the ratings of the friend you invite
- function speeds(theirs){const S=x.S(),lv=theirs||(k=>Math.round(lim(level(k)+(seat?.d||0),400,2900))),all=Object.keys(SPEEDS),fav=all.slice().sort((a,b)=>(S.fs[b]||0)-(S.fs[a]||0)||FIRST.includes(b)-FIRST.includes(a)).slice(0,4).sort((a,b)=>all.indexOf(a)-all.indexOf(b));
+ function speeds(theirs,only=()=>1){const S=x.S(),lv=theirs||rated,all=Object.keys(SPEEDS).filter(k=>only(SPEEDS[k])),fav=all.slice().sort((a,b)=>(S.fs[b]||0)-(S.fs[a]||0)||FIRST.includes(b)-FIRST.includes(a)).slice(0,4).sort((a,b)=>all.indexOf(a)-all.indexOf(b));
   return fav.map(k=>{const s=SPEEDS[k],t=s.d?s.d+(s.d>1?' days':' day'):s.s;return`<button data-sp="${k}" aria-label="New game: ${s.n} ${s.l}, their rating about ${lv(s.k)}"><b${t.length>4?' class="sm"':''}>${t}</b><small>${s.n}</small><em>${lv(s.k)}</em></button>`}).join('')+'<button data-more aria-haspopup="dialog"><b>+</b><small>More</small><em>speeds</em></button>'}
- // the opponents on the map. A game stays at the place where it began (pl) until it is over: who you play stands there, and a tap goes on with it. So whoever wants many games at once uses many places. there: the place for the next game. seat: who stands at a place ({who, d: how much stronger, i: the place}), somebody new after every game. A tap opens a bubble with the speeds and your friends
- const EDGE={easy:-170,medium:0,hard:170},seats={},stands=(k,i)=>seats[i]??={who:Math.random()*2**32>>>0,d:EDGE[k],i,k};let seat=null,there='';
- const sits=(k,i)=>{const o=stands(k,i),g=at(i);return g?look(foe(g),x):look(bot(o.who,Math.round(lim(level()+o.d,400,2900)),false),x)};
- function menu(o){const S=x.S(),pals=Object.keys(S.fr).filter(k=>friend(S,k)).sort((a,b)=>S.fr[b].t-S.fr[a].t),b=bot(o.who,Math.round(lim(level()+o.d,400,2900)),false);load();fish.start();mate=null;seat=o;there=o.i;
-  bubble(`<div class="vs1"><i>${look(b,x)}</i><h2 id="pgh">${b.name}<small>${{easy:'An easy game',medium:'A fair fight',hard:'A tough one'}[o.k]}. How fast?</small></h2></div><div id="gsp">${speeds()}</div>${pals.length?`<h3>Or play a friend</h3><div id="fl">${pals.map(k=>{const b=pal(k);return`<button data-fr="${k}" aria-label="${b.full}, rating ${b.elo}"><i>${look(b,x)}</i><b>${b.name}</b><small>${b.elo}</small></button>`}).join('')}</div>`:''}`)}
+ // the places for games on the map. Each has its event (events.js), and which one you find out when you come in. It stays there until it is over, with its games (pl: the place, ev: the event, n: the number of the game), so whoever wants many at once uses many places
+ // seats: an event that hasn't begun, with the opponent who stands there: somebody new every time. seat: the one whose bubble is open, there: the place for the next game
+ const seats={};let seat=null,there='';
+ const foes=()=>{const l=new Map();for(const g of x.S().pg)if(g.s===0&&g.who>=0)l.set(g.who,g);return[...l.values()].slice(-9).sort((a,b)=>a.elo-b.elo)}; // whoever beat you, for a revenge: the strongest at the hard place
+ const draft=i=>{const{e,lv}=GAMES[i],l=e===11?foes():[],o=l[Math.round((l.length-1)*lv/2)];if(seats[i]&&(seats[i].b||!o))return seats[i];return seats[i]={i,id:Math.random()*2**32>>>0,e,g:[],...(o&&{b:{who:o.who},side:other(o.side)})}};
+ // the rating of the others at a speed
+ const rated=k=>seat?.b?lives(x.S(),seat.b).now[k]:Math.round(lim(level(k)+(seat?EVENTS[seat.e].d[GAMES[seat.i].lv]:0),400,2900));
+ const event=i=>x.S().ev[i],comes=(ev,i)=>ev.b?foe({who:ev.b.who,elo:lives(x.S(),ev.b).now[SPEEDS[ev.sp]?.k||'no'],sp:ev.sp||'no',by:root(x.S(),ev.b)}):(g=>bot(g.who,g.elo,!!SPEEDS[ev.sp]?.t))(guest(ev,i));
+ // who stands there: the opponent of the game that is going on, or else the next one
+ const next=i=>{const ev=event(i),d=ev||{...draft(i),l:level()+EVENTS[GAMES[i].e].d[GAMES[i].lv]};if(!ev)d.me=level();return comes(d,stand(d).next[0]?.[1]||1)},sits=i=>look(at(i)[0]?foe(at(i)[0]):next(i),x);
+ // the bubble of a place. ev: an event that has just ended
+ function hall(i,ev=event(i)){const S=x.S(),{name,e}=GAMES[i],E=EVENTS[e],d=ev||draft(i),b=ev&&stand(ev).over?null:next(i),t=ev&&stand(ev,b?.name);if(!ev){load();fish.start()}mate=null;seat=ev?null:d;there=i;
+  const pals=ev?[]:Object.keys(S.fr).filter(k=>friend(S,k)).sort((a,b)=>S.fr[b].t-S.fr[a].t);
+  bubble(`<div class="vs1"><i>${b?look(b,x):x.hero()}</i><h2 id="pgh">${E.n}<small>${name}</small></h2></div><p class="soft">${ev?ev.say||t.say||E.rule('them'):E.rule(b.name,!!d.b)}</p>${t?.rows?`<table class="tb">${t.rows.map(r=>`<tr${r.i?'':' class="me"'}><td>${r.i?bot(r.who,r.elo,false).name:'You'}</td><td>${r.elo}</td><td>${half(r.p)}</td></tr>`).join('')}</table>`:''}${!ev?`<h3>How fast?</h3><div id="gsp">${speeds(0,E.only)}</div>`:t.over?'<p class="go"><button class="big" data-again>Play it again</button></p>':`<p class="go"><button class="pill" data-leave>Leave</button><button class="big" data-go>${t.step}</button></p>`}${pals.length?`<h3>Or play a friend</h3><div id="fl">${pals.map(k=>{const b=pal(k);return`<button data-fr="${k}" aria-label="${b.full}, rating ${b.elo}"><i>${look(b,x)}</i><b>${b.name}</b><small>${b.elo}</small></button>`}).join('')}</div>`:''}`)}
+ // an event begins, and the next game of one that is going on
+ function begin(d,sp){const{i,...ev}=d,k=SPEEDS[sp].k;delete seats[i];x.S().ev[i]={...ev,sp,me:level(k),l:level(k)+EVENTS[ev.e].d[GAMES[i].lv]};round(i)}
+ function round(i){const ev=event(i),p=SPEEDS[ev.sp];if(at(i)[0])return open(at(i)[0]);
+  for(const[n,k]of stand(ev).next.reverse()){const{who,elo}=guest(ev,k),l=ev.e===10?opening(GAMES[i].r):[];add(ev.sp,ev.b,0,{pl:i,ev:ev.id,n,side:sideOf(ev,n),...(!ev.b&&{who,elo}),...(l.length&&{mv:l,tm:l.map(()=>p.t*10)}),...(ev.e===8&&{od:TWOFOLD})})}
+  x.save();x.snd.start();open(at(i)[0])}
+ const opening=r=>{const p=LIST.flatMap((_,k)=>pieces(k))[REGIONS[r].hub].path;return p.length?[...p]:['c2c4']};
+ // a game of an event is over. What it means, and the event is put away once it is decided
+ function count(o,s,name){const S=x.S(),ev=event(o.pl);if(!o.ev||ev?.id!==o.ev)return null;ev.g[o.n]=s;const t=stand(ev,name);if(t.over){delete S.ev[o.pl];ev.say=t.say;if(t.won){S.mp.w[o.pl]=(S.mp.w[o.pl]||0)+1;t.say=`${t.say} Your flag flies on ${GAMES[o.pl].name}.`.trim()}}return{...t,ev,lone:ev.g.length<2&&t.over}}
  function bubble(h){const d=$('pg');d.firstChild.innerHTML=h;if(!d.open)d.showModal();point();d.focus()}
  // in the middle of the screen
  function point(){const d=$('pg'),w=d.firstChild,c=getComputedStyle(d),top=parseFloat(c.paddingTop),end=innerHeight-parseFloat(c.paddingBottom),width=Math.min(innerWidth-32,420);
   w.style.cssText=`width:${width}px;left:${(innerWidth-width)/2}px`;w.style.top=Math.max(top,(top+end-w.offsetHeight)/2)+'px';w.style.maxHeight=end-top+'px'}
  addEventListener('resize',()=>{if($('pg').open)point()});
  // your unfinished games as rows
- const place=o=>o.pl?`<br>${SPOTS[o.pl[2]][1]}, ${REGIONS[o.pl[1]].name}`:'',list=()=>`<h2 id="pgh">Your games</h2>${cards()}`;
- const cards=()=>queue(x.S().games).map(o=>{const p=SPEEDS[o.sp],[c,b]=mini(o),z=out(o),fin=z||c.isGameOver(),f=foe(o);
+ const place=o=>o.pl?`<br>${spotName(o.pl)}, ${REGIONS[o.pl[1]].name}`:'',list=i=>`<h2 id="pgh">${i?EVENTS[GAMES[i].e].n:'Your games'}</h2>${cards(i?at(i):x.S().games)}`;let shown=''; // shown: the place whose games are listed, or all
+ const cards=l=>queue(l).map(o=>{const p=SPEEDS[o.sp],[c,b]=mini(o),z=out(o),fin=z||c.isGameOver(),f=foe(o);
    return`<button class="g" data-id="${o.id}">${b}<span>${f?nameRow(f,x):`<b>Stockfish ${o.elo}</b>`}<span class="soft">${f?`${o.elo} · `:''}${p.t?p.n+' '+p.l:p.d?p.l:'No clock'}<i class="sd">, you play ${COLOR[o.side]}</i>${place(o)}</span>${takenRow(taken(c),o.side,x.piece,true)}<em class="${p.t?'live':''}">${z<0?'Your time ran out':z>0?'Their time ran out':fin?'Finished. See how it ended':mine(o)?'Your move'+(p.d?`, ${span(o.at+p.d*DAY-Date.now())} left`:''):'They\'re thinking…'}</em></span><span class="c${p.t?' live':''}">${p.t&&!fin?show(clock(o).me):'›'}</span></button>`}).join('');
  const groups=[['bullet','under 3 minutes'],['blitz','minutes'],['rapid','minutes'],['no','days for each move']];
  // mate: the friend the speed is for, if any
  let mate;
- function more(b){mate=b;if(b)seat=null;const l=Object.entries(SPEEDS);bubble(`<div class="hd"><button data-back aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg></button><h2 id="pgh">All speeds</h2></div><p class="soft">3+2 means 3 minutes, plus 2 seconds for every move.</p>`+groups.map(([k,t])=>{const m=l.filter(([,s])=>s.k===k&&(s.t||s.d));return`<div class="gr"><p><b>${m[0][1].n}</b><span>${t}</span><em>${b?lives(x.S(),b).now[k]:Math.round(lim(level(k)+(seat?.d||0),400,2900))}</em></p><div>${m.map(([id,s])=>`<button data-sp="${id}" aria-label="${s.n} ${s.l}">${s.s}</button>`).join('')}</div></div>`}).join('')+'<div class="gr"><div><button data-sp="no">No clock</button></div></div>')}
- const pick=(k,b,d=0,who,pl)=>fresh(k,b,d,who,at(pl)?'':pl);
+ function more(b){mate=b;if(b)seat=null;const l=Object.entries(SPEEDS).filter(([,p])=>!seat||!EVENTS[seat.e].only||EVENTS[seat.e].only(p));bubble(`<div class="hd"><button data-back aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg></button><h2 id="pgh">All speeds</h2></div><p class="soft">3+2 means 3 minutes, plus 2 seconds for every move.</p>`+groups.map(([k,t])=>{const m=l.filter(([,s])=>s.k===k&&(s.t||s.d));return!m.length?'':`<div class="gr"><p><b>${m[0][1].n}</b><span>${t}</span><em>${b?lives(x.S(),b).now[k]:rated(k)}</em></p><div>${m.map(([id,s])=>`<button data-sp="${id}" aria-label="${s.n} ${s.l}">${s.s}</button>`).join('')}</div></div>`}).join('')+(l.some(([k])=>k==='no')?'<div class="gr"><div><button data-sp="no">No clock</button></div></div>':''))}
+ const pick=(k,b,d=0,pl)=>{const o=add(k,b,d,!pl||at(pl).length||event(pl)?{}:{pl});x.save();x.snd.start();open(o)};
  // b: somebody you know, {who, side}, with their rating of today. Otherwise somebody new. o.st: what they can really do today, which stays hidden: form and luck set it apart from the rating
- function fresh(sp,b,d,who,pl){const S=x.S(),p=SPEEDS[sp],o={id:Math.max(Date.now(),...S.games.map(g=>g.id+1)),sp,mv:[],side:(S.gw+S.gl+S.gd+S.games.length)%2?'b':'w',elo:near(level(p.k)+d),who:who??Math.random()*2**32>>>0,...(d&&{gap:d}),...(pl&&{pl})};if(b){o.who=b.who;o.by=root(S,b);o.side=b.side||o.side;o.elo=lives(S,b).now[p.k]}o.st=life(o.who,o.by||[o.elo,+!!p.t,o.id,p.k],b?games(S,b.who):[]).can[p.k];S.fs[sp]=(S.fs[sp]||0)+1;if(p.d)o.at=Date.now();if(p.t)Object.assign(o,{c:[p.t*1000,p.t*1000],tm:[],at:0,due:0,flag:0});S.games.push(o);x.save();x.snd.start();open(o)}
+ // more: what an event decides
+ function add(sp,b,d,more){const S=x.S(),p=SPEEDS[sp],o={id:Math.max(Date.now(),...S.games.map(g=>g.id+1)),sp,mv:[],side:(S.gw+S.gl+S.gd+S.games.length)%2?'b':'w',elo:near(level(p.k)+d),who:Math.random()*2**32>>>0,...(d&&{gap:d})};if(b){o.who=b.who;o.by=root(S,b);o.side=b.side||o.side;o.elo=lives(S,b).now[p.k]}
+  if(p.d)o.at=Date.now();if(p.t)Object.assign(o,{c:[p.t*1000,p.t*1000*(more.od||1)],tm:[],at:0,due:0,flag:0});Object.assign(o,more);if(!p.t)delete o.tm;o.st=life(o.who,o.by||[o.elo,+!!p.t,o.id,p.k],b?games(S,b.who):[]).can[p.k];S.fs[sp]=(S.fs[sp]||0)+1;S.games.push(o);return o}
  // ---- a game on the board
  async function open(o){const p=SPEEDS[o.sp],id=o.id;delete jobs[id];
-  const f=foe(o),who=f&&person(o.who,o.st||o.elo),g=x.begin(new Chess(),o.side,{vs:true,oid:id,sp:o.sp,tc:p.t||0,me0:o.side,elo:o.elo,st:o.st||o.elo,seed:o.who,by:o.by,who,mv:[],id:-1,name:''},{onMove:move,slot:p.t?'clock':'turn',players:{
+  const f=foe(o),who=f&&person(o.who,o.st||o.elo),g=x.begin(new Chess(),o.side,{vs:true,oid:id,ev:o.ev,sp:o.sp,tc:p.t||0,me0:o.side,elo:o.elo,st:o.st||o.elo,seed:o.who,by:o.by,who,mv:[],id:-1,name:''},{onMove:move,slot:p.t?'clock':'turn',players:{
    them:f?{face:look(f,x),name:f.full+' ›',onTap:()=>page({who:g.seed,id,elo:g.elo,sp:g.sp,side:g.me0,by:g.by},!g.done)}:{face:x.piece('b',other(o.side),1),name:'Stockfish'},you:{face:x.hero(),name:'You',onTap:()=>x.show('badges')}}});let m=null;
-  if(o.pl)x.tune(o.pl,+o.pl[1]);$('pt').textContent=p.t?`${p.n} ${p.l}`:p.n;$('pr').textContent=`Rated ${o.elo}`;$('hud').hidden=true;buttons();if(p.t)paint(g,clock(o));
+  if(o.pl)x.tune(o.pl,+o.pl[1]);$('pt').textContent=o.ev?EVENTS[GAMES[o.pl].e].n:p.t?`${p.n} ${p.l}`:p.n;$('pr').textContent=`Rated ${o.elo}`;$('hud').hidden=true;buttons();if(p.t)paint(g,clock(o));
   for(const u of o.mv){try{m=push(g,u)}catch{break}}x.sync();if(m)x.last(m);
   await load();if(p.t&&!o.mv.length)await fish.start();if(!on(g)||!rec(id))return;
   if(p.t&&!o.at&&!o.mv.length&&o.side==='w'){o.at=Date.now();x.save()}
@@ -149,7 +171,7 @@ export function versus(x){let B=null,H=null,F=null,W={},iv=0,sure=0;const{$}=x,o
  function after(g,u,now){const o=rec(g.oid),p=SPEEDS[g.sp],theirs=g.ch.turn()!==g.me0,quick=p.t&&o.at?(p.t/40+p.inc)*1000/Math.max(100,now-o.at):1; // compared with an even share of the clock
   if(p.t){const i=ix(turnOf(o));if(o.at)o.c[i]=Math.max(1,o.c[i]-(now-o.at)+p.inc*1000);o.tm?.push(Math.round(o.c[i]/100));o.at=now;o.due=0;o.flag=0}
   if(p.d)o.at=now;const m=push(g,u);g.last=m.san;o.mv=g.mv.slice();x.save();
-  if(!on(g)){redraw();return}
+  if(!on(g)){redraw();return}if(o.ev)badge();
   x.sync(m);x.last(m);x.snd.move(m,{left:p.t?o.c[ix(m.color)]/1000+p.inc*10:Infinity,f:theirs?touch(g.who?.habit('pace'),quick):undefined});turn(g)}
  function move(u){const g=x.G();if(!g.on)return;if(out(rec(g.oid)))return timeout(g);g.on=false;after(g,u,Date.now())}
  function over(g){const c=g.ch;if(c.isCheckmate())return end(g,c.turn()===g.me0?0:1,'Checkmate');end(g,.5,c.isStalemate()?'Stalemate':c.isThreefoldRepetition()?'The same position came three times':c.isInsufficientMaterial()?'Too few pieces left to win':'Fifty quiet moves')}
@@ -157,12 +179,13 @@ export function versus(x){let B=null,H=null,F=null,W={},iv=0,sure=0;const{$}=x,o
   const luck=s-1/(1+10**((g.elo-old)/400)),now=Math.round(lim(old+(n<10?48:24)*luck,400,2900)),t=Date.now();played(S,g.seed,s,t,p.k,now-old);S.rh[p.k]=[...(S.rh[p.k]||[[t-1,old]]),[t,now]].slice(-5000);if(p.k!=='no')S.gs[p.k]={r:now,n:n+1};else{S.gr=now;S.gn++}
   const was=metal(S.gp[p.k]);S.gp[p.k]=Math.max(S.gp[p.k]||0,now);const got=metal(S.gp[p.k]);if(got>was)x.gear(`Your piece now has a ${nameOf(p.k,got)}`.replace(/a (\w+ armour)/,'$1')+`, for your ${{bullet:'Bullet',blitz:'Blitz',rapid:'Rapid',no:'Daily and No clock'}[p.k]} games.`);
   if(p.t){const c=clock(o);paint(g,c);o.tm?.push(Math.max(0,Math.round((turnOf(o)===o.side?c.me:c.op)/100)))}else x.slot();S.games=S.games.filter(q=>q!==o);
-  if(g.mv.length)S.pg=[...S.pg.filter(q=>q.id!==g.oid),{id:g.oid,t,sp:g.sp,mv:g.mv.join(' '),side:g.me0,elo:g.elo,who:g.seed,by:g.by,s,d:now-old,why,n:g.name||'',...(o.tm&&{tm:o.tm}),...(g.mv.length>=SHORT&&{fx:null})}].slice(-200); // for the diary
+  if(g.mv.length)S.pg=[...S.pg.filter(q=>q.id!==g.oid),{id:g.oid,t,sp:g.sp,mv:g.mv.join(' '),side:g.me0,elo:g.elo,who:g.seed,by:g.by,s,d:now-old,why,n:g.name||'',...(o.tm&&{tm:o.tm}),...(o.od&&{od:o.od}),...(g.mv.length>=SHORT&&{fx:null})}].slice(-200); // for the diary
   s===1?S.gw++:s?S.gd++:S.gl++;
   const f=g.name&&fam(g.name);if(f)S.gk[f]=(S.gk[f]||0)+1;const xp=g.mv.length<SHORT&&!s?0:s===1?40:s?20:8;x.tick();s===1?x.snd.up():s?x.snd.good():x.snd.fall();
   const f1=foe(o),[title,text]=ending({s,why,name:f1?.name||'Stockfish',above:g.elo-old,n:g.mv.length,now,best:S.gp[p.k],last:S.pg.slice(-5).map(q=>q.s)});
-  x.say(title,`${text} Rating ${now} (${now>=old?'+':''}${now-old})${s&&xp?`, +${xp} XP`:''}.`);
-  const main=g.mv.slice(),tm=times({...o,mv:main.join(' ')}),go=()=>pick(g.sp,null,o.gap,undefined,o.pl),next=f1?again(o):['Play again',go],bye=[...(f1?[['New opponent',go]]:[]),[f1?'Rematch':'Play again',f1?()=>rematch(o,t=>{turned(next,o);x.say(`${f1.name} says no`,`“${t}”`);const b=$('act').lastChild;b.disabled=true;b.textContent='No rematch'}):go,1]];x.acts(['Explore',()=>x.analyse({main,at:0,me:g.me0,hunt:true,next,times:tm,tree:playedTree(main,g.me0)})],...bye);
+  const c=count(o,s,f1?.name);
+  x.say(title,`${c?`${why}. ${c.say}`.trim():text} Rating ${now} (${now>=old?'+':''}${now-old})${s&&xp?`, +${xp} XP`:''}.`);
+  const main=g.mv.slice(),tm=times({...o,mv:main.join(' ')}),go=()=>c&&!event(o.pl)?begin(draft(o.pl),g.sp):pick(g.sp,null,o.gap,o.pl),hal=c&&!c.lone&&[c.over?'Result':'Next',()=>c.over?hall(o.pl,c.ev):at(o.pl)[0]?open(at(o.pl)[0]):hall(o.pl)],next=hal||(f1?again(o):['Play again',go]),bye=hal?[['Map',()=>x.show('openings')],[...hal,1]]:[...(f1?[['New opponent',go]]:[]),[f1?'Rematch':'Play again',f1?()=>rematch(o,t=>{turned(next,o);x.say(`${f1.name} says no`,`“${t}”`);const b=$('act').lastChild;b.disabled=true;b.textContent='No rematch'}):go,1]];x.acts(['Explore',()=>x.analyse({main,at:0,me:g.me0,hunt:true,next,times:tm,tree:playedTree(main,g.me0)})],...bye);
   // once Stockfish has looked through the game. The other buttons stay: Rematch may have been turned down meanwhile
   g.found=r=>{const n=r.fx.length,b=$('act').firstChild;if(n){b.classList.add('fx');b.innerHTML=`Fix ${n} <small>mistake${n>1?'s':''}</small>`;b.onclick=()=>x.fix(steps(r),bye,next)}else if(!$('act').lastChild.disabled)$('s2').textContent+=' No big mistakes!'};
   x.gain(xp);if(s===1)x.confetti();x.save();badge();study()}
@@ -178,9 +201,9 @@ export function versus(x){let B=null,H=null,F=null,W={},iv=0,sure=0;const{$}=x,o
  // ---- people you met: rematches and friends (friends.js)
  const today=()=>new Date().toDateString(),AS={bullet:'b1',blitz:'b3',rapid:'r10',no:'no'},pal=k=>{const S=x.S(),by=root(S,{who:+k});return foe({who:+k,elo:lives(S,{who:+k}).now[by[3]],by,sp:AS[by[3]]})},shut=()=>{for(const i of['frd','bot','pg'])if($(i).open)$(i).close()};
  // o: a finished game. no: gets the excuse if they don't want to
- function rematch(o,no){const S=x.S();if(!plays(S,o.who,today()))return no(excuse(S,o.who,today()));shut();pick(o.sp,{...o,side:other(o.side)},0,undefined,o.pl)}
+ function rematch(o,no){const S=x.S();if(!plays(S,o.who,today()))return no(excuse(S,o.who,today()));shut();pick(o.sp,{...o,side:other(o.side)},0,o.pl)}
  // the button in the explorer. After a no it is for somebody new
- const turned=(l,o)=>{l[0]='New opponent';l[1]=()=>pick(o.sp,null,o.gap,undefined,o.pl);$('xn').textContent=l[0]};
+ const turned=(l,o)=>{l[0]='New opponent';l[1]=()=>pick(o.sp,null,o.gap,o.pl);$('xn').textContent=l[0]};
  function again(o){const l=['Rematch',()=>rematch(o,t=>{turned(l,o);x.toast(`${foe(o).name}: “${t}”`)})];return l}
  const against=who=>{const r=score(x.S(),who),w=['win','draw','loss'].map((t,i)=>r[i]&&`${r[i]} ${t}${r[i]>1?t==='loss'?'es':'s':''}`).filter(Boolean).join(', ');return w?`You against them: ${w}`:''};
  // the page about somebody. o: a game with them, live: it is still going on
@@ -195,14 +218,16 @@ export function versus(x){let B=null,H=null,F=null,W={},iv=0,sure=0;const{$}=x,o
   ({ask(){if(!likes(S,o.who))return no(`${n}: “${shy(S,o.who)}”`,'Not yet');befriend(S,o);x.save();x.snd.good();page(o,going,`${n} is your friend now. You find them under Play a game.`)},
    leave(){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove';return}leave(S,o.who);x.save();page(o,going)},
    again(){rematch(o,t=>no(`${n}: “${t}”`,'No rematch'))},play(){invite(o.who)}})[b.dataset.do]()};
- $('bot').onclose=()=>{if($('pg').open&&$('gsp')&&seat)menu(seat)}; // a friend more or less. Not when all speeds have opened since
+ $('bot').onclose=()=>{if($('pg').open&&$('gsp')&&seat)hall(seat.i)}; // a friend more or less. Not when all speeds have opened since
  // a friend and the speeds. You take the other colour than last time
  function invite(who,keep=$('pg').open){if(!keep)there='';const S=x.S(),b=pal(who),l=last(S,who),o={who,...(l&&{side:other(l.side)})},now=lives(S,o).now;
   $('frd').innerHTML=`<div class="in"><i>${look(b,x)}</i><h2>${b.full}</h2><p class="soft">${against(who)}<br>Their rating at each speed:</p><div id="fsp">${speeds(k=>now[k])}</div><button data-about>About ${b.name} ›</button></div>`;
-  $('frd').onclick=e=>{const d=e.target.closest('button')?.dataset;if(!d){if(e.target===$('frd'))$('frd').close();return}if('about'in d){$('frd').close();page({sp:AS[root(S,o)[3]],side:'b',...l,who})}else{shut();d.sp?pick(d.sp,o,0,undefined,there):more(o)}};$('frd').showModal();$('frd').focus()}
+  $('frd').onclick=e=>{const d=e.target.closest('button')?.dataset;if(!d){if(e.target===$('frd'))$('frd').close();return}if('about'in d){$('frd').close();page({sp:AS[root(S,o)[3]],side:'b',...l,who})}else{shut();d.sp?pick(d.sp,o,0,there):more(o)}};$('frd').showModal();$('frd').focus()}
  $('bclose').onclick=()=>$('bot').close();
  $('pg').onclick=e=>{const d=e.target.closest('button')?.dataset,m=mate,q=seat;if(!d){if(e.target===$('pg'))$('pg').close();return}
-  if(d.sp){$('pg').close();if(q&&!m)delete seats[q.i];pick(d.sp,m,q?.d,q?.who,there)}else if(d.id){$('pg').close();open(rec(+d.id))}else if(d.fr)invite(+d.fr);else if('more'in d)more();else if(q&&!m)menu(q);else{$('pg').close();if(m)invite(m.who,true)}};
- $('ntm').onclick=()=>x.S().games.length>1?bubble(list()):open(x.S().games[0]);
+  if(d.sp){$('pg').close();q&&!m?begin(q,d.sp):pick(d.sp,m,0,there)}else if('go'in d){$('pg').close();round(there)}else if('again'in d)hall(there,undefined);else if('leave'in d){if(!d.sure){e.target.dataset.sure=1;e.target.textContent='Tap again to leave';return}delete x.S().ev[there];x.save();$('pg').close();redraw()}else if(d.id){$('pg').close();open(rec(+d.id))}else if(d.fr)invite(+d.fr);else if('more'in d)more();else if(q&&!m)hall(q.i);else{$('pg').close();if(m)invite(m.who,true)}};
+ $('ntm').onclick=()=>x.S().games.length>1?bubble(list(shown='')):open(x.S().games[0]);
  $('rows').addEventListener('click',e=>{const o=rec(+e.target.closest('button')?.dataset.id);if(o)open(o)});
- return{sits,meet:(k,i)=>at(i)?open(at(i)):menu(stands(k,i)),sign:i=>at(i)&&tells(at(i)).replace(/^./,c=>c.toUpperCase()),study,fixes,waiting,cards:()=>x.S().games.length?`<h3 class="yg">Your games</h3>${cards()}`:'',badge:()=>{was=states();badge();if(timed().length){load();fish.start();run()}},level,again,page:async o=>{await load();page(o)},weights:async k=>{await load();return W[k]||W.no}}}
+ // what a place waits for, short
+ const sign=i=>at(i)[0]?tells(at(i)[0]).replace(/^./,c=>c.toUpperCase()):event(i)?stand(event(i)).step:'';
+ return{sits,meet:i=>at(i).length>1?bubble(list(shown=i)):at(i)[0]?open(at(i)[0]):hall(i),sign,study,fixes,waiting,cards:()=>x.S().games.length?`<h3 class="yg">Your games</h3>${cards(x.S().games)}`:'',badge:()=>{was=states();badge();if(timed().length){load();fish.start();run()}},level,again,page:async o=>{await load();page(o)},weights:async k=>{await load();return W[k]||W.no}}}

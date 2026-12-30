@@ -122,7 +122,7 @@ const world=seed=>{let r0=seed*7919+13+RG*104729;const rnd=()=>(r0=r0*16807%2147
 // which land a spot belongs to: that of the nearest place, with a frayed border. f[r]>0 inside land r
 const share=w=>{const f=MINE.map(()=>new Float32Array(N)),g=PL.map(i=>[...w.at[i],MINE.indexOf(land(i))]);for(let c=0;c<N;c++){const x=X(c)*C+90*w.fbm(X(c)*C,Y(c)*C,260,110),y=Y(c)*C+90*w.fbm(X(c)*C,Y(c)*C,260,120),d=MINE.map(()=>1e9);for(const[a,b,r]of g){const e=Math.hypot(a-x,(b-y)*1.1);if(e<d[r])d[r]=e}MINE.forEach((_,r)=>{f[r][c]=MINE.length<2?1:Math.max(-3,Math.min(3,(Math.min(...d.filter((_,q)=>q!==r))-d[r])/40))})}return f};
 // mid: the spot of each land that is furthest from any border
-const LONG=Math.max(...SPOTS.filter(Boolean).map(s=>s[1].length)); // the kinds change places at the end, so every spot has room for the longest name
+const LONG=Math.max(...SPOTS.map(s=>s[1]?.length||13)); // the kinds change places at the end, so every spot has room for the longest name
 const furnish=w=>{const F=share(w),edge=c=>MINE.length>1&&Math.max(...F.map(f=>f[c]))<1.6,mid=MINE.map((_,r)=>{const inn=c=>w.main(c)&&F[r][c]>0,d=spread(Array.from({length:N},(_,c)=>c).filter(c=>!inn(c)));let b=0;for(let c=0;c<N;c++)if(d[c]>d[b])b=c;return[X(b)*C,Y(b)*C]});const{T,flat,rnd,fbm,tier,coast,L,ways,rivers}=w,G=w.at,rp=ways.flatMap(e=>e.pts),RP=rivers.flatMap(r=>r.pts),PLS=PL.map(i=>[...G[i],i]),J=Object.keys(G).filter(n=>n[0]==='J').map(n=>G[n]);
  const Ky=y=>.8+.24*(y-400)/(H-658),wideOf=i=>kind(i)==='volcano'?150:kind(i)==='city'?104:66,gates=[];
  const clear=(x,y,w,h,d)=>rp.every(p=>Math.abs(p[0]-x)>w+13||p[1]<y-h-10||p[1]>y+d+12)&&RP.every(p=>Math.abs(p[0]-x)>w+24||p[1]<y-h*.3-20||p[1]>y+d+22);
@@ -137,7 +137,7 @@ const furnish=w=>{const F=share(w),edge=c=>MINE.length>1&&Math.max(...F.map(f=>f
   // the easy game of the land you begin in stands on the roads that are there from the start, for everybody
   const START=new Set(T0.filter(t=>t.a===HUB).flatMap(t=>t.w.map(k=>ways[k]))),late=(kd,r,ok,pass)=>kd===3&&r===land(HUB)&&!ok&&pass<3;
   const size=r=>PL.filter(i=>land(i)===r).length,small=[...MINE].sort((a,b)=>size(a)-size(b)); // the smallest land first: it has the least room
-  for(const kd of[3,0,4,5,2,6,7,8])for(const r of kd<7?small:[small.at(kd===7?-1:-2)??small[0]]){ // the fortune teller and the pigeons: once, in the two biggest lands
+  for(const kd of[3,0,4,5,2,6,1,7,8])for(const r of kd<7?small:[small.at(kd===7?-1:-2)??small[0]]){ // the fortune teller and the pigeons: once, in the two biggest lands
    const own=e=>{const p=e.pts[12],c=at(p[0]/C,p[1]/C);return F[MINE.indexOf(r)][c]>0},l=[...seq.keys()].filter(e=>own(e)).sort((a,b)=>seq.get(a)-seq.get(b)),n=turnOf(kd)*(l.length-1);let done=0;for(const pass of[0,1,2,3]){const loose=pass===2?2:pass%2;if(done||pass>1&&!late(kd,r,0,0))break;let b=null; // loose: names may touch
    for(const k of[0,1]){if(b)break;l.forEach((e,i)=>{if(len(e.pts)<(k?130:165))return;for(let q=8;q<=16;q++){const[x,y]=e.pts[q],own=fits(x,y,e,k,kd,loose);if(own===undefined)continue;const c=Math.abs(i-n)*1.2+own*.8+Math.abs(q-12)*.1;if(late(kd,r,START.has(e),pass))continue;if(!b||c<b[0])b=[c,e,q,x,y]}})}
    const id='S'+r+kd;
@@ -151,7 +151,7 @@ const furnish=w=>{const F=share(w),edge=c=>MINE.length>1&&Math.max(...F.map(f=>f
   // who stands where: in the order in which the roads appear
   const begin=new Set([...START].flatMap(e=>[e.a,e.b]));for(const e of ways)if(e.s&&(e.a===HUB||e.a[0]>'9')&&begin.has(e.a))begin.add(e.b);
   const soon=(n,from)=>Math.min(...ways.filter(e=>e!==from&&(e.a===n||e.b===n)).map(e=>seq.get(e)??(e.s&&e.b===n?soon(e.a,e)+.5:1e9))),to={};
-  for(const r of MINE)Object.keys(G).filter(n=>n[0]==='S'&&+n[1]===r&&n[2]<7).sort((a,b)=>begin.has(b)-begin.has(a)||soon(a)-soon(b)).forEach((n,i)=>to[n]='S'+r+[3,0,4,6,2,5][i]);
+  for(const r of MINE)Object.keys(G).filter(n=>n[0]==='S'&&+n[1]===r&&n[2]<7).sort((a,b)=>begin.has(b)-begin.has(a)||soon(a)-soon(b)).forEach((n,i)=>to[n]='S'+r+[3,0,4,6,2,1,5][i]);
   const now=n=>to[n]??n,had=Object.keys(to).map(n=>[to[n],G[n]]);for(const n in to)delete G[n];for(const[n,p]of had)G[n]=p;for(const e of ways){e.a=now(e.a);e.b=now(e.b)}for(const l of w.links)l.r=l.r.map(now);
   if(lack.length)console.error('no room for',lack.join(', '))}
  const got=[...kings,...built],spot=()=>{let c;do c=rnd()*N|0;while(L[c]<=0);return[X(c)*C+rnd()*C,Y(c)*C+rnd()*C]};
