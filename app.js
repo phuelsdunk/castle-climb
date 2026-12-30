@@ -86,6 +86,7 @@ const ico={diary:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#ffce4a
 const svg=(k)=>`<svg viewBox="0 0 52 52" aria-hidden="true">${ico[k]}</svg>`;
 // your piece with its gear, the same on the map and in a game
 const hero=()=>{const t=rank()[1];return dress(piece(t,'w',1),t,S.gp,MY.own())};
+const bare=()=>piece(rank()[1],'w',1).replace(/^<svg[^>]*>|<\/svg>$/g,'');
 // on Me: the games that aren't finished, and the diary
 function rows(){$('rows').innerHTML=VS.cards()+row('diary',svg('diary'),'Diary',DI.today(),'›')}
 const row=(g,i,b,s,e)=>`<button class="row" data-g="${g}">${i}<span><b>${b}</b><span class="soft">${s}</span></span><em>${e}</em></button>`;
@@ -192,7 +193,7 @@ const AN=analysis({$,G:()=>G,say,acts,begin,sync,last,select,clr,draw,snd,slot:B
 // a puzzle on a road of the map (map.js): like any rated puzzle the first time (first), and without a rating when you come back for it
 const quest=(id,t,s,first)=>{if(!P.length)return void toast('The puzzles are still loading. One moment.');begun();const p=BY[id]||near(aim(S).at);load(p,'quest');G.first=first;base();say(t,s);return p.id};
 const OP=openings({analyse:o=>AN.open(o),$,S:()=>S,G:()=>G,save,say,acts,sync,last,mark,clr,snd,gain,tick,show,toast,draw,begin});
-const CB=castles({$,S:()=>S,G:()=>G,begin,sync,last,mark,clr,draw,snd,say,acts,show,piece,save,gain,tick,confetti,pop,toast,quest,spots,hero,analyse:o=>AN.open(o)});
+const CB=castles({$,S:()=>S,G:()=>G,begin,sync,last,mark,clr,draw,snd,say,acts,show,piece,save,gain,tick,confetti,pop,toast,quest,spots,hero,bare,analyse:o=>AN.open(o)});
 const VS=versus({fix:OP.games,$,S:()=>S,G:()=>G,begin,sync,last,slot:BD.slot,snd,say,acts,save,gain,tick,confetti,analyse:o=>AN.open(o),piece,toast,rank:e=>rankOf(e)[1],hero,show,rows,gear:t=>later(1500,()=>{snd.up();confetti();pop(hero(),'New gear!',t,'Put it on')}),view:()=>view,stop:()=>$('play').classList.add('fin')});
 const MY=mystyle({$,S:()=>S,view:()=>view,save,level:k=>VS.level(k),weights:k=>VS.weights(k)});
 const DI=diary({$,past:()=>stored.keep(S).then(stored.all),again:o=>VS.again(o),page:o=>VS.page(o),rank:e=>rankOf(e)[1],S:()=>S,view:()=>view,piece,puzzles:()=>BY,theme:p=>TH[p.t.find(t=>t!=='endgame')||p.t[0]]?.[0]||'Puzzle',analyse:o=>AN.open(o),puzzle:(p,tries)=>AN.open({fen:p.fen,main:p.mv,at:1,me:other(p.fen.split(' ')[1]),back:'puzzle',tree:marked({p,tries}),tries})});

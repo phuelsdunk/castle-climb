@@ -8,9 +8,9 @@ Three continents with nine lands, made by code from fixed numbers. `land/0.json`
 - `node shot.cjs` puts pictures into `out/`: the first steps on a phone and a computer, and the whole world without fog. Needs Playwright.
 
 ## How a continent is made (`world.mjs`)
-1. **Land:** a few humps, bent and frayed by noise. The sea gets deeper towards the edge, so no coast is cut straight. Rivers run downhill to the sea.
+1. **Land:** a few humps, bent and frayed by noise. The sea gets deeper towards the edge, so no coast is cut straight. Rivers run downhill to the sea in soft bends (`stream()`), and where one meets a cliff it goes straight down its face as a waterfall (`descend()`, which also makes the stairs of the roads).
 2. **Places:** they settle on flat, dry ground near water, close to the openings they belong to and to the first place of their land.
-3. **Roads, one by one:** each takes the cheapest way. Climbing a cliff costs, a bridge costs more, and a road that is already there is nearly free. A place or crossing with four roads gets no fifth. Where roads meet there is a crossing.
+3. **Roads, one by one:** each takes the cheapest way. Climbing a cliff costs, a bridge costs more, and so does a road along a river or the shore; roads never meet on the water, and a road that is already there is nearly free. A place or crossing with four roads gets no fifth. Where roads meet there is a crossing.
 4. **Tunnels and magic gates:** pairs of places that reach the same positions by other moves; the rare ones are gates.
 5. **Borders:** a spot belongs to the land of the nearest place, with a frayed line.
 6. **The rest:** mountains, woods, animals and small things on free ground.
