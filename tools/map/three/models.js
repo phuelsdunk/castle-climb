@@ -97,7 +97,7 @@ export const MODELS={
  cave:()=>{loft([ring(0,4,-2,30,20,9),ring(0,5,18,25,17,9),ring(2,6,33,11,8,9)],'#a59a86');arch(-1,-17,0,12,23,'#1c0d18','#7d7464')},
  magic:()=>{for(let i=0;i<8;i++){const p=a=>[15.500*Math.cos(a),0,26+15.500*Math.sin(a)];beam(p(i/8*Math.PI),p((i+1)/8*Math.PI),5,ST[0],6)}for(const x of[-15.500,15.500])cyl(x,0,0,5.500,27,ST[0],5,0,8);arch(0,1,0,11,37,GOLD);arch(0,0,0,5,30,'#fff6d0');for(const[x,z]of[[-25,40],[26,48],[1,56]])ball(x,-3,z,2.6,'#ffffff')},
  post:()=>{cyl(0,0,0,2.8,46,WO[0],2.8,0,6);box(8,-1,36,28,3,13,'#f0bb80');box(-9,-1,19,26,3,12,WO[0])},
- bridge:()=>deck(WO),bridge2:()=>deck(ST),
+ bridge:()=>deck(WO),
  pier:()=>{for(let i=0;i<17;i++)box(0,-4-i*8,7+(i%2)*.6,30,7,2.500,i%2?WO[0]:WO[4]);for(const y of[-30,-70,-110,-138])for(const x of[-13,13])cyl(x,y,-26,2.4,40,WO[3],2.4,0,6)},
  pad:()=>{cyl(0,0,-4,16.500,7,'#a8a274',15,'#f1ebc4',20)},pad2:()=>{cyl(0,0,-4,16.500,7,'#5f3f8f',15,'#c4a6f0',20)},
  halo:()=>{for(const[r,t]of[[27,4],[38,2.4]]){const n=28;for(let i=0;i<n;i++){const p=(q,j)=>[q*Math.cos(j/n*2*Math.PI),q*Math.sin(j/n*2*Math.PI),1.5];quad(p(r,i),p(r+t,i),p(r+t,i+1),p(r,i+1),GOLD)}}},

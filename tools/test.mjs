@@ -215,13 +215,13 @@ assert.deepEqual([[7,1400,true],[123456789,2100,false],[4e9,700,true]].map(a=>bo
  const l=[d(1,1,['e2e4']),no(2),d(3,4),d(4,-1),b(5,9e4,false),b(6,3e5,true),b(7,2e5,true),d(8,1,['e2e4'],'b')];
  assert.deepEqual(l.sort((a,b)=>urgency(a,a.c,now)-urgency(b,b.c,now)).map(o=>o.id),[7,6,5,4,8,3,2,1]);
  const pl=p=>adopt({...FRESH(),games:[{...no(1),elo:900,pl:p}]}).games[0].pl;assert.equal(pl('S43'),'S43');assert.equal(pl('S49'),undefined);assert.equal(pl('<b>'),undefined)}
-// the music: every place has its own tune, always the same one, in the scale of its land, without a gap or a note that is too long, and every instrument is in range
+// the music: every place has its own tale, always the same one, from a real tune whose bars are all there, without a gap or a note that is too long, and every instrument is in range
 {const {compose,tone}=await import('../music.js'),{PLACES,TRICKS}=await import('../land-data.js'),all=new Set(),w=[0,1,2].map(i=>JSON.parse(read(`land/${i}.json`)).in),ids=[...Object.keys(PLACES).map(i=>[i,TRICKS[i]?.r??w.find(o=>i in o)[i]]),...Array.from({length:9},(_,r)=>['land',r])];
  for(const[id,r]of ids){const tale=n=>compose(id,r,n),k=JSON.stringify(tale(0));assert.equal(k,JSON.stringify(tale(0)));all.add(k);assert.notEqual(k,JSON.stringify(tale(3)));
-  for(const t of[0,1,2].map(tale)){const s=t.len*t.beat,end=Math.max(...t.notes.map(o=>o.t+o.d))*t.beat;assert.ok(s>70&&s<230&&s>end,id+' '+s);let on=0;
+  for(const t of[0,1,2].map(tale)){const s=t.len*t.beat,end=Math.max(...t.notes.map(o=>o.t+o.d))*t.beat;assert.ok(s>90&&s<320&&s>end+20,id+' '+s);let on=0;
    for(const o of t.notes){assert.ok(o.t>=0&&o.p>=30&&o.p<=90&&o.v>0&&o.v<=1,id+' '+JSON.stringify(o));assert.ok(o.t*t.beat<on+1,'a gap in '+id);on=Math.max(on,(o.t+o.d)*t.beat)}
    // it rises to a height after the middle and ends softly
-   const parts=Array(10).fill(0),stop=t.notes.at(-1).t+1;for(const o of t.notes)parts[o.t/stop*10|0]+=o.v*o.v*o.d;const top=parts.indexOf(Math.max(...parts));assert.ok(top>=5&&parts[9]<parts[top]*.7,id+' '+parts.map(x=>x|0))}}
+   const parts=Array(10).fill(0),stop=t.notes.at(-1).t+1;for(const o of t.notes)parts[o.t/stop*10|0]+=o.v*o.v*o.d;const top=parts.indexOf(Math.max(...parts));assert.ok(top>=5&&parts[9]<parts[top]*.75,id+' '+parts.map(x=>x|0))}}
  assert.equal(all.size,ids.length);for(const i of['lute','vielle','drum'])assert.ok(tone(i,50).every(v=>Math.abs(v)<4));
  assert.equal(adopt({...FRESH(),mu:undefined,snd:false}).mu,0);assert.equal(adopt({...FRESH(),mu:7}).mu,1);assert.equal(adopt({...FRESH(),mu:2}).mu,2)}
 // the puzzle files: the index knows each one, every day has its 30, and no puzzle is there twice

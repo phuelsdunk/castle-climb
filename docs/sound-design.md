@@ -58,24 +58,34 @@ The tunes are one recording with a clear note in it, played at different speeds,
 
 ## The music
 
-Code writes and plays it (`music.js`): no recordings, so it weighs nothing and works offline. It sounds like the Middle Ages: church modes in place of major and minor, a drone of root and fifth, a second voice in fifths, and the instruments of that time.
+Code arranges and plays it (`music.js`): no recordings, so it weighs almost nothing and works offline. The tunes are real ones from the 12th to the 14th century (`music-tunes.js`), only their notes:
 
-| Land | Style | Tells, answers, joins at the height |
+| Land | Tunes | Tells, answers, joins at the height |
 |---|---|---|
-| Open Games | an estampie, danced on the village green | lute, recorder, shawm |
-| Sicily | a saltarello, the leaping dance | citole, shawm, recorder |
-| France | a song of the troubadours | harp, vielle, flute |
-| Caro-Kann | pilgrims in the mountains | harp, vielle, horn |
-| Wild Woods | a hunt in the deep woods | lute, flute, horn |
-| London Shores | fishermen, wind and waves | lute, hurdy-gurdy, recorder |
-| Indian Lands | a caravan from the east | oud, flute, shawm |
-| Queen's Gambit | a slow dance at court | psaltery, recorder, vielle |
-| English Isle | a ballad by the fire | harp, recorder, vielle |
+| Open Games | La quinte estampie real, Kalenda maya | lute, recorder, shawm |
+| Sicily | two saltarelli from Italy | citole, vielle, shawm |
+| France | Can vei la lauzeta mover (Bernart de Ventadorn), Robins m'aime (Adam de la Halle) | harp, vielle, flute |
+| Caro-Kann | Cuncti simus concanentes, Stella splendens (Llibre Vermell, songs of pilgrims in the mountains) | harp, vielle, horn |
+| Wild Woods | Trotto, Winter wie ist nu dein kraft (Neidhart) | lute, flute, horn |
+| London Shores | Ondas do mar de Vigo, Mandad'ei comigo (Martin Codax, songs of the sea) | lute, hurdy-gurdy, recorder |
+| Indian Lands | Cantiga 424, of the three kings from the east | oud, flute, shawm |
+| Queen's Gambit | Lamento di Tristano, La Rotta, Douce dame jolie (Machaut) | psaltery, recorder, vielle |
+| English Isle | Edi beo thu (with its real second voice), Sumer is icumen in (as a round) | harp, recorder, vielle |
 
-- The first version was a loop of half a minute, and the player found it too simple and annoying: no ups and downs and no story. So each piece now tells a tale of about two minutes (`PLOT`, `TALE`): a quiet beginning, the theme, a meeting, a dark and slow part, a climb where the theme rises step by step, the height with all instruments, and a soft way home. Then it is quiet for some seconds.
-- Every verse comes twice, first with an open end and then with a closed one, as in the estampies of the 13th and 14th century.
-- The theme belongs to the place and always stays the same. Everything else is new each time (`n`), and there are three plots, so no tale is told twice in a row.
-- A tune goes in steps towards a goal, with a height at another spot in each verse. Steps by pure chance sound aimless.
+**Where the notes come from:** transcriptions in ABC notation in the public collection [jambuddy-abc](https://github.com/stewing-co/jambuddy-abc), not the manuscripts themselves. The tunes are centuries old and free; the collection names no licence, so only pitches and lengths were taken, no arrangement. In Can vei, Winter and the two songs of the sea the rhythm is the choice of the editor. Another transcription of La quinte estampie ends differently.
+
+What we learned from them, and how the app uses it:
+- A dance is made of parts that are each played twice, first with an open end and then with a closed one (`parts`). The same endings come back in every part, which is why one feels at home in it.
+- Below the tune lies a drone of home and fifth, and no chords. The old rows of chords and the "eastern" scale for the Indian Lands are gone: they are modern ideas.
+- The second voice sings fifths and meets the tune in the octave at the end (`two`), or takes what the piece really has.
+- Loud instruments (shawm, horn) and soft ones (strings, recorder) took turns. So the strings are silent when a loud one plays.
+- In 66 cantigas we counted, 73 % of all moves are steps and 12 % repeat the note. Tunes made up by our code leaped far more, which was one reason why they sounded aimless.
+- No written drum part from that time is known: ours are plain guesses.
+
+How a tale is told (our own idea):
+- The first version was a loop of half a minute, and the player found it too simple and annoying: no ups and downs and no story. So a tune is told in about two to four minutes (`PLOT`, `TALE`): a quiet beginning, somebody answers, it gets dark and slow, the beginning climbs step by step, the height with everybody, and a soft way home.
+- Then it is quiet for half a minute to a minute. Music that never stops tires.
+- Which tune comes first, how high and fast it goes and its small turns belong to the place and stay the same. The next tale (`n`) takes the other tune of the land and another plot.
 - Whoever leaves a place and comes back hears its music go on where it was. Otherwise one would hear only beginnings.
 - At a board the drum is softer than on the map.
 - The strings are worked out like real ones (Karplus and Strong, Digital Synthesis of Plucked-String and Drum Timbres, 1983). The blown and bowed ones are overtones with a little breath.
