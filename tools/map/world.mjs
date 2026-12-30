@@ -107,11 +107,12 @@ const furnish=w=>{const F=share(w),edge=c=>MINE.length>1&&Math.max(...F.map(f=>f
  const free=(x,y,w,h,d,taken=[],level=1)=>x>w&&x<W-w&&(level?flat(x,y,w,Math.min(62,h*.4+50),d+4):T(x-w,y)>=0&&T(x+w,y)>=0&&T(x,y)>=0)&&clear(x,y,w,h,d)&&PLS.every(([a,b,i])=>Math.abs(a-x)>w+wideOf(i)||y-h>b+76||y+d<b-(kind(i)==='volcano'?175:128))&&gates.every(g=>Math.abs(g[0]-x)>w+32||y-h>g[1]+10||y+d<g[1]-54)&&J.every(p=>Math.abs(p[0]+30-x)>w+36||y-h>p[1]+12||y+d<p[1]-58)&&taken.every(t=>Math.abs(t[0]-x)>(w+t[2])*.8||y-h*.8>t[1]+t[4]||y+d<t[1]-t[3]);
  // the places for puzzles and games: every land has each KIND once, on its roads. A road is cut in two where there is room for the building, the easy ones on the roads that appear first
  const REST=LIST.flatMap((_,k)=>pieces(k)).flatMap((p,i)=>p.rest?[String(i)]:[]),T0=order({ways,links:w.links,in:Object.fromEntries(PL.map(i=>[i,1]))},HUB,REST).filter(t=>t.tree),built=[],lack=[];
- {const seq=new Map();T0.forEach((t,n)=>t.w.forEach(k=>seq.has(ways[k])||seq.set(ways[k],n)));const len=l=>l.reduce((s,p,i)=>i?s+Math.hypot(p[0]-l[i-1][0],p[1]-l[i-1][1]):0,0),crowd=(x,y)=>PLS.some(([a,b])=>Math.abs(a-x)<85&&y-b>-24&&y-b<48)||built.some(g=>Math.abs(g[0]-x)<120&&Math.abs(g[1]-y)<26),turnOf=r=>[0,.3,.55,.08,.2,.9,.7][r];
+ {const seq=new Map();T0.forEach((t,n)=>t.w.forEach(k=>seq.has(ways[k])||seq.set(ways[k],n)));const len=l=>l.reduce((s,p,i)=>i?s+Math.hypot(p[0]-l[i-1][0],p[1]-l[i-1][1]):0,0),crowd=(x,y)=>PLS.some(([a,b])=>Math.abs(a-x)<85&&y-b>-24&&y-b<48)||built.some(g=>Math.abs(g[0]-x)<120&&Math.abs(g[1]-y)<26),turnOf=r=>[0,.3,.55,.08,.2,.9,.7,.3,.15][r];
   const fits=(x,y,e,k)=>{if(crowd(x,y)||!(k?T(x-40,y)>=0&&T(x+40,y)>=0&&T(x,y-30)>=0:flat(x,y,38,60,10)))return;const q=k?.8:1;if(PLS.some(([a,b,i])=>Math.abs(a-x)<(44+wideOf(i)*.8)*q&&y-95*q<b+66*q&&y+40*q>b-125)||J.some(p=>Math.abs(p[0]-x)<62*q&&y-95*q<p[1]+12&&y+22>p[1]-54)||gates.some(g=>Math.abs(g[0]-x)<78*q&&y-95*q<g[1]+10&&y+40*q>g[1]-54)||kings.some(g=>Math.abs(g[0]-x)<90&&y-95<g[1]+14&&y+14>g[1]-120)||built.some(g=>Math.abs(g[0]-x)<150*q&&Math.abs(g[1]-y)<150*q)||RP.some(p=>Math.abs(p[0]-x)<58*q&&p[1]>y-60&&p[1]<y+34))return;
    for(const o of ways)if(o!==e&&o.pts.some(p=>Math.abs(p[0]-x)<56*q&&p[1]>y-95*q&&p[1]<y+34*q))return;return e.pts.filter(p=>Math.abs(p[0]-x)<30&&p[1]>y-85&&p[1]<y-14).length};
   const size=r=>PL.filter(i=>land(i)===r).length,small=[...MINE].sort((a,b)=>size(a)-size(b)); // the smallest land first: it has the least room
-  for(const kd of[0,3,4,1,5,2,6])for(const r of small){const own=e=>{const p=e.pts[12],c=at(p[0]/C,p[1]/C);return F[MINE.indexOf(r)][c]>0},l=[...seq.keys()].filter(e=>own(e)).sort((a,b)=>seq.get(a)-seq.get(b)),n=turnOf(kd)*(l.length-1);let b=null;
+  for(const kd of[0,3,4,1,5,2,6,7,8])for(const r of kd<7?small:[small.at(kd===7?-1:-2)??small[0]]){ // the fortune teller and the pigeons: once, in the two biggest lands
+   const own=e=>{const p=e.pts[12],c=at(p[0]/C,p[1]/C);return F[MINE.indexOf(r)][c]>0},l=[...seq.keys()].filter(e=>own(e)).sort((a,b)=>seq.get(a)-seq.get(b)),n=turnOf(kd)*(l.length-1);let b=null;
    for(const k of b?[]:[0,1]){if(b)break;l.forEach((e,i)=>{if(len(e.pts)<(k?130:165))return;for(let q=8;q<=16;q++){const[x,y]=e.pts[q],own=fits(x,y,e,k);if(own===undefined)continue;const c=Math.abs(i-n)*1.2+own*.8+Math.abs(q-12)*.1;if(!b||c<b[0])b=[c,e,q,x,y]}})}
    const id='S'+r+kd;
    // no road with room: a short side road of its own, from a stop that has fewer than four
@@ -123,7 +124,7 @@ const furnish=w=>{const F=share(w),edge=c=>MINE.length>1&&Math.max(...F.map(f=>f
    seq.set(rear,seq.get(e));ways.push(rear);e.b=id;e.pts=even(e.pts.slice(0,q+1),25);G[id]=[x,y];built.push([x,y,56,95,44])}
   // who stands where: in the order in which the roads appear
   const soon=n=>Math.min(...ways.filter(e=>e.a===n||e.b===n).map(e=>seq.get(e)??(e.s?Math.min(...ways.filter(o=>o!==e&&(o.a===e.a||o.b===e.a)).map(o=>seq.get(o)??1e9))+.5:1e9))),to={};
-  for(const r of MINE)Object.keys(G).filter(n=>n[0]==='S'&&+n[1]===r).sort((a,b)=>soon(a)-soon(b)).forEach((n,i)=>to[n]='S'+r+[0,3,4,1,6,2,5][i]);
+  for(const r of MINE)Object.keys(G).filter(n=>n[0]==='S'&&+n[1]===r&&n[2]<7).sort((a,b)=>soon(a)-soon(b)).forEach((n,i)=>to[n]='S'+r+[0,3,4,1,6,2,5][i]);
   const now=n=>to[n]??n,had=Object.keys(to).map(n=>[to[n],G[n]]);for(const n in to)delete G[n];for(const[n,p]of had)G[n]=p;for(const e of ways){e.a=now(e.a);e.b=now(e.b)}for(const l of w.links)l.r=l.r.map(now);
   if(lack.length)console.error('no room for',lack.join(', '))}
  const got=[...kings,...built],spot=()=>{let c;do c=rnd()*N|0;while(L[c]<=0);return[X(c)*C+rnd()*C,Y(c)*C+rnd()*C]};

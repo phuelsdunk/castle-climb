@@ -169,5 +169,5 @@ export const PLACES={
 121:['temple','Neo-Catalan']};
 // who or what waits on the road with a puzzle: a title and what it is about. The first is a black piece, the others are drawings in land.js
 export const QUESTS=[['','A stranger on the road','Solve their puzzle and they step aside.'],['chest','A locked chest','The right moves open it.'],['cart','A broken cart','Solve it and the wheels turn again.']];
-// the places for puzzles and games, once in every land and on its roads ('S', the land, the number here): [what happens there (app.js), its name]
-export const SPOTS=[['daily',"Today's three"],['rated','Puzzles'],['rush','Rush'],['easy','Easy game'],['medium','Medium game'],['hard','Hard game'],['fix','Repair shop']];
+// the places for puzzles and games, once in every land and on its roads, the last two once on every continent ('S', the land, the number here): [what happens there (app.js), its name]
+export const SPOTS=[['daily',"Today's three"],['rated','Puzzles'],['rush','Rush'],['easy','Easy game'],['medium','Medium game'],['hard','Hard game'],['fix','Repair shop'],['see','Fortune teller'],['post','Pigeon tower']];

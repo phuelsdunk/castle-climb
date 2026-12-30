@@ -13,7 +13,7 @@ export const fam=n=>n.split(': ')[0];
 export const STEP=new Set(["King's Pawn Game","Queen's Pawn Game","King's Knight Opening",'Indian Defense',"King's Knight Opening: Normal Variation",'Indian Defense: Normal Variation']); // names that are only on the way to an opening
 export const COST=8.5; // points of winning chance, about a pawn in an even game: from here a book move is a mistake. Your own moves have to be better (LIMIT)
 const MORE=6; // some positions never settle
-const ANY={key:'',name:'Just play',path:[],id:-1}; // a game from the first move that hasn't reached a level yet
+const ANY={key:'',name:'Pigeon tower',path:[],id:-1}; // a game from the first move that hasn't reached a level yet
 export const climbs=(S,f)=>Object.keys(S.cc).reduce((a,k)=>a+(k.slice(2)===f?S.cc[k]:0),0); // good climbs in an opening
 
 export function castles(x){const{$}=x;let B=null,M=null;const live=g=>g===x.G();
@@ -45,12 +45,12 @@ export function castles(x){const{$}=x;let B=null,M=null;const live=g=>g===x.G();
   return root}
 
  // from the first move: any opening, and the other side steers to a level that you haven't finished on your side. The side that misses more comes up more
- const just=async again=>{try{await book()}catch{return x.toast(NOBOOK)}const l=pieces().filter(p=>!p.built),[w,b]=[0,1].map(i=>l.filter(p=>!p.by[i]).length);climb(0,'',again||{me:Math.random()*(w+b||2)<(w+b?w:1)?'w':'b',path:[]})};$('cplay').onclick=()=>just();
+ const just=async again=>{try{await book()}catch{return x.toast(NOBOOK)}const l=pieces().filter(p=>!p.built),[w,b]=[0,1].map(i=>l.filter(p=>!p.by[i]).length);climb(0,'',again||{me:Math.random()*(w+b||2)<(w+b?w:1)?'w':'b',path:[]})};
  /* a climb. key: its piece, '' for Just play. script: the moves of a line you lost, which the other side repeats as long as you do. Without a new one it is an old one every other time */
  async function climb(k,key,again){try{await book()}catch{return x.toast(NOBOOK)}
   fish.start();const S=x.S(),free=key?null:M.needs(S,again.me),p=free?ANY:M.castleOf(S,k).l.find(p=>p.key===key),me=again?.me||colour(p),old=M.lost(S,p,me),script=again?.path||(old.length&&Math.random()<.5?old[Math.random()*old.length|0].m:[]);
   const g=x.begin(new Chess(),me,{k,p,me,free,want:free&&M.ways(free),ids:[0],seen:M.been(S,me),script,secret:!free&&!p.got,id:0,mv:[],kn:0,good:0,name:'',part:'',fresh:[]},{onMove:move});
-  $('pt').textContent=free?'Just play':'Level';$('pr').textContent=COLOR[me];$('hud').hidden=true;if(free)banner('Just play','Any opening');else title(g);x.acts();if(!free)visit(key);
+  $('pt').textContent=free?'Pigeon tower':'Level';$('pr').textContent=COLOR[me];$('hud').hidden=true;if(free)banner('Pigeon tower','Any opening');else title(g);x.acts();if(!free)visit(key);
   // first the way to the piece's board
   if(p.path.length)x.say(g.secret?'Watch how it starts':p.name,g.secret?'Then it is your turn.':'Watch how it starts.');for(const u of p.path){await wait(g.mv.length?420:700);if(!live(g))return;const m=put(g.ch,u);g.mv.push(u);g.id=B.kids(g.id).find(e=>e.m===u).to;g.lm=m;g.name=B.nameOf(g.id)||g.name;show(m);x.snd.move(m,{f:touch()})}
   g.kn=g.mv.length;if(!free)g.part=fam(g.name||p.name);const n=B.nameOf(g.id);if(n&&!STEP.has(n)&&!S.vd[n]){g.fresh.push(n);if(!g.secret)banner('New opening',p.name,'new')}
@@ -85,7 +85,7 @@ export function castles(x){const{$}=x;let B=null,M=null;const live=g=>g===x.G();
  async function answer(g){x.acts();const[a]=await Promise.all([fish.ask(g.ch.fen(),600),wait(900)]);if(!live(g))return;const n=g.mv.length,u=g.mv.every((m,i)=>m===g.script[i])&&g.script[n]||a?.best;if(!u)return end(g,g.mine,'It isn\'t in the book. It counts.');
   g.lm=push(g,u,false);show(g.lm);x.snd.move(g.lm,{f:touch()});turn(g)}
  // a good move that can't stay: back to the position before it
- function back(g,m,o,why){g.ch.undo();g.mv.pop();Object.assign(g,o);x.sync();if(g.lm)x.last(g.lm);else x.clr('last');if(g.free)banner('Just play',g.p.name);else title(g);x.say(`${cap(spoken(m))} is good, but…`,why);g.on=true;x.acts()}
+ function back(g,m,o,why){g.ch.undo();g.mv.pop();Object.assign(g,o);x.sync();if(g.lm)x.last(g.lm);else x.clr('last');if(g.free)banner('Pigeon tower',g.p.name);else title(g);x.say(`${cap(spoken(m))} is good, but…`,why);g.on=true;x.acts()}
  async function move(u){const g=x.G();if(!g.on)return;g.on=false;const fen=g.ch.fen(),b=B.kids(g.id).find(e=>e.m===u.slice(0,4)),bad=b&&M.trap(g.id,b);
   const o={id:g.id,name:g.name,part:g.part};
   if(b&&!bad){if(M.leaves(g.p,since(g),b)){const m=push(g,u,false);show(m);x.snd.move(m);await wait(700);return live(g)&&back(g,m,o,'It leads to an opening with a place of its own. Here you need something rarer. Try another move.')}
@@ -115,4 +115,4 @@ export function castles(x){const{$}=x;let B=null,M=null;const live=g=>g===x.G();
   after(g,g.free?['Play again',()=>just()]:[only?`Play as ${COLOR[other(g.me)]}`:'Play again',()=>climb(g.k,p.key)],first||gold)}
  function lose(g,m,v){g.on=false;g.lost=true;const S=x.S(),p=!g.free&&g.secret,n=p?S.mp.t[g.p.key]=(S.mp.t[g.p.key]||0)+1:0,mv=g.mv.slice(0,-1);pay(g,false);S.ol++;S.lo=[...S.lo.filter(o=>o.w!==g.me||!o.m.every((u,i)=>u===mv[i])),{w:g.me,m:mv}].slice(-60);if(!S.om.some(o=>o.m.join()===mv.join()))S.om=[...S.om,{t:'',w:g.me,m:mv}].slice(-60);x.snd.bad();x.mark('bad',m.to);if(v.reply)x.draw([[v.reply,'#ff5b3e']]);
   if(n===TRIES&&MP.leads(g.p.key))banner('Three good tries','A road appeared on the map','new');else banner(`${g.secret?'A secret opening':g.p.name}, as ${COLOR[g.me]}`,'Try this line again');x.say(g.good>2?`${g.good} good moves!`:'Not quite the one',`${v.text||'It costs more than half a pawn.'}${v.better?` Better was ${v.better}.`:''}`,'think');after(g,['Try again',()=>(g.free?just:o=>climb(g.k,g.p.key,o))({me:g.me,path:mv})])}
- return{page,sync,quest:how=>MP.quest(how)}}
+ return{page,sync,just,quest:how=>MP.quest(how)}}

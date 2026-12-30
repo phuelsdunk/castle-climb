@@ -91,7 +91,7 @@ function rows(){$('rows').innerHTML=VS.cards()+row('diary',svg('diary'),'Diary',
 const row=(g,i,b,s,e)=>`<button class="row" data-g="${g}">${i}<span><b>${b}</b><span class="soft">${s}</span></span><em>${e}</em></button>`;
 // what happens at the places for puzzles and games on the map (SPOTS in land-data.js). left: how much waits there, who: the opponent who stands there
 const spots={left:k=>!P.length?0:k==='daily'?3-daily().done.length:k==='fix'?VS.waiting()+S.om.length+missed().length:0,who:(k,i)=>/easy|medium|hard/.test(k)?VS.sits(k,i):'',
- go(k,i){if(/easy|medium|hard/.test(k))return VS.meet(k,i);if(!P.length)return toast('The puzzles are still loading. One moment.');if(k==='rush')return rush();if(k!=='fix')return next(k);
+ go(k,i){if(/easy|medium|hard/.test(k))return VS.meet(k,i);if(k==='see')return OP.see();if(k==='post')return CB.just();if(!P.length)return toast('The puzzles are still loading. One moment.');if(k==='rush')return rush();if(k!=='fix')return next(k);
   // the repair shop: moments from your games first, then openings, then puzzles
   VS.waiting()?VS.fixes():S.om.length?OP.fix():missed().length?next('review'):toast('Nothing to repair. Well done!')}};
 // all five ratings: puzzles, and one for each group of games
