@@ -6,30 +6,26 @@ import {make} from './models.js';
 import {ASSETS,near} from '../../../land.js';
 import {PLACES,LANDS,REGIONS,GAMES,spotName} from '../../../land-data.js';
 const $=i=>document.getElementById(i),get=f=>fetch(f).then(r=>{if(!r.ok)throw Error(f);return r}),json=f=>get(f).then(r=>r.json()),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const NEAR=.645,MOST=1.6,SHARP=.3,WIDE=.42; // sizes on the screen, as in map.js. SHARP: from where on the sharp squares are there
+const NEAR=.645,MOST=1.6,SHARP=.3,FOV=30,WIDE=.42; // sizes on the screen, as in map.js. SHARP: from where on the sharp squares are there
 const say=t=>{$('say').textContent=t;$('say').hidden=!t};
 try{
 const [w,all,ix,relief,paint,small]=await Promise.all([json('../../../land/0.json'),json('../../../land/all.json'),json('ground.json'),get('0.relief').then(r=>r.arrayBuffer()).then(b=>new Int8Array(b)),get('0.ground').then(r=>r.blob()),get('0.small.webp').then(r=>r.blob())]);
 T.ColorManagement.enabled=false; // the colours go through as they are
 const K=near(w),me=LANDS[0],hub=String(me.hub),W=w.w,H=w.h,DPR=Math.min(2,devicePixelRatio||1),time={value:0};
 const gl=new T.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:'high-performance'});gl.outputColorSpace=T.LinearSRGBColorSpace;gl.setPixelRatio(DPR);
-const scene=new T.Scene(),cam=new T.Camera(),add=o=>{scene.add(o);return o};
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(FOV,1,1,1e5),add=o=>{scene.add(o);return o};
 const canvas=(a,b)=>{const c=document.createElement('canvas');c.width=a;c.height=b;return c},tex=c=>{const t=new T.CanvasTexture(c);t.colorSpace='';t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=4;return t};
 const paper=async b=>{const i=await createImageBitmap(b),c=canvas(i.width,i.height);c.getContext('2d').drawImage(i,0,0);i.close();return tex(c)};
 
 const flat=o=>new T.MeshBasicMaterial(o); // the ground, just as it is painted
-/* The look of the drawings: the land lies flat as on paper, and what stands on it is seen from the front (place() shows heights upwards on the screen). So a model gets
-   thin from front to back (deep), seen from where you stand, also when the map is turned. No lamp: a face to the right is darker, one to the sky a little lighter, nothing in between.
-   face: it always turns its front to you. foot: where the thing it is a part of stands */
-const right={value:new T.Vector3(1,0,0)},ahead={value:new T.Vector3(0,1,0)};
-const drawn=({deep=.42,face=0,alpha=1,foot=null,aside=0,solid=alpha===1}={})=>new T.ShaderMaterial({side:T.DoubleSide,transparent:alpha<1,depthWrite:solid,uniforms:{right,ahead,alpha:{value:alpha},foot:{value:foot||new T.Vector3()}},vertexShader:`attribute vec3 color;varying vec3 tint,q;uniform vec3 right,ahead,foot;
+/* The look of the drawings in a real 3D world: one ordinary camera for everything, no lamp and no real shadows. A face to the east is darker, one to the sky a little lighter, nothing in between */
+const drawn=({alpha=1,solid=alpha===1}={})=>new T.ShaderMaterial({side:T.DoubleSide,transparent:alpha<1,depthWrite:solid,uniforms:{alpha:{value:alpha}},vertexShader:`attribute vec3 color;varying vec3 tint,q;
 void main(){mat4 m=modelMatrix;
 #ifdef USE_INSTANCING
 m=m*instanceMatrix;
 #endif
-vec3 o=${foot?'foot':'m[3].xyz'},d=${face?'mat3(right,ahead,vec3(0.,0.,1.))*(position*vec3(length(m[0].xyz),length(m[1].xyz),length(m[2].xyz)))':'(m*vec4(position,1.)).xyz-o'};tint=color;q=d;d-=ahead*dot(d,ahead)*${(1-deep).toFixed(3)};${aside?`d+=right*length(m[0].xyz)*${aside.toFixed(3)};`:''}
-gl_Position=projectionMatrix*viewMatrix*vec4(o+d,1.);}`,fragmentShader:`varying vec3 tint,q;uniform vec3 right,ahead;uniform float alpha;
-void main(){vec3 n=normalize(cross(dFdx(q),dFdy(q)));if(dot(n,vec3(0.,0.,${deep.toFixed(3)})-ahead)<0.)n=-n;float r=dot(n,right),k=${alpha<1&&!face?'1.':'1.-.24*smoothstep(.36,.44,r)+.05*step(.8,n.z)-.2*step(.35,-n.z)'};gl_FragColor=vec4(tint*k,alpha);}`});
+vec4 w=m*vec4(position,1.);tint=color;q=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,fragmentShader:`varying vec3 tint,q;uniform float alpha;
+void main(){vec3 n=normalize(cross(dFdx(q),dFdy(q)));if(dot(n,cameraPosition-q)<0.)n=-n;gl_FragColor=vec4(tint*(1.-.24*smoothstep(.36,.44,n.x)+.05*step(.8,n.z)-.2*step(.35,-n.z)),alpha);}`});
 const NOISE='uniform float ft;float fh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float fn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(fh(i),fh(i+vec2(1,0)),f.x),mix(fh(i+vec2(0,1)),fh(i+vec2(1,1)),f.x),f.y);}';
 
 /* how high the land is. f(k): how far inside step k a spot lies, k=0 is the coast */
@@ -72,13 +68,13 @@ o=mix(vec3(.933,.98,.98),o,smoothstep(-e,e,s-6.5-1.8*sin(ft*.9+fn(p/140.)*9.)));
 gl_FragColor=vec4(mix(o,vec3(.79,.95,.93),line*.4*(1.-smoothstep(3.,7.,w))*step(43.,s)),1.);}`})));sea.position.set(W/2,-H/2,0);
 
 /* the models. put() collects where each one stands; gather() hands those near the screen to the graphics chip */
-const solid=drawn(),lying=drawn({deep:1}),facing=drawn({face:1}),beside=drawn({face:1,aside:21}),shade=drawn({alpha:.36,deep:.36,aside:.18}),shapes={},shape=id=>shapes[id]??=geo(make(id)),sets={},LIES=/^(pier|bridge|step|spray|magic)$/;
-const wide=id=>shapes[id+'~']??=Math.max(...[...shape(id).attributes.position.array].filter((v,i,l)=>i%3===0&&l[i+2]<16).map(Math.abs)); // half of what it covers on the ground
-const put=(id,x,y,k=1,o={})=>{(sets[id]??=[]).push({x,y,z:o.z??ground(x,y)-1.5,k,a:o.a||0,h:o.h||k,small:o.small});if(!LIES.test(id)&&!/^(pool|pad2?|won|gold)$/.test(id)&&o.z!==0)put('pool',x,y,wide(id)*k,{z:(o.z??ground(x,y)-1.5)+2.2,small:o.small})},loose=(id,m=solid)=>{return add(new T.Mesh(shape(id),m))};
+const solid=drawn(),shade=drawn({alpha:.36}),shapes={},shape=id=>shapes[id]??=geo(make(id)),sets={},LIES=/^(pier|bridge|step|spray|magic)$/;
+const wide=(id,n)=>shapes[id+n]??=Math.max(...[...shape(id).attributes.position.array].filter((v,i,l)=>i%3===n&&l[i+2-n]<16).map(Math.abs))*1.08; // half of what it covers on the ground, sideways (0) and front to back (1)
+const put=(id,x,y,k=1,o={})=>{(sets[id]??=[]).push({x,y,z:o.z??ground(x,y)-1.5,k,a:o.a||0,d:o.d||k,h:o.h||k,small:o.small});if(!LIES.test(id)&&!/^(pool|pad2?|won|gold)$/.test(id)&&o.z!==0)put('pool',x,y,wide(id,0)*k,{d:wide(id,1)*k,a:o.a,z:(o.z??ground(x,y)-1.5)+2.2,small:o.small})},loose=(id,m=solid)=>{return add(new T.Mesh(shape(id),m))};
 const mills=[],V=(x,y,z)=>new T.Vector3(x,y,z);
 for(const[i,[x,y0]]of Object.entries(w.at)){if(i[0]==='J')continue;const stall=i[0]==='S',harbour=i===hub,what=GAMES[i]?'S'+(3+GAMES[i].lv):stall?'S'+i[2]:PLACES[i][0],k=K(y0)*(what==='volcano'?1:.88);
- put(stall?'pad2':'pad',x,y0,K(y0),{z:ground(x,y0)});if(!harbour&&!GAMES[i]&&!stall)put(i[0]==='T'?'won':'gold',x,y0-1,1,{z:ground(x,y0)});if(harbour){put('ship',x-130,y0+176,k,{z:0});put('pier',x,y0,1,{z:ground(x,y0)-9});continue}
- const y=y0-(what==='volcano'?120:what==='city'?52:42)*K(y0),z=ground(x,y0)-1.5;put(what,x,y,k,{z});if(what==='mill'){const s=loose('sails',drawn({foot:new T.Vector3(x,-y,z)}));s.scale.setScalar(k);s.position.set(x,-y-26*k,z+66*k);s.frustumCulled=false;mills.push(s)}}
+ put(stall?'pad2':'pad',x,y0,K(y0),{z:ground(x,y0)});if(!harbour&&!GAMES[i]&&!stall)put(i[0]==='T'?'won':'gold',x+21,y0-1,1,{z:ground(x,y0)});if(harbour){put('ship',x-130,y0+176,k,{z:0});put('pier',x,y0,1,{z:ground(x,y0)-9});continue}
+ const y=y0-(what==='volcano'?120:what==='city'?52:42)*K(y0),z=ground(x,y0)-1.5;put(what,x,y,k,{z});if(what==='mill'){const s=loose('sails');s.scale.setScalar(k);s.position.set(x,-y-26*k,z+66*k);mills.push(s)}}
 for(const[x,y,q,c]of w.t)put('pn'+c,x,y,q,{small:1,a:x});for(const[x,y,q,c]of w.o)put('ok'+c,x,y,q,{small:1,a:x});for(const[x,y,q,v]of w.M)put('mt'+v,x,y,q,{a:x%2?Math.PI:0});
 for(const[x,y,id]of w.A)if(!ASSETS[id].flat||id==='wheat')put(id,x,y,K(y)*.95,{small:1});for(const[x,y]of w.S0)put('stones',x,y);for(const s of[-1,1])put('king',w.at[hub][0]+104*s,w.at[hub][1]+10);
 for(const[id,x,y,k]of w.sea)put(id,x,y,k,{z:0});for(const[x,y,a]of w.bridges)put('bridge',x,y,1,{a:-a*Math.PI/180,z:ground(x,y)});
@@ -94,12 +90,12 @@ const flow=tex(stripes);flow.wrapS=flow.wrapT=T.RepeatWrapping;{const P=[],U=[];
   for(let j=1;j<4;j++){const c=(e,t,v)=>[[e[0]-uy*q*t,-(e[1]+ux*q*t),e[2]],[t>0?q/18:0,v]],m=[c(Z[j-1],-1,-Z[j-1][2]/40),c(Z[j-1],1,-Z[j-1][2]/40),c(Z[j],1,-Z[j][2]/40),c(Z[j],-1,-Z[j][2]/40)];for(const n of[0,1,2,0,2,3]){P.push(...m[n][0]);U.push(...m[n][1])}}
   for(let j=-2;j<3;j++)put('spray',Z[3][0]-uy*q*j*.45,Z[3][1]+ux*q*j*.45,.8+.25*((j+i)%3),{z:z[b]})}}
  if(P.length)add(new T.Mesh(geo({position:P,uv:U}),flat({map:flow,side:T.DoubleSide})))}
-for(const id in sets){const l=sets[id],m=add(new T.InstancedMesh(shape(id),id==='pool'?shade:LIES.test(id)?lying:/^(won|gold)$/.test(id)?beside:solid,l.length));m.frustumCulled=false;sets[id]={l,m}}
+for(const id in sets){const l=sets[id],m=add(new T.InstancedMesh(shape(id),id==='pool'?shade:solid,l.length));m.frustumCulled=false;sets[id]={l,m}}
 const m4=new T.Matrix4(),q4=new T.Quaternion(),Z1=V(0,0,1);let got=null;
 // the models around the screen: only when you have moved on
-const gather=()=>{const r=Math.hypot(vw,vh)/2/eye.Z;if(got&&Math.hypot(got.x-eye.x,got.y-eye.y)<r*.18&&r<got.r*1.1&&r>got.r*.7)return;got={x:eye.x,y:eye.y,r};const R=r*1.3+150,far=eye.Z<.17;
- for(const{l,m}of Object.values(sets)){let n=0;for(const e of l)if(!(far&&e.small)&&Math.abs(e.x-eye.x)<R&&Math.abs(e.y-eye.y)<R)m.setMatrixAt(n++,m4.compose(V(e.x,-e.y,e.z),q4.setFromAxisAngle(Z1,e.a),V(e.k,e.k,e.h)));m.count=n;m.visible=n>0;m.instanceMatrix.needsUpdate=true}};
-const kid=loose('pawn',facing),spot=loose('pool',shade);spot.scale.setScalar(16);
+const gather=()=>{const r=Math.hypot(vw,vh)/2/eye.Z*(1+tilt/70);if(got&&Math.hypot(got.x-eye.x,got.y-eye.y)<r*.18&&r<got.r*1.1&&r>got.r*.7)return;got={x:eye.x,y:eye.y,r};const R=r*1.3+150,far=eye.Z<.17;
+ for(const{l,m}of Object.values(sets)){let n=0;for(const e of l)if(!(far&&e.small)&&Math.abs(e.x-eye.x)<R&&Math.abs(e.y-eye.y)<R)m.setMatrixAt(n++,m4.compose(V(e.x,-e.y,e.z),q4.setFromAxisAngle(Z1,e.a),V(e.k,e.d,e.h)));m.count=n;m.visible=n>0;m.instanceMatrix.needsUpdate=true}};
+const kid=loose('pawn'),spot=loose('pool',shade);spot.scale.setScalar(16);
 // a ship goes out from the harbour and comes back
 const lane=all.lanes[0].pts.map(([x,y])=>[x-me.at[0],y-me.at[1]]).slice(4,26),ship=loose('ship');ship.scale.setScalar(.8);
 const air=drawn({alpha:.6,solid:true}),clouds=Array.from({length:12},(_,i)=>{const r=n=>{const x=Math.sin(i*91.7+n*47.3)*1e4;return x-Math.floor(x)};const m=loose('puff',air);m.scale.setScalar(1+r(4));return{m,x:r(1)*(W+2000)-1000,y:r(2)*H,z:420+160*r(3),v:14+14*r(5)}});
@@ -108,18 +104,17 @@ const links={};for(const e of w.ways)if(e.k==='r')for(const[a,b]of[[e.a,e.b],[e.
 const trip=(from,to)=>{const was={[from]:null},l=[from];for(const i of l){if(i===to)break;for(const[j,e]of links[i]||[])if(!(j in was)){was[j]=[i,e];l.push(j)}}if(!(to in was))return null;const o=[];for(let i=to;was[i];i=was[i][0])o.unshift([was[i][0],i,was[i][1]]);return o};
 const MILL='86';
 
-/* where you look: x, y of the land in the middle of the screen, Z: the size, turn in degrees */
-const start=w.at[hub],eye={x:start[0],y:start[1]-60,Z:NEAR};let turn=0,vw=1,vh=1,aim=null,goal=null,glide=null,here=hub,walk=null;
+/* where you look: x, y of the land in the middle of the screen, Z: the size, tilt (0: straight from above) and turn in degrees */
+const start=w.at[hub],eye={x:start[0],y:start[1]-60,Z:NEAR};let tilt=42,turn=0,vw=1,vh=1,aim=null,goal=null,glide=null,here=hub,walk=null;const up=new T.Vector3(),v3=new T.Vector3();
 const least=()=>Math.min(vw/W,vh/H)*.95,smooth=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
 const MID=30; // fingers move the land as if it lay at this height
-const place=()=>{eye.Z=Math.max(least(),Math.min(MOST,eye.Z));eye.x=Math.max(0,Math.min(W,eye.x));eye.y=Math.max(0,Math.min(H+500,eye.y));const b=turn*Math.PI/180;right.value.set(Math.cos(b),Math.sin(b),0);ahead.value.set(-Math.sin(b),Math.cos(b),0);cam.position.set(eye.x,-eye.y,0);cam.rotation.z=b;cam.updateMatrixWorld();
- const p=2*eye.Z/vw,q=2*eye.Z/vh;cam.projectionMatrix.set(p,0,0,0,0,q,q,-MID*q,0,0,-1/700,.7,0,0,0,1);cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert()};
-const size=()=>{vw=innerWidth;vh=innerHeight;gl.setSize(vw,vh,false);place()};addEventListener('resize',size);
+const place=()=>{eye.Z=Math.max(least(),Math.min(MOST,eye.Z));eye.x=Math.max(0,Math.min(W,eye.x));eye.y=Math.max(0,Math.min(H+500,eye.y));const a=tilt*Math.PI/180,b=turn*Math.PI/180,r=vh/2/Math.tan(FOV*Math.PI/360)/eye.Z,s=Math.sin(b),c=Math.cos(b);cam.position.set(eye.x+r*Math.sin(a)*s,-eye.y-r*Math.sin(a)*c,MID+r*Math.cos(a));up.set(-Math.cos(a)*s,Math.cos(a)*c,Math.sin(a));cam.up.copy(up);cam.near=r*.15;cam.far=r*6+3000;cam.lookAt(eye.x,-eye.y,MID);cam.updateProjectionMatrix();cam.updateMatrixWorld()};
+const size=()=>{vw=innerWidth;vh=innerHeight;gl.setSize(vw,vh,false);cam.aspect=vw/vh;place()};addEventListener('resize',size);
 // the spot of the land below a spot of the screen, and the other way round
-const axes=()=>{const b=turn*Math.PI/180;return[Math.cos(b),Math.sin(b)]},at=(X,Y)=>{const[c,s]=axes(),a=(X-vw/2)/eye.Z,b=(vh/2-Y)/eye.Z;return[eye.x+a*c-b*s,eye.y-a*s-b*c]},on=(x,y,z=MID)=>{const[c,s]=axes(),a=x-eye.x,b=eye.y-y;return[vw/2+(a*c+b*s)*eye.Z,vh/2-(b*c-a*s+z-MID)*eye.Z]};
+const at=(X,Y)=>{v3.set(X/vw*2-1,1-Y/vh*2,.5).unproject(cam).sub(cam.position);const k=(MID-cam.position.z)/v3.z;return[cam.position.x+v3.x*k,-(cam.position.y+v3.y*k)]},on=(x,y,z=MID)=>{v3.set(x,-y,z).project(cam);return[(v3.x+1)/2*vw,(1-v3.y)/2*vh]};
 const zoom=(Z,X,Y)=>{const a=at(X,Y);eye.Z=Z;place();const b=at(X,Y);eye.x+=a[0]-b[0];eye.y+=a[1]-b[1];place()};
 const fly=(i)=>{const[x,y]=w.at[i];goal={x,y:y-60,Z:Math.max(eye.Z,NEAR)};aim=glide=null};
-$('harbour').onclick=()=>fly(hub);$('mill').onclick=()=>fly(MILL);$('turn').oninput=e=>turn=+e.target.value;
+$('harbour').onclick=()=>fly(hub);$('mill').onclick=()=>fly(MILL);$('tilt').oninput=e=>{tilt=+e.target.value;got=null};$('turn').oninput=e=>turn=+e.target.value;
 // a: degrees, around the spot X, Y of the screen
 const twist=(a,X,Y)=>{const p=at(X,Y);turn=((turn+a+540)%360+360)%360-180;place();const q=at(X,Y);eye.x+=p[0]-q[0];eye.y+=p[1]-q[1];place();$('turn').value=turn};
 const STEPS=[0,.14,.3,NEAR,1,MOST],step=n=>{const Z=aim?.Z??eye.Z,l=n>0?STEPS.find(z=>z>Z*1.05):STEPS.findLast(z=>z<Z/1.05);if(l!==undefined)aim={Z:Math.max(least(),l),X:vw/2,Y:vh/2};goal=null};$('more').onclick=()=>step(1);$('less').onclick=()=>step(-1);
