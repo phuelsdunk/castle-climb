@@ -141,7 +141,7 @@ export function versus(x){let B=null,H=null,F=null,W={},iv=0,sure=0;const{$}=x,o
   // a slow device costs them time, but not while the app was away. It can cost them the game
   const end=p.t&&r.at?job.hid?r.due:Math.max(r.due,Date.now()):Date.now(),had=p.t&&r.at?r.c[ix(turnOf(r))]:0;if(u&&had&&end-r.at>=had){r.flag=1;r.due=r.at+had;x.save()}
   if(r.flag){if(on(g))timeout(g);else redraw();return}
-  if(!u){if(p.t){x.S().games=x.S().games.filter(q=>q!==r);x.save();g.done=true}if(on(g))x.stop(),x.say('No opponent here',p.t?'Stockfish can\'t run in this view, so the clock is off. This game doesn\'t count.':'Stockfish can\'t run in this view. Your game is kept.','sad');return}
+  if(!u){if(p.t){x.S().games=x.S().games.filter(q=>q!==r);x.save();g.done=true}if(on(g))x.stop(),x.say('No opponent here',p.t?'Stockfish can\'t run in this view, so the clock is off. This game doesn\'t count.':'Stockfish can\'t run in this view. Your game is kept.','think');return}
   after(g,u,end)}
  function after(g,u,now){const o=rec(g.oid),p=SPEEDS[g.sp],theirs=g.ch.turn()!==g.me0,quick=p.t&&o.at?(p.t/40+p.inc)*1000/Math.max(100,now-o.at):1; // compared with an even share of the clock
   if(p.t){const i=ix(turnOf(o));if(o.at)o.c[i]=Math.max(1,o.c[i]-(now-o.at)+p.inc*1000);o.tm?.push(Math.round(o.c[i]/100));o.at=now;o.due=0;o.flag=0}
@@ -159,7 +159,7 @@ export function versus(x){let B=null,H=null,F=null,W={},iv=0,sure=0;const{$}=x,o
   const f=g.name&&fam(g.name);if(f)S.gk[f]=(S.gk[f]||0)+1;const xp=g.mv.length<SHORT&&!s?0:s===1?40:s?20:8;x.tick();s?x.snd.good():x.snd.fall();
   const f1=foe(o),[title,text]=ending({s,why,name:f1?.name||'Stockfish',above:g.elo-old,n:g.mv.length,now,best:S.gp[p.k],last:S.pg.slice(-5).map(q=>q.s)});
   x.say(title,`${text} Rating ${now} (${now>=old?'+':''}${now-old})${s&&xp?`, +${xp} XP`:''}.`);
-  const main=g.mv.slice(),tm=times({...o,mv:main.join(' ')}),go=()=>pick(g.sp),next=f1?again(o):['Play again',go],bye=[...(f1?[['New opponent',go]]:[]),[f1?'Rematch':'Play again',f1?()=>rematch(o,t=>{turned(next,o);x.say(`${f1.name} says no`,`“${t}”`,'sad');const b=$('act').lastChild;b.disabled=true;b.textContent='No rematch'}):go,1]];x.acts(['Explore',()=>x.analyse({main,at:0,me:g.me0,hunt:true,next,times:tm,tree:playedTree(main,g.me0)})],...bye);
+  const main=g.mv.slice(),tm=times({...o,mv:main.join(' ')}),go=()=>pick(g.sp),next=f1?again(o):['Play again',go],bye=[...(f1?[['New opponent',go]]:[]),[f1?'Rematch':'Play again',f1?()=>rematch(o,t=>{turned(next,o);x.say(`${f1.name} says no`,`“${t}”`);const b=$('act').lastChild;b.disabled=true;b.textContent='No rematch'}):go,1]];x.acts(['Explore',()=>x.analyse({main,at:0,me:g.me0,hunt:true,next,times:tm,tree:playedTree(main,g.me0)})],...bye);
   // once Stockfish has looked through the game. The other buttons stay: Rematch may have been turned down meanwhile
   g.found=r=>{const n=r.fx.length,b=$('act').firstChild;if(n){b.classList.add('fx');b.innerHTML=`Fix ${n} <small>mistake${n>1?'s':''}</small>`;b.onclick=()=>x.fix(steps(r),bye,next)}else if(!$('act').lastChild.disabled)$('s2').textContent+=' No big mistakes!'};
   x.gain(xp);if(s===1)x.confetti();x.save();study()}
