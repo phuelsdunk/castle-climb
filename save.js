@@ -21,7 +21,7 @@ export const adopt=o=>{const f=FRESH();for(const k in f)if(o&&o[k]!==null&&typeo
  f.lo=(o&&o.lo===undefined?f.om:f.lo).filter(l=>l&&Array.isArray(l.m)).map(l=>({w:l.w,m:l.m}));if(o&&o.lo===undefined)f.lo=f.lo.filter(l=>!Object.keys(f.ln).some(k=>k.startsWith(l.w+l.m.join('')))); // the climbs you lost. Older saves only have the mistakes
  if(o&&!o.cv)f.cp=Math.max(f.cp,fromFloors(floors(f))); // saves from before the castles
  if(o&&o.own===undefined)f.own=fromPoints(f.cp); // and from when points built them: a finished castle stays finished
- f.pg=f.pg.filter(g=>g&&num(g.id)&&num(g.elo)&&typeof g.mv==='string'&&SPEEDS[g.sp]).map(g=>({...g,d:+g.d||0}));f.pp=f.pp.filter(o=>o&&o.i&&o.t);if(o&&!o.pd)f.pd=puzzleDays(f.pp);
+ f.pg=f.pg.filter(g=>g&&num(g.id)&&num(g.elo)&&typeof g.mv==='string'&&SPEEDS[g.sp]).map(g=>({...g,d:+g.d||0}));for(const g of f.pg)if(Array.isArray(g.fx))g.fx=g.fx.filter(i=>Number.isInteger(i)&&i>=0&&i<g.mv.split(' ').length);else if(g.fx!==null)delete g.fx;f.pp=f.pp.filter(o=>o&&o.i&&o.t);if(o&&!o.pd)f.pd=puzzleDays(f.pp);
  f.fr=Object.fromEntries(Object.entries(f.fr).filter(([k,v])=>k>=0&&v&&num(v.e)&&num(v.t)&&num(v.by?.[0])&&Array.isArray(v.r)&&v.r.length===3&&v.r.every(num)).map(([k,v])=>[k,{...v,g:(Array.isArray(v.g)?v.g:[]).filter(g=>Array.isArray(g)&&num(g[0])&&num(g[2]))}]));
  for(const k in f.fr){const v=f.fr[k];if(!(num(v.by[2])&&RATINGS.includes(v.by[3])))v.by=root({fr:{},pg:f.pg},{who:+k,by:v.by.slice(0,2),id:v.t,sp:v.by[1]?'b3':'no'})} // friends from before version 9 don't say when you met
  {const m=f.my,l=(a,n)=>Array.isArray(a)&&a.length===n&&a.every(num);if(m&&!(m.n>0&&num(m.n)&&num(m.t)&&num(m.e)&&l(m.G,10)&&l(m.H,55)))f.my=null} // how you play. Without it, your games are looked at again
@@ -36,7 +36,7 @@ export function merge(a,b,done){if(!b)return a;if(!a)return b;if((a.era||0)!==(b
  const [n,o]=!a.r!==!b.r?a.r?[a,b]:[b,a]:(a.at||0)>=(b.at||0)?[a,b]:[b,a],m={...o,...n};for(const k of MAX)m[k]=Math.max(a[k]||0,b[k]||0);
  for(const k of['seen','th','op','gk','cc','vd','ln','fs','gp','pd'])m[k]=union(a[k],b[k]);m.gc={...o.gc};for(const k in n.gc)m.gc[k]=n.gc[k].map((x,i)=>Math.max(x,o.gc?.[k]?.[i]||0));m.pl={...o.pl,...n.pl};m.up={...o.up};for(const k in n.up)m.up[k]=[...new Set([...n.up[k],...(o.up?.[k]||[])])];m.bd=[...new Set([...(a.bd||[]),...(b.bd||[])])];
  // the diary: every game once, and each puzzle with its latest time
- const late=(k,id,max)=>{const q=new Map();for(const e of[...(a[k]||[]),...(b[k]||[])])if(!(q.get(e[id])?.t>=e.t))q.set(e[id],e);return[...q.values()].sort((x,y)=>x.t-y.t).slice(-max)};m.pg=late('pg','id',200);m.pp=late('pp','i',1500);
+ const late=(k,id,max)=>{const q=new Map();for(const e of[...(a[k]||[]),...(b[k]||[])])if(!(q.get(e[id])?.t>=e.t))q.set(e[id],e);return[...q.values()].sort((x,y)=>x.t-y.t).slice(-max)};m.pg=late('pg','id',200).map(g=>{const[p,q]=[a,b].map(s=>(s.pg||[]).find(e=>e.id===g.id)?.fx);return p&&q?{...g,fx:p.filter(i=>q.includes(i))}:p||q?{...g,fx:p||q}:g});m.pp=late('pp','i',1500);
  const r=(n.n||0)>=(o.n||0)?n:o;for(const k of['r','rd','n','cold','hot','last'])if(k in r)m[k]=r[k]; // the rating of whoever has solved more
  const g=(n.gn||0)>=(o.gn||0)?n:o;for(const k of['gr','gn'])if(k in g)m[k]=g[k];
  m.my=(a.my?.n||0)>=(b.my?.n||0)?a.my:b.my;

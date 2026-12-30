@@ -235,4 +235,16 @@ const sha=t=>createHash('sha256').update(t).digest('hex').slice(0,8);
  G=null;globalThis.addEventListener=had}
 // the diary's own storage: the newest note counts, but wrong tries are never lost
 {const {join}=await import('../history.js');assert.deepEqual(join([{i:'a',t:1,w:[[1,'e2e4']]},{i:'b',t:9}],[{i:'a',t:2},{i:'b',t:3},{i:'c',t:4}],'i'),[{i:'a',t:2,w:[[1,'e2e4']]},{i:'b',t:9},{i:'c',t:4}])}
+// Fix game mistakes: only the player's own moves are looked at, a search that is stopped says so, and the three biggest stay in the order of the game. The fake engine finds every move bad
+{const {hunt}=await import('../analysis.js'),{worst}=await import('../versus.js'),{Chess}=await import('../chess.js'),look=(me,ok=()=>true)=>{const a={fen:new Chess().fen(),main:['e2e4','e7e5','g1f3','b8c6','f1c4'],me,seen:new Map(),miss:new Map()};return hunt(a,ok,()=>{}).then(r=>[r,[...a.miss.keys()]])};
+ assert.deepEqual(await look('b',()=>false),[false,[]]);assert.deepEqual(await look('w'),[true,[1,3,5]]);assert.deepEqual(await look('b'),[true,[2,4]]);
+ assert.deepEqual(worst([[12,4],[40,30],[11,8],[25,10]]),[4,10,30]);assert.deepEqual(worst([]),[]);
+ // in the save: what one copy fixed stays fixed, what only one has looked through is kept, older games are left alone, and damage goes
+ const g=(id,fx)=>({id,t:id,sp:'no',mv:'e2e4 e7e5 g1f3',side:'w',elo:1000,...(fx!==undefined&&{fx})}),s=(at,...pg)=>adopt({...old,at,pg}),p=s(1,g(1,[0,2]),g(2,null),g(3),g(4,[0,'<b>',9]),g(5,'x')),q=s(2,g(1,[2]),g(2,[0]),g(3),g(6,null)),fx=m=>m.pg.map(g=>g.fx);
+ assert.deepEqual(fx(p),[[0,2],null,undefined,[0],undefined]);for(const m of[merge(p,q),merge(q,p)])assert.deepEqual(fx(m),[[2],[0],undefined,[0],undefined,null])}
+// on the board: a sound move takes the mistake off the list of its game, and after the last one come the buttons that were handed over
+{const ids={},$=i=>ids[i]??={},no=()=>{},S={...FRESH(),pg:[{id:1,mv:'e2e4 e7e5 g1f3 b8c6',side:'w',fx:[0,2]}]};let G,move,acts;const {openings}=await import('../openings.js'),l=[0,2].map(i=>({o:S.pg[0],i,who:'Mira'}));
+ const x=new Proxy({$,S:()=>S,G:()=>G,begin:(ch,side,o,look)=>{move=look.onMove;return G={ch,side,...o}},acts:(...a)=>{acts=a},snd:{good:no,bad:no}},{get:(o,k)=>o[k]??no}),end=[['Rematch',no,1]];
+ await openings(x).games(l,end,end[0]);for(const[u,left,title]of[['d2d4',[2],'1 of 2'],['b1c3',[],'2 of 2']]){assert.equal(ids.pr.textContent,title);move(u);for(let n=0;n<100&&S.pg[0].fx.length>left.length;n++)await new Promise(f=>later(f,20));assert.deepEqual(S.pg[0].fx,left);if(left.length){assert.equal(acts[0][0],'Next');await acts[0][1]()}}
+ assert.equal(acts[0],end[0])}
 console.log('All good');process.exit();

@@ -15,11 +15,27 @@ export const treeOf=lines=>{const root={m:{}};for(const{path,tag}of lines){let n
 // a finished game as a tree: every move that was played
 export const playedTree=(main,me)=>treeOf([{path:main,tag:i=>[1,'',(i%2?'b':'w')===me?'You played':'They played']}]);
 const TONE={open:'#ff9a6b',ok:'#5fd07a',lost:'#ff5b3e',new:'#6ec6ff'},tone=t=>t&&(TONE[t[1]]||t[1]);
+// ---- the player's own mistakes in a finished game, for the explorer and for Fix game mistakes (versus.js)
+const own=(a,i)=>i>0&&i<=a.main.length&&(a.fen.split(' ')[1]==='w')===(i%2>0)===(a.me==='w');
+const over=c=>c.isGameOver()?{cp:c.isCheckmate()?-3000:0,mate:0,pv:[],over:true,won:c.isCheckmate()}:null; // c: with its moves, or a position that came three times is missed
+const look=(a,fen)=>{if(!a.seen.has(fen)){const o=over(new Chess(fen));a.seen.set(fen,o?Promise.resolve(o):fish.sure(fen,900))}return a.seen.get(fen)};
+let kept={}; // the quick looks at the last game, so that going from the end of a game to the explorer or back doesn't start again
+// a quick look at the whole game, from where it was opened. What looks wrong gets the same look as on screen, so both always agree
+// a: {fen, main, me, at, seen, miss}. a.miss is filled in, and found(i, what it cost) is called for every move. true: finished, false: ok() stopped it, null: Stockfish can't run
+export async function hunt(a,ok,found){const ch=new Chess(a.fen),fens=[ch.fen()],end=i=>over(i<a.main.length?new Chess(fens[i]):ch),s=Math.min(a.at??0,a.main.length),l=[],key=a.fen+a.main;for(const u of a.main){play(ch,u);fens.push(ch.fen())}
+ if(kept.key!==key)kept={key,quick:new Map()};const{quick}=kept;
+ const see=async i=>{if(!quick.has(i)){let r=end(i);for(let n=0;!r&&n<3&&ok();n++){const q=await fish.ask(fens[i],350,undefined,14);if(!q)return null;if(q.depth>=9||q.mate||n>1)r=q}if(r)quick.set(i,r)}return quick.get(i)}; // a look that was cut short is done again
+ const judge=(i,p,q)=>explain(Chess,fens[i-1],a.main[i-1],p,q.over?null:q,{past:a.main.slice(0,i-1)}).verdict;
+ for(let i=s+1;i<fens.length;i++)l.push(i);for(let i=s;i>0;i--)l.push(i);
+ for(const i of l){if(!own(a,i)||a.miss.has(i))continue;if(!ok())return false;let p=await see(i-1),q=p&&await see(i);if(!ok())return false;if(!q)return null;
+  let v=judge(i,p,q);if(!GOOD.test(v)){const p2=await look(a,fens[i-1]),q2=p2&&(end(i)||await look(a,fens[i]));if(!ok())return false;if(q2){p=p2;q=q2;v=judge(i,p,q)}}
+  if(!a.miss.has(i))a.miss.set(i,MISS.test(v));found(i,fish.chance(p.cp)-fish.chance(-q.cp))}
+ return true}
 export function analysis(x){ // x: what app.js lends
  const{$}=x;let A=null,B=null;const live=a=>a===A&&x.G()?.an===a;
  // o: {fen, main: moves, at: where to start, me: 'w' or 'b', tree: marked moves (treeOf), next: [label, action], back: what the main line is called, seen: positions already searched, [[fen, result]], hunt: look for the player's mistakes, to jump to, tries: or the wrong moves tried in a puzzle, [{i: after how many moves, u}], times: for every position of the game [White's clock, Black's clock, how long the move took]}
  function open(o){const fen=o.fen||START,g=new Chess(fen),main=[];for(const u of o.main){try{play(g,u);main.push(u)}catch{try{play(g,u+'q');main.push(u+'q')}catch{break}}}
-  const a=A={...o,fen,main,line:main.slice(),i:0,thr:new Map(),good:new Map(),nxt:new Map(),seen:new Map((o.seen||[]).map(([f,r])=>[f,Promise.resolve(r)])),side:o.me,book:fen===START,tips:new Map(),miss:new Map()};fish.start();if(a.tries)a.tries=[...a.tries].sort((p,q)=>p.i-q.i).map(t=>[...main.slice(0,t.i),t.u]);$('xh').classList.toggle('hunt',!!(a.hunt||a.tries));board();go(Math.min(o.at??0,main.length));if(a.hunt)a.busy=hunt(a);
+  const a=A={...o,fen,main,line:main.slice(),i:0,thr:new Map(),good:new Map(),nxt:new Map(),seen:new Map((o.seen||[]).map(([f,r])=>[f,Promise.resolve(r)])),side:o.me,book:fen===START,tips:new Map(),miss:new Map()};fish.start();if(a.tries)a.tries=[...a.tries].sort((p,q)=>p.i-q.i).map(t=>[...main.slice(0,t.i),t.u]);$('xh').classList.toggle('hunt',!!(a.hunt||a.tries));board();go(Math.min(o.at??0,main.length));if(a.hunt)a.busy=hunt(a,()=>live(a),()=>spots(a)).then(r=>{if(r===null){a.hunt=false;$('xh').classList.remove('hunt')}});
   if(a.book&&!B)import('./book.js').then(b=>{B=b;if(live(a))rows()},()=>{})}
  function board(){const a=A;x.begin(new Chess(a.fen),a.side,{an:a},{onMove:move,...(a.times?{slot:'clock'}:{taken:'joined'})}); // two clocks need a line for each player
   $('pt').textContent='Explorer';$('hud').hidden=false;$('ht').style.width='50%';$('pr').textContent='';$('xl').innerHTML='';$('xw').innerHTML='';
@@ -33,20 +49,11 @@ export function analysis(x){ // x: what app.js lends
  function times(a){const t=a.line.slice(0,a.i).join()===a.main.slice(0,a.i).join()&&a.times?.[a.i],i=a.side==='w'?0:1;a.took=t?t[2]:'';x.slot(t?{you:t[i],them:t[1-i],active:x.G().side===a.side?'you':'them'}:{})}
  const same=a=>a.line.join()===a.main.join();
  // ---- jumping between the player's own mistakes. a.miss: for each of their moves (counted from 1) whether it was one, once that is known
- const own=(a,i)=>i>0&&i<=a.main.length&&(a.fen.split(' ')[1]==='w')===(i%2>0)===(a.me==='w');
  // the next mistake in one direction, or 0. Nothing is skipped: it waits for moves that are not checked yet. After trying other moves it counts from where the game was left
  function spot(a,d){let c=0;while(c<a.i&&a.line[c]===a.main[c])c++;for(let i=d<0&&c<a.i?c:c+d;i>0&&i<=a.main.length;i+=d)if(own(a,i)){if(!a.miss.has(i))return 0;if(a.miss.get(i))return i}return 0}
  // in a puzzle: the next line that ends in a wrong try
  function wrong(a,d){const l=a.line.slice(0,a.i),k=a.tries.findIndex(t=>t.every((u,i)=>l[i]===u));if(k>=0)return a.tries[k+d];let c=0;while(c<l.length&&l[c]===a.main[c])c++;return d>0?a.tries.find(t=>t.length>c):a.tries.findLast(t=>t.length<=c)}
  function spots(a){if(a.hunt||a.tries)for(const[id,d]of[['xpm',-1],['xnm',1]])$(id).disabled=!(a.tries?wrong(a,d):spot(a,d))}
- // a quick look at the whole game, from where it was opened. What looks wrong gets the same look as on screen, so both always agree
- async function hunt(a){const ch=new Chess(a.fen),fens=[ch.fen()],quick=new Map(),end=i=>over(i<a.main.length?new Chess(fens[i]):ch),s=Math.min(a.at??0,a.main.length),l=[];for(const u of a.main){play(ch,u);fens.push(ch.fen())}
-  const see=async i=>{if(!quick.has(i)){let r=end(i);for(let n=0;!r&&n<3&&A===a&&x.G()?.an===a;n++){const q=await fish.ask(fens[i],350,undefined,14);if(!q)return null;if(q.depth>=9||q.mate||n>1)r=q}quick.set(i,r)}return quick.get(i)}; // a look that was cut short is done again
-  const judge=(i,p,q)=>explain(Chess,fens[i-1],a.main[i-1],p,q.over?null:q,{past:a.main.slice(0,i-1)}).verdict;
-  for(let i=s+1;i<fens.length;i++)l.push(i);for(let i=s;i>0;i--)l.push(i);
-  for(const i of l){if(!own(a,i)||a.miss.has(i))continue;if(!live(a))return;let p=await see(i-1),q=p&&await see(i);if(!live(a))return;if(!q){a.hunt=false;$('xh').classList.remove('hunt');return}
-   let v=judge(i,p,q);if(!GOOD.test(v)){p=await look(a,fens[i-1]);q=p&&(end(i)||await look(a,fens[i]));if(!live(a))return;if(q)v=judge(i,p,q)}
-   if(!a.miss.has(i))a.miss.set(i,MISS.test(v));spots(a)}}
  function jump(a,d){if(a.tries){const t=wrong(a,d);if(t){a.line=t.slice();go(t.length)}return}const i=spot(a,d);if(!i)return;a.line=a.main.slice();go(i)}
  // where this line is in the opening book: id is -1 once it has left it, name is the last name it had
  function place(a){if(!a.book||!B)return null;let id=0,name='';for(const u of a.line.slice(0,a.i)){const e=id<0?null:B.kids(id).find(e=>e.m===u.slice(0,4));id=e?e.to:-1;if(id>=0)name=B.nameOf(id)||name}return{id,name}}
@@ -77,8 +84,6 @@ export function analysis(x){ // x: what app.js lends
  const back=a=>same(a)||!a.main.length?'':`<button id="xm">Back to the ${a.back||'game'}</button>`;
  // a result for a move, turned into the position after it, as the other side sees it
  const after=t=>({cp:-t.cp,mate:t.mate>0?1-t.mate:-t.mate,pv:t.pv.slice(1)}),best2=(tip,t)=>{const l=[...(tip.all||[]),...(tip.book||[])];return l.length?l.reduce((a,b)=>b.cp>a.cp?b:a):{cp:t.cp,mate:0,pv:[]}};
- const over=c=>c.isGameOver()?{cp:c.isCheckmate()?-3000:0,mate:0,pv:[],over:true,won:c.isCheckmate()}:null; // c: with its moves, or a position that came three times is missed
- const look=(a,fen)=>{if(!a.seen.has(fen)){const o=over(new Chess(fen));a.seen.set(fen,o?Promise.resolve(o):fish.sure(fen,900))}return a.seen.get(fen)};
  async function think(a,m,before){const t=a.t=(a.t||0)+1,ok=()=>live(a)&&a.t===t,fen=x.G().ch.fen(),i=a.i;if(a.deep){a.deep=false;fish.halt()}
   note(m?cap(spoken(m)):'Where it starts','',m?a.quiet?'':'Looking…':'Pick a move below, or move any piece.');if(a.quiet)return;
   await new Promise(r=>setTimeout(r,150));if(!ok())return; // no search for positions that are only passed by
