@@ -75,7 +75,7 @@ textarea{width:100%;min-height:80px;border-radius:14px;border:2px solid var(--ca
 @media(max-width:350px){#pt{font-size:19px}}
 #ph{display:flex;align-items:center;gap:10px;padding:0 16px 8px 12px}
 #ph button{width:44px;display:grid;place-items:center}#ph h2{flex:1}#ph svg{width:26px}
-#pr{font-weight:600;font-size:18px;color:var(--sun);font-variant-numeric:tabular-nums}
+#ph #oth{width:auto;display:block;padding:0 11px;border-radius:12px;background:var(--hot);color:#2b0700;font-size:15px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}#oth b{font-weight:600}#ph #oth[hidden],.ex #ph #oth,.also #pr{display:none}#pr{font-weight:600;font-size:18px;color:var(--sun);font-variant-numeric:tabular-nums}
 #board{position:relative;aspect-ratio:1;touch-action:none;user-select:none;-webkit-user-select:none}
 #sq{display:grid;grid-template-columns:repeat(8,1fr);height:100%}
 #sq button{min-height:0;background:var(--ls);position:relative;color:#2f7c7c;aspect-ratio:1}
@@ -163,7 +163,7 @@ textarea{width:100%;min-height:80px;border-radius:14px;border:2px solid var(--ca
  <div id="dtags"></div><div id="dl"></div><div id="dend" style="height:1px"></div>
  <dialog id="dflt" tabindex="-1" aria-label="Filter"><div><div class="hd"><h2>Filter</h2><button id="dclr">Clear all</button><button class="x" aria-label="Close">✕</button></div><div id="dfl"></div><div class="ft"><button id="dgo"></button></div></div></dialog></section>
 <section id="play" hidden>
- <div id="ph"><button id="back" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg></button><h2 id="pt"></h2><span id="pr"></span><button id="xflip" aria-label="Turn the board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20V5M4 9l4-4 4 4M16 4v15M12 15l4 4 4-4"/></svg></button><button id="xn"></button></div>
+ <div id="ph"><button id="back" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg></button><h2 id="pt"></h2><span id="pr"></span><button id="oth" hidden></button><button id="xflip" aria-label="Turn the board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20V5M4 9l4-4 4 4M16 4v15M12 15l4 4 4-4"/></svg></button><button id="xn"></button></div>
  <div id="hud" hidden><span id="hs"></span><div class="bar"><i id="ht"></i></div><span id="hm"></span></div>
  <div id="cb" role="status" hidden></div>
  <div id="ca" class="pl"></div><div id="ta" class="ts"></div>
@@ -180,7 +180,7 @@ textarea{width:100%;min-height:80px;border-radius:14px;border:2px solid var(--ca
 </section>
 <style>
 /* a game that can't wait: the red button on Home, and its timer on the Home button */
-#rows .yg{font-size:19px;font-weight:600;margin:0 0 8px}
+#pg .g{border-color:#eadfc8}#pg h2+.g{border-top:0}.g .sd{font-style:normal}#pg .sd{display:none}#pg .g em,#pg .g .c{color:#a3480f}#rows .yg{font-size:19px;font-weight:600;margin:0 0 8px}
 #toast{position:fixed;left:50%;top:calc(var(--top) + 14px);translate:-50% 0;background:var(--sun);color:#3a2500;font-weight:600;border-radius:16px;padding:12px 18px;z-index:9;width:max-content;max-width:90vw}
 #pop{position:fixed;inset:0;background:#083f48ee;z-index:8;display:grid;place-content:center;justify-items:center;text-align:center;gap:12px;padding:24px}
 #pop h2{font-size:38px}#pop .m{width:170px;height:170px}#pop .big{width:240px}

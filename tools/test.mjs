@@ -210,9 +210,11 @@ assert.deepEqual([[7,1400,true],[123456789,2100,false],[4e9,700,true]].map(a=>bo
  assert.deepEqual(["Queen's Pawn Game: London System, with e6",'Indian Defense: Accelerated London System','Indian Defense: Normal Variation','Four Knights Game: Italian Variation, Noa Gambit','French Defense'].map(family),[['London System',''],['London System',''],['Indian Defense','Normal'],['Four Knights Game','Italian'],['French Defense','']]);
  const l=[[1,700],[2,1400],[3,2400]].map(a=>[a,fav(...a)]);for(const o of l){const[a]=o,h=o[1]=await o[1];assert.equal(await fav(...a),h);assert.ok(!/undefined|NaN|<span><\/span>/.test(h));const n=h.split('<p><small>').slice(1).map(s=>s.split('class="fv"').length-1);assert.equal(n.length,4);assert.ok(n[0]===1&&n.every(k=>k>0&&k<4))}
  assert.equal(new Set(l.map(o=>o[1])).size,3);assert.equal(await favourites(bot(7,1400,false),()=>({}),B),'')}
-// the game that needs you first: a clock, then the daily game with the least time, if it is your move and under 3 hours
-{const {urgent}=await import('../versus.js'),H=36e5,now=1e12,d=(id,left,mv=[],side='w')=>({id,sp:'d1',mv,side,at:now-24*H+left*H}),id=l=>urgent(l,now)?.id;
- assert.equal(id([]),undefined);assert.equal(id([d(1,4),{id:2,sp:'no',mv:[],side:'w'}]),undefined);assert.equal(id([d(1,2.5),d(2,1),d(3,4)]),2);assert.equal(id([d(1,1,['e2e4'])]),undefined);assert.equal(id([d(1,1,['e2e4'],'b')]),1);assert.equal(id([d(1,1),{id:9,sp:'b5',mv:['e2e4'],side:'w'}]),9)}
+// the game that needs you first: your clock with the least time, their clocks, then daily games by the time left, without a clock, and last where they think
+{const {urgency}=await import('../versus.js'),H=36e5,now=1e12,d=(id,left,mv=[],side='w')=>({id,sp:'d1',mv,side,at:now-24*H+left*H}),b=(id,me,mine)=>({id,sp:'b5',mv:[],side:'w',c:{me,mine}}),no=(id,mv=[])=>({id,sp:'no',mv,side:'w'});
+ const l=[d(1,1,['e2e4']),no(2),d(3,4),d(4,-1),b(5,9e4,false),b(6,3e5,true),b(7,2e5,true),d(8,1,['e2e4'],'b')];
+ assert.deepEqual(l.sort((a,b)=>urgency(a,a.c,now)-urgency(b,b.c,now)).map(o=>o.id),[7,6,5,4,8,3,2,1]);
+ const pl=p=>adopt({...FRESH(),games:[{...no(1),elo:900,pl:p}]}).games[0].pl;assert.equal(pl('S43'),'S43');assert.equal(pl('S49'),undefined);assert.equal(pl('<b>'),undefined)}
 // the puzzle files: the index knows each one, every day has its 30, and no puzzle is there twice
 const sha=t=>createHash('sha256').update(t).digest('hex').slice(0,8);
 {const ix=JSON.parse(read('puzzles/index.json')),ids=[];assert.deepEqual(Object.keys(ix).sort(),['puzzles.json',...fs.readdirSync(new URL('puzzles/',root)).filter(f=>f!=='index.json').map(f=>'puzzles/'+f)].sort());

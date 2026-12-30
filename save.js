@@ -19,7 +19,7 @@ function history(f,had){const o={};for(const k of RATINGS){let r=k==='no'?f.gr:f
 export const adopt=o=>{const f=FRESH();for(const k in f)if(o&&o[k]!==null&&typeof o[k]===typeof f[k]&&Array.isArray(o[k])===Array.isArray(f[k]))f[k]=o[k];
  if(Array.isArray(f.game?.mv)&&!f.games.some(g=>g?.id===1))f.games.push({id:1,sp:'no',mv:f.game.mv,side:f.game.side,elo:f.game.elo});f.game=null;
  f.games=f.games.filter(g=>g&&num(g.id)&&num(g.elo)&&Array.isArray(g.mv)&&SPEEDS[g.sp]&&(!SPEEDS[g.sp].t||Array.isArray(g.c))&&(!SPEEDS[g.sp].d||g.at>0)); // game: from when there was only one
- for(const g of f.games)if(!Array.isArray(g.tm))delete g.tm; // the time left after each move
+ for(const g of f.games){if(!Array.isArray(g.tm))delete g.tm;if(!/^S[0-8][345]$/.test(g.pl))delete g.pl} // the time left after each move, and the place on the map
  if(f.daily&&!(Array.isArray(f.daily.ids)&&Array.isArray(f.daily.done)))f.daily=null;
  for(const k in f.gc)if(!Array.isArray(f.gc[k]))delete f.gc[k];for(const k in f.up)if(!Array.isArray(f.up[k]))delete f.up[k];
  {const m=f.mp,o=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};f.mp={at:typeof m.at==='string'?m.at:'',b:o(m.b),s:o(m.s),c:o(m.c),t:o(m.t),r:Object.fromEntries(Object.entries(o(m.r)).filter(([k,v])=>/^\d:\d+$/.test(k)&&v&&num(v.t)&&num(v.k)&&(v.i===undefined||typeof v.i==='string'))),d:typeof m.d==='string'?m.d:'',k:Object.fromEntries(Object.entries(o(m.k)).filter(([i,v])=>/^T\d[0-9a-b]$/.test(i)&&v&&num(v.n)&&(v.d===undefined||typeof v.d==='string'))),p:/^\d:[JS]\w+$/.test(m.p)?m.p:''}} // the map
