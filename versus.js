@@ -147,7 +147,7 @@ export function versus(x){let B=null,H=null,F=null,W={},iv=0,sure=0;const{$}=x,o
   if(p.t){const i=ix(turnOf(o));if(o.at)o.c[i]=Math.max(1,o.c[i]-(now-o.at)+p.inc*1000);o.tm?.push(Math.round(o.c[i]/100));o.at=now;o.due=0;o.flag=0}
   if(p.d)o.at=now;const m=push(g,u);g.last=m.san;o.mv=g.mv.slice();x.save();
   if(!on(g)){redraw();return}
-  x.sync(m);x.last(m);x.snd.move(m,{k:p.k,f:theirs?touch(g.who?.habit('pace'),quick):undefined});turn(g)}
+  x.sync(m);x.last(m);x.snd.move(m,{left:p.t?o.c[ix(m.color)]/1000+p.inc*10:Infinity,f:theirs?touch(g.who?.habit('pace'),quick):undefined});turn(g)}
  function move(u){const g=x.G();if(!g.on)return;if(out(rec(g.oid)))return timeout(g);g.on=false;after(g,u,Date.now())}
  function over(g){const c=g.ch;if(c.isCheckmate())return end(g,c.turn()===g.me0?0:1,'Checkmate');end(g,.5,c.isStalemate()?'Stalemate':c.isThreefoldRepetition()?'The same position came three times':c.isInsufficientMaterial()?'Too few pieces left to win':'Fifty quiet moves')}
  function end(g,s,why){if(g.done)return;g.on=false;g.done=true;x.stop();delete jobs[g.oid];const S=x.S(),p=SPEEDS[g.sp],old=level(p.k),n=p.k!=='no'?S.gs[p.k]?.n||0:S.gn,o=rec(g.oid);

@@ -99,7 +99,8 @@ const {settled}=await import('../pieces.js'),{Chess}=await import('../chess.js')
 // the sounds: every recording lies inside the file, every kind of move has its sound, heavy pieces are deeper, and the hand counts
 {const {notes,force,touch,BOARDS}=await import('../sound.js'),end=(read('sounds.wav').length-44)/2/22050,mv=(fen,u)=>new Chess(fen).move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}),
   one=(p,o)=>notes({piece:p},o)[0],check=l=>{for(const n of l){assert.ok(n.l.length&&n.l.every(([a,b])=>a>=0&&b>0&&a+b<=end));assert.ok([n.t,n.v,n.r,n.cut,n.s].every(v=>v>=0)&&n.v>0&&n.v<1.5&&n.s<=1)}return l};
- for(const board in BOARDS)for(const k of['bullet','blitz','rapid','no'])for(const f of[-1,0,1])for(const piece of'pnbrqk')for(const captured of[undefined,...'pnbrq'])check(notes({piece,captured,san:'x+'},{f,k,board}));
+ for(const board in BOARDS)for(const left of[0,5,60,180,600,Infinity,undefined])for(const f of[-1,0,1])for(const piece of'pnbrqk')for(const captured of[undefined,...'pnbrq'])check(notes({piece,captured,san:'x+'},{f,left,board}));
+ const len=left=>one('n',{left}).s;assert.ok(len(0)===.5&&len(20)===.5&&len(180)>.7&&len(180)<.8&&len(400)>len(180)&&len(600)===1&&len(3600)===1&&len()===1);assert.equal(notes({piece:'n'},{left:Infinity}).length,2); // it follows the clock
  const gap=(fen,u)=>{const l=check(notes(mv(fen,u)));assert.equal(l.length,2,u);return l[1].t},c='r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1';assert.ok(gap(c,'e1c1')>gap(c,'e1g1'));
  assert.ok(gap('k7/8/8/3pP3/8/8/8/K7 w - d6 0 1','e5d6')>.1);gap('8/P7/8/8/8/8/k7/7K w - - 0 1','a7a8n');gap('7k/8/8/8/8/8/8/R6K w - - 0 1','a1a8'); // en passant, a new piece, check
  assert.ok(one('p').r>one('r').r&&one('r').r>one('k').r);assert.ok(one('n',{f:1}).v>one('n',{f:-1}).v);assert.ok(notes({piece:'q',captured:'p'})[0].r>notes({piece:'p',captured:'q'})[0].r);
