@@ -79,7 +79,8 @@ const snd=sounds(()=>({on:S.snd,board:BOARDS[S.sb]?S.sb:'soft'}));
 
 /* ---------- toasts, pop-ups ---------- */
 let tq=[],tb=0;
-function toast(m){if(m)tq.push(m);if(tb||!tq.length)return;tb=1;$('toast').textContent=tq.shift();$('toast').hidden=false;later(2300,()=>{$('toast').hidden=true;tb=0;toast()})}
+// now: in place of the one that shows, for a button that is tapped again and again
+function toast(m,now){if(now&&tb){$('toast').textContent=m;return}if(m)tq.push(m);if(tb||!tq.length)return;tb=1;$('toast').textContent=tq.shift();$('toast').hidden=false;later(2300,()=>{$('toast').hidden=true;tb=0;toast()})}
 function confetti(){for(let i=0;i<28;i++){const e=document.createElement('i');e.className='cf';e.style.cssText=`left:${Math.random()*100}vw;background:${pick(['#ff5b3e','#ffce4a','#f3ead8','#5fa9a6'])};animation-delay:${Math.random()*.4}s`;document.body.append(e);later(2300,()=>e.remove())}}
 function pop(art,h,t,btn,f){$('pop').innerHTML=`<div class="m">${art}</div><h2>${h}</h2><p>${t}</p><button class="big">${btn}</button>`;$('pop').hidden=false;const b=$('pop').querySelector('button');b.focus({focusVisible:false});b.onclick=()=>{$('pop').hidden=true;f&&f()}}
 function gain(x){S.xp+=x}
@@ -231,7 +232,7 @@ $('dback').onclick=$('tome').onclick=()=>show('badges');$('mback').onclick=()=>s
 const msg=t=>$('setmsg').textContent=t;
 // Off and the boards, each with a pawn on felt, wood or stone. A tap plays a move and a capture
 $('snd').innerHTML=Object.entries({'':'Off',...BOARDS}).map(([k,n])=>`<button data-b="${k}"><i class="${k}">${k?piece('p','w'):'<svg viewBox="0 0 45 45" aria-hidden="true"><path d="M8 17h7l10-8v27l-10-8H8z" fill="#c4e4e4"/><path d="M31 17l9 11M40 17l-9 11" stroke="#c4e4e4" stroke-width="3.5" stroke-linecap="round"/></svg>'}</i>${n}</button>`).join('');
-$('mmus').onclick=$('pmus').onclick=()=>{S.mu=(S.mu+1)%3;save();notes();mus.sync();toast(`Music: ${LEVEL[S.mu].toLowerCase()}`)};notes();
+$('mmus').onclick=$('pmus').onclick=()=>{S.mu=(S.mu+1)%3;save();notes();mus.sync();toast(`Music: ${LEVEL[S.mu].toLowerCase()}`,true)};notes();
 $('snd').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.b;S.snd=!!k;if(k)S.sb=k;save();me();snd.move({piece:'n'});clearTimeout(taste);taste=setTimeout(()=>snd.move({piece:'r',captured:'p'}),450)};let taste;
 $('copy').onclick=()=>{const c=btoa(unescape(encodeURIComponent(JSON.stringify(S))));navigator.clipboard?.writeText(c).then(()=>msg('Copied. Paste it into the other copy.'),()=>{$('code').value=c;$('code').select();msg('Select the code above and copy it.')})};
 // the code joins what is here, so an old one can't undo anything. Its castle is brought up to date first, and both diaries are stored, because the save has no room for all of it

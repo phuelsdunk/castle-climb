@@ -5,6 +5,8 @@ Three continents with nine lands, made by code from fixed numbers. `land/0.json`
 - `node world.mjs` makes all of them again, always exactly the same, in about 20 seconds. `node world.mjs 0` makes one continent and leaves `all.json` as it is, so finish with the full run.
 - `node world.mjs find 0` tries many numbers for a continent for 40 seconds and prints the best three, lowest score first. Put the one you like into `seed` in `land-data.js` and run `node world.mjs`.
 - `node regions.mjs` reads from the opening book which land each place belongs to and which places share positions, into `data/regions.json`. Only needed when pieces or lands change.
+- `node tiles.cjs` turns the drawings of the land into the pictures the app shows (`land/N.webp`, `land/N.tiles`, `land/tiles.json`) and writes their marks into `sw.js`. Run it after `world.mjs` and after every change of a drawing in `ground()` in `land.js`. Needs Playwright.
+- Safari's engine runs on Linux too: `apt install webkit2gtk-driver xvfb`, then `WebKitWebDriver` with its `MiniBrowser`. It has no touch, but shows how long a frame takes. In December 2026 a frame took a second there while Chrome was fine.
 - `data/tricks.json`: where the puzzle places belong, made by `tools/tricks`.
 - `node shot.cjs` puts pictures into `out/`: the first steps on a phone and a computer, and the whole world without fog. Needs Playwright.
 
