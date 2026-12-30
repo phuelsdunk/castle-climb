@@ -1,6 +1,7 @@
 // The name, the look and the About page of the person you play against. All of it comes from the one number that is saved (o.who) and the rating.
 // The strongest habit gives the noun and the theme of one piece of gear, the second strongest the adjective. First name and the other gear are chance.
 import {Chess} from './chess.js';
+import {play} from './explain.js';
 import {person,dice} from './human-style.js';
 import {dress,DRAW,METAL,AT} from './gear.js';
 // each habit: adjective, noun, its name on the About page, what the bot does, its colour (dark, light) and its picture (40 x 40, VAR is the colour)
@@ -61,14 +62,14 @@ export function family(n){const[f,v='']=n.split(': '),s=/^(Queen's Pawn Game|Ind
 const DEEP=8,CUT=.01;
 function reached(p,side,start,known,B){const ch=new Chess(),got={},go=(id,name,pr,ply)=>{const h=known(ch),n=Object.values(h).reduce((a,c)=>a+c,0);
   if(ply>=DEEP||n<20||pr<CUT){const[f,v]=family(name),o=got[f]??={p:0,v:{}};o.p+=pr;o.v[v]=(o.v[v]||0)+pr;return}
-  const l=B.kids(id);for(const[u,c]of Object.entries(ch.turn()===side?p.taste(h,ply):h)){if(c/n<.002)continue;const e=l.find(e=>e.m===u);ch.move({from:u.slice(0,2),to:u.slice(2,4)});go(e?e.to:-1,e&&B.nameOf(e.to)||name,pr*c/n,ply+1);ch.undo()}};
- let id=0,name='';for(const u of start){ch.move({from:u.slice(0,2),to:u.slice(2,4)});id=B.kids(id).find(e=>e.m===u)?.to??-1;name=B.nameOf(id)||name}
+  const l=B.kids(id);for(const[u,c]of Object.entries(ch.turn()===side?p.taste(h,ply):h)){if(c/n<.002)continue;const e=l.find(e=>e.m===u);play(ch,u);go(e?e.to:-1,e&&B.nameOf(e.to)||name,pr*c/n,ply+1);ch.undo()}};
+ let id=0,name='';for(const u of start){play(ch,u);id=B.kids(id).find(e=>e.m===u)?.to??-1;name=B.nameOf(id)||name}
  go(id,name,1,start.length);
  // a variant only if most of those games go there
  return Object.entries(got).filter(([f])=>f).map(([f,{p,v}])=>{const[t,q]=Object.entries(v).sort((a,b)=>b[1]-a[1])[0];return[t&&t!=='Normal'&&q>=.6*p?`${f} (${t})`:f,p]}).sort((a,b)=>b[1]-a[1])}
 // In three steps with a pause before each, so that a clock on the page behind keeps running smoothly
 export async function favourites(b,known,B){const top=h=>Object.entries(h).sort((a,b)=>b[1]-a[1])[0],ch=new Chess(),first=b.p.taste(known(ch),0),w=top(first);if(!w)return'';
- const u=w[0];ch.move({from:u.slice(0,2),to:u.slice(2,4)});const r=top(known(ch))?.[0],same=r&&u[0]===r[0]&&+u[1]+ +r[1]===9&&+u[3]+ +r[3]===9;
+ const u=w[0];play(ch,u);const r=top(known(ch))?.[0],same=r&&u[0]===r[0]&&+u[1]+ +r[1]===9&&+u[3]+ +r[3]===9;
  const row=([n,p])=>`<span class="fv"><span>${n}</span><em>${p>=.95?'nearly always':Math.max(1,Math.round(p*10))+' in 10'}</em></span>`,part=(t,l)=>l.length?`<p><small>${t}</small>${l.map(row).join('')}</p>`:'';
  const list=async(side,start)=>{await new Promise(r=>setTimeout(r));const l=reached(b.p,side,start,known,B),q=l.filter(o=>o[1]>=.1).slice(0,3);return q.length?q:l.slice(0,1)};
  return`<h3>Favourite openings</h3><p class="soft">In about how many of 10 games</p><div class="cd">${part('As White, first move',[[say(u),w[1]/Object.values(first).reduce((a,c)=>a+c,0)]])}${r?part(`As White, if you answer ${same?'the same way':'with '+say(r).replace('The','the').replace(', two squares','')}`,await list('w',[u,r])):''}${part("As Black, against the king's pawn",await list('b',['e2e4']))}${part("As Black, against the queen's pawn",await list('b',['d2d4']))}</div>`}

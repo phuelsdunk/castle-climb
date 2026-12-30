@@ -3,7 +3,7 @@ import {graph} from './graph.js';
 import {PLACE,START,update,rest,aim} from './elo.js';
 import {openings} from './openings.js';
 import {where as stand,scene,road} from './castle.js';
-import {tree,size,puzzleDays,DAY} from './tree.js';
+import {tree,size,puzzleDays,DAY,dayOf} from './tree.js';
 import {castles} from './climb.js';
 import {puzzles as getPuzzles,level} from './puzzles.js';
 import * as stored from './history.js';
@@ -15,9 +15,9 @@ import {diary} from './diary.js';
 import {mystyle} from './mystyle.js';
 import * as fish from './fish.js';
 import {analysis,treeOf} from './analysis.js';
-import {facts,words,hints,play as put1} from './explain.js';
+import {other,facts,words,hints,play as put1} from './explain.js';
 const $=i=>document.getElementById(i), KEY='castle-climb-v1';
-const today=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.toLocaleDateString('sv')};
+const today=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return dayOf(d)};
 const later=(ms,f)=>setTimeout(f,ms), pick=a=>a[Math.random()*a.length|0];
 
 /* ---------- pieces: drawn on a 45 x 45 box ---------- */
@@ -138,14 +138,14 @@ function next(mode){let p,kind;
  else if(mode==='rush')p=near(600+R.score*55,x=>!R.used.has(x.id));
  else{const a=aim(S);p=near(a.at);kind=a.kind}
  load(p,mode,kind)}
-function load(p,mode,kind){const ch=new Chess(p.fen),g=begin(ch,ch.turn()==='w'?'b':'w',{p,mode,i:0,miss:false,help:0},{onMove:attempt});
+function load(p,mode,kind){const ch=new Chess(p.fen),g=begin(ch,other(ch.turn()),{p,mode,i:0,miss:false,help:0},{onMove:attempt});
  $('pt').textContent=kind==='place'?`Level check ${S.n+1} of ${PLACE}`:kind==='stretch'?'Stretch puzzle':NAMES[mode];$('pr').textContent=mode==='rush'?'':kind==='place'?p.r:`Rated ${p.r}`;$('hud').hidden=mode!=='rush';
  say(G.side==='w'?'White to move':'Black to move',kind==='stretch'?'This one is above your level. Take your time.':'Watch their last move, then find the best reply.');
  mode==='rush'?acts():(base(),fish.start());
  later(mode==='rush'?280:600,()=>{if(g===G){step();G.on=true}})}
 const base=()=>acts(...(G.wrong?[['Why not?',why]]:[]),...(G.hs>2?[]:[[['Hint','More help','Show the move'][G.hs||0],hint,0,G.hs===1&&!G.help&&!G.miss&&rated()?'counts as a miss':'']]),['Show answer',reveal]);
-function step(){G.hs=0;const u=G.p.mv[G.i++],m=G.ch.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});G.lm=m;sync(m);last(m);snd.move()}
-function attempt(u){const f=u.slice(0,2),t=u.slice(2,4),g=G,m=G.ch.move({from:f,to:t,promotion:u[4]});sync(m);G.on=false;
+function step(){G.hs=0;const u=G.p.mv[G.i++],m=put1(G.ch,u);G.lm=m;sync(m);last(m);snd.move()}
+function attempt(u){const f=u.slice(0,2),t=u.slice(2,4),g=G,m=put1(G.ch,u);sync(m);G.on=false;
  if(u===G.p.mv[G.i]||G.ch.isCheckmate()){last(m);mark('good',t);G.i++;
   if(G.i>=G.p.mv.length||G.ch.isCheckmate())return solved();
   snd.move();say('Yes!','Keep going.');G.wrong=null;G.hs=0;base();later(420,()=>{if(g===G){step();G.on=true}});return}
@@ -209,7 +209,7 @@ const OP=openings({analyse:o=>AN.open(o),$,S:()=>S,G:()=>G,save,say,acts,sync,la
 const CB=castles({$,S:()=>S,G:()=>G,begin,sync,last,mark,clr,draw,snd,say,acts,show,piece,save,gain,tick,confetti,pop,toast,analyse:o=>AN.open(o),shake});
 const VS=versus({$,S:()=>S,G:()=>G,begin,sync,last,slot:BD.slot,snd,say,acts,save,gain,tick,confetti,analyse:o=>AN.open(o),piece,toast,rank:e=>rankOf(e)[1],hero,show,rows,gear:t=>later(900,()=>{snd.up();confetti();pop(hero(),'New gear!',t,'Put it on')}),view:()=>view,stop:()=>$('play').classList.add('fin')});
 const MY=mystyle({$,S:()=>S,view:()=>view,save,level:k=>VS.level(k),weights:k=>VS.weights(k)});
-const DI=diary({$,past:()=>stored.keep(S).then(stored.all),again:o=>VS.again(o),page:o=>VS.page(o),rank:e=>rankOf(e)[1],S:()=>S,view:()=>view,piece,puzzles:()=>BY,theme:p=>TH[p.t.find(t=>t!=='endgame')||p.t[0]]?.[0]||'Puzzle',analyse:o=>AN.open(o),puzzle:(p,tries)=>AN.open({fen:p.fen,main:p.mv,at:1,me:p.fen.split(' ')[1]==='w'?'b':'w',back:'puzzle',tree:marked({p,tries}),tries})});
+const DI=diary({$,past:()=>stored.keep(S).then(stored.all),again:o=>VS.again(o),page:o=>VS.page(o),rank:e=>rankOf(e)[1],S:()=>S,view:()=>view,piece,puzzles:()=>BY,theme:p=>TH[p.t.find(t=>t!=='endgame')||p.t[0]]?.[0]||'Puzzle',analyse:o=>AN.open(o),puzzle:(p,tries)=>AN.open({fen:p.fen,main:p.mv,at:1,me:other(p.fen.split(' ')[1]),back:'puzzle',tree:marked({p,tries}),tries})});
 
 const settle=()=>CB.sync().then(ok=>ok&&fresh()); // the castle of an older save
 

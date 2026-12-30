@@ -1,5 +1,6 @@
 // The gear your piece wears on Home. Puzzles decide the piece, each game rating gives one item, and the best rating so far gives its metal, so gear is never lost.
 // S.gp: the best rating of each group, once a game in it is finished. The pieces on the board stay plain.
+import {cap} from './explain.js';
 const GEAR=[['bullet','sword'],['blitz','shield'],['rapid','cape'],['no','armour']];
 export const METAL=[['bronze','#c98a4b','#e9b983',0],['silver','#b4c2cc','#eef4f7',1000],['gold','#ffce4a','#fff0b8',1400],['diamond','#7fdcef','#e4fbff',1800]];
 // the metal for a best rating: 0 to 3, or -1 without a finished game
@@ -26,4 +27,4 @@ const cloak=(t,[,c,l])=>`<path d="M13 6Q7 20 4 34Q9 37.500 14.500 34.500Q20 38 2
 const ONE={bullet:[sword,'-3 2 25 33'],blitz:[shield,'22 20 22 21'],rapid:[cloak,'1 2 38 37'],no:[armour,'8 19 29 25']};
 export const item=(k,i)=>`<svg viewBox="${ONE[k][1]}" aria-hidden="true">${ONE[k][0]('p',METAL[Math.max(i,0)])}</svg>`;
 // what you have for a group, and the rating for the next metal
-export const goal=(k,best)=>{const i=metal(best),n=METAL[i+1],up=s=>s[0].toUpperCase()+s.slice(1);return i<0?`Finish a game to earn the ${GEAR.find(g=>g[0]===k)[1]}`:up(nameOf(k,i))+(n?`. ${up(n[0])} at ${n[3]}`:', the highest')};
+export const goal=(k,best)=>{const i=metal(best),n=METAL[i+1];return i<0?`Finish a game to earn the ${GEAR.find(g=>g[0]===k)[1]}`:cap(nameOf(k,i))+(n?`. ${cap(n[0])} at ${n[3]}`:', the highest')};

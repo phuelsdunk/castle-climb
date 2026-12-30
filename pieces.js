@@ -5,6 +5,7 @@
 // S.ln holds the climbs that went all the way: 'w' or 'b' for your side, then the book moves from the first move of the game, then * if you ended it with a good move of your own that isn't in the book. The value is when you last finished it (1 in older saves).
 // S.up: the pieces that are built, {castle: [key]}. The key of a piece is its moves. Its block is its place in the list. S.pl (which block a piece was put on) is from when the player chose: keep it.
 import * as B from './book.js';
+import {other} from './explain.js';
 import {chance} from './fish.js';
 import {COST,STEP,fam} from './climb.js';
 import {LIMIT} from './openings.js';
@@ -82,5 +83,5 @@ export function settle(S){if(S.lv<4)adoptClimbs(S);if(S.lv<6)for(const p of LIST
 const OLD=[100,200,400,800,1500,3000,5000,10000];
 function adoptClimbs(S){if(!S.lv)for(const[key,c]of Object.entries(S.cc)){const f=key.slice(2),lim=T/OLD[+key[0]];
   const all=me=>{const seen=new Set(),o=[],go=(id,path,in_)=>{if(seen.has(id))return;seen.add(id);in_||=fam(B.nameOf(id))===f;const l=(mover(id)===me?yours(id):kids(id)).filter(e=>e.n>=lim);if(!l.length){if(in_)o.push(path)}else for(const e of l)go(e.to,[...path,e.m],in_)};go(0,[],false);return o},left={w:all('w'),b:all('b')};
-  let me='w';for(let n=0;n<c;n++){const p=left[me].find(p=>!S.ln[me+p.join('')]);if(p)S.ln[me+p.join('')]=1;me=me==='w'?'b':'w'}}
+  let me='w';for(let n=0;n<c;n++){const p=left[me].find(p=>!S.ln[me+p.join('')]);if(p)S.ln[me+p.join('')]=1;me=other(me)}}
  const ln={};for(const l of Object.keys(S.ln)){const w=way(l);ln[l.endsWith('*')||!w.length||mover(w.at(-1))!==l[0]?l:l+'*']=1}S.ln=ln;S.lv=4}

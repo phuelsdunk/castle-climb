@@ -1,7 +1,8 @@
 // The board with everything that belongs to it: the pieces and arrows, the captured pieces, the players and what stands in the clock's place. Every screen with a full board uses it and adds its own things around it.
 // Sizes, spacing and what was captured are no settings: they are the same everywhere (index.html, taken.js). The small boards in lists are in thumb.js.
 import {taken,takenRow} from './taken.js';
-const FL='abcdefgh',NM={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'},COLOR={w:'White',b:'Black'},other=c=>c==='w'?'b':'w';
+import {NAME,COLOR,other} from './explain.js';
+const FL='abcdefgh';
 export function board(x){const{$,piece}=x;let st=null,flip=false,sel=null,pcs={},cells={},drag=null,locked=true,got={},ck={};
  // ch: the position, side: who sits at the bottom, onMove: gets the player's move, like e2e4 or e7e8q
  // players: {them, you}, each {face, name, onTap}. slot: 'clock' or 'turn' (whose move it is), filled by slot(). taken: 'joined' puts both players' captures on one line below the board
@@ -21,7 +22,7 @@ export function board(x){const{$,piece}=x;let st=null,flip=false,sel=null,pcs={}
   const now={};for(const row of st.ch.board())for(const q of row)if(q)now[q.square]=q.color+q.type;
   for(const s in pcs)if(!now[s]){pcs[s].remove();delete pcs[s]}
   for(const s in now){let e=pcs[s];if(!e){e=pcs[s]=document.createElement('div');$('pcs').append(e)}if(e.dataset.k!==now[s]){e.dataset.k=now[s];e.innerHTML=piece(now[s][1],now[s][0])}put(e,s)}
-  for(const s in cells)cells[s].setAttribute('aria-label',s+(now[s]?` ${now[s][0]==='w'?'white':'black'} ${NM[now[s][1]]}`:' empty'));
+  for(const s in cells)cells[s].setAttribute('aria-label',s+(now[s]?` ${now[s][0]==='w'?'white':'black'} ${NAME[now[s][1]]}`:' empty'));
   const t=taken(st.ch);for(const[w,c]of[['you',st.side],['them',other(st.side)]])got[w].innerHTML=takenRow(t,c,piece)||(st.players?`<small>${COLOR[c]}</small>`:'')}
  const clr=(...k)=>{for(const s in cells)cells[s].classList.remove(...k)};
  const mark=(k,...ss)=>ss.forEach(s=>cells[s]?.classList.add(k));
@@ -30,7 +31,7 @@ export function board(x){const{$,piece}=x;let st=null,flip=false,sel=null,pcs={}
  const mine=s=>st.ch.get(s)?.color===st.ch.turn();
  function tap(s){if(locked)return;if(sel&&s!==sel&&!mine(s)){const f=sel;select(null);attempt(f,s)}else if(mine(s))select(s===sel?null:s);else select(null)}
  function attempt(f,t){const l=st.ch.moves({square:f,verbose:true}).filter(m=>m.to===t);if(!l.length)return;if(!l[0].promotion)return st.onMove(f+t);
-  const box=$('promo');box.innerHTML='';for(const k of'qnrb'){const b=document.createElement('button');b.innerHTML=piece(k,st.ch.turn());b.setAttribute('aria-label','Promote to '+NM[k]);b.onclick=()=>{box.hidden=true;if(!locked)st.onMove(f+t+k)};box.append(b)}box.hidden=false}
+  const box=$('promo');box.innerHTML='';for(const k of'qnrb'){const b=document.createElement('button');b.innerHTML=piece(k,st.ch.turn());b.setAttribute('aria-label','Promote to '+NAME[k]);b.onclick=()=>{box.hidden=true;if(!locked)st.onMove(f+t+k)};box.append(b)}box.hidden=false}
  const at=e=>{const b=$('board').getBoundingClientRect(),x=(e.clientX-b.left)/b.width*8|0,y=(e.clientY-b.top)/b.height*8|0;if(e.clientX<b.left||e.clientY<b.top||x>7||y>7)return null;return flip?FL[7-x]+(y+1):FL[x]+(8-y)};
  $('sq').addEventListener('pointerdown',e=>{if(locked||drag)return;const s=at(e);if(!s)return;e.preventDefault();
   if(mine(s)){drag={s,was:sel===s,id:e.pointerId,x:e.clientX,y:e.clientY};select(s);try{$('sq').setPointerCapture(e.pointerId)}catch{}}else tap(s)});
