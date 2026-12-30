@@ -28,14 +28,14 @@ m=m*instanceMatrix;
 #endif
 vec4 w=m*vec4(position,1.);tint=color;q=w.xyz;up=position.z*length(m[2].xyz);gl_Position=projectionMatrix*viewMatrix*w;}`,fragmentShader:`varying vec3 tint,q;varying float up;uniform float alpha;${TONE}
 void main(){vec3 n=normalize(cross(dFdx(q),dFdy(q)));if(dot(n,cameraPosition-q)<0.)n=-n;gl_FragColor=vec4(tone(tint,n,1.-.2*(1.-n.z*n.z)*(1.-smoothstep(0.,20.,up))),alpha);}`});
-// the ground: its painted colours, lighter the higher it is, and shaded where it slopes
-const earth=map=>new T.ShaderMaterial({uniforms:{map:{value:map},part:{value:new T.Vector4(1,1,0,0)}},vertexShader:'uniform vec4 part;varying vec2 v;varying vec3 n;varying float h;void main(){v=uv*part.xy+part.zw;n=normal;h=position.z;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D map;varying vec2 v;varying vec3 n;varying float h;void main(){vec3 c=texture2D(map,v).rgb;c=mix(c,vec3(.96,.93,.6),.2*clamp((h-16.)/132.,0.,1.));c*=1.+clamp(dot(normalize(n).xy,vec2(-.6,-.8))*.75,-.24,.12);gl_FragColor=vec4(c,1.);}'});
+// the ground: its painted colours, lighter the higher it is. The faces of a ramp are flat, like those of the mountains
+const earth=map=>new T.ShaderMaterial({uniforms:{map:{value:map},part:{value:new T.Vector4(1,1,0,0)}},vertexShader:'uniform vec4 part;varying vec2 v;varying vec3 q;void main(){v=uv*part.xy+part.zw;q=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D map;varying vec2 v;varying vec3 q;void main(){vec3 c=texture2D(map,v).rgb,n=normalize(cross(dFdx(q),dFdy(q)));c=mix(c,vec3(.96,.93,.6),.2*clamp((q.z-16.)/132.,0.,1.));c*=1.+clamp(dot(n.z<0.?-n.xy:n.xy,vec2(-.6,-.8))*.6,-.3,.14);gl_FragColor=vec4(c,1.);}'});
 const NOISE='uniform float ft;float fh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float fn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(fh(i),fh(i+vec2(1,0)),f.x),mix(fh(i+vec2(0,1)),fh(i+vec2(1,1)),f.x),f.y);}';
 
 /* how high the land is. f(k): how far inside step k a spot lies, k=0 is the coast */
 const C=16,NX=W/C,NY=H/C,LOW=16,RISE=[0,...w.levels.map(l=>l[1])],BASE=RISE.map((_,k)=>LOW+RISE.slice(0,k+1).reduce((a,b)=>a+b));
 const F=(k,a,b)=>a<0||b<0||a>=NX||b>=NY?-.6:relief[6*(b*NX+a)+k]/127*.6,field=(k,x,y)=>{x/=C;y/=C;const a=Math.floor(x),b=Math.floor(y),u=x-a,v=y-b;return(F(k,a,b)*(1-u)+F(k,a+1,b)*u)*(1-v)+(F(k,a,b+1)*(1-u)+F(k,a+1,b+1)*u)*v};
-// the land below a step can rise towards it (up: how much, 1 is all the way), then the cliff gives way to a slope
+// where a road climbs, the ground below the step comes up to it: a small ramp
 const swell=(k,x,y)=>{if(k>2)return 0;const i=k===1?5:4,v=(a,b)=>a<0||b<0||a>=NX||b>=NY?0:relief[6*(b*NX+a)+i]/127;x/=C;y/=C;const a=Math.floor(x),b=Math.floor(y),u=x-a,t=y-b;return RISE[k+1]*((v(a,b)*(1-u)+v(a+1,b)*u)*(1-t)+(v(a,b+1)*(1-u)+v(a+1,b+1)*u)*t)};
 const floor=(x,y)=>{let k=0;while(k<3&&field(k+1,x,y)>0)k++;return BASE[k]+swell(k,x,y)},ground=(x,y)=>field(0,x,y)>0?floor(x,y):0;
 
@@ -52,11 +52,11 @@ const out=(k,[x,y])=>{const gx=field(k,x+8,y)-field(k,x-8,y),gy=field(k,x,y+8)-f
 // how far along its edge every piece starts, so the planks go on without a seam
 const id=(k,p)=>k+':'+Math.round(p[0]*2)+','+Math.round(p[1]*2),along=new Map();{const next=new Map(),ends=new Set();for(let k=1;k<4;k++)for(let b=0;b<NY;b++)for(let a=0;a<NX;a++)for(const[p,q]of cell(k,a,b)?.edge||[]){next.set(id(k,p),[id(k,q),Math.hypot(q[0]-p[0],q[1]-p[1])]);ends.add(id(k,q))}
  for(const first of[...[...next.keys()].filter(i=>!ends.has(i)),...next.keys()])for(let i=first,s=0;next.has(i)&&!along.has(i);){along.set(i,s);const[j,l]=next.get(i);s+=l;i=j}}
-const squares=[];for(let by=0;by*SIDE<H;by++)for(let bx=0;bx*SIDE<W;bx++){const P=[],U=[],N=[],R=[],Q=[],n=SIDE/C;
+const squares=[];for(let by=0;by*SIDE<H;by++)for(let bx=0;bx*SIDE<W;bx++){const P=[],U=[],R=[],Q=[],n=SIDE/C;
  for(let b=by*n;b<by*n+n&&b<NY;b++)for(let a=bx*n;a<bx*n+n&&a<NX;a++)for(let k=0;k<4;k++){const o=cell(k,a,b);if(!o)break;const{c,poly,edge}=o;if(k<3&&c.every(q=>F(k+1,q[0]/C,q[1]/C)>.02))continue;
-  const z=(x,y)=>BASE[k]+swell(k,x,y),put=([x,y])=>{P.push(x,-y,z(x,y));U.push(x/W,1-y/H);N.push((z(x-C,y)-z(x+C,y))/2/C,(z(x,y+C)-z(x,y-C))/2/C,1)};for(let i=2;i<poly.length;i++){put(poly[0]);put(poly[i]);put(poly[i-1])}
+  const z=(x,y)=>BASE[k]+swell(k,x,y),put=([x,y])=>{P.push(x,-y,z(x,y));U.push(x/W,1-y/H)};for(let i=2;i<poly.length;i++){put(poly[0]);put(poly[i]);put(poly[i-1])}
   for(const[p,q]of edge){const s=along.get(id(k,p))||0,l=s+Math.hypot(q[0]-p[0],q[1]-p[1]),left=e=>k?z(...e)-BASE[k-1]-swell(k-1,...e):LOW;const low=k&&Math.max(left(p),left(q))<7;if(low&&left(p)<.5&&left(q)<.5)continue;const f=(e,d)=>{const o=out(k,e);return[e[0]+o[0]*d*4,-(e[1]+o[1]*d*4),z(...e)-d*(left(e)+1)]};for(const[e,d,u]of[[p,0,s],[q,0,l],[q,1,l],[p,0,s],[q,1,l],[p,1,s]]){R.push(...f(e,d));Q.push(u,k?low?0:d:-1)}}}
- if(!P.length)continue;const land=add(new T.Mesh(geo({position:P,uv:U,normal:N}),plain));if(R.length)add(new T.Mesh(geo({position:R,a:Q}),cliff));
+ if(!P.length)continue;const land=add(new T.Mesh(geo({position:P,uv:U}),plain));if(R.length)add(new T.Mesh(geo({position:R,a:Q}),cliff));
  const s=ix.squares.find(q=>q[0]===bx&&q[1]===by);if(s)squares.push({x:bx*SIDE,y:by*SIDE,at:s[2],n:s[3],land,mat:null,busy:false,seen:0})}
 let making=0;const sharpen=async q=>{q.busy=true;making++;try{const t=await paper(paint.slice(q.at,q.at+q.n,'image/webp')),k=[W/SIDE,H/SIDE];q.mat=earth(t);q.mat.uniforms.part.value.set(...k,-q.x/SIDE,1-k[1]+q.y/SIDE);q.land.material=q.mat}finally{q.busy=false;making--}};
 const drop=q=>{q.land.material=plain;q.mat.uniforms.map.value.dispose();q.mat.dispose();q.mat=null};
