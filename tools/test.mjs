@@ -87,7 +87,7 @@ const odd=adopt({...old,gc:{[a]:5,[b]:[1,0]},up:{0:null,1:[]}});assert.deepEqual
 
 // sw.js: every file of the app is stored, and the marks of the big ones are right
 const sw=read('sw.js').toString(),FILES=JSON.parse(/FILES=(\[.*?\])/.exec(sw)[1].replaceAll("'",'"')),DATA=JSON.parse(/DATA=(\{.*?\})/.exec(sw)[1].replaceAll("'",'"'));
-const app=fs.readdirSync(root).filter(f=>/\.(js|json|html|wasm|woff2|png|webmanifest)$/.test(f)&&!['sw.js','puzzles.json'].includes(f));
+const app=fs.readdirSync(root).filter(f=>/\.(js|json|html|wasm|woff2|mp3|png|webmanifest)$/.test(f)&&!['sw.js','puzzles.json'].includes(f));
 assert.deepEqual([...FILES.filter(f=>f!=='./'),...Object.keys(DATA)].sort(),app.sort(),'FILES and DATA in sw.js');
 for(const f in DATA)assert.equal(DATA[f],createHash('sha256').update(read(f)).digest('hex').slice(0,8),`the mark of ${f} in sw.js`);
 // weak book moves: known ones are fine, rare ones without a name go to Stockfish
@@ -238,6 +238,9 @@ const sha=t=>createHash('sha256').update(t).digest('hex').slice(0,8);
 // Fix game mistakes: only the player's own moves are looked at, a search that is stopped says so, and the three biggest stay in the order of the game. The fake engine finds every move bad
 {const {hunt}=await import('../analysis.js'),{worst}=await import('../versus.js'),{Chess}=await import('../chess.js'),look=(me,ok=()=>true)=>{const a={fen:new Chess().fen(),main:['e2e4','e7e5','g1f3','b8c6','f1c4'],me,seen:new Map(),miss:new Map()};return hunt(a,ok,()=>{}).then(r=>[r,[...a.miss.keys()]])};
  assert.deepEqual(await look('b',()=>false),[false,[]]);assert.deepEqual(await look('w'),[true,[1,3,5]]);assert.deepEqual(await look('b'),[true,[2,4]]);
+ {const {ending}=await import('../versus.js'),e=o=>ending({s:0,why:'Checkmate',name:'Hakam',above:0,n:60,now:1200,best:1300,last:[0],...o});
+  assert.deepEqual(e({above:90}),['Hakam wins','Brave game! Hakam is 90 points stronger.']);assert.equal(e({above:90,n:4,why:'You gave up'})[1],'You gave up.');assert.equal(e({best:1212,why:'You ran out of time'})[1],'You ran out of time. Only 12 points from your best rating.');assert.equal(e({n:81})[1],'You held out for 41 moves.');
+  assert.equal(e({last:[1,1,0,1,0]})[1],'You won 3 of your last 5 games.');assert.equal(e({})[1],'Checkmate.');assert.deepEqual(e({s:1,n:61}),['You win!','Checkmate in 31 moves.']);assert.deepEqual(e({s:.5,why:'Stalemate'}),['A draw','Stalemate. Neither of you gave way.'])}
  assert.deepEqual(worst([[12,4],[40,30],[11,8],[25,10]]),[4,10,30]);assert.deepEqual(worst([]),[]);
  // in the save: what one copy fixed stays fixed, what only one has looked through is kept, older games are left alone, and damage goes
  const g=(id,fx)=>({id,t:id,sp:'no',mv:'e2e4 e7e5 g1f3',side:'w',elo:1000,...(fx!==undefined&&{fx})}),s=(at,...pg)=>adopt({...old,at,pg}),p=s(1,g(1,[0,2]),g(2,null),g(3),g(4,[0,'<b>',9]),g(5,'x')),q=s(2,g(1,[2]),g(2,[0]),g(3),g(6,null)),fx=m=>m.pg.map(g=>g.fx);

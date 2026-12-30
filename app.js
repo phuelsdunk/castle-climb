@@ -67,12 +67,15 @@ function daily(){
 
 /* ---------- sound ---------- */
 // Phones allow sound only from a real touch: the end of a tap or a click, not its start, and not a move that arrives later. So every one of them wakes it, also after a call or another app took it away
-let AC;const wake=()=>{if(!S.snd)return;try{AC||=new(window.AudioContext||webkitAudioContext)();if(AC.state!=='running')return AC.resume()?.catch(()=>{})}catch{}};
+let AC,KING;const wake=()=>{if(!S.snd)return;try{if(!AC){AC=new(window.AudioContext||webkitAudioContext)();fetch('king.mp3').then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(b=>{KING=b}).catch(()=>{})}if(AC.state!=='running')return AC.resume()?.catch(()=>{})}catch{}};
 for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,wake,{capture:true,passive:true});
 const ring=(f,t,l,ty)=>{try{const o=AC.createOscillator(),g=AC.createGain(),a=AC.currentTime+t;o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(.16,a);g.gain.exponentialRampToValueAtTime(.001,a+l);o.connect(g).connect(AC.destination);o.start(a);o.stop(a+l)}catch{}};
 // a sound that had to wait too long is dropped, or they would all come at once
 const tone=(f,t=0,l=.12,ty='triangle')=>{if(!S.snd)return;const w=wake(),at=Date.now();if(!AC)return;if(!w)ring(f,t,l,ty);else w.then(()=>{if(AC.state==='running'&&Date.now()-at<400)ring(f,t,l,ty)})};
-const snd={move:()=>{tone(620,0,.09);tone(310,0,.12)},good:()=>[523,659,784].forEach((f,i)=>tone(f,i*.08,.16)),bad:()=>tone(150,0,.25,'sawtooth'),up:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.12,.3))};
+const snd={move:()=>{tone(620,0,.09);tone(310,0,.12)},good:()=>[523,659,784].forEach((f,i)=>tone(f,i*.08,.16)),bad:()=>tone(150,0,.25,'sawtooth'),
+ // the king falls over: a lost game
+ fall:()=>{if(!S.snd||!KING||AC.state!=='running')return;const b=AC.createBufferSource(),g=AC.createGain();b.buffer=KING;g.gain.value=.6;b.connect(g).connect(AC.destination);b.start()},
+ up:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.12,.3))};
 
 /* ---------- toasts, pop-ups ---------- */
 let tq=[],tb=0;

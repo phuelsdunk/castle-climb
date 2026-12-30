@@ -34,6 +34,13 @@ export function times(o){const p=SPEEDS[o.sp],n=o.mv.split(' ').length,l=o.tm;if
   return[...c,i&&!(i===1&&o.side==='b')?took(Math.max(0,at(i-3)+p.inc*10-at(i-1))):'']})} // their first move as White is free: the clocks start with it
 // a new opponent is about as strong as you, at most 100 points away and mostly closer
 const SHORT=10; // moves of both sides together: a game with fewer gives no XP for a loss and isn't looked through for mistakes
+// what the end of a game says: [title, text]. The winner is named, so that a loss is about their good game. After a loss comes one kind thing, only if it is true
+// above: how much higher they are rated, n: moves of both sides, now and best: your rating, last: your results in the last games, this one too
+export function ending({s,why,name,above,n,now,best,last}){const m=Math.ceil(n/2),won=last.filter(v=>v===1).length;
+ if(s===1)return['You win!',why==='Checkmate'?`Checkmate in ${m} moves.`:why+'.'];
+ if(s)return['A draw',why+(why.length>40?'.':'. Neither of you gave way.')];
+ const kind=n<SHORT?'':above>=50?`Brave game! ${name} is ${above} points stronger.`:best>now&&best-now<=30?`Only ${best-now} points from your best rating.`:m>=40?`You held out for ${m} moves.`:last.length>4&&won>2?`You won ${won} of your last ${last.length} games.`:'';
+ return[name+' wins',!kind?why+'.':['Checkmate','You gave up'].includes(why)?kind:`${why}. ${kind}`]}
 export const worst=l=>l.sort((a,b)=>b[0]-a[0]).slice(0,3).map(e=>e[1]).sort((a,b)=>a-b); // [[cost, move]]: the three biggest mistakes, in the order of the game
 const near=r=>Math.round(lim(r+(Math.random()-Math.random())*100,400,2900)/10)*10;
 const bare=(ch,c)=>{const l=ch.board().flat().filter(p=>p&&p.color===c&&p.type!=='k');return!l.length||l.length===1&&'nb'.includes(l[0].type)};
@@ -148,9 +155,10 @@ export function versus(x){let B=null,H=null,F=null,W={},iv=0,sure=0;const{$}=x,o
   if(p.t){const c=clock(o);paint(g,c);o.tm?.push(Math.max(0,Math.round((turnOf(o)===o.side?c.me:c.op)/100)))}else x.slot();S.games=S.games.filter(q=>q!==o);
   if(g.mv.length)S.pg=[...S.pg.filter(q=>q.id!==g.oid),{id:g.oid,t,sp:g.sp,mv:g.mv.join(' '),side:g.me0,elo:g.elo,who:g.seed,by:g.by,s,d:now-old,why,n:g.name||'',...(o.tm&&{tm:o.tm}),...(g.mv.length>=SHORT&&{fx:null})}].slice(-200); // for the diary
   s===1?S.gw++:s?S.gd++:S.gl++;
-  const f=g.name&&fam(g.name);if(f)S.gk[f]=(S.gk[f]||0)+1;const xp=g.mv.length<SHORT&&!s?0:s===1?40:s?20:8;x.tick();s?x.snd.good():x.snd.bad();
-  x.say(s===1?'You win!':s?'A draw':'You lose',`${why}. ${p.k!=='no'?p.n:'Game'} rating ${now} (${now>=old?'+':''}${now-old})${xp?`, +${xp} XP`:''}.`,s?1:'sad');
-  const main=g.mv.slice(),tm=times({...o,mv:main.join(' ')}),go=()=>pick(g.sp),f1=foe(o),next=f1?again(o):['Play again',go],bye=[...(f1?[['New opponent',go]]:[]),[f1?'Rematch':'Play again',f1?()=>rematch(o,t=>{turned(next,o);x.say(`${f1.name} says no`,`“${t}”`,'sad');const b=$('act').lastChild;b.disabled=true;b.textContent='No rematch'}):go,1]];x.acts(['Explore',()=>x.analyse({main,at:0,me:g.me0,hunt:true,next,times:tm,tree:playedTree(main,g.me0)})],...bye);
+  const f=g.name&&fam(g.name);if(f)S.gk[f]=(S.gk[f]||0)+1;const xp=g.mv.length<SHORT&&!s?0:s===1?40:s?20:8;x.tick();s?x.snd.good():x.snd.fall();
+  const f1=foe(o),[title,text]=ending({s,why,name:f1?.name||'Stockfish',above:g.elo-old,n:g.mv.length,now,best:S.gp[p.k],last:S.pg.slice(-5).map(q=>q.s)});
+  x.say(title,`${text} Rating ${now} (${now>=old?'+':''}${now-old})${s&&xp?`, +${xp} XP`:''}.`);
+  const main=g.mv.slice(),tm=times({...o,mv:main.join(' ')}),go=()=>pick(g.sp),next=f1?again(o):['Play again',go],bye=[...(f1?[['New opponent',go]]:[]),[f1?'Rematch':'Play again',f1?()=>rematch(o,t=>{turned(next,o);x.say(`${f1.name} says no`,`“${t}”`,'sad');const b=$('act').lastChild;b.disabled=true;b.textContent='No rematch'}):go,1]];x.acts(['Explore',()=>x.analyse({main,at:0,me:g.me0,hunt:true,next,times:tm,tree:playedTree(main,g.me0)})],...bye);
   // once Stockfish has looked through the game. The other buttons stay: Rematch may have been turned down meanwhile
   g.found=r=>{const n=r.fx.length,b=$('act').firstChild;if(n){b.classList.add('fx');b.innerHTML=`Fix ${n} <small>mistake${n>1?'s':''}</small>`;b.onclick=()=>x.fix(steps(r),bye,next)}else if(!$('act').lastChild.disabled)$('s2').textContent+=' No big mistakes!'};
   x.gain(xp);if(s===1)x.confetti();x.save();study()}
