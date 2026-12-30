@@ -29,3 +29,6 @@ The score of a continent: roads side by side, more than four ways, places apart 
 | Walking, fog, puzzles on the roads, places for puzzles and games | `map.js` |
 
 A new seed moves the places, never the progress: the save knows places by their moves (`S.mp`). After a change run `node tools/test.mjs`: it checks that every piece and puzzle place has one place, the openings can be reached without a puzzle, every stop can be reached by road, none has more than four ways and the moves on the roads are right.
+
+## The test with three.js (`three/`)
+A page of its own, not part of the app: the first continent drawn by the graphics chip, with the same pictures and drawings (`three/main.js`). Everything on the land is a card that always looks at you, so without a tilt it looks like the map of the app. `three/three.js` holds only the parts of three.js 0.188 that the page needs: `npm i three@0.188.0 esbuild`, then `npx esbuild entry.js --bundle --minify --format=esm --legal-comments=inline --outfile=three.js`.
