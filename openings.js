@@ -39,6 +39,6 @@ export function openings(x){ // x: what app.js lends: $, S(), G(), save, say, ac
   const m=push(g,u);x.sync(m);x.last(m);x.mark('good',u.slice(2,4));S.om=S.om.filter(o=>o.m.join()!==g.fix.m.join());S.of++;x.tick();x.snd.good();$('pr').textContent=`${S.om.length} left`;x.say('That\'s the one!',`+5 XP. ${name} is ${g.id<0?'sound':'a book move'}.`);x.acts(['Next',fix,1]);x.gain(5);x.save()}
 
  /* the explorer, from a position in an opening */
- const explore=mv=>x.analyse({main:mv.slice(),at:mv.length,me:x.G().me,next:['Next mistake',fix]});
+ const explore=mv=>x.analyse({main:mv.slice(),at:mv.length,me:x.G().me,back:'opening',next:['Next mistake',fix]});
  $('oex').onclick=async()=>{try{await book()}catch{return x.toast(NOBOOK)}x.analyse({main:[],at:0,me:'w'})};
  return{fix}}

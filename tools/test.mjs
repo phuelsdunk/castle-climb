@@ -222,10 +222,16 @@ const sha=t=>createHash('sha256').update(t).digest('hex').slice(0,8);
  for(const o of[{sp:'no'},{tm:undefined},{tm:[1800]},{tm:[1,2,3,'<b>']}])assert.equal(times({...g,...o}),undefined);
  assert.ok(!('tm'in adopt({...FRESH(),games:[{id:1,sp:'b3',mv:[],side:'w',elo:1,c:[1,1],tm:7}]}).games[0]))}
 // the explorer: after trying another move, playing the game's own move brings back the rest of the game, and stepping back from a tried move keeps that move
-{const el=()=>({on:{},style:{},dataset:{},classList:{toggle(){},remove(){}},addEventListener(k,f){this.on[k]=f},setAttribute(){}}),ids={},$=i=>ids[i]??=el(),no=()=>{},had=globalThis.addEventListener;let G,move;globalThis.addEventListener=no;
+{const el=()=>({on:{},style:{},dataset:{},classList:{toggle(){},remove(){}},addEventListener(k,f){this.on[k]=f},setAttribute(k,v){this[k]=v}}),ids={},$=i=>ids[i]??=el(),no=()=>{},had=globalThis.addEventListener;let G,move;globalThis.addEventListener=no;
  const {analysis,playedTree}=await import('../analysis.js'),main=['e2e4','e7e5','g1f3','b8c6'],tap=i=>$(i).on.click({}),fw=()=>!$('xf').disabled;
- analysis({$,G:()=>G,begin:(ch,side,g,look)=>{G={ch,side,...g};move=look.onMove},select:no,sync:no,last:no,clr:no,draw:no,slot:no,snd:{move:no}}).open({main,me:'w',tree:playedTree(main,'w')});
+ const X=analysis({$,G:()=>G,begin:(ch,side,g,look)=>{G={ch,side,...g};move=look.onMove},select:no,sync:no,last:no,clr:no,draw:no,slot:no,flip:no,snd:{move:no}});X.open({main,me:'w',tree:playedTree(main,'w')});
  move('d2d4');assert.ok(!fw());tap('xb');assert.ok(fw());tap('xf');assert.match(G.ch.fen(),/3P4/);tap('xb');move('e2e4');assert.ok(fw());for(let i=0;i<3;i++)tap('xf');assert.equal(G.ch.history().join(' '),'e4 e5 Nf3 Nc6');assert.ok(!fw());
+ // a pawn that promotes in the book, which writes it without its piece
+ X.open({main:'d2d4 d7d5 c2c4 c7c6 g1f3 g8f6 b1c3 d5c4 e2e4 b7b5 f1e2 e7e6 a2a4 b5b4 e4e5 b4c3 e5f6 c3b2 f6g7'.split(' '),at:19,me:'w'});await new Promise(f=>later(f,50));assert.match($('xl').innerHTML,/bxa1=Q/);assert.doesNotMatch($('xl').innerHTML,/undefined/);
+ // a card that was picked stays picked when the board turns
+ X.open({main,at:1,me:'w'});await new Promise(f=>later(f,50));$('xl').on.click({target:{closest:()=>({dataset:{u:'c7c5'},getAttribute:()=>'false'})}});tap('xflip');assert.match($('xl').innerHTML,/data-u="c7c5" aria-pressed="true"/);
+ // the same position for the third time ends the game, whatever Stockfish thinks of it
+ {const l='g1f3 g8f6 f3g1 f6g8 g1f3 g8f6 f3g1 f6g8'.split(' ');X.open({main:l,at:8,me:'w'});await new Promise(f=>later(f,500));assert.equal($('hud')['aria-label'],'The game is over')}
  G=null;globalThis.addEventListener=had}
 // the diary's own storage: the newest note counts, but wrong tries are never lost
 {const {join}=await import('../history.js');assert.deepEqual(join([{i:'a',t:1,w:[[1,'e2e4']]},{i:'b',t:9}],[{i:'a',t:2},{i:'b',t:3},{i:'c',t:4}],'i'),[{i:'a',t:2,w:[[1,'e2e4']]},{i:'b',t:9},{i:'c',t:4}])}

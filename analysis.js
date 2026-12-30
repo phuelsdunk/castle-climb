@@ -5,7 +5,7 @@ import {Chess} from './chess.js';
 import * as fish from './fish.js';
 import {esc,cap,other,play,explain,spoken,skipped,answered} from './explain.js';
 const GOOD=/^(Best|Good|Checkmate)/,MISS=/^(Blunder|Mistake|Missed)/,GOLD='#ffce4a',CARD='#136a76',START=new Chess().fen();
-const score=(cp,mate)=>mate?`M${Math.abs(mate)}`:(cp>0?'+':cp<0?'−':'')+(Math.abs(cp)/100).toFixed(1);
+const score=(cp,mate)=>(cp<0?'−':cp>0&&!mate?'+':'')+(mate?`M${Math.abs(mate)}`:(Math.abs(cp)/100).toFixed(1)); // seen by White, a mate too: −M2 is Black's
 // A tree of marked moves for the explorer. lines: [{path: moves, tag: i => [rank, colour, text, words] for move i}]. Where lines share a move, the highest rank wins.
 // colour: the edge of the card and of the arrow, which is filled like the card, a name from TONE or any colour. '' is no edge, and no arrow unless it is selected. text: stands on the card, '' for none. words: what a screen reader says when there is no text.
 // Whoever opens the explorer decides what they mean. Colour alone for what is seen often, a text for what needs explaining.
@@ -40,25 +40,25 @@ export function analysis(x){ // x: what app.js lends
  function wrong(a,d){const l=a.line.slice(0,a.i),k=a.tries.findIndex(t=>t.every((u,i)=>l[i]===u));if(k>=0)return a.tries[k+d];let c=0;while(c<l.length&&l[c]===a.main[c])c++;return d>0?a.tries.find(t=>t.length>c):a.tries.findLast(t=>t.length<=c)}
  function spots(a){if(a.hunt||a.tries)for(const[id,d]of[['xpm',-1],['xnm',1]])$(id).disabled=!(a.tries?wrong(a,d):spot(a,d))}
  // a quick look at the whole game, from where it was opened. What looks wrong gets the same look as on screen, so both always agree
- async function hunt(a){const ch=new Chess(a.fen),fens=[ch.fen()],quick=new Map(),s=Math.min(a.at??0,a.main.length),l=[];for(const u of a.main){play(ch,u);fens.push(ch.fen())}
-  const see=async i=>{if(!quick.has(i)){let r=over(fens[i]);for(let n=0;!r&&n<3&&A===a&&x.G()?.an===a;n++){const q=await fish.ask(fens[i],350,undefined,14);if(!q)return null;if(q.depth>=9||q.mate||n>1)r=q}quick.set(i,r)}return quick.get(i)}; // a look that was cut short is done again
+ async function hunt(a){const ch=new Chess(a.fen),fens=[ch.fen()],quick=new Map(),end=i=>over(i<a.main.length?new Chess(fens[i]):ch),s=Math.min(a.at??0,a.main.length),l=[];for(const u of a.main){play(ch,u);fens.push(ch.fen())}
+  const see=async i=>{if(!quick.has(i)){let r=end(i);for(let n=0;!r&&n<3&&A===a&&x.G()?.an===a;n++){const q=await fish.ask(fens[i],350,undefined,14);if(!q)return null;if(q.depth>=9||q.mate||n>1)r=q}quick.set(i,r)}return quick.get(i)}; // a look that was cut short is done again
   const judge=(i,p,q)=>explain(Chess,fens[i-1],a.main[i-1],p,q.over?null:q,{past:a.main.slice(0,i-1)}).verdict;
   for(let i=s+1;i<fens.length;i++)l.push(i);for(let i=s;i>0;i--)l.push(i);
   for(const i of l){if(!own(a,i)||a.miss.has(i))continue;if(!live(a))return;let p=await see(i-1),q=p&&await see(i);if(!live(a))return;if(!q){a.hunt=false;$('xh').classList.remove('hunt');return}
-   let v=judge(i,p,q);if(!GOOD.test(v)){p=await look(a,fens[i-1]);q=p&&await look(a,fens[i]);if(!live(a))return;if(q)v=judge(i,p,q)}
+   let v=judge(i,p,q);if(!GOOD.test(v)){p=await look(a,fens[i-1]);q=p&&(end(i)||await look(a,fens[i]));if(!live(a))return;if(q)v=judge(i,p,q)}
    if(!a.miss.has(i))a.miss.set(i,MISS.test(v));spots(a)}}
  function jump(a,d){if(a.tries){const t=wrong(a,d);if(t){a.line=t.slice();go(t.length)}return}const i=spot(a,d);if(!i)return;a.line=a.main.slice();go(i)}
  // where this line is in the opening book: id is -1 once it has left it, name is the last name it had
- function place(a){if(!a.book||!B)return null;let id=0,name='';for(const u of a.line.slice(0,a.i)){const e=id<0?null:B.kids(id).find(e=>e.m===u);id=e?e.to:-1;if(id>=0)name=B.nameOf(id)||name}return{id,name}}
+ function place(a){if(!a.book||!B)return null;let id=0,name='';for(const u of a.line.slice(0,a.i)){const e=id<0?null:B.kids(id).find(e=>e.m===u.slice(0,4));id=e?e.to:-1;if(id>=0)name=B.nameOf(id)||name}return{id,name}}
  // the marked moves here, while the line is in the tree. The book writes a promotion without its piece
  const child=(n,u)=>n.m[u]||n.m[u.slice(0,4)],marks=a=>{let n=a.tree;for(const u of a.line.slice(0,a.i))n=n&&child(n,u);return n||{m:{}}};
  const full=(g,u)=>u.length<5&&g.moves({square:u.slice(0,2),verbose:true}).some(m=>m.to===u.slice(2,4)&&m.promotion)?u+'q':u;
- const booked=(p,n)=>p&&p.id>=0?B.kids(p.id).filter((e,i)=>i<6||n.m[e.m]):[];
+ const booked=(p,n)=>p&&p.id>=0?B.kids(p.id).filter((e,i)=>i<6||n.m[e.m]).map(e=>({...e,m:full(x.G().ch,e.m)})):[];
  // what a name adds to the name the position already has
  const brief=(n,now)=>{const f=now.split(': ')[0];if(now&&(n.startsWith(now+': ')||n.startsWith(now+', ')))n=n.slice(now.length+2);else if(n.startsWith(f+': '))n=n.slice(f.length+2);return n.replace(/(.) (Defense|Opening|Game)$/,'$1')};
  // the moves to choose from: book moves, other good moves, and what you tried here in the puzzle. {u, t: its search result, name, n: share of games, tag}
  function choices(a){const p=place(a),now=x.G().ch,fen=now.fen(),tip=a.tips.get(fen)||{},s=now.turn()==='w'?1:-1,l=p&&p.id>=0?B.kids(p.id):[],sum=l.reduce((q,e)=>q+e.n,0)||1,top=tip.all?.[0],o=[];
-  const mk=marks(a);for(const e of booked(p,mk)){const t=tip.book?.find(t=>t.u.startsWith(e.m));o.push({u:t?.u||e.m,t:t||{cp:s*B.evalOf(e.to),mate:0,pv:[e.m]},name:B.nameOf(e.to),n:e.n/sum})}
+  const mk=marks(a);for(const e of booked(p,mk)){const t=tip.book?.find(t=>t.u===e.m);o.push({u:e.m,t:t||{cp:s*B.evalOf(e.to),mate:0,pv:[e.m]},name:B.nameOf(e.to),n:e.n/sum})}
   for(const t of tip.all||[])if(!o.some(c=>c.u===t.u)&&(t===top||fish.chance(top.cp)-fish.chance(t.cp)<8))o.push({u:t.u,t});
   // marked moves never wait for Stockfish: until it has rated them they are shown without a rating (wait)
   const good=o.length;for(const k in mk.m)if(!o.some(c=>c.u===k||c.u.slice(0,4)===k)){const u=full(now,k),t=tip.tree?.[u];o.push({u,t:t||{cp:0,mate:0,pv:[u]},wait:!t})}
@@ -77,12 +77,12 @@ export function analysis(x){ // x: what app.js lends
  const back=a=>same(a)||!a.main.length?'':`<button id="xm">Back to the ${a.back||'game'}</button>`;
  // a result for a move, turned into the position after it, as the other side sees it
  const after=t=>({cp:-t.cp,mate:t.mate>0?1-t.mate:-t.mate,pv:t.pv.slice(1)}),best2=(tip,t)=>{const l=[...(tip.all||[]),...(tip.book||[])];return l.length?l.reduce((a,b)=>b.cp>a.cp?b:a):{cp:t.cp,mate:0,pv:[]}};
- const over=fen=>{const c=new Chess(fen);return c.isGameOver()?{cp:c.isCheckmate()?-3000:0,mate:0,pv:[],over:true,won:c.isCheckmate()}:null};
- const look=(a,fen)=>{if(!a.seen.has(fen)){const o=over(fen);a.seen.set(fen,o?Promise.resolve(o):fish.sure(fen,900))}return a.seen.get(fen)};
+ const over=c=>c.isGameOver()?{cp:c.isCheckmate()?-3000:0,mate:0,pv:[],over:true,won:c.isCheckmate()}:null; // c: with its moves, or a position that came three times is missed
+ const look=(a,fen)=>{if(!a.seen.has(fen)){const o=over(new Chess(fen));a.seen.set(fen,o?Promise.resolve(o):fish.sure(fen,900))}return a.seen.get(fen)};
  async function think(a,m,before){const t=a.t=(a.t||0)+1,ok=()=>live(a)&&a.t===t,fen=x.G().ch.fen(),i=a.i;if(a.deep){a.deep=false;fish.halt()}
   note(m?cap(spoken(m)):'Where it starts','',m?a.quiet?'':'Looking…':'Pick a move below, or move any piece.');if(a.quiet)return;
   await new Promise(r=>setTimeout(r,150));if(!ok())return; // no search for positions that are only passed by
-  const r0=m&&await look(a,before);if(!ok())return;const r=await look(a,fen);if(!ok())return;
+  const r0=m&&await look(a,before);if(!ok())return;const r=over(x.G().ch)||await look(a,fen);if(!ok())return;
   if(!r||m&&!r0){a.seen.delete(fen);a.seen.delete(before);a.tips.set(fen,{none:true});rows();if(m)note(cap(spoken(m)),'','The engine can\'t run in this view, so there\'s no explanation.');return}
   // after your own mistake, or with nothing to say yet: a short look at the other good moves and at what the other side was threatening. Only then, so other moves don't wait
   const e=tell(a,m,before,i,r0,r),bad=e&&m.color===a.me&&!GOOD.test(e.verdict);
@@ -91,7 +91,8 @@ export function analysis(x){ // x: what app.js lends
   if(m&&!r.over&&!a.nxt.has(fen)&&tell(a,m,before,i,r0,r)?.plan){const s=answered(Chess,fen,r),t=s&&await fish.ask(s,250,undefined,12);if(!ok())return;a.nxt.set(fen,t&&{...t,to:r.pv[0]});if(t)tell(a,m,before,i,r0,r)}
   if(r.over)return;
   // the moves to try from here: Stockfish's best three, and the book moves
-  if(!a.tips.has(fen)){a.deep=true;const all=await fish.many(fen,5,1100);if(!ok())return;const p=place(a),mk=marks(a),l=booked(p,mk).map(e=>e.m),book=l.length?await fish.many(fen,l.length,900,l):null;if(!ok())return;const more=Object.keys(mk.m).map(u=>full(x.G().ch,u)).filter(u=>!l.includes(u.slice(0,4))&&!all?.some(t=>t.u===u)),tree={};if(all&&more.length){const z=await fish.many(fen,more.length,700,more);if(!ok())return;for(const t of z||[])tree[t.u]=t}
+  if(!a.tips.get(fen)?.all||choices(a).o.some(c=>c.wait)){a.deep=true; // also when the position came up by other moves before, where nothing was marked
+   const all=await fish.many(fen,5,1100);if(!ok())return;const p=place(a),mk=marks(a),l=booked(p,mk).map(e=>e.m),book=l.length?await fish.many(fen,l.length,900,l):null;if(!ok())return;const more=Object.keys(mk.m).map(u=>full(x.G().ch,u)).filter(u=>!l.includes(u)&&!all?.some(t=>t.u===u)),tree={};if(all&&more.length){const z=await fish.many(fen,more.length,700,more);if(!ok())return;for(const t of z||[])tree[t.u]=t}
    a.deep=false;a.tips.set(fen,all?{all,book,tree}:{none:true});rows()}
   // then look longer, and say it again if the longer look knows better. The search for mistakes goes first
   if(r.over||r.depth>=22)return;await a.busy;if(!ok())return;a.deep=true;const d=await fish.ask(fen,4000,undefined,24);if(ok())a.deep=false;if(!d||d.depth<=(r.depth||0))return;a.seen.set(fen,Promise.resolve(d));if(ok())tell(a,m,before,i,r0,d)}
@@ -106,7 +107,7 @@ export function analysis(x){ // x: what app.js lends
   while(live(a)&&a.film===t&&a.i<end){go(a.i+1,a.i+1<end);if(a.i<end){a.film=t;await new Promise(r=>setTimeout(r,900))}}}
  const on=(id,f)=>$(id).addEventListener('click',e=>{if(live(A))f(e,A)});
  on('xb',(e,a)=>go(a.i-1));on('xf',(e,a)=>go(a.i+1));on('xpm',(e,a)=>jump(a,-1));on('xnm',(e,a)=>jump(a,1));on('xn',(e,a)=>a.next[1]());
- on('xflip',(e,a)=>{a.side=other(a.side);x.flip();go(a.i)});
+ on('xflip',(e,a)=>{a.side=other(a.side);const p=a.pick;x.flip();go(a.i);a.pick=p;rows()});
  on('xl',(e,a)=>{const b=e.target.closest('.mv');if(!b)return;if(b.getAttribute('aria-pressed')==='true')return move(b.dataset.u);a.pick=b.dataset.u;rows()});
  on('xw',(e,a)=>{const b=e.target.closest('button');if(!b)return;if(b.id==='xm'){let i=0;while(i<a.i&&a.line[i]===a.main[i])i++;a.line=a.main.slice();return go(i)}const o=choices(a).o,q=o.find(q=>q.u===a.pick)||o[0];film(q.u,q.t.pv)});
  addEventListener('keydown',e=>{if(!live(A)||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowLeft')go(A.i-1);else if(e.key==='ArrowRight')go(A.i+1);else return;e.preventDefault()});
