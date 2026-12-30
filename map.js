@@ -61,6 +61,9 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),stage=$('mstage
  view.addEventListener('wheel',e=>{if(!e.ctrlKey||!c||busy)return;e.preventDefault();const q=view.getBoundingClientRect();zoom(Z*Math.exp(-e.deltaY*.01),e.clientX-q.left,e.clientY-q.top,undefined,false)},{passive:false});
 
  /* which moves lead where. The arrows name a move only when it is certain and leads one way */
+ // a crossing with fewer than three roads so far is only a bend: no sign, and you walk on to the next stop
+ const bend=(i,o=c)=>node(i)&&o.w.ways.filter(e=>(e.a===i||e.b===i)&&open(e,o)).length<3;
+ const on=(e,i)=>{const l=[e];for(let j=other(e,i);bend(j);j=other(e,j)){const n=of(j).find(q=>q!==e&&open(q));if(!n)break;l.push(e=n)}return l};
  // is there a level you haven't finished down that road?
  const fresher=(j,i)=>{const seen=new Set([i,j]);for(const k of seen){if(k===i)continue;if(!node(k)){if(!hit(k))return true;continue}for(const e of of(k))if(open(e))seen.add(other(e,k))}return false};
  const exits=i=>{const on=c.w.links.filter(l=>l.a===last&&known(String(l.b))&&(node(i)||free(i))&&l.r.includes(i)&&l.r.at(-1)!==i),k=on.length>1?same(on.map(l=>l.w)):0;return of(i).filter(e=>open(e)).map(e=>{const j=other(e,i),l=e.k!=='r'?null:e.a===i?e.pts:back(e.pts),m=on.filter(l=>l.r[l.r.indexOf(i)+1]===j).map(l=>l.w),n=m.length?same(m):0,
@@ -82,7 +85,7 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),stage=$('mstage
  const big=i=>PLACES[i]?.[0]==='volcano';
  function draw(o=c){const w=o.w,W=w.w,me=o===c,hub=o.hub,K=o.K,G=i=>w.at[i],ids=Object.keys(w.at),P=ids.filter(i=>!node(i)),J=ids.filter(node),th=[]; // th: what stands on the land, from the back to the front
   for(const i of P)if(known(i)){const[X,y0]=G(i),sea=i===hub,bx=X+(sea?-130:0),y=y0+(sea?176:-22*K(y0)),k=K(y)*(big(i)?1:.88);th.push([y,`${tap(`data-n="${i}"`,'',(told(i)?NM(i):'A level you haven\'t finished yet')+(me&&i===here?'. Play it':''))}<rect x="${bx-58}" y="${y-95*k}" width="116" height="${95*k+58}" fill="transparent"/><g transform="translate(${bx} ${y}) scale(${k})">${DR[PLACES[i][0]]()}</g></g>`],[y0-1,disc(i,o)]);if(hit(i))th.push([y0+8,won(X+30,y0+7,both(i))]);else{th.push([y0-.5,ring(X,y0)]);if(me&&i===here)th.push([9e5,mark(X,i===hub?y0-72:y-(big(i)?165:140)*k)])}}
-  for(const i of J)if(known(i,o))th.push([G(i)[1],disc(i,o)],[G(i)[1]-5,post(...G(i))]);
+  for(const i of J)if(known(i,o)){if(bend(i,o)){const[x,y]=G(i);th.push([y-1,`<ellipse cx="${x}" cy="${y}" rx="${5.5*K(y)}" ry="${4.8*K(y)}" fill="#e9dfae"/>`])}else th.push([G(i)[1],disc(i,o)],[G(i)[1]-5,post(...G(i))])}
   // a road that has just appeared grows out of the level that opened it
   if(o.grow.length&&!calm){const at=new Set(P.filter(i=>free(i)&&!o.grow.every(n=>w.ways[n].a!==i&&w.ways[n].b!==i)));let l=[...o.grow],k=0;while(l.length){const e=l.map(n=>w.ways[n]),now=e.filter(e=>at.has(e.a)||at.has(e.b)),go=now.length?now:e;for(const e of go){const i=at.has(e.a)?e.a:e.b;th.push([-1,`<polyline class="grow" style="animation-delay:${k*.45}s" pathLength="1" points="${(i===e.a?e.pts:back(e.pts)).join(' ')}"/>`]);at.add(e.a).add(e.b)}l=l.filter(n=>!go.includes(w.ways[n]));k++}
    const g=o.grow,els=[...o.ground.querySelectorAll('[data-w]')].filter(e=>g.includes(+e.dataset.w));for(const e of els)e.style.display='none';setTimeout(()=>{for(const e of els)e.style.display='';for(const e of o.live.querySelectorAll('.grow'))e.remove()},k*450+500)}
@@ -113,7 +116,7 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),stage=$('mstage
   if($('openings').hidden)return;const from=c;c=o;at(o.hub);fresh=was?[]:[o.hub];draw(from);draw();fresh=[];x.save();look();x.toast(was?`Back at ${LANDS[o.n].name}`:`Land in sight! ${LANDS[o.n].name}`)}catch{x.toast('The map didn\'t load. Reopen the game to try again.')}finally{busy=false}};
  // the shortest way over what you know, or over any road when there is none
  const way=(to,any)=>{const from={[here]:null},q=[here];for(const i of q){if(i===to){const l=[];for(let j=to;from[j];j=other(from[j],j))l.unshift(from[j]);return l}for(const e of of(i))if(any?e.k==='r':open(e)){const j=other(e,i);if(!(j in from)&&(any||open(e))){from[j]=e;q.push(j)}}}};
- view.onclick=ev=>{if(Z<WIDE){const q=view.getBoundingClientRect(),X=ev.clientX-q.left,Y=ev.clientY-q.top;if(c&&!busy)zoom(NEAR,X,Y);return}const g=ev.target.closest('.tap');if(!g||busy)return;const d=g.dataset;if(d.s)return sail(all.lanes[d.s]);if(d.e)return walk([c.w.ways[d.e]]);
+ view.onclick=ev=>{if(Z<WIDE){const q=view.getBoundingClientRect(),X=ev.clientX-q.left,Y=ev.clientY-q.top;if(c&&!busy)zoom(NEAR,X,Y);return}const g=ev.target.closest('.tap');if(!g||busy)return;const d=g.dataset;if(d.s)return sail(all.lanes[d.s]);if(d.e)return walk(on(c.w.ways[d.e],here));
   if(d.q){if(!c.w.at[d.q])return x.toast('Only a ship gets you there. Find a harbour.');if(d.q===here)return x.quest(QUESTS[c.w.quests.find(q=>q[0]===here)[1]]);return walk(way(d.q)||way(d.q,1)||[])}
   if(d.n===here)return climb(+here);
   if(!c.w.at[d.n])return x.toast('Only a ship gets you there. Find a harbour.');const l=way(d.n)||(been(d.n)||!fog)&&way(d.n,1);if(l)walk(l);else x.toast('You can see it, but no road leads there yet.')};
