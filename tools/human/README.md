@@ -12,7 +12,7 @@ The opponent copies how people of its rating play. `human-book.js` holds the cou
 
 Bullet and Blitz have their own weights, Rapid and slower games use the ones above. All share the opening table: in Blitz a table of its own was hardly better (chance given to the real move 25.4% against 25.3%).
 
-1. Steps 3 to 5 with `games.blitz` in `data/blitz` and `games.bullet` in `data/bullet`; add `0 8` to `walk.py` so that positions with little time stay in, and give `fit.py` the number `LOW` of `human.js` (90), which adds a term for how little time is left.
+1. Steps 3 to 5 with `games.blitz` in `data/blitz` and `games.bullet` in `data/bullet`; add `0 8` to `walk.py` so that positions with little time stay in, use 1200 instead of 2400 for `merge.py`, and give `fit.py` the number `LOW` of `human.js` (90), which adds a term for how little time is left.
 2. `think.py games.blitz 180+2 data/think.180+2.json` for each clock: how long people think. `times.mjs` compares the result with real games.
 3. `fast.mjs folder data` writes `human-fast.js` into the folder.
 

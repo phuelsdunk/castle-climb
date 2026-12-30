@@ -15,8 +15,8 @@ score() { [ -e "$1/scored" ] || { for i in 0 1 2 3; do echo "node $T/human/score
 
 moves() { # human-book.js and human-fast.js: always the same result, to the last digit
   cd "$D"; get $MONTH 0-240000000 month.zst; once games.rapid python3 "$T/human/filter.py" month.zst games
-  for s in rapid blitz bullet; do mkdir -p $s; c=$([ $s = rapid ] || echo 0 8)
-    [ -s $s/pos.json ] || { for i in 0 1 2 3; do echo "python3 $T/human/walk.py games.$s $s/w $i 4 $c"; done | par; python3 "$T/human/merge.py" $s 2400; }; done
+  for s in rapid blitz bullet; do mkdir -p $s; c= cap=2400; [ $s = rapid ] || { c="0 8"; cap=1200; }
+    [ -s $s/pos.json ] || { for i in 0 1 2 3; do echo "python3 $T/human/walk.py games.$s $s/w $i 4 $c"; done | par; python3 "$T/human/merge.py" $s $cap; }; done
   for c in bullet:{30+0,60+0,60+1,120+1} blitz:{180+0,180+2,300+0,300+3} rapid:{600+0,600+5,900+10,1800+0}; do t=${c#*:}; [ -s think.$t.json ] || echo "python3 $T/human/think.py games.${c%:*} $t think.$t.json"; done | par
   for s in rapid blitz bullet; do score "$D/$s" pos.json; once $s/M.json node "$T/human/dump.mjs" "$APP" "$D/$s"; once $s/W.json python3 "$T/human/fit.py" $s $([ $s = rapid ] || echo 90); done
   python3 "$T/human/book.py" rapid new/human-book.js 30; node "$T/human/fast.mjs" "$D/new" "$D"

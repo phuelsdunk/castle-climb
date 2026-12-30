@@ -3,8 +3,8 @@
 // then whatever else Stockfish finds good. Tapping one selects it, tapping it again plays it; tapping its line plays the line out.
 import {Chess} from './chess.js';
 import * as fish from './fish.js';
-import {esc,play,explain,spoken,skipped,answered} from './explain.js';
-const GOOD=/^(Best|Good|Checkmate)/,MISS=/^(Blunder|Mistake|Missed)/,cap=s=>s[0].toUpperCase()+s.slice(1),GOLD='#ffce4a',CARD='#136a76',START=new Chess().fen();
+import {esc,cap,other,play,explain,spoken,skipped,answered} from './explain.js';
+const GOOD=/^(Best|Good|Checkmate)/,MISS=/^(Blunder|Mistake|Missed)/,GOLD='#ffce4a',CARD='#136a76',START=new Chess().fen();
 const score=(cp,mate)=>mate?`M${Math.abs(mate)}`:(cp>0?'+':cp<0?'−':'')+(Math.abs(cp)/100).toFixed(1);
 // A tree of marked moves for the explorer. lines: [{path: moves, tag: i => [rank, colour, text, words] for move i}]. Where lines share a move, the highest rank wins.
 // colour: the edge of the card and of the arrow, which is filled like the card, a name from TONE or any colour. '' is no edge, and no arrow unless it is selected. text: stands on the card, '' for none. words: what a screen reader says when there is no text.
@@ -25,6 +25,7 @@ export function analysis(x){ // x: what app.js lends
   $('pt').textContent='Explorer';$('hud').hidden=false;$('ht').style.width='50%';$('pr').textContent='';$('xl').innerHTML='';$('xw').innerHTML='';
   $('xn').hidden=!a.next;if(a.next)$('xn').textContent=a.next[0]}
  function go(i,film){const a=A,g=x.G();if(!live(a)||i<0||i>a.line.length)return;if(!film)a.film=0;const one=i===a.i+1;a.i=i;
+  if(i===a.line.length&&a.line.every((u,k)=>u===a.main[k]))a.line=a.main.slice(); // back on the game after trying something else: the rest of it can be played again
   const ch=new Chess(a.fen);let m=null,before=a.fen;for(const u of a.line.slice(0,i)){before=ch.fen();m=play(ch,u)}
   g.ch=ch;g.side=ch.turn();g.on=!ch.isGameOver();x.select(null);x.sync(one?m:null,ch);times(a);if(m){x.last(m);if(one)x.snd.move()}else{x.clr('last','chk','hint','good','bad');x.draw([])}
   $('xb').disabled=!i;$('xf').disabled=i===a.line.length;spots(a);a.pick=null;a.quiet=!!film;rows();think(a,m,before)}
@@ -105,7 +106,7 @@ export function analysis(x){ // x: what app.js lends
   while(live(a)&&a.film===t&&a.i<end){go(a.i+1,a.i+1<end);if(a.i<end){a.film=t;await new Promise(r=>setTimeout(r,900))}}}
  const on=(id,f)=>$(id).addEventListener('click',e=>{if(live(A))f(e,A)});
  on('xb',(e,a)=>go(a.i-1));on('xf',(e,a)=>go(a.i+1));on('xpm',(e,a)=>jump(a,-1));on('xnm',(e,a)=>jump(a,1));on('xn',(e,a)=>a.next[1]());
- on('xflip',(e,a)=>{a.side=a.side==='w'?'b':'w';x.flip();go(a.i)});
+ on('xflip',(e,a)=>{a.side=other(a.side);x.flip();go(a.i)});
  on('xl',(e,a)=>{const b=e.target.closest('.mv');if(!b)return;if(b.getAttribute('aria-pressed')==='true')return move(b.dataset.u);a.pick=b.dataset.u;rows()});
  on('xw',(e,a)=>{const b=e.target.closest('button');if(!b)return;if(b.id==='xm'){let i=0;while(i<a.i&&a.line[i]===a.main[i])i++;a.line=a.main.slice();return go(i)}const o=choices(a).o,q=o.find(q=>q.u===a.pick)||o[0];film(q.u,q.t.pv)});
  addEventListener('keydown',e=>{if(!live(A)||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowLeft')go(A.i-1);else if(e.key==='ArrowRight')go(A.i+1);else return;e.preventDefault()});

@@ -5,8 +5,8 @@
 // any number without a clock or with days for each move (Daily), at most one with a clock, because a clock keeps running while you are away.
 import {Chess} from './chess.js';
 import * as fish from './fish.js';
-import {play} from './explain.js';
-import {climbs} from './climb.js';
+import {play,other,COLOR} from './explain.js';
+import {climbs,fam,wait} from './climb.js';
 import {playedTree} from './analysis.js';
 import {taken,takenRow} from './taken.js';
 import {thumb} from './thumb.js';
@@ -15,9 +15,8 @@ import {features,chances,habits,mix,table,think,hopeOf} from './human.js';
 import {bot,look,about,favourites} from './bots.js';
 import {friend,last,score,plays,likes,befriend,leave,played,excuse,shy,root,games,lives} from './friends.js';
 import {person} from './human-style.js';
-import {life} from './life.js';
+import {life,lim} from './life.js';
 import {graph} from './graph.js';
-const wait=ms=>new Promise(r=>setTimeout(r,ms)),fam=n=>n.split(': ')[0],lim=(v,a,b)=>Math.min(b,Math.max(a,v));
 // k: which rating and which fit (Daily and No clock share theirs: both leave you all the time you want), s and l: the name, short and long, t: seconds for each player, inc: extra seconds per move, d: days for each move,
 // as: the clock whose thinking times it uses, by: how much longer or shorter they are (only where too few real games have this clock)
 const live=(k,n,l)=>Object.fromEntries(l.map(([id,s,l,t,inc=0,as,by=1])=>[id,{k,n,s,l,t,inc,as:as||t+'+'+inc,by}]));
@@ -35,7 +34,7 @@ export function times(o){const p=SPEEDS[o.sp],n=o.mv.split(' ').length,l=o.tm;if
   return[...c,i&&!(i===1&&o.side==='b')?took(Math.max(0,at(i-3)+p.inc*10-at(i-1))):'']})} // their first move as White is free: the clocks start with it
 // a new opponent is about as strong as you, at most 100 points away and mostly closer
 const near=r=>Math.round(lim(r+(Math.random()-Math.random())*100,400,2900)/10)*10;
-const other=c=>c==='w'?'b':'w',bare=(ch,c)=>{const l=ch.board().flat().filter(p=>p&&p.color===c&&p.type!=='k');return!l.length||l.length===1&&'nb'.includes(l[0].type)};
+const bare=(ch,c)=>{const l=ch.board().flat().filter(p=>p&&p.color===c&&p.type!=='k');return!l.length||l.length===1&&'nb'.includes(l[0].type)};
 // who you play in a game (saved, or from the diary): nobody in games from before every opponent was somebody
 export const foe=o=>o.who>=0?bot(o.who,o.elo,!!SPEEDS[o.sp].t,o.by?.[0]>0?o.by:undefined):null;
 // a name on one row, as big as fits
@@ -82,7 +81,7 @@ export function versus(x){let B=null,H=null,F=null,W={},iv=0,sure=0;const{$}=x,o
  addEventListener('resize',()=>{if($('pg').open)point()});
  // your unfinished games as rows
  const cards=()=>(x.S().games.length?'<h3 class="yg">Your games</h3>':'')+x.S().games.slice().sort((a,b)=>!!SPEEDS[b.sp].t-!!SPEEDS[a.sp].t||(b.id-a.id)).map(o=>{const p=SPEEDS[o.sp],[c,b]=mini(o),z=out(o),fin=z||c.isGameOver(),mine=p.t?clock(o).mine:yours(o),f=foe(o);
-   return`<button class="g" data-id="${o.id}" data-x="${state(o)}">${b}<span>${f?nameRow(f,x):`<b>Stockfish ${o.elo}</b>`}<span class="soft">${f?`${o.elo} · `:''}${p.t?p.n+' '+p.l:p.d?p.l:'No clock'}, you play ${o.side==='w'?'White':'Black'}</span>${takenRow(taken(c),o.side,x.piece,true)}<em class="${p.t?'live':''}">${z<0?'Your time ran out':z>0?'Their time ran out':fin?'Finished. See how it ended':p.t&&o.at?'Clock is running':mine?'Your move'+(p.d?`, ${span(o.at+p.d*DAY-Date.now())} left`:''):'They\'re thinking…'}</em></span><span class="c${p.t?' live':''}">${p.t&&!fin?show(clock(o).me):'›'}</span></button>`}).join('');
+   return`<button class="g" data-id="${o.id}" data-x="${state(o)}">${b}<span>${f?nameRow(f,x):`<b>Stockfish ${o.elo}</b>`}<span class="soft">${f?`${o.elo} · `:''}${p.t?p.n+' '+p.l:p.d?p.l:'No clock'}, you play ${COLOR[o.side]}</span>${takenRow(taken(c),o.side,x.piece,true)}<em class="${p.t?'live':''}">${z<0?'Your time ran out':z>0?'Their time ran out':fin?'Finished. See how it ended':p.t&&o.at?'Clock is running':mine?'Your move'+(p.d?`, ${span(o.at+p.d*DAY-Date.now())} left`:''):'They\'re thinking…'}</em></span><span class="c${p.t?' live':''}">${p.t&&!fin?show(clock(o).me):'›'}</span></button>`}).join('');
  // for Home: the red button with the game that needs you first, if there is one, and the rows with all of them
  function atHome(){const o=urgent(x.S().games);if(timed()){load();fish.start();run()}if(!o)return['',cards()];
   const p=SPEEDS[o.sp],f=foe(o),z=out(o),mine=p.t?clock(o).mine:true;
