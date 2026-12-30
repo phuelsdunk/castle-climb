@@ -221,6 +221,12 @@ const sha=t=>createHash('sha256').update(t).digest('hex').slice(0,8);
  assert.deepEqual(times(g),[['3:00','3:00',''],['3:00','3:00','2 s'],['3:00','2:50','12 s'],['2:00','2:49','1:03']]);assert.equal(times({...g,side:'b'})[1][2],'');
  for(const o of[{sp:'no'},{tm:undefined},{tm:[1800]},{tm:[1,2,3,'<b>']}])assert.equal(times({...g,...o}),undefined);
  assert.ok(!('tm'in adopt({...FRESH(),games:[{id:1,sp:'b3',mv:[],side:'w',elo:1,c:[1,1],tm:7}]}).games[0]))}
+// the explorer: after trying another move, playing the game's own move brings back the rest of the game, and stepping back from a tried move keeps that move
+{const el=()=>({on:{},style:{},dataset:{},classList:{toggle(){},remove(){}},addEventListener(k,f){this.on[k]=f},setAttribute(){}}),ids={},$=i=>ids[i]??=el(),no=()=>{},had=globalThis.addEventListener;let G,move;globalThis.addEventListener=no;
+ const {analysis,playedTree}=await import('../analysis.js'),main=['e2e4','e7e5','g1f3','b8c6'],tap=i=>$(i).on.click({}),fw=()=>!$('xf').disabled;
+ analysis({$,G:()=>G,begin:(ch,side,g,look)=>{G={ch,side,...g};move=look.onMove},select:no,sync:no,last:no,clr:no,draw:no,slot:no,snd:{move:no}}).open({main,me:'w',tree:playedTree(main,'w')});
+ move('d2d4');assert.ok(!fw());tap('xb');assert.ok(fw());tap('xf');assert.match(G.ch.fen(),/3P4/);tap('xb');move('e2e4');assert.ok(fw());for(let i=0;i<3;i++)tap('xf');assert.equal(G.ch.history().join(' '),'e4 e5 Nf3 Nc6');assert.ok(!fw());
+ G=null;globalThis.addEventListener=had}
 // the diary's own storage: the newest note counts, but wrong tries are never lost
 {const {join}=await import('../history.js');assert.deepEqual(join([{i:'a',t:1,w:[[1,'e2e4']]},{i:'b',t:9}],[{i:'a',t:2},{i:'b',t:3},{i:'c',t:4}],'i'),[{i:'a',t:2,w:[[1,'e2e4']]},{i:'b',t:9},{i:'c',t:4}])}
 console.log('All good');process.exit();

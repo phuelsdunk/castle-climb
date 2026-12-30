@@ -25,6 +25,7 @@ export function analysis(x){ // x: what app.js lends
   $('pt').textContent='Explorer';$('hud').hidden=false;$('ht').style.width='50%';$('pr').textContent='';$('xl').innerHTML='';$('xw').innerHTML='';
   $('xn').hidden=!a.next;if(a.next)$('xn').textContent=a.next[0]}
  function go(i,film){const a=A,g=x.G();if(!live(a)||i<0||i>a.line.length)return;if(!film)a.film=0;const one=i===a.i+1;a.i=i;
+  if(i===a.line.length&&a.line.every((u,k)=>u===a.main[k]))a.line=a.main.slice(); // back on the game after trying something else: the rest of it can be played again
   const ch=new Chess(a.fen);let m=null,before=a.fen;for(const u of a.line.slice(0,i)){before=ch.fen();m=play(ch,u)}
   g.ch=ch;g.side=ch.turn();g.on=!ch.isGameOver();x.select(null);x.sync(one?m:null,ch);times(a);if(m){x.last(m);if(one)x.snd.move()}else{x.clr('last','chk','hint','good','bad');x.draw([])}
   $('xb').disabled=!i;$('xf').disabled=i===a.line.length;spots(a);a.pick=null;a.quiet=!!film;rows();think(a,m,before)}
