@@ -2,6 +2,7 @@
 
 puzzles.json            the first puzzles, for rated play and Rush. No new ones are added.
 puzzles/2027-01.json    Today's three of one month: for every day 3 puzzles for each of the 10 levels, in that order.
+puzzles/land-4.json     the puzzle places on the map in land 4, chosen once by tools/tricks. Only their ratings change.
 puzzles/index.json      {file: [start of its SHA-256, [the rating of each puzzle today]]}. Phones look only at this one.
 
 A month that is there is never chosen again: only a corrected puzzle is replaced, in its place. Every new month is
@@ -19,7 +20,11 @@ PER_DAY = 3        # for each level
 URL = "https://database.lichess.org/lichess_db_puzzle.csv.zst"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 THEMES = ("mateIn1 mateIn2 mateIn3 fork pin skewer discoveredAttack sacrifice deflection hangingPiece "
-          "trappedPiece backRankMate smotheredMate promotion endgame quietMove").split()
+          "trappedPiece backRankMate smotheredMate promotion endgame quietMove "
+          # only for the puzzle places on the map (THEMES in land-data.js)
+          "advancedPawn discoveredCheck capturingDefender attraction anastasiaMate arabianMate bodenMate "
+          "blindSwineMate cornerMate doubleBishopMate dovetailMate epauletteMate hookMate killBoxMate morphysMate "
+          "operaMate pillsburysMate swallowstailMate triangleMate vukovicMate balestraMate").split()
 
 
 def rows(src):
@@ -72,11 +77,28 @@ def choose(month, days, pool, used):
     return [p for d in range(days) for mine in chosen for p in mine[d * PER_DAY:(d + 1) * PER_DAY]]
 
 
+def write_index(ratings=None):
+    """ratings: {file: today's ratings}. Without them the known ones stay, and a new file starts with its own."""
+    index = ROOT / "puzzles/index.json"
+    known = json.loads(index.read_text()) if index.exists() else {}
+    files = ["puzzles.json"] + sorted(f"puzzles/{f.name}" for f in (ROOT / "puzzles").glob("*.json") if f.name != "index.json")
+    out = {}
+    for f in files:
+        data, own = (ROOT / f).read_bytes(), None
+        mark = hashlib.sha256(data).hexdigest()[:8]
+        if ratings and f in ratings:
+            own = ratings[f]
+        elif f in known and known[f][0] == mark:
+            own = known[f][1]
+        out[f] = [mark, own or [p[3] for p in json.loads(data)]]
+    index.write_text(json.dumps(out, separators=(",", ":")) + "\n")
+
+
 def main(src, today):
     now = today.year * 12 + today.month - 1
     name = lambda m: f"puzzles/{m // 12}-{m % 12 + 1:02}.json"
-    paths = ["puzzles.json"] + sorted(f"puzzles/{f.name}" for f in (ROOT / "puzzles").glob("2*.json"))
-    files = {f: json.loads((ROOT / f).read_text()) for f in paths if f == "puzzles.json" or f >= name(now - BACK)}
+    paths = ["puzzles.json"] + sorted(f"puzzles/{f.name}" for p in ("2*.json", "land-*.json") for f in (ROOT / "puzzles").glob(p))
+    files = {f: json.loads((ROOT / f).read_text()) for f in paths if f == "puzzles.json" or f >= name(now - BACK)}  # "land" comes after any month
     where = {p[0]: (f, i) for f, l in files.items() for i, p in enumerate(l)}
     index = ROOT / "puzzles/index.json"
     known = json.loads(index.read_text()) if index.exists() else {}
@@ -90,7 +112,7 @@ def main(src, today):
             if q[0] in where:
                 f, i = where[q[0]]
                 ratings[f][i] = r
-                moved += f != "puzzles.json" and level(r) != i % (LEVELS * PER_DAY) // PER_DAY
+                moved += f[8:9] == "2" and level(r) != i % (LEVELS * PER_DAY) // PER_DAY
                 if q[1:3] != files[f][i][1:3] and valid(q):
                     files[f][i] = q
                     fixed.add(f)
@@ -111,8 +133,7 @@ def main(src, today):
         (ROOT / f).write_text("[\n" + ",\n".join(json.dumps(p, separators=(",", ":")) for p in files[f]) + "\n]\n")
     for f in set(paths) - set(files):
         (ROOT / f).unlink()
-    marks = {f: hashlib.sha256((ROOT / f).read_bytes()).hexdigest()[:8] for f in sorted(files)}
-    index.write_text(json.dumps({f: [marks[f], ratings[f]] for f in marks}, separators=(",", ":")) + "\n")
+    write_index(ratings)
     print(f"New: {new}. Corrected: {sorted(fixed)}. Dropped: {sorted(set(paths) - set(files))}. "
           f"{moved} daily puzzles have a rating outside their level now.")
 

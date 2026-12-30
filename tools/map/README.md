@@ -2,15 +2,16 @@
 
 Three continents with nine lands, made by code from fixed numbers. `land/0.json` to `land/2.json` (one continent each) and `land/all.json` (where each place is, and the ship lanes) are the result; never edit them by hand.
 
-- `node world.mjs` makes all of them again, always exactly the same, in a few seconds. `node world.mjs 0` makes one continent and leaves `all.json` as it is, so finish with the full run.
+- `node world.mjs` makes all of them again, always exactly the same, in about 20 seconds. `node world.mjs 0` makes one continent and leaves `all.json` as it is, so finish with the full run.
 - `node world.mjs find 0` tries many numbers for a continent for 40 seconds and prints the best three, lowest score first. Put the one you like into `seed` in `land-data.js` and run `node world.mjs`.
 - `node regions.mjs` reads from the opening book which land each place belongs to and which places share positions, into `data/regions.json`. Only needed when pieces or lands change.
+- `data/tricks.json`: where the puzzle places belong, made by `tools/tricks`.
 - `node shot.cjs` puts pictures into `out/`: the first steps on a phone and a computer, and the whole world without fog. Needs Playwright.
 
 ## How a continent is made (`world.mjs`)
 1. **Land:** a few humps, bent and frayed by noise. The sea gets deeper towards the edge, so no coast is cut straight. Rivers run downhill to the sea in soft bends (`stream()`), and where one meets a cliff it goes straight down its face as a waterfall (`descend()`, which also makes the stairs of the roads).
-2. **Places:** they settle on flat, dry ground near water, close to the openings they belong to and to the first place of their land.
-3. **Roads, one by one:** each takes the cheapest way. Climbing a cliff costs, a bridge costs more, and so does a road along a river or the shore; roads never meet on the water, and a road that is already there is nearly free. A place or crossing with four roads gets no fifth. Where roads meet there is a crossing.
+2. **Places:** they settle on flat, dry ground near water, close to the openings they belong to and to the first place of their land. Only where a road can get to: not behind a strip of land that is too narrow for one.
+3. **Roads, one by one:** each takes the cheapest way. Climbing a cliff costs, a bridge costs more, and so does a road along a river or the shore; roads never meet on the water, and a road that is already there is nearly free. A place or crossing with four roads gets no fifth. When there is no way left for one, everything starts again with that road first. Where roads meet there is a crossing.
 4. **Tunnels and magic gates:** pairs of places that reach the same positions by other moves; the rare ones are gates.
 5. **Borders:** a spot belongs to the land of the nearest place, with a frayed line.
 6. **The rest:** mountains, woods, animals and small things on free ground.
@@ -25,4 +26,4 @@ The score of a continent: roads side by side, more than four ways, places apart 
 | A drawing: places (`DR`) and small things (`ASSETS`: how many, how big, where they may stand) | `land.js` |
 | Walking, fog, puzzles on the roads, places for puzzles and games | `map.js` |
 
-A new seed moves the places, never the progress: the save knows places by their moves (`S.mp`). After a change run `node tools/test.mjs`: it checks that every piece has one place, every stop can be reached by road, none has more than four ways and the moves on the roads are right.
+A new seed moves the places, never the progress: the save knows places by their moves (`S.mp`). After a change run `node tools/test.mjs`: it checks that every piece and puzzle place has one place, the openings can be reached without a puzzle, every stop can be reached by road, none has more than four ways and the moves on the roads are right.

@@ -13,6 +13,8 @@ import {dress,worn,item,goal,metal} from './gear.js';
 import {diary,dayOf} from './diary.js';
 import {mystyle} from './mystyle.js';
 import * as fish from './fish.js';
+import {TRICKS,THEMES,LEVELS,BAND} from './land-data.js';
+import {TRIES} from './map.js';
 import {analysis,treeOf} from './analysis.js';
 import {other,facts,words,hints,play as put1} from './explain.js';
 const $=i=>document.getElementById(i), KEY='castle-climb-v1';
@@ -38,6 +40,8 @@ function piece(t,c,fun){
 
 /* ---------- facts ---------- */
 const TH={mateIn1:['Mate in 1','One move ends the game.'],mateIn2:['Mate in 2','Force checkmate in two moves.'],mateIn3:['Mate in 3','Force checkmate in three moves.'],fork:['Fork','One piece attacks two targets at once.'],pin:['Pin','A piece can\'t move without exposing something better behind it.'],skewer:['Skewer','Attack a big piece; when it moves, take what\'s behind.'],discoveredAttack:['Discovered attack','Move one piece to unleash another behind it.'],sacrifice:['Sacrifice','Give up material to get more back.'],deflection:['Deflection','Drag a defender away from its job.'],hangingPiece:['Hanging piece','Something is undefended. Take it.'],trappedPiece:['Trapped piece','Catch a piece that has no safe square.'],backRankMate:['Back rank mate','The king is boxed in behind its own pawns.'],smotheredMate:['Smothered mate','A knight mates a king surrounded by its own pieces.'],promotion:['Promotion','Get a pawn to the far end.'],endgame:['Endgame','Few pieces left, every move counts.'],quietMove:['Quiet move','No check, no capture, but deadly.']};
+// the name and the sentence for a puzzle: that of its puzzle place, once that is finished (before, it is a secret everywhere), or else its first theme that has one
+const themeOf=p=>p.s?S.mp.k[p.s]?.d&&THEMES[TRICKS[p.s].t]:TH[p.t.find(t=>TH[t]&&t!=='endgame')||p.t.find(t=>TH[t])];
 const RANK=[[0,'p','Pawn'],[900,'n','Knight'],[1200,'b','Bishop'],[1500,'r','Rook'],[1800,'q','Queen'],[2100,'k','King']]; // your piece, by your best puzzle rating
 const rankOf=x=>RANK.filter(r=>r[0]<=x).pop(),rank=()=>rankOf(S.peak); // peak begins once the first puzzles have found the level
 
@@ -52,8 +56,8 @@ addEventListener('storage',e=>{if(e.key===KEY)pull()});document.addEventListener
 const streak=()=>S.day>=today(-1)?S.days:0;
 
 /* ---------- puzzles ---------- */
-let P=[],BY={},ALL=[]; // P: free for rated play and Rush. The puzzles of a day join them when that day is over. BY has the boards of dropped months too
-const fetched=async()=>{ALL=await getPuzzles(l=>stored.keepBoards(l.filter(p=>S.seen[p.id])));for(const p of[...await stored.boards().catch(()=>[]),...ALL])BY[p.id]=p;const d=today();P=ALL.filter(p=>!p.d||p.d<d)};
+let P=[],BY={},ALL=[]; // P: free for the roads and Rush, without those of the puzzle places. The puzzles of a day join them when that day is over. BY has the boards of dropped months too
+const fetched=async()=>{ALL=await getPuzzles(l=>stored.keepBoards(l.filter(p=>S.seen[p.id])));for(const p of[...await stored.boards().catch(()=>[]),...ALL])BY[p.id]=p;const d=today();P=ALL.filter(p=>!p.s&&(!p.d||p.d<d))};
 const missed=()=>S.miss.filter(i=>BY[i]); // a mistake from another phone can be in a puzzle that hasn't arrived here yet: it stays in the save
 function near(target,ok=()=>1,rnd=Math.random){
  let pool=P.filter(p=>ok(p)&&!S.seen[p.id]);if(pool.length<5)pool=P.filter(ok);
@@ -92,7 +96,7 @@ function rows(){$('rows').innerHTML=VS.cards()+row('diary',svg('diary'),'Diary',
 const row=(g,i,b,s,e)=>`<button class="row" data-g="${g}">${i}<span><b>${b}</b><span class="soft">${s}</span></span><em>${e}</em></button>`;
 // what happens at the places for puzzles and games on the map (SPOTS in land-data.js). left: how much waits there, who: the opponent who stands there
 const spots={left:k=>!P.length?0:k==='daily'?3-daily().done.length:k==='fix'?VS.waiting()+S.om.length+missed().length:0,who:(k,i)=>/easy|medium|hard/.test(k)?VS.sits(k,i):'',
- go(k,i){if(/easy|medium|hard/.test(k))return VS.meet(k,i);if(k==='see')return OP.see();if(k==='post')return CB.just();if(!P.length)return toast('The puzzles are still loading. One moment.');if(k==='rush')return rush();if(k!=='fix')return next(k);
+ go(k,i){if(/easy|medium|hard/.test(k))return VS.meet(k,i);if(k==='see')return OP.see();if(k==='post')return CB.just();if(!P.length)return toast('The puzzles are still loading. One moment.');if(k==='rush')return rush();if(k==='daily')return next(k);
   // the repair shop: moments from your games first, then openings, then puzzles
   VS.waiting()?VS.fixes():S.om.length?OP.fix():missed().length?next('review'):toast('Nothing to repair. Well done!')}};
 // all five ratings: puzzles, and one for each group of games
@@ -110,21 +114,21 @@ const begin=(ch,side,o,look)=>{if(view!=='play')show('play');let on=false;const 
  for(const[c,v]of[['ex',G.an],['vs',G.vs],['fin',0]])$('play').classList.toggle(c,!!v);$('cb').hidden=true;BD.open({ch,side,...look});return g};
 
 /* ---------- playing ---------- */
-const NAMES={rated:'Puzzle',daily:"Today's three",review:'Fix puzzle mistakes',rush:'Rush',quest:'Side quest'};
+const NAMES={daily:"Today's three",review:'Fix puzzle mistakes',rush:'Rush',quest:'Side quest'};
 function say(a,b='',mood=1){$('s1').textContent=a;$('s2').textContent=b;$('sm').innerHTML=piece(rank()[1],'w',mood)}
 function acts(...l){$('act').innerHTML='';for(const[t,f,big,sub]of l){const b=document.createElement('button');b.className=big?'big':'pill';b.textContent=t;if(sub){const s=document.createElement('small');s.textContent=sub;b.append(s)}b.onclick=f;$('act').append(b)}}
 // everybody begins at 900, and the first puzzles find the level without a word about it (elo.js)
 const begun=()=>{if(!S.r){S.r=900;S.rd=START}};
-function next(mode){let p,kind;begun();
+function next(mode,T){let p;begun();
  if(mode==='daily'){const d=daily(),i=d.ids.find(i=>!d.done.includes(i));if(!i){show(tab);toast('All three done. Come back tomorrow.');return}p=BY[i]}
  else if(mode==='review'){const l=missed();if(!l.length){show(tab);toast('No mistakes left to fix');return}const o=l.filter(i=>i!==G?.p?.id);p=BY[pick(o.length?o:l)]}
  else if(mode==='quest')return show('openings');
- else if(mode==='rush')p=near(600+R.score*55,x=>!R.used.has(x.id));
- else{const a=aim(S);p=near(a.at);kind=a.kind}
- load(p,mode,kind)}
-function load(p,mode,kind){const ch=new Chess(p.fen),g=begin(ch,other(ch.turn()),{p,mode,i:0,miss:false,help:0},{onMove:attempt});
- $('pt').textContent=kind==='stretch'?'Stretch puzzle':NAMES[mode];$('pr').textContent=mode==='rush'?'':`Rated ${p.r}`;$('hud').hidden=mode!=='rush';
- say(G.side==='w'?'White to move':'Black to move',kind==='stretch'?'This one is above your level. Take your time.':'Watch their last move, then find the best reply.');
+ else if(mode==='trick')return trick(T);
+ else p=near(600+R.score*55,x=>!R.used.has(x.id));
+ load(p,mode)}
+function load(p,mode){const ch=new Chess(p.fen),g=begin(ch,other(ch.turn()),{p,mode,i:0,miss:false,help:0},{onMove:attempt});
+ $('pt').textContent=NAMES[mode];$('pr').textContent=mode==='rush'?'':`Rated ${p.r}`;$('hud').hidden=mode!=='rush';
+ say(G.side==='w'?'White to move':'Black to move','Watch their last move, then find the best reply.');
  mode==='rush'?acts():(base(),fish.start());
  later(mode==='rush'?280:600,()=>{if(g===G){step();G.on=true}})}
 const base=()=>acts(...(G.wrong?[['Why not?',why]]:[]),...(G.hs>2?[]:[[['Hint','More help','Show the move'][G.hs||0],hint,0,G.hs===1&&!G.help&&!G.miss&&rated()?'counts as a miss':'']]),G.mode==='quest'?['Run away',flee,0,G.first&&!G.miss&&!G.help?'counts as a miss':'']:['Show answer',reveal]);
@@ -142,10 +146,10 @@ function attempt(u){const f=u.slice(0,2),t=u.slice(2,4),g=G,m=put1(G.ch,u);sync(
  later(550,()=>{if(g!==G)return;G.ch.undo();clr('bad');sync({from:t,to:f});G.on=true})}
 function rate(win){const was=rank(),old=S.r,t=today();if(S.last&&S.last<t)S.rd=rest(S.rd,Math.round((Date.parse(t)-Date.parse(S.last))/864e5));S.last=t;
  const u=update(S.r,settling(S.n,S.rd),G.p.r,win,win?S.hot:S.cold);S.r=u.r;S.rd=u.rd;S.n++;S.cold=win?0:S.cold+1;S.hot=win?S.hot+1:0;if(S.n>=PLACE)S.peak=Math.max(S.peak,S.r);const k=rank();if(k[0]>was[0]){snd.up();confetti();pop(piece(k[1],'w',1),`You're a ${k[2]}!`,`Your best rating is ${S.peak}. The climb goes on.`,'Keep climbing')}return S.r-old}
-const rated=()=>G.mode==='daily'||G.mode==='rated'||G.mode==='quest'&&G.first||G.mode==='rush'&&S.n<PLACE-1; // Rush only helps to find the level. A puzzle without a clock has the last word
+const rated=()=>G.mode==='daily'||(G.mode==='trick'||G.mode==='quest')&&G.first||G.mode==='rush'&&S.n<PLACE-1; // Rush only helps to find the level. A puzzle without a clock has the last word
 // note the puzzle for the diary, with the wrong tries
 function jot(){const i=G.p.id,w=(G.tries||[]).map(t=>[t.i,t.u]),old=S.pp.find(o=>o.i===i);S.pp=[...S.pp.filter(o=>o!==old),{i,t:Date.now(),...((w.length||old?.w)&&{w:w.length?w:old.w})}].slice(-1500);}
-function fail(){jot();if(G.miss){save();return}G.miss=true;if(G.mode==='quest')CB.quest('missed');S.run=0;S.seen[G.p.id]=1;if(!S.miss.includes(G.p.id))S.miss.push(G.p.id);
+function fail(){jot();if(G.miss){save();return}G.miss=true;if(G.mode==='quest')CB.quest('missed');if(G.mode==='trick'&&G.secret){const t=S.mp.t;t[G.T]=(t[G.T]||0)+1;if(t[G.T]===TRIES&&CB.leads(G.T))toast('Three good tries. A road appeared on the map.')}S.run=0;S.seen[G.p.id]=1;if(!S.miss.includes(G.p.id))S.miss.push(G.p.id);
  if(!G.help&&rated())G.d=rate(false);if(G.mode==='rush'){R.lives--;hud()}save()}
 // flying west can put the date back a day: that is no new day. A day further ahead was a wrong clock
 function tick(){const y=today();if(S.day<y||S.day>today(1)){S.days=S.day===today(-1)?S.days+1:1;S.day=y;S.bestDay=Math.max(S.bestDay,S.days);if(S.days>1)toast(`${S.days}-day streak!`)}}
@@ -158,10 +162,11 @@ function solved(){G.over=true;const clean=!G.miss&&!G.help,p=G.p;S.seen[p.id]=1;
  let x=clean?10+Math.round(p.r/200)+Math.min(10,S.run>2?S.run:0):3;
  if(G.mode==='daily'){const D=S.daily;if(!D.done.includes(p.id))D.done.push(p.id);if(D.done.length===3){x+=30;confetti()}}
  gain(x);save();
- const t=p.t.find(t=>t!=='endgame')||p.t[0],bits=[`+${x} XP`];if(d)bits.push(`rating ${S.r} (${d>0?'+':''}${d})`);if(clean&&S.run>2)bits.push(`${S.run} in a row`);
- if(G.mode==='quest'){const t=CB.quest(clean?'won':'solved');save();say(clean?'You did it!':'Solved',`${bits.join(', ')}. ${t}`)}
- else say(clean?pick(['Brilliant!','You saw it!','Clean finish!','Sharp!']):'Solved',bits.join(', ')+(t?`. ${TH[t][0]}: ${TH[t][1]}`:''));
- const{mode}=G;finish(G,()=>next(mode));$('act').lastChild.focus({preventScroll:true})}
+ const t=themeOf(p),bits=[`+${x} XP`];if(d)bits.push(`rating ${S.r} (${d>0?'+':''}${d})`);if(clean&&S.run>2)bits.push(`${S.run} in a row`);
+ if(G.mode==='trick'){const[a,b]=found(clean);save();say(a||(clean?pick(['Brilliant!','You saw it!','Clean finish!','Sharp!']):'Solved'),`${b&&b+' '}${bits.join(', ')}.`)}
+ else if(G.mode==='quest'){const t=CB.quest(clean?'won':'solved');save();say(clean?'You did it!':'Solved',`${bits.join(', ')}. ${t}`)}
+ else say(clean?pick(['Brilliant!','You saw it!','Clean finish!','Sharp!']):'Solved',bits.join(', ')+(t?`. ${t[0]}: ${t[1]}`:''));
+ const{mode,T}=G;G.won?finish(G,()=>show('openings')):finish(G,()=>next(mode,T));$('act').lastChild.focus({preventScroll:true})}
 const now=()=>({sol:G.p.mv.slice(G.i),themes:G.p.t,first:G.i===1});
 // three hints for every move: the idea, the piece, the move. The first is free; from the second on the puzzle counts as a miss
 function hint(){if(!G.on)return;const o=now(),u=o.sol[0],h=hints(Chess,G.ch.fen(),o.sol,{...o,past:{fen:G.p.fen,moves:G.p.mv.slice(0,G.i)}});select(null);clr('hint');G.hs=Math.min(3,G.hs+1);
@@ -175,12 +180,12 @@ async function why(){const g=G,w=G?.wrong;if(!g.on||!w)return;g.on=false;select(
  if(!f){g.on=true;base();say('No answer here','Stockfish can\'t run in this view.','think');return}
  const go=m=>{n++;sync(m);last(m);snd.move(m,{f:touch()})};go(put1(g.ch,w.u));mark('bad',w.u.slice(2,4));
  const l=(f.line||[]).slice(0,f.show+1);let i=0;const nx=()=>{if(g!==G)return;if(i<l.length){const m=l[i++];go(g.ch.move({from:m.from,to:m.to,promotion:m.promotion}));if(m.color!==f.me)draw([[m.from+m.to,'#ff5b3e']]);later(i<l.length?900:200,nx)}else{say('Here\'s why',words(f,g.p.id.charCodeAt(0)+g.p.id.charCodeAt(1)+g.i),'think');acts(['Got it',back,1])}};later(600,nx)}
-function reveal(){if(!G.on)return;const g=G,{mode}=G;G.on=false;select(null);fail();say('Here\'s the idea','It\'s saved under Fix puzzle mistakes so you can try again.');acts();
+function reveal(){if(!G.on)return;const g=G,{mode,T}=G;G.on=false;select(null);fail();say('Here\'s the idea','It\'s saved under Fix puzzle mistakes so you can try again.');acts();
  if(mode==='daily'&&!S.daily.done.includes(G.p.id))S.daily.done.push(G.p.id);save();
- const go=()=>{if(g!==G)return;if(G.i<G.p.mv.length){step();later(850,go)}else{const t=G.p.t.find(t=>t!=='endgame')||G.p.t[0];if(t)say(TH[t][0],TH[t][1]);finish(g,()=>next(mode))}};go()}
+ const go=()=>{if(g!==G)return;if(G.i<G.p.mv.length){step();later(850,go)}else{const t=themeOf(G.p);if(t)say(t[0],t[1]);finish(g,()=>next(mode,T))}};go()}
 // a puzzle as a tree: the solution, and what you tried on the way
 const marked=g=>treeOf([{path:g.p.mv,tag:i=>i%2?[2,'ok','The solution']:[1,'ok','In the puzzle']},...(g.tries||[]).map(t=>({path:[...g.p.mv.slice(0,t.i),t.u],tag:i=>i===t.i?[0,'lost','You tried this']:0}))]);
-const finish=(g,nx)=>acts(['Explore',()=>AN.open({fen:g.p.fen,main:g.p.mv,at:1,me:g.side,back:'puzzle',tree:marked(g),tries:g.tries||[],next:[g.mode==='quest'?'Map':'Next puzzle',nx]})],[g.mode==='quest'?'Map':'Next',nx,1]);
+const finish=(g,nx)=>acts(['Explore',()=>AN.open({fen:g.p.fen,main:g.p.mv,at:1,me:g.side,back:'puzzle',tree:marked(g),tries:g.tries||[],next:[g.mode==='quest'||g.won?'Map':'Next puzzle',nx]})],[g.mode==='quest'||g.won?'Map':'Next',nx,1]);
 
 /* ---------- rush ---------- */
 function rush(){R={score:0,lives:3,used:new Set(),end:Date.now()+180000};show('play');R.iv=setInterval(()=>{hud();if(R&&Date.now()>R.end)endRush()},250);next('rush');hud()}
@@ -191,12 +196,27 @@ function endRush(){if(!R)return;clearInterval(R.iv);const n=R.score,best=n>S.rus
 /* ---------- opening mistakes: openings.js plays them on this board ---------- */
 const AN=analysis({$,G:()=>G,say,acts,begin,sync,last,select,clr,draw,snd,slot:BD.slot,flip:BD.flip});
 // a puzzle on a road of the map (map.js): like any rated puzzle the first time (first), and without a rating when you come back for it
-const quest=(id,t,s,first)=>{if(!P.length)return void toast('The puzzles are still loading. One moment.');begun();const p=BY[id]||near(aim(S).at);load(p,'quest');G.first=first;base();say(t,s);return p.id};
+const quest=(id,t,s,first)=>{if(!P.length)return void toast('The puzzles are still loading. One moment.');begun();const p=BY[id]||near(aim(S).at,known());load(p,'quest');G.first=first;base();say(t,s);return p.id};
+/* a puzzle place of the map (TRICKS): puzzles with one theme, of one difficulty. What the theme is stays a secret until NEED are solved without help, or FEW if you are stronger than the place.
+ On another day the same again gives the gold flag, now well mixed. S.mp.k: n: solved in this round, d: the day it was finished, g: gold */
+const NEED=5,FEW=2,TOP=[...BAND,2200],need=T=>S.n>=PLACE&&S.r>TOP[TRICKS[T].lv]?FEW:NEED,spotOf=T=>S.mp.k[T]||{n:0};
+// the roads: sooner the themes you have found
+const known=()=>{const l=new Set(Object.keys(S.mp.k).filter(T=>S.mp.k[T].d).flatMap(T=>THEMES[TRICKS[T].t][2].split(' '))),ok=p=>p.t.some(t=>l.has(t));return Math.random()<.7&&P.filter(ok).length>200?ok:()=>1};
+function trick(T){if(!ALL.some(p=>p.s===T))return void toast('The puzzles are still loading. One moment.');begun();
+ const k=spotOf(T),{r,lv}=TRICKS[T],again=k.d&&!k.g&&k.d<today(),mix=Object.keys(TRICKS).filter(i=>i!==T&&TRICKS[i].r===r&&TRICKS[i].lv===lv),s=Math.random()<(again?.5:.2)?pick(mix):T; // a few others are always among them, so that you have to look
+ const free=l=>l.filter(p=>!S.seen[p.id]),all=ALL.filter(p=>p.s===s),l=free(all).length?free(all):all.filter(p=>p.id!==G?.p?.id),p=pick(l.sort((a,b)=>Math.abs(a.r-S.r)-Math.abs(b.r-S.r)).slice(0,8)),first=!S.seen[p.id];
+ load(p,'trick');Object.assign(G,{T,first,secret:!k.d,again});$('pt').textContent=k.d?TRICKS[T].name:'Puzzle';base();if(!k.d||again)say($('s1').textContent,`${Math.min(k.n,need(T)-1)} of ${need(T)} solved${again?' for the gold flag. Other tricks are mixed in.':'.'}`)}
+// what a solved puzzle does for its place: [title, text]
+function found(clean){const T=G.T,k=S.mp.k[T]??={n:0},n=need(T),{t,name}=TRICKS[T],[th,what]=THEMES[t];
+ if(k.d&&!G.again)return['',k.g?'':'Come back another day for the gold flag.'];if(!clean)return['',`${k.n} of ${n} solved. This one doesn't count, but the next one can.`];
+ if(++k.n<n)return['',`${k.n} of ${n} solved.`];
+ const road=CB.leads(T);k.n=0;G.won=true;confetti();$('pt').textContent=name;if(k.d){k.g=1;return['Gold flag!',`You know the ${th.toLowerCase()} by heart.`]}
+ k.d=today();G.secret=false;return[`You found the ${th}!`,what+(road?' A new road appears on the map.':'')]}
 const OP=openings({analyse:o=>AN.open(o),$,S:()=>S,G:()=>G,save,say,acts,sync,last,mark,clr,snd,gain,tick,show,toast,draw,begin});
-const CB=castles({$,S:()=>S,G:()=>G,begin,sync,last,mark,clr,draw,snd,say,acts,show,piece,save,gain,tick,confetti,pop,toast,quest,spots,hero,bare,analyse:o=>AN.open(o)});
+const CB=castles({$,S:()=>S,G:()=>G,begin,sync,last,mark,clr,draw,snd,say,acts,show,piece,save,gain,tick,confetti,pop,toast,quest,trick,spots,hero,bare,analyse:o=>AN.open(o)});
 const VS=versus({fix:OP.games,$,S:()=>S,G:()=>G,begin,sync,last,slot:BD.slot,snd,say,acts,save,gain,tick,confetti,analyse:o=>AN.open(o),piece,toast,rank:e=>rankOf(e)[1],hero,show,rows,gear:t=>later(1500,()=>{snd.up();confetti();pop(hero(),'New gear!',t,'Put it on')}),view:()=>view,stop:()=>$('play').classList.add('fin')});
 const MY=mystyle({$,S:()=>S,view:()=>view,save,level:k=>VS.level(k),weights:k=>VS.weights(k)});
-const DI=diary({$,past:()=>stored.keep(S).then(stored.all),again:o=>VS.again(o),page:o=>VS.page(o),rank:e=>rankOf(e)[1],S:()=>S,view:()=>view,piece,puzzles:()=>BY,theme:p=>TH[p.t.find(t=>t!=='endgame')||p.t[0]]?.[0]||'Puzzle',analyse:o=>AN.open(o),puzzle:(p,tries)=>AN.open({fen:p.fen,main:p.mv,at:1,me:other(p.fen.split(' ')[1]),back:'puzzle',tree:marked({p,tries}),tries})});
+const DI=diary({$,past:()=>stored.keep(S).then(stored.all),again:o=>VS.again(o),page:o=>VS.page(o),rank:e=>rankOf(e)[1],S:()=>S,view:()=>view,piece,puzzles:()=>BY,theme:p=>themeOf(p)?.[0]||'Puzzle',analyse:o=>AN.open(o),puzzle:(p,tries)=>AN.open({fen:p.fen,main:p.mv,at:1,me:other(p.fen.split(' ')[1]),back:'puzzle',tree:marked({p,tries}),tries})});
 
 const settle=()=>CB.sync().then(ok=>ok&&fresh()); // the castle of an older save
 

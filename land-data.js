@@ -2,21 +2,30 @@
 // A number is the place of a piece in LIST (pieces-data.js), counted through all castles. tools/test.mjs checks that the land still fits.
 // The continents, by White's first move. seed: the continent that world.mjs makes again, hub: the harbour, at: where it lies in the world, rock: the colour of the cliffs
 export const LANDS=[
-{name:"King's Continent",seed:29,hub:58,at:[500,0],rock:0},
-{name:"Queen's Continent",seed:91,hub:43,at:[0,4000],rock:2},
-{name:'English Isle',seed:12,hub:42,at:[2950,4300],rock:1}];
-export const WORLD=[5000,7600];
-// The lands on them. on: the continent, hub: the first place, tops: the openings that start there (what branches off follows by itself), hue: the colour, lore: names in the countryside
+{name:"King's Continent",seed:1,hub:58,at:[500,0],rock:0},
+{name:"Queen's Continent",seed:12,hub:43,at:[0,5500],rock:2},
+{name:'English Isle',seed:12,hub:42,at:[4200,6100],rock:1}];
+export const WORLD=[6900,10200];
+// The lands on them. on: the continent, hub: the first place, tops: the openings that start there (what branches off follows by itself), hue: the colour, lore: names in the countryside, tricks: the names of its puzzle places in the order of THEMES, turn: which themes are easy here (TRICKS)
 export const REGIONS=[
-{name:'Open Games',on:0,hub:26,tops:[8,9,31,34,54,62,73,119,120],hue:104,lore:['Lantern Hills','Bell Meadows']},
-{name:'Sicily',on:0,hub:0,tops:[],hue:168,lore:['Whispering Wood','Stormwind']},
-{name:'France',on:0,hub:6,tops:[],hue:78,lore:['Vineyard Slopes','Lavender Rise']},
-{name:'Caro-Kann',on:0,hub:4,tops:[],hue:190,lore:['The Grey Fells','Stillwater']},
-{name:'Wild Woods',on:0,hub:58,tops:[17,22,37,56],hue:142,lore:['Tanglewood','Owl Hollow']},
-{name:'London Shores',on:1,hub:43,tops:[24,35,70,69,71,88,93,95,25,53,55,57],hue:178,lore:['Misty Downs','Lamplight Heath']},
-{name:'Indian Lands',on:1,hub:13,tops:[12,14,28,33,66],hue:80,lore:['The Amber Plain','Tiger Grass']},
-{name:"Queen's Gambit",on:1,hub:3,tops:[],hue:136,lore:['The Royal Woods','Crownfield']},
-{name:'English Isle',on:2,hub:42,tops:[1,5,40],hue:126,lore:['Heather Moor','Kingsbarrow']}];
+{name:'Open Games',on:0,hub:26,tops:[8,9,31,34,54,62,73,119,120],hue:104,lore:['Lantern Hills','Bell Meadows'],
+ turn:1,tricks:["Two-Pronged Inn", "The Swift Crown", "The Open Larder", "The Knighting Hall", "The Iron Shackle", "The King's Crypt", "The Hidden Door", "The Spider's Tower", "Spitroast Hut", "The Generous Miller", "Shepherd's Whistle", "Honeypot Hut"]},
+{name:'Sicily',on:0,hub:0,tops:[],hue:168,lore:['Whispering Wood','Stormwind'],
+ turn:1,tricks:["Trident House", "The Quick Dagger", "The Lost Coin", "The Page's Oath", "The Nailed Banner", "Tomb of Seven Kings", "The Drawn Curtain", "The Lion's Cage", "The Olive Skewer", "The Vintner's Gift", "The Siren's Hut", "The Mousetrap"]},
+{name:'France',on:0,hub:6,tops:[],hue:78,lore:['Vineyard Slopes','Lavender Rise'],
+ turn:2,tricks:["Twin Arrow Keep", "The Swift Verdict", "The Unwatched Vault", "Coronation Tower", "The Tailor's Pin", "Old King's Rest", "The Hollow Haystack", "The Rabbit Snare", "Row of Spears", "The Last Loaf", "The Fox's Errand", "The Baited Hook"]},
+{name:'Caro-Kann',on:0,hub:4,tops:[],hue:190,lore:['The Grey Fells','Stillwater'],
+ turn:2,tricks:["The Two-Headed Eagle", "The Sudden Bell", "The Unlocked Gate", "The Ladder of Crowns", "The Cobbler's Nail", "The Empty Throne", "The Loose Shutter", "The Fishing Weir", "The Straight Arrow", "The Burnt Bridge", "The False Alarm", "Moth and Candle"]},
+{name:'Wild Woods',on:0,hub:58,tops:[17,22,37,56],hue:142,lore:['Tanglewood','Owl Hollow'],
+ turn:0,tricks:["Pitchfork Farm", "Kingfall Cottage", "The Forgotten Purse", "Squire's Climb", "House of Stocks", "Hall of Fallen Kings", "The Hidden Archer", "Huntsman's Snare", "The Long Lance", "Tower of the Bold Gift", "The Piper's Tower", "The Golden Bait"]},
+{name:'London Shores',on:1,hub:43,tops:[24,35,70,69,71,88,93,95,25,53,55,57],hue:178,lore:['Misty Downs','Lamplight Heath'],
+ turn:0,tricks:["The Forked Oar", "The Quick Tide", "The Stray Barrel", "The Cabin Boy", "The Anchor Chain", "The Drowned Crown", "The Lifting Fog", "The Lobster Pot", "The Harpoon Tower", "The Sunken Gold", "The Wrecker's Lamp", "The Mermaid's Song"]},
+{name:'Indian Lands',on:1,hub:13,tops:[12,14,28,33,66],hue:80,lore:['The Amber Plain','Tiger Grass'],
+ turn:1,tricks:["The Twin Tusks", "The Monsoon Flash", "The Fallen Mango", "The Mahout's Rise", "The Tethered Elephant", "The Marble Tomb", "The Parting Reeds", "The Tiger Pit", "The Bamboo Spear", "The Spice Offering", "The Peacock's Dance", "The Jasmine Lure"]},
+{name:"Queen's Gambit",on:1,hub:3,tops:[],hue:136,lore:['The Royal Woods','Crownfield'],
+ turn:2,tricks:["The Royal Scissors", "The Royal Decree", "The Forgotten Jewel", "The Golden Stairs", "The Hat Pin", "The Toppled Statue", "The Parted Hedge", "The Birdcage", "The Royal Lancers", "The Queen's Gift", "The Dropped Glove", "The Poisoned Chalice"]},
+{name:'English Isle',on:2,hub:42,tops:[1,5,40],hue:126,lore:['Heather Moor','Kingsbarrow'],
+ turn:0,tricks:["The Toasting Fork", "The Short Reign", "The Unminded Pie", "The Kitchen Boy", "The Brooch House", "Barrow of Kings", "The Arrow Slit", "The Foxhole", "The Longbow Tower", "The Knight's Farewell", "The Jester's Trick", "Lady of the Lake"]}];
 // pieces that don't start with the moves of the place they belong to
 export const NEAR={41:11,67:3};
 // a place: its drawing, its name on the map and what it is about
@@ -169,5 +178,13 @@ export const PLACES={
 121:['temple','Neo-Catalan']};
 // who or what waits on the road with a puzzle: a title and what it is about. The first is a black piece, the others are drawings in land.js
 export const QUESTS=[['','A stranger on the road','Solve their puzzle and they step aside.'],['chest','A locked chest','The right moves open it.'],['cart','A broken cart','Solve it and the wheels turn again.']];
-// the places for puzzles and games, once in every land and on its roads, the last two once on every continent ('S', the land, the number here): [what happens there (app.js), its name]
-export const SPOTS=[['daily',"Today's three"],['rated','Puzzles'],['rush','Rush'],['easy','Easy game'],['medium','Medium game'],['hard','Hard game'],['fix','Repair shop'],['see','Fortune teller'],['post','Pigeon tower']];
+// the puzzle places. Every land has every theme once, each time with another difficulty: a third easy, a third medium, a third hard. What a theme is called and what it is, told when a place is finished, and Lichess's names for it
+export const THEMES=[['Fork','One piece attacks two at once, so only one can get away.','fork'],['Quick checkmate','The king has no way out, and it takes only a move or two.','mateIn1 mateIn2'],['Hanging piece','Nobody guards that piece, so you can simply take it.','hangingPiece'],['Pawn promotion','A pawn that gets to the far end becomes a queen.','promotion advancedPawn'],
+['Pin','A piece can\'t move away, because something bigger stands behind it.','pin'],['Checkmate pattern','The same pictures of checkmate come back again and again.','backRankMate smotheredMate anastasiaMate arabianMate bodenMate blindSwineMate cornerMate doubleBishopMate dovetailMate epauletteMate hookMate killBoxMate morphysMate operaMate pillsburysMate swallowstailMate triangleMate vukovicMate balestraMate'],['Discovered attack','One piece steps aside, and the one behind it attacks.','discoveredAttack discoveredCheck'],['Trapped piece','A piece has no safe square left, so you can catch it.','trappedPiece'],
+['Skewer','A big piece has to move away, and you take what stands behind it.','skewer'],['Sacrifice','You give something up and get more back.','sacrifice'],['Luring a defender away','The piece that guards something is pulled away from its job.','deflection capturingDefender'],['Luring into a trap','A piece, often the king, is pulled onto a bad square.','attraction']];
+export const LEVELS=['Easy','Medium','Hard'],BAND=[1100,1600]; // the rating of the puzzles: under the first, up to the second, and above
+// 'T', the land, the theme in base 36: its land, theme, difficulty and name
+export const TRICKS=Object.fromEntries(REGIONS.flatMap((g,r)=>g.tricks.map((name,t)=>['T'+r+t.toString(36),{r,t,lv:((t>>2)+g.turn)%3,name}])));
+for(const i in TRICKS)PLACES[i]=['trick'+TRICKS[i].lv,TRICKS[i].name];
+// the places for puzzles and games, once in every land and on its roads, the last two once on every continent ('S', the land, the number here): [what happens there (app.js), its name]. Number 1 is gone
+export const SPOTS=[['daily',"Today's three"],null,['rush','Rush'],['easy','Easy game'],['medium','Medium game'],['hard','Hard game'],['fix','Repair shop'],['see','Fortune teller'],['post','Pigeon tower']];
