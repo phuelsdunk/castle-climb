@@ -29,4 +29,4 @@ raw=[np.array([(el(b+V@z.astype(np.float32))-a)/s for z in Z]) for b,a,s,V,el in
 for (b,a,s,V,el),z,r,e in zip(T,zE,raw,E):
     g=C@np.array([1,z,z*z]);Zp=Z-np.outer(Z@g,g)/(g@g);q=np.array([(el(b+V@y.astype(np.float32))-a)/s for y in Zp]);rest.append(q.mean());print(e,'rating points too weak: before',r.mean().round(),'+-',r.std().round(),'after',q.mean().round(),'+-',q.std().round())
 fix=np.polyfit(zE,rest,2)[::-1]
-json.dump({'F':SF,'sd':sd[SI].round(4).tolist(),'L':(L/sd[SI][:,None]).round(3).tolist(),'size':c.round(3).tolist(),'strong':C.round(1).tolist(),'fix':fix.round(1).tolist()},open(d+'/style.json','w'))
+json.dump({'trust':f,'F':SF,'sd':sd[SI].round(4).tolist(),'L':(L/sd[SI][:,None]).round(3).tolist(),'size':c.round(3).tolist(),'strong':C.round(1).tolist(),'fix':fix.round(1).tolist()},open(d+'/style.json','w'))

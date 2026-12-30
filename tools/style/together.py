@@ -1,5 +1,6 @@
-import json,numpy as np
-G=json.load(open('run/games.json'));ids=sorted(map(int,G));elo=np.array([np.mean([g[1] for g in G[str(p)]]) for p in ids])/1000
+# do a player's openings as White and as Black belong together? together.py DIR
+import sys,json,numpy as np
+G=json.load(open(sys.argv[1]+'/games.json'));ids=sorted(map(int,G));elo=np.array([np.mean([g[1] for g in G[str(p)]]) for p in ids])/1000
 C={'W':(0,None,['e4','d4','c4','Nf3','other']),'Be4':(1,'e4',['e5','c5','e6','c6','d5','d6','g6','other']),'Bd4':(1,'d4',['d5','Nf6','e6','f5','g6','other'])}
 S={}
 for n,(s,need,ms) in C.items():
