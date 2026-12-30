@@ -64,7 +64,7 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),stage=$('mstage
  const seen=()=>{if($('openings').hidden)return;for(const o of L)if(!o.p){const s=all.lands[o.n],l=o.at[0]*Z+stage.offsetLeft-view.scrollLeft,t=o.at[1]*Z+stage.offsetTop-view.scrollTop;if(l<view.clientWidth+200&&t<view.clientHeight+200&&l+s.w*Z>-200&&t+s.h*Z>-200)load(o).then(()=>{links(o);draw(o)},()=>{})}};
  // the sails of the mills rest while you scroll: every turning thing makes the browser put the map together in more layers
  let rest;view.addEventListener('scroll',()=>{seen();clip();view.classList.add('moving');clearTimeout(rest);rest=setTimeout(()=>view.classList.remove('moving'),250)},{passive:true});world.style.cssText=`width:${WORLD[0]}px;height:${WORLD[1]}px`;mist.width=WORLD[0]/SOFT;mist.height=WORLD[1]/SOFT;
- const at=i=>{here=i;const m=S();m.p=lvl(i)?'':c.n+':'+i;if(lvl(i)){last=i;m.at=key(i);m.b[key(i)]=1}};
+ const at=i=>{here=i;const m=S();m.p=lvl(i)?'':c.n+':'+i;if(lvl(i)){last=i;m.at=key(i);m.b[key(i)]=1}x.tune()};
  const where=k=>all.lands.findIndex(a=>k in a.in);
 
  /* the page. The place in the save decides where you are; at the start that is the place with the most good climbs, or else the first harbour */
@@ -201,4 +201,6 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),stage=$('mstage
  const leads=k=>!!c&&k!==key(c.hub)&&c.trails.some(t=>(t.tree||t.or)&&key(t.a)===k&&!c.shown.has(t.b)&&!been(t.b));
  // when a game on the map changes while you look at it. A walk draws everything itself
  const redraw=()=>{if(c&&!busy&&!grip)drawAll()};
- return{page,quest,leads,redraw}}
+ // the place you are at and its land
+ let land=4;const spotted=()=>{if(c)land=stall(here)?+here[1]:c.w.in[here]??land;return{id:here||'land',r:land}};
+ return{page,quest,leads,redraw,where:spotted}}

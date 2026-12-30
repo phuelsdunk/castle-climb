@@ -215,6 +215,12 @@ assert.deepEqual([[7,1400,true],[123456789,2100,false],[4e9,700,true]].map(a=>bo
  const l=[d(1,1,['e2e4']),no(2),d(3,4),d(4,-1),b(5,9e4,false),b(6,3e5,true),b(7,2e5,true),d(8,1,['e2e4'],'b')];
  assert.deepEqual(l.sort((a,b)=>urgency(a,a.c,now)-urgency(b,b.c,now)).map(o=>o.id),[7,6,5,4,8,3,2,1]);
  const pl=p=>adopt({...FRESH(),games:[{...no(1),elo:900,pl:p}]}).games[0].pl;assert.equal(pl('S43'),'S43');assert.equal(pl('S49'),undefined);assert.equal(pl('<b>'),undefined)}
+// the music: every place has its own tune, always the same one, in the scale of its land, without a gap or a note that is too long, and every instrument is in range
+{const {compose,tone}=await import('../music.js'),{PLACES,TRICKS}=await import('../land-data.js'),all=new Set(),w=[0,1,2].map(i=>JSON.parse(read(`land/${i}.json`)).in),ids=[...Object.keys(PLACES).map(i=>[i,TRICKS[i]?.r??w.find(o=>i in o)[i]]),...Array.from({length:9},(_,r)=>['land',r])];
+ for(const[id,r]of ids){const t=compose(id,r),k=JSON.stringify(t);assert.equal(k,JSON.stringify(compose(id,r)));all.add(k);const s=t.len*t.beat;assert.ok(s>20&&s<100,id+' '+s);
+  for(const o of t.notes)assert.ok(o.t>=0&&o.t<t.len&&o.p>=30&&o.p<=90&&o.v>0&&o.v<=1&&(o.i==='drum'||o.d*t.beat<4.2),id+' '+JSON.stringify(o))}
+ assert.equal(all.size,ids.length);for(const i of['lute','cello','drum'])assert.ok(tone(i,50).every(v=>Math.abs(v)<4));
+ assert.equal(adopt({...FRESH(),mu:undefined,snd:false}).mu,0);assert.equal(adopt({...FRESH(),mu:7}).mu,1);assert.equal(adopt({...FRESH(),mu:2}).mu,2)}
 // the puzzle files: the index knows each one, every day has its 30, and no puzzle is there twice
 const sha=t=>createHash('sha256').update(t).digest('hex').slice(0,8);
 {const ix=JSON.parse(read('puzzles/index.json')),ids=[];assert.deepEqual(Object.keys(ix).sort(),['puzzles.json',...fs.readdirSync(new URL('puzzles/',root)).filter(f=>f!=='index.json').map(f=>'puzzles/'+f)].sort());

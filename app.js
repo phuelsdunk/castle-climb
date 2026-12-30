@@ -8,6 +8,7 @@ import * as stored from './history.js';
 import {FRESH,adopt,merge} from './save.js';
 import {versus} from './versus.js';
 import {board} from './board.js';
+import {music,LEVEL} from './music.js';
 import {sounds,touch,BOARDS} from './sound.js';
 import {dress,worn,item,goal,metal} from './gear.js';
 import {diary,dayOf} from './diary.js';
@@ -71,6 +72,9 @@ function daily(){
  return S.daily}
 
 /* ---------- sound ---------- */
+// the music of the land you are in, and the tune of the place where you play (music.js). S.mu: 0 off, 1 quiet, 2 loud
+const mus=music(()=>S.mu),tune=(id,r)=>{const w=CB.where();view==='play'?mus.play(id||w.id,id?r:w.r):mus.play('land',w.r)};
+const notes=()=>{for(const i of['mmus','pmus']){const b=$(i);b.dataset.l=S.mu;b.setAttribute('aria-label',`Music: ${LEVEL[S.mu].toLowerCase()}`)}};
 const snd=sounds(()=>({on:S.snd,board:BOARDS[S.sb]?S.sb:'soft'}));
 
 /* ---------- toasts, pop-ups ---------- */
@@ -85,7 +89,7 @@ let view='openings',tab='openings',G=null,R=null; // tab: the page a puzzle or g
 const fresh=()=>({openings:()=>CB.page(),badges:me,diary:()=>DI.list()})[view]?.();
 let look=()=>{}; // looks for a new version, set at the end of this file
 function show(v){const from=view;view=v;if(v!=='play'){tab=v;look()}for(const i of['openings','badges','diary','play'])$(i).hidden=i!==v;
- if(v!=='play'){G=null;if(R){clearInterval(R.iv);R=null}}scrollTo(0,0);({openings:()=>CB.page(),badges:me,diary:()=>DI.list(from)})[v]?.();if(v!=='play'){VS.badge();VS.study();MY.study()}}
+ if(v!=='play'){G=null;if(R){clearInterval(R.iv);R=null}}scrollTo(0,0);({openings:()=>CB.page(),badges:me,diary:()=>DI.list(from)})[v]?.();if(v!=='play'){VS.badge();VS.study();MY.study()}tune()}
 const ico={diary:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#ffce4a"/><path d="M15 13h19a3 3 0 013 3v20a3 3 0 01-3 3H15z" fill="#fffaf0" stroke="#3a2500" stroke-width="2.600" stroke-linejoin="round"/><path d="M20 13v26" stroke="#3a2500" stroke-width="2.600"/><path d="M25 21h7M25 27h7" stroke="#ff5b3e" stroke-width="3" stroke-linecap="round"/>'};
 const svg=(k)=>`<svg viewBox="0 0 52 52" aria-hidden="true">${ico[k]}</svg>`;
 // your piece with its gear, the same on the map and in a game
@@ -213,8 +217,8 @@ function found(clean){const T=G.T,k=S.mp.k[T]??={n:0},n=need(T),{t,name}=TRICKS[
  const road=CB.leads(T);k.n=0;G.won=true;confetti();$('pt').textContent=name;if(k.d){k.g=1;return['Gold flag!',`You know the ${th.toLowerCase()} by heart.`]}
  k.d=today();G.secret=false;return[`You found the ${th}!`,what+(road?' A new road appears on the map.':'')]}
 const OP=openings({analyse:o=>AN.open(o),$,S:()=>S,G:()=>G,save,say,acts,sync,last,mark,clr,snd,gain,tick,show,toast,draw,begin});
-const CB=castles({$,S:()=>S,G:()=>G,begin,sync,last,mark,clr,draw,snd,say,acts,show,piece,save,gain,tick,confetti,pop,toast,quest,trick,spots,hero,bare,analyse:o=>AN.open(o)});
-const VS=versus({fix:OP.games,$,S:()=>S,G:()=>G,begin,sync,last,slot:BD.slot,snd,say,acts,save,gain,tick,confetti,analyse:o=>AN.open(o),piece,toast,rank:e=>rankOf(e)[1],hero,show,rows,map:()=>CB.redraw(),gear:t=>later(1500,()=>{snd.up();confetti();pop(hero(),'New gear!',t,'Put it on')}),view:()=>view,stop:()=>$('play').classList.add('fin')});
+const CB=castles({$,tune:()=>tune(),S:()=>S,G:()=>G,begin,sync,last,mark,clr,draw,snd,say,acts,show,piece,save,gain,tick,confetti,pop,toast,quest,trick,spots,hero,bare,analyse:o=>AN.open(o)});
+const VS=versus({fix:OP.games,$,S:()=>S,G:()=>G,begin,sync,last,slot:BD.slot,snd,say,acts,save,gain,tick,confetti,analyse:o=>AN.open(o),piece,toast,rank:e=>rankOf(e)[1],hero,show,rows,map:()=>CB.redraw(),tune,gear:t=>later(1500,()=>{snd.up();confetti();pop(hero(),'New gear!',t,'Put it on')}),view:()=>view,stop:()=>$('play').classList.add('fin')});
 const MY=mystyle({$,S:()=>S,view:()=>view,save,level:k=>VS.level(k),weights:k=>VS.weights(k)});
 const DI=diary({$,past:()=>stored.keep(S).then(stored.all),again:o=>VS.again(o),page:o=>VS.page(o),rank:e=>rankOf(e)[1],S:()=>S,view:()=>view,piece,puzzles:()=>BY,theme:p=>themeOf(p)?.[0]||'Puzzle',analyse:o=>AN.open(o),puzzle:(p,tries)=>AN.open({fen:p.fen,main:p.mv,at:1,me:other(p.fen.split(' ')[1]),back:'puzzle',tree:marked({p,tries}),tries})});
 
@@ -227,6 +231,7 @@ $('dback').onclick=$('tome').onclick=()=>show('badges');$('mback').onclick=()=>s
 const msg=t=>$('setmsg').textContent=t;
 // Off and the boards, each with a pawn on felt, wood or stone. A tap plays a move and a capture
 $('snd').innerHTML=Object.entries({'':'Off',...BOARDS}).map(([k,n])=>`<button data-b="${k}"><i class="${k}">${k?piece('p','w'):'<svg viewBox="0 0 45 45" aria-hidden="true"><path d="M8 17h7l10-8v27l-10-8H8z" fill="#c4e4e4"/><path d="M31 17l9 11M40 17l-9 11" stroke="#c4e4e4" stroke-width="3.5" stroke-linecap="round"/></svg>'}</i>${n}</button>`).join('');
+$('mmus').onclick=$('pmus').onclick=()=>{S.mu=(S.mu+1)%3;save();notes();mus.sync();toast(`Music: ${LEVEL[S.mu].toLowerCase()}`)};notes();
 $('snd').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.b;S.snd=!!k;if(k)S.sb=k;save();me();snd.move({piece:'n'});clearTimeout(taste);taste=setTimeout(()=>snd.move({piece:'r',captured:'p'}),450)};let taste;
 $('copy').onclick=()=>{const c=btoa(unescape(encodeURIComponent(JSON.stringify(S))));navigator.clipboard?.writeText(c).then(()=>msg('Copied. Paste it into the other copy.'),()=>{$('code').value=c;$('code').select();msg('Select the code above and copy it.')})};
 // the code joins what is here, so an old one can't undo anything. Its castle is brought up to date first, and both diaries are stored, because the save has no room for all of it

@@ -110,7 +110,7 @@ export function versus(x){let B=null,H=null,F=null,W={},iv=0,sure=0;const{$}=x,o
  async function open(o){const p=SPEEDS[o.sp],id=o.id;delete jobs[id];
   const f=foe(o),who=f&&person(o.who,o.st||o.elo),g=x.begin(new Chess(),o.side,{vs:true,oid:id,sp:o.sp,tc:p.t||0,me0:o.side,elo:o.elo,st:o.st||o.elo,seed:o.who,by:o.by,who,mv:[],id:-1,name:''},{onMove:move,slot:p.t?'clock':'turn',players:{
    them:f?{face:look(f,x),name:f.full+' ›',onTap:()=>page({who:g.seed,id,elo:g.elo,sp:g.sp,side:g.me0,by:g.by},!g.done)}:{face:x.piece('b',other(o.side),1),name:'Stockfish'},you:{face:x.hero(),name:'You',onTap:()=>x.show('badges')}}});let m=null;
-  $('pt').textContent=p.t?`${p.n} ${p.l}`:p.n;$('pr').textContent=`Rated ${o.elo}`;$('hud').hidden=true;buttons();if(p.t)paint(g,clock(o));
+  if(o.pl)x.tune(o.pl,+o.pl[1]);$('pt').textContent=p.t?`${p.n} ${p.l}`:p.n;$('pr').textContent=`Rated ${o.elo}`;$('hud').hidden=true;buttons();if(p.t)paint(g,clock(o));
   for(const u of o.mv){try{m=push(g,u)}catch{break}}x.sync();if(m)x.last(m);
   await load();if(p.t&&!o.mv.length)await fish.start();if(!on(g)||!rec(id))return;
   if(p.t&&!o.at&&!o.mv.length&&o.side==='w'){o.at=Date.now();x.save()}

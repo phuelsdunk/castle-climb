@@ -56,6 +56,26 @@ Never: how good the move is. That would be a hint.
 
 The tunes are one recording with a clear note in it, played at different speeds, like a wooden bar.
 
+## The music
+
+Code writes and plays it (`music.js`): no recordings, so it weighs nothing and works offline. Every place has a tune of its own in the style of its land, always the same one.
+
+| Land | Style | Instruments |
+|---|---|---|
+| Open Games | a dance in the village | lute |
+| Sicily | a tarantella | mandolin, lute |
+| France | a waltz by the river | flute, harp |
+| Caro-Kann | a slow song of the mountains | cello, harp |
+| Wild Woods | a walk in the woods | flute, harp |
+| London Shores | a song of the sea | squeezebox, lute |
+| Indian Lands | an evening raga | sitar, drone |
+| Queen's Gambit | a minuet at court | harpsichord |
+| English Isle | a ballad by the lake | recorder, harp |
+
+- A tune is a theme, the theme again, something else, and the theme once more: what comes back is what one remembers. Then the accompaniment plays alone for a few bars, so that it doesn't tire.
+- The strings are worked out like real ones (Karplus and Strong, Digital Synthesis of Plucked-String and Drum Timbres, 1983). The blown and bowed ones are overtones with a little breath.
+- All lands are about equally loud, and well below the pieces on Quiet. It is off for whoever had the sounds off.
+
 ## When you change something
 
 - Measure what a phone plays: only what is above about 500 Hz counts. A sound that is fine on headphones can be gone on a phone.
