@@ -46,7 +46,7 @@ export function sounds(set){let ac,wav,hand=0;const old={};
   // f: the hand of somebody else. Their piece slides over the board, so it lands a little later
   move(m,{f,left}={}){const own=f===undefined;all(notes(m,{f:own?hand:f,left,board:set().board}),own?0:.1);hand=0},
   // solved, built or finished, once the piece has landed, and something to celebrate, like a won game
-  good:()=>all(tune([.75,.94,1.12],.09),.2),up:()=>all([...tune([.67,.84,1],.13),...tune([1.34,.67],0,.42)],.25),
+  good:()=>all(tune([.75,.94,1.12],.09),.2),up:()=>all([...tune([.67,.84,1,1.34],.12),...tune([1],0,.6),...tune([1.68,1.34,.67],0,.74)],.25),
   // one low knock after the piece has landed, the same for every mistake. Not the deepest recording: small speakers can't play it
   bad:()=>all([{t:0,l:[TAKES.soft[0]],v:.6,r:.72,cut:2500,s:1}],.32),
   start:()=>all([{t:0,l:TAKES.start,v:.6,r:1,cut:1500,s:1}]),
