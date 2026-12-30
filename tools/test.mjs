@@ -46,18 +46,8 @@ assert.equal(merge(now,{...FRESH(),era:1,at:6}).ok,0); // erased on purpose stay
  assert.equal(merge(here,{...code,daily:{...d('x','y'),d:'2026-12-28'}},[]).daily.d,'2026-12-29');assert.equal(merge(FRESH(),FRESH(),[]).daily,null);
  assert.deepEqual(merge(here,code).games.map(g=>g.id),[1,2])} // a second open copy: what the newer one finished stays finished
 
-// the apple tree
-const {size,puzzleDays,tree}=await import('../tree.js'),day=o=>new Date(2026,2,30+o,12).toLocaleDateString('sv'),on=(...l)=>Object.fromEntries(l.map(o=>[day(o),1])),at=(i,o)=>({i,t:+new Date(2026,2,30+o,12)});
-assert.equal(size({},day),0);assert.equal(size(on(-1,-2,-3,-4,-5,-6,-7),day),7); // not played yet today: nothing lost
-assert.equal(size(on(0,-1,-2,-3,-4,-5,-6,-7),day),7);assert.equal(size(on(-2,-3,-4,-5,-6,-7,-8),day),6);assert.equal(size(on(0),day),1);assert.equal(size(on(-8),day),0);
-const pp=[at('a',-1),at('b',-1),at('c',-1),at('d',0)];
-assert.deepEqual(puzzleDays(pp),on(-1));assert.deepEqual(adopt({...old,pp}).pd,on(-1)); // an older save gets its days from the diary
-assert.deepEqual(adopt({...old,pp:[],pd:on(-1)}).pd,on(-1));assert.deepEqual(merge(adopt({...old,pd:on(-1)}),adopt({...old,pd:on(-2)})).pd,on(-1,-2));
-
 // every drawing: no number missing
-const C=await import('../castle.js'),{dress,item}=await import('../gear.js'),draws=[];
-for(let n=0;n<8;n++)for(let r=0;r<4;r++)draws.push(tree(n,r));
-for(let n=0;n<9;n++)for(const l of[[],[0,1]]){const w={...C.where(n),built:l};draws.push(C.road(w),C.scene(w,n>0||l.length>0))}
+const {dress,item}=await import('../gear.js'),draws=[];
 for(let i=0;i<4;i++)for(const k of['bullet','blitz','rapid','no'])draws.push(item(k,i));
 for(const t of'pnbrqk')draws.push(dress('<svg viewBox="0 0 45 45"><g fill="#fff"><path d="M0 0"/><rect x="9.500"/></g></svg>',t,{bullet:1,blitz:1000,rapid:1400,no:1800}));
 for(const d of draws)assert.ok(d&&!/NaN|undefined|null/.test(d))
@@ -69,20 +59,20 @@ const {settle}=await import('../pieces.js');
 const s=adopt({...old,lv:5,ln:{'we2e4c7c5g1f3d7d6':1},pl:{},gc:{}});settle(s);
 assert.equal(s.lv,7);assert.equal(s.own,2);assert.deepEqual(s.gc.e2e4c7c5,[1,0]);assert.equal(Object.keys(s.ln).length,1);
 
-// the castles: a block for every piece, the most played at the bottom, and a save from when the player chose the blocks keeps what it had
-const {parts,where}=await import('../castle.js'),{pieces,castleOf,raise}=await import('../pieces.js'),B=await import('../book.js');
+// the pieces: the most played of each group first, and a save from when the player chose the blocks keeps what it had
+const {pieces,castleOf}=await import('../pieces.js'),B=await import('../book.js');
 const games=p=>{let id=0,n=Infinity;for(const u of p.path){const e=B.kids(id).find(e=>e.m===u);n=e.n;id=e.to}return n};
-for(let k=0;k<8;k++){const l=pieces(k);assert.equal(l.length,parts(k).length);l.forEach((p,i)=>i&&assert.ok(games(l[i-1])>=games(p),`${p.name} in castle ${k}`))}
+for(let k=0;k<8;k++){const l=pieces(k);l.forEach((p,i)=>i&&assert.ok(games(l[i-1])>=games(p),`${p.name} in castle ${k}`))}
 const [a,b,c]=pieces(0).map(p=>p.key),t=adopt({...old,own:0,lv:6,pl:{0:{4:a,0:b}},up:{0:[a]},gc:{[a]:[3,3],[b]:[1,0],[c]:[3,3]}});
-settle(t);raise(t,0);assert.deepEqual(where(0,t.up[0],t.gc).built,[0,2]);assert.deepEqual(where(0,t.up[0],t.gc).half,[1]);assert.equal(castleOf(t,0).done,13);assert.deepEqual(t.pl,{0:{4:a,0:b}});
+settle(t);assert.deepEqual(t.up[0],[a]);assert.deepEqual(castleOf(t,0).l.slice(0,3).map(p=>[p.built,p.got]),[[true,6],[false,1],[false,6]]);assert.deepEqual(t.pl,{0:{4:a,0:b}});
 
 // Just play: a game counts for the last block it came through, and one that collects the rest only as long as no other block takes over
-const {gaps,needs,ways,reached,step}=await import('../pieces.js'),ids=s=>s.split(' ').reduce((a,m)=>[...a,step(a.at(-1),m)],[0]),name=(k,s)=>reached(pieces(k),ids(s))?.name;
+const {needs,ways,reached,step}=await import('../pieces.js'),ids=s=>s.split(' ').reduce((a,m)=>[...a,step(a.at(-1),m)],[0]),name=(k,s)=>reached(pieces(k),ids(s))?.name;
 assert.equal(name(0,'e2e4 c7c5 g1f3 d7d6 d2d4'),'Sicilian with d6');assert.equal(name(0,'e2e4 e7e5'),undefined);assert.equal(name(1,'d2d4 g8f6'),'Other d4 Nf6 games');assert.equal(name(1,'d2d4 g8f6 c2c4 g7g6'),undefined);
-assert.deepEqual(gaps(FRESH(),0),[39,39]);assert.deepEqual(gaps(t,0),[32,33]);assert.ok(!needs(t,0,'w').some(p=>p.key===a));assert.ok(ways(pieces(0)).has(ids('e2e4 e7e5 g1f3').at(-1)));
+assert.equal(needs(FRESH(),'w').length,146);assert.deepEqual([a,b,c].map(k=>['w','b'].map(me=>needs(t,me).some(p=>p.key===k))),[[false,false],[false,true],[false,false]]);assert.ok(ways(pieces(0)).has(ids('e2e4 e7e5 g1f3').at(-1)));
 
-// White's climbs in one copy and Black's in the other: together the piece stands
-const both=merge(adopt({...old,own:0,lv:7,gc:{[a]:[3,0]}}),adopt({...old,own:0,lv:7,at:2,gc:{[a]:[0,3]}}));raise(both,0);assert.deepEqual(both.up[0],[a]);
+// White's climbs in one copy and Black's in the other: together it has both
+const both=merge(adopt({...old,own:0,lv:7,gc:{[a]:[3,0]}}),adopt({...old,own:0,lv:7,at:2,gc:{[a]:[0,3]}}));assert.deepEqual(both.gc[a],[3,3]);
 const odd=adopt({...old,gc:{[a]:5,[b]:[1,0]},up:{0:null,1:[]}});assert.deepEqual([odd.gc,odd.up],[{[b]:[1,0]},{1:[]}]); // damaged climbs are left out
 
 // sw.js: every file of the app is stored, and the marks of the big ones are right
@@ -104,6 +94,7 @@ const {settled}=await import('../pieces.js'),{Chess}=await import('../chess.js')
   assert.equal(to.size,ids.length,g.name);assert.ok(Math.max(...Object.values(n))<5,g.name);
   for(const l of w.links){for(let i=1;i<l.r.length;i++)assert.ok(w.ways.some(e=>[e.a,e.b].includes(l.r[i])&&[e.a,e.b].includes(l.r[i-1])));if(l.w.length)assert.deepEqual(ps[l.b].path.slice(0,ps[l.a].path.length),ps[l.a].path)}
   // every level is opened by one other, which has a turn before it, and in the end every road is there
+  {const l=Object.keys(w.camps);assert.deepEqual(l.map(i=>w.in[i]).sort(),[...new Set(Object.values(w.in))].sort());assert.ok(l.every(i=>+i!==+hub))} // one puzzle camp in every land
   const T=order(w,hub,ps.flatMap((p,i)=>p.rest?[String(i)]:[])),on=new Set([hub]);for(const t of T.filter(t=>t.tree)){assert.ok(on.has(t.a)&&!on.has(t.b)&&t.w.length);on.add(t.b)}assert.equal(on.size,Object.keys(w.key).length);assert.equal(new Set(T.flatMap(t=>t.w)).size,w.ways.filter(e=>e.k==='r').length);assert.ok(T.filter(t=>t.tree&&t.a===hub).length>2);
   assert.doesNotMatch(L.ground(r,w,g,D.REGIONS),/NaN|undefined|null/)}
  assert.deepEqual(seen.sort((a,b)=>a-b),ps.map((_,i)=>i));for(const d of[...Object.values(L.DR),...Object.values(L.ASSETS).map(a=>a.svg)])assert.doesNotMatch(d(),/NaN|undefined|null/);
@@ -274,3 +265,7 @@ const sha=t=>createHash('sha256').update(t).digest('hex').slice(0,8);
  await openings(x).games(l,end,end[0]);for(const[u,left,title]of[['d2d4',[2],'1 of 2'],['b1c3',[],'2 of 2']]){assert.equal(ids.pr.textContent,title);move(u);for(let n=0;n<100&&S.pg[0].fx.length>left.length;n++)await new Promise(f=>later(f,20));assert.deepEqual(S.pg[0].fx,left);if(left.length){assert.equal(acts[0][0],'Next');await acts[0][1]()}}
  assert.equal(acts[0],end[0])}
 console.log('All good');process.exit();
+
+// the first puzzles find the level by themselves: from 900, half of all players of any strength end within 250 points after ten
+{const {update,settling,aim,chance,START,PLACE}=await import('../elo.js');let x=1;const rnd=()=>(x=x*16807%2147483647)/2147483647;
+ for(const real of[500,900,1400,1900,2200]){const off=[];for(let k=0;k<300;k++){const s={r:900,rd:START,n:0,cold:0,hot:0,run:0};while(s.n<PLACE){const p=aim(s).at,w=rnd()<chance(real,p),u=update(s.r,settling(s.n,s.rd),p,w,w?s.hot:s.cold);s.r=u.r;s.rd=u.rd;s.n++;s.cold=w?0:s.cold+1;s.hot=w?s.hot+1:0}off.push(Math.abs(s.r-real))}off.sort((a,b)=>a-b);assert.ok(off[150]<250,`${real}: ${off[150]}`)}}

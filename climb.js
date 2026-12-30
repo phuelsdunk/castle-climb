@@ -1,11 +1,11 @@
-// The climbs: every place on the map (map.js) is an opening, and a block of a castle on Home, in any order. A piece is built after MIN good climbs as White and MIN as Black (pieces.js).
+// The climbs: every place on the map (map.js) is an opening (pieces.js). One good climb finishes it, one with the other colour as well gives the gold flag.
 // A climb shows the moves to the piece's board, then you play on to the end of the book. A mistake ends it. A good move from outside the book is fine. Where the known moves end, Stockfish plays on for the other side until your opening is finished (settled() in pieces.js), for MORE of your moves at most. A line that ends on a named variation counts as it is.
 import {Chess} from './chess.js';
 import * as fish from './fish.js';
 import {esc,cap,COLOR,spoken,play as put} from './explain.js';
 import {weigh,LIMIT,NOBOOK} from './openings.js';
 import {touch} from './sound.js';
-import {MAT,where,picture} from './castle.js';
+import {LIST} from './pieces-data.js';
 import {map,TRIES} from './map.js';
 export const wait=ms=>new Promise(r=>setTimeout(r,ms)),short=n=>n.includes(': ')?n.split(': ')[1].split(', ').pop():n,num=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 const other=c=>c==='w'?'b':'w';
@@ -13,17 +13,16 @@ export const fam=n=>n.split(': ')[0];
 export const STEP=new Set(["King's Pawn Game","Queen's Pawn Game","King's Knight Opening",'Indian Defense',"King's Knight Opening: Normal Variation",'Indian Defense: Normal Variation']); // names that are only on the way to an opening
 export const COST=8.5; // points of winning chance, about a pawn in an even game: from here a book move is a mistake. Your own moves have to be better (LIMIT)
 const MORE=6; // some positions never settle
-const ANY={key:'',name:'Just play',path:[],id:-1}; // a game from the first move that hasn't reached a block yet
-export const climbs=(S,f)=>Object.keys(S.cc).reduce((a,k)=>a+(k.slice(2)===f?S.cc[k]:0),0); // good climbs in an opening, in all castles
+const ANY={key:'',name:'Just play',path:[],id:-1}; // a game from the first move that hasn't reached a level yet
+export const climbs=(S,f)=>Object.keys(S.cc).reduce((a,k)=>a+(k.slice(2)===f?S.cc[k]:0),0); // good climbs in an opening
 
 export function castles(x){const{$}=x;let B=null,M=null;const live=g=>g===x.G();
- const book=async(S=x.S())=>{if(!M){const m=await import('./pieces.js');B=await import('./book.js');M=m}if(S.lv<7){M.settle(S);tally(S);x.save()}};
+ const book=async(S=x.S())=>{if(!M){const m=await import('./pieces.js');B=await import('./book.js');M=m}if(S.lv<7){M.settle(S);x.save()}};
  // up: a castle that is finished
- function tally(S){let up=-1;while(S.own<8){M.raise(S,S.own);if(!M.whole(S,S.own))break;up=S.own++}return up}
  async function sync(S=x.S()){if(S.lv>6)return;if(!Object.keys(S.cc).length&&!Object.keys(S.ln).length){S.lv=7;return}try{await book(S);return true}catch{}}
 
- /* the map. pieces(): all pieces in the order of LIST. built: does it stand, by: good climbs as White and Black, found of names: its variations. tally(): two copies of a save together can have all climbs of a piece */
- const pieces=()=>{const S=x.S();tally(S);return MAT.flatMap((_,k)=>M.castleOf(S,k).l.map(p=>({...p,k,built:p.built||k<S.own,by:(S.gc[p.key]||[0,0]).map(n=>Math.min(n,M.MIN))})))};
+ /* the map. pieces(): all pieces in the order of LIST. built: does it stand, by: good climbs as White and Black, found of names: its variations */
+ const pieces=()=>{const S=x.S();return LIST.flatMap((_,k)=>M.castleOf(S,k).l.map(p=>({...p,k,built:p.built||k<S.own,by:(S.gc[p.key]||[0,0]).map(n=>Math.min(n,M.MIN))})))};
  const at=i=>pieces()[i],MP=map(x,{pieces,climb:i=>climb(at(i).k,at(i).key)});
  function page(){if(M)return MP.page();book().then(()=>{if(!$('openings').hidden)page()},()=>x.toast(NOBOOK))}
 
@@ -45,11 +44,11 @@ export function castles(x){const{$}=x;let B=null,M=null;const live=g=>g===x.G();
    n.tag=bad?[9,'lost','Your mistake']:[8,was==='lost'?'lost':'ok',(i%2?'b':'w')===g.me?'You played':'They played'];if(bad||was==='new')delete n.note});
   return root}
 
- // from the first move: any opening, and the other side steers to a block that still misses climbs. The side that misses more comes up more
- const just=async again=>{try{await book()}catch{return x.toast(NOBOOK)}const S=x.S(),k=where(S.own).k,[w,b]=M.gaps(S,k);climb(k,'',again||{me:Math.random()*(w+b||2)<(w+b?w:1)?'w':'b',path:[]})};$('cplay').onclick=()=>just();
+ // from the first move: any opening, and the other side steers to a level that you haven't finished on your side. The side that misses more comes up more
+ const just=async again=>{try{await book()}catch{return x.toast(NOBOOK)}const l=pieces().filter(p=>!p.built),[w,b]=[0,1].map(i=>l.filter(p=>!p.by[i]).length);climb(0,'',again||{me:Math.random()*(w+b||2)<(w+b?w:1)?'w':'b',path:[]})};$('cplay').onclick=()=>just();
  /* a climb. key: its piece, '' for Just play. script: the moves of a line you lost, which the other side repeats as long as you do. Without a new one it is an old one every other time */
  async function climb(k,key,again){try{await book()}catch{return x.toast(NOBOOK)}
-  fish.start();const S=x.S(),free=key?null:M.needs(S,k,again.me),p=free?ANY:M.castleOf(S,k).l.find(p=>p.key===key),me=again?.me||colour(p),old=M.lost(S,p,me),script=again?.path||(old.length&&Math.random()<.5?old[Math.random()*old.length|0].m:[]);
+  fish.start();const S=x.S(),free=key?null:M.needs(S,again.me),p=free?ANY:M.castleOf(S,k).l.find(p=>p.key===key),me=again?.me||colour(p),old=M.lost(S,p,me),script=again?.path||(old.length&&Math.random()<.5?old[Math.random()*old.length|0].m:[]);
   const g=x.begin(new Chess(),me,{k,p,me,free,want:free&&M.ways(free),ids:[0],seen:M.been(S,me),script,secret:!free&&!p.got,id:0,mv:[],kn:0,good:0,name:'',part:'',fresh:[]},{onMove:move});
   $('pt').textContent=free?'Just play':'Level';$('pr').textContent=COLOR[me];$('hud').hidden=true;if(free)banner('Just play','Any opening');else title(g);x.acts();if(!free)visit(key);
   // first the way to the piece's board
@@ -67,7 +66,7 @@ export function castles(x){const{$}=x;let B=null,M=null;const live=g=>g===x.G();
   if(n&&n!==g.name){g.name=n;if(inside){if(!g.part||!STEP.has(n))g.part=fam(n);const S=x.S();if(!STEP.has(n)&&!S.vd[n]&&!g.fresh.includes(n)){g.fresh.push(n);if(!g.secret)banner(n.includes(': ')?`Discovered in the ${fam(n)}`:'Discovered',short(n),'new');return m}}
    if(!g.secret)banner(n.includes(': ')?fam(n):'Opening',short(n))}
   return m}
- // Just play: which block does it count for now? From a new one on, the good moves are counted again, as in any climb
+ // Just play: which level does it count for now? From a new one on, the good moves are counted again, as in any climb
  function arrive(g){if(!g.free)return;g.ids.push(g.id);const p=M.reached(g.free,g.ids)||ANY;if(p!==ANY&&p!==g.p){g.good=0;g.hit=true;banner(p.got?'You came to a place on the map':'You came to a new place',p.name,'new')}g.p=p}
  const show=m=>{x.sync(m);x.last(m)};
  // how many moves have been played since the piece's board. In Just play your moves are free from the start
@@ -100,22 +99,20 @@ export function castles(x){const{$}=x;let B=null,M=null;const live=g=>g===x.G();
   g.good++;g.own=true;g.mine=m;g.more=(g.more||0)+1;if(g.last||done(g,m))return end(g,m,g.last?'You made it to the end of the known moves.':'Your opening is finished.');
   if(g.more>=MORE)return end(g,m,'You played on well after the known moves.');
   x.mark('good',m.to);x.say(`${cap(spoken(m))}. Good move!`,g.off?FINISH:'It isn\'t in the book, so Stockfish plays on.');g.off=true;turn(g)}
- // a climb that went all the way counts for its piece. p: its piece now, news: did it bring the piece on, built: the pieces that stand now, up: a castle that is finished
- function pay(g,done){const S=x.S();for(const n of g.fresh)S.vd[n]=1;x.tick();if(g.p!==ANY)visit(g.p.key);if(!done)return{up:-1,built:[]};S.lo=S.lo.filter(o=>o.w!==g.me||!o.m.every((u,i)=>u===g.mv[i])); // went past the mistake and to the end
+ // a climb that went all the way counts for its piece. p: its piece now
+ function pay(g,done){const S=x.S();for(const n of g.fresh)S.vd[n]=1;x.tick();if(g.p!==ANY)visit(g.p.key);if(!done)return{};S.lo=S.lo.filter(o=>o.w!==g.me||!o.m.every((u,i)=>u===g.mv[i])); // went past the mistake and to the end
   if(g.part){const key=`${g.k}|${g.part}`;S.cc[key]=(S.cc[key]||0)+1}
   if(g.kn)S.ln[g.me+g.mv.slice(0,g.kn).map(u=>u.slice(0,4)).join('')+(g.own?'*':'')]=Date.now();if(g.p!==ANY)(S.gc[g.p.key]??=[0,0])[+(g.me==='b')]++;
-  const built=g.k<S.own?[]:M.raise(S,g.k),p=M.castleOf(S,g.k).l.find(p=>p.key===g.p.key);return{p,news:p?.got>g.p.got,built,up:tally(S)}}
+  return{p:pieces().find(p=>p.key===g.p.key)}}
  const game=(g,next)=>['Explore',()=>{const S=x.S();x.analyse({main:g.mv,at:g.mv.length-1,me:g.me,hunt:true,back:'climb',next,tree:chart(S,g.p,M.linesOf(S,g.p),g)})}];
  // the last button is the big one
- function after(g,r,again,map){const l=[again,['Map',()=>x.show('openings')]];if(!map)l.reverse();x.acts(game(g,again),l[0],[...l[1],1]);x.gain(4+g.good+(g.fresh.length?4:0));
-  if(r.up>=0)party(r.up);x.save()}
- function party(up){x.confetti();x.snd.up();x.pop(picture(up),`${MAT[up].k} castle built!`,up<7?`It stands whole on your home screen. Next comes ${MAT[up+1].k.toLowerCase()}, with new openings.`:'All eight castles stand. You made it to the very top.','Keep climbing')}
+ function after(g,again,map){const l=[again,['Map',()=>x.show('openings')]];if(!map)l.reverse();x.acts(game(g,again),l[0],[...l[1],1]);x.gain(4+g.good+(g.fresh.length?4:0));x.save()}
  // m: your move that ended it, if one did
- function end(g,m,note=''){g.on=false;const S=x.S(),r=pay(g,true),p=r.p,n=g.fresh.length;S.ow++;x.snd.good();if(m)x.mark('good',m.to);
+ function end(g,m,note=''){g.on=false;const S=x.S(),{p}=pay(g,true),n=g.fresh.length;S.ow++;x.snd.good();if(m)x.mark('good',m.to);
   const [w,b]=p?S.gc[p.key]:[0,0],first=p&&!p.built&&w+b===1,gold=p&&!p.built&&(g.me==='w'?w===1&&b>0:b===1&&w>0),only=p&&!p.built&&!(w&&b);
   banner(first?p.rest?'Level finished':'You found':`${g.p.name}, as ${COLOR[g.me]}`,!p?'No new place this time':first?p.name:gold?'Gold flag!':'You did it again',first||gold?'new':'');if(first||gold)x.confetti();
   x.say(m?`${cap(spoken(m))}. Good move!`:'You made it to the end!',[p?note:note.replace(' It counts.',''),first&&MP.leads(p.key)?'A new road appears on the map.':only?`Play it as ${COLOR[other(g.me)]} for the gold flag.`:'',`${num(g.good,'good move')}${n?` and ${n} ${n>1?'discoveries':'discovery'}`:''}.`].filter(Boolean).join(' '));
-  after(g,r,g.free?['Play again',()=>just()]:[only?`Play as ${COLOR[other(g.me)]}`:'Play again',()=>climb(g.k,p.key)],first||gold)}
- function lose(g,m,v){g.on=false;g.lost=true;const S=x.S(),p=!g.free&&g.secret,n=p?S.mp.t[g.p.key]=(S.mp.t[g.p.key]||0)+1:0,r=pay(g,false),mv=g.mv.slice(0,-1);S.ol++;S.lo=[...S.lo.filter(o=>o.w!==g.me||!o.m.every((u,i)=>u===mv[i])),{w:g.me,m:mv}].slice(-60);if(!S.om.some(o=>o.m.join()===mv.join()))S.om=[...S.om,{t:'',w:g.me,m:mv}].slice(-60);x.snd.bad();x.mark('bad',m.to);if(v.reply)x.draw([[v.reply,'#ff5b3e']]);
-  if(n===TRIES&&MP.leads(g.p.key))banner('Three good tries','A road appeared on the map','new');else banner(`${g.secret?'A secret opening':g.p.name}, as ${COLOR[g.me]}`,'Try this line again');x.say(g.good>2?`${g.good} good moves!`:'Not quite the one',`${v.text||'It costs more than half a pawn.'}${v.better?` Better was ${v.better}.`:''}`,'think');after(g,r,['Try again',()=>(g.free?just:o=>climb(g.k,g.p.key,o))({me:g.me,path:mv})])}
+  after(g,g.free?['Play again',()=>just()]:[only?`Play as ${COLOR[other(g.me)]}`:'Play again',()=>climb(g.k,p.key)],first||gold)}
+ function lose(g,m,v){g.on=false;g.lost=true;const S=x.S(),p=!g.free&&g.secret,n=p?S.mp.t[g.p.key]=(S.mp.t[g.p.key]||0)+1:0,mv=g.mv.slice(0,-1);pay(g,false);S.ol++;S.lo=[...S.lo.filter(o=>o.w!==g.me||!o.m.every((u,i)=>u===mv[i])),{w:g.me,m:mv}].slice(-60);if(!S.om.some(o=>o.m.join()===mv.join()))S.om=[...S.om,{t:'',w:g.me,m:mv}].slice(-60);x.snd.bad();x.mark('bad',m.to);if(v.reply)x.draw([[v.reply,'#ff5b3e']]);
+  if(n===TRIES&&MP.leads(g.p.key))banner('Three good tries','A road appeared on the map','new');else banner(`${g.secret?'A secret opening':g.p.name}, as ${COLOR[g.me]}`,'Try this line again');x.say(g.good>2?`${g.good} good moves!`:'Not quite the one',`${v.text||'It costs more than half a pawn.'}${v.better?` Better was ${v.better}.`:''}`,'think');after(g,['Try again',()=>(g.free?just:o=>climb(g.k,g.p.key,o))({me:g.me,path:mv})])}
  return{page,sync,quest:how=>MP.quest(how)}}

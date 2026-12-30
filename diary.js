@@ -5,7 +5,7 @@ import {esc,cap,play} from './explain.js';
 import {playedTree} from './analysis.js';
 import {SPEEDS,foe,nameRow,times} from './versus.js';
 import {thumb} from './thumb.js';
-import {dayOf} from './tree.js';
+export const dayOf=t=>new Date(t).toLocaleDateString('sv');
 import {join} from './history.js';
 const plural=(n,w)=>`${n.toLocaleString('en')} ${w}${n===1?'':'s'}`;
 const fam=n=>n.split(': ')[0],kindOf=n=>(n.split(': ').slice(1).join(': ')).split(',')[0],band=v=>Math.floor(v/200)*200,range=b=>`${b}–${b+200}`;

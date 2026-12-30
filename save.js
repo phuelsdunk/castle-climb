@@ -1,10 +1,15 @@
 // The saved progress: an empty save, loading an old one (adopt) and joining two copies so that nothing earned is lost (merge). tools/test.mjs tests it.
 import {PLACE} from './elo.js';
-import {fromFloors,fromPoints} from './castle.js';
 import {SPEEDS} from './versus.js';
-import {puzzleDays} from './tree.js';
 import {root} from './friends.js';
 import {RATINGS} from './life.js';
+/* from when there were castles: how many stood, for old saves */
+const STEPS=[0,6,15,30,50,80,115,150]; // floors you need for each castle
+const stage=f=>STEPS.filter(x=>x<=f).length-1;
+const NEED=[100,150,200,250,350,500,700,900]; // the points each castle took before the pieces, for old saves
+const sum=n=>NEED.slice(0,n).reduce((a,b)=>a+b,0);
+const fromPoints=cp=>{let k=0;while(k<8&&cp>=sum(k+1))k++;return k};
+function fromFloors(n){const p=STEPS.map((_,i)=>i?sum(i+1):0);if(n>=STEPS[7])return p[7];const i=stage(n);return Math.floor(p[i]+(p[i+1]-p[i])*(n-STEPS[i])/(STEPS[i+1]-STEPS[i]))}
 const num=Number.isFinite; // a progress code can hold anything, and these numbers go straight onto the page
 const floors=s=>Object.values(s.op).reduce((a,b)=>a+b,0);
 export const FRESH=()=>({r:0,rd:0,cold:0,hot:0,last:'',peak:0,n:0,xp:0,ok:0,run:0,bestRun:0,day:'',days:0,bestDay:0,rush:0,fixed:0,pc:0,seen:{},miss:[],th:{},bd:[],daily:null,snd:true,sb:'soft',op:{},om:[],lo:[],ow:0,ol:0,of:0,era:0,at:0,gr:0,gn:0,gw:0,gl:0,gd:0,gk:{},gs:{},gp:{},pg:[],pp:[],fs:{},games:[],game:null,cp:0,cv:1,cc:{},vd:{},own:0,lv:0,ln:{},pl:{},up:{},gc:{},pd:{},my:null,fr:{},rh:{},mp:{at:'',b:{},s:{},c:{},t:{},r:{},d:''}});
@@ -22,7 +27,7 @@ export const adopt=o=>{const f=FRESH();for(const k in f)if(o&&o[k]!==null&&typeo
  f.lo=(o&&o.lo===undefined?f.om:f.lo).filter(l=>l&&Array.isArray(l.m)).map(l=>({w:l.w,m:l.m}));if(o&&o.lo===undefined)f.lo=f.lo.filter(l=>!Object.keys(f.ln).some(k=>k.startsWith(l.w+l.m.join('')))); // the climbs you lost. Older saves only have the mistakes
  if(o&&!o.cv)f.cp=Math.max(f.cp,fromFloors(floors(f))); // saves from before the castles
  if(o&&o.own===undefined)f.own=fromPoints(f.cp); // and from when points built them: a finished castle stays finished
- f.pg=f.pg.filter(g=>g&&num(g.id)&&num(g.elo)&&typeof g.mv==='string'&&SPEEDS[g.sp]).map(g=>({...g,d:+g.d||0}));for(const g of f.pg)if(Array.isArray(g.fx))g.fx=g.fx.filter(i=>Number.isInteger(i)&&i>=0&&i<g.mv.split(' ').length);else if(g.fx!==null)delete g.fx;f.pp=f.pp.filter(o=>o&&o.i&&o.t);if(o&&!o.pd)f.pd=puzzleDays(f.pp);
+ f.pg=f.pg.filter(g=>g&&num(g.id)&&num(g.elo)&&typeof g.mv==='string'&&SPEEDS[g.sp]).map(g=>({...g,d:+g.d||0}));for(const g of f.pg)if(Array.isArray(g.fx))g.fx=g.fx.filter(i=>Number.isInteger(i)&&i>=0&&i<g.mv.split(' ').length);else if(g.fx!==null)delete g.fx;f.pp=f.pp.filter(o=>o&&o.i&&o.t);
  f.fr=Object.fromEntries(Object.entries(f.fr).filter(([k,v])=>k>=0&&v&&num(v.e)&&num(v.t)&&num(v.by?.[0])&&Array.isArray(v.r)&&v.r.length===3&&v.r.every(num)).map(([k,v])=>[k,{...v,g:(Array.isArray(v.g)?v.g:[]).filter(g=>Array.isArray(g)&&num(g[0])&&num(g[2]))}]));
  for(const k in f.fr){const v=f.fr[k];if(!(num(v.by[2])&&RATINGS.includes(v.by[3])))v.by=root({fr:{},pg:f.pg},{who:+k,by:v.by.slice(0,2),id:v.t,sp:v.by[1]?'b3':'no'})} // friends from before version 9 don't say when you met
  {const m=f.my,l=(a,n)=>Array.isArray(a)&&a.length===n&&a.every(num);if(m&&!(m.n>0&&num(m.n)&&num(m.t)&&num(m.e)&&l(m.G,10)&&l(m.H,55)))f.my=null} // how you play. Without it, your games are looked at again

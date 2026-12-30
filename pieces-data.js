@@ -1,6 +1,6 @@
-// The pieces of the eight castles: [name, the moves that lead to it]. A piece starts on that board and owns every position after it, up to where another piece starts (home() in pieces.js), so together they hold the whole opening book.
-// Made by popularity and depth, then named by hand. In each castle the most played come first and stand at the bottom: the place in the list is the block (parts() in castle.js), so a new order moves blocks. Five pieces collect the rest of an early board (REST in pieces.js).
-// The number of pieces must match parts() in castle.js. Saves keep a piece by its moves: change a name freely, but not the moves of a piece.
+// The pieces, in eight groups that were castles once: [name, the moves that lead to it]. A piece starts on that board and owns every position after it, up to where another piece starts (home() in pieces.js), so together they hold the whole opening book.
+// Made by popularity and depth, then named by hand. In each group the most played come first. The place in the list is the number of the place on the map (land-data.js, tools/map), so a new order moves blocks. Five pieces collect the rest of an early board (REST in pieces.js).
+// Saves keep a piece by its moves: change a name freely, but not the moves of a piece.
 export const LIST=[
  [ // Wood
   ['Sicilian Defense','e2e4 c7c5'],

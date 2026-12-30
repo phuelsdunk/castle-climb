@@ -26,13 +26,12 @@ dialog:focus{outline:0}button:focus-visible,textarea:focus-visible{outline:3px s
 </style></head><body>
 <style>
 /* --h: the drawing is 300 high and sits in the middle, so everything on it is placed from the middle, in parts of --h */
-.hero{--h:clamp(270px,43vh,400px);position:relative;height:var(--h);overflow:hidden;background:#0c5560 linear-gradient(#ffb870 70%,#0c5560 0) no-repeat}
+.hero{--h:clamp(210px,31vh,300px);position:relative;height:var(--h);overflow:hidden;background:#0c5560 linear-gradient(#ffb870 70%,#0c5560 0) no-repeat}
 .hero>svg{position:absolute;inset:0;width:100%;height:100%}
 .hero .wrap{position:relative;height:100%;padding-top:calc(var(--top) + 12px)}
 .hero h1{font-size:34px;line-height:1.05;font-weight:700;color:#5a1a24}
 .stats{display:flex;gap:18px;margin-top:6px;color:#5a1a24;font-weight:600;font-size:16px}
 #masc{position:absolute;z-index:3;left:calc(50% + var(--h)*.105);bottom:calc(var(--h)*.033);width:calc(var(--h)*.31);height:calc(var(--h)*.31);animation:bob 2.6s ease-in-out infinite}
-#ptree{position:absolute;z-index:2;left:calc(50% - var(--h)*.457);bottom:calc(var(--h)*.053);width:calc(var(--h)*.227);height:calc(var(--h)*.287)}#ptree svg{width:100%;height:100%;display:block}
 @keyframes bob{50%{transform:translateY(-5px)}}body:has(#mine[open]) #masc{opacity:0;animation-play-state:paused}/* its bubble shows a copy in the same place */
 #home .wrap.body,#train,#badges{padding-bottom:calc(96px + var(--bot))}
 .lvl{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 6px}
@@ -40,11 +39,8 @@ dialog:focus{outline:0}button:focus-visible,textarea:focus-visible{outline:3px s
 .row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;padding:14px 0;border-top:2px solid var(--card)}
 .row>svg{width:52px;height:52px}.row b{display:block;font-size:18px;font-weight:600}
 .row em{font-style:normal;font-weight:600;color:var(--sun);font-size:18px}
-#tocas{position:absolute;inset:0;width:100%}#tocas:focus-visible{outline-offset:-4px}
+#tomap{position:absolute;inset:0;width:100%}#tomap:focus-visible{outline-offset:-4px}
 .big small{display:block;font-size:14px;font-weight:500;line-height:1.2}#rows .big{min-height:68px;margin-top:18px;text-align:center;line-height:1.2;margin-bottom:22px}
-#start{margin:16px 0;background:var(--deep);border-radius:20px;padding:18px}
-#start div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
-#start button{background:var(--sun);color:#3a2500;border-radius:14px;text-align:center;font-weight:600;padding:8px 4px;line-height:1.2}
 </style>
 <main id="home">
  <div class="hero">
@@ -53,18 +49,15 @@ dialog:focus{outline:0}button:focus-visible,textarea:focus-visible{outline:3px s
    <path fill="url(#sky)" d="M-2000-300h4400v620h-4400z"/><circle cx="318" cy="128" r="36" fill="#fff3cf"/>
    <g fill="#ffd9a6"><path d="M20 128c4-14 22-16 28-6 10-6 24 0 24 12H14c0-3 2-6 6-6z"/><path d="M212 96c3-10 16-12 21-4 8-4 18 0 18 9h-44c0-3 2-5 5-5z"/></g>
    <path fill="#f08a68" d="M-2000 330V214H-300C-120 170-60 200 20 178s110 26 200 4 150-20 480 20H2400V330z"/>
-   <g id="cas"></g>
    <path fill="#2b8a8a" d="M-2000 330V236H-300C-90 196 40 214 130 214s170 10 570-14H2400V330z"/>
-   <g id="road"></g><path d="M70 246l2-6 2 6 2-5 2 5M176 270l2-7 2.500 7 2-5 2 5M330 246l2-6 2 6 2-5 2 5M136 252l2-5 2 5 2-4 1 4M196 284l2-7 2.500 7 2-5 2 5" fill="#1f7263"/><ellipse cx="279" cy="283" rx="38" ry="6" fill="#9c9669"/>
+   <path d="M70 246l2-6 2 6 2-5 2 5M176 270l2-7 2.500 7 2-5 2 5M330 246l2-6 2 6 2-5 2 5M136 252l2-5 2 5 2-4 1 4M196 284l2-7 2.500 7 2-5 2 5" fill="#1f7263"/><ellipse cx="279" cy="283" rx="38" ry="6" fill="#9c9669"/>
    <path fill="#0c5560" d="M-2000 336V298H-300c220-26 380-6 500-6s280-6 500 6H2400V336z"/>
    
   </svg>
   <div class="wrap"><h1>Castle Climb</h1><div class="stats"><span id="sStreak"></span><span id="sRating"></span></div><button id="masc" aria-haspopup="dialog"></button></div>
-  <button id="tocas" aria-label="Open the map"></button>
-  <button id="ptree"></button>
+  <button id="tomap" aria-label="Open the map"></button>
  </div>
  <div class="wrap body">
-  <section id="start" hidden><h2>How strong are you?</h2><p class="soft">A rough guess is fine. Your first 10 puzzles find your real level.</p><div><button data-r="700">New to chess</button><button data-r="1100">I play a bit</button><button data-r="1600">Club player</button></div></section>
   <section id="tip" hidden style="margin-top:14px;background:var(--sun);color:#3a2500;border-radius:18px;padding:14px 16px"><b id="tipt" style="font-size:18px;font-weight:600">Saving the game to your phone</b><p>iPhone: tap Share, then Add to Home Screen. Android: open the browser menu, then Add to Home screen or Install. Do this before you start, because progress stays with the icon.</p></section>
   <div id="rows"></div>
  </div>

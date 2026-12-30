@@ -11,9 +11,11 @@ export function update(r,rd,p,win,streak=0){
  return{r:Math.round(clamp(r+Q*v*g*((win?1:0)-e),MIN,MAX)),rd:Math.max(50,Math.sqrt(v))}}
 // a break makes the rating less certain again
 export const rest=(rd,days)=>Math.min(250,Math.sqrt(rd*rd+Math.max(0,days)*12**2));
-// which puzzle comes next. s: r, n (rated so far), cold (misses in a row), run (clean solves in a row)
+// the first puzzles move the rating in big steps, so that a strong player gets there quickly
+export const settling=(n,rd)=>n<PLACE?Math.max(rd,180):rd;
+// which puzzle comes next. s: r, n (rated so far), cold and hot (misses and good ones in a row), run (clean solves in a row)
 export function aim(s){
- if(s.n<PLACE)return{at:s.r,kind:'place'};
+ if(s.n<PLACE)return{at:s.r+100*Math.min(4,s.hot)-50*Math.min(3,s.cold),kind:'normal'}; // finding the level, unnoticed: a row of good ones jumps ahead (settling())
  if(s.cold>=2)return{at:s.r-300,kind:'easy'};
  if(s.n%5===4)return{at:s.r+100,kind:'stretch'};
  return{at:s.r-150+(s.run>=4?75:0),kind:'normal'}}

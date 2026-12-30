@@ -1,9 +1,9 @@
-// What a castle asks for, and its pieces. A piece is one opening (pieces-data.js): it starts on the board of its name.
-// It is built after MIN good climbs as White and MIN as Black. A climb goes on from its board to the end of the book, through the pieces that branch off as well, and counts for the piece it started from.
+// The pieces of the opening book: the places on the map. A piece is one opening (pieces-data.js): it starts on the board of its name.
+// One good climb finishes it, one with each colour gives the gold flag. A climb goes on from its board to the end of the book, through the pieces that branch off as well, and counts for the piece it started from.
 // Your own moves are free: any sound move counts, from outside the book too. Where the known moves end, the climb goes on until your opening is finished (settled()).
 // S.gc: the good climbs in a piece, {key: [as White, as Black]}.
 // S.ln holds the climbs that went all the way: 'w' or 'b' for your side, then the book moves from the first move of the game, then * if you ended it with a good move of your own that isn't in the book. The value is when you last finished it (1 in older saves).
-// S.up: the pieces that are built, {castle: [key]}. The key of a piece is its moves. Its block is its place in the list. S.pl (which block a piece was put on) is from when the player chose: keep it.
+// S.up: the pieces that were built when there were castles (MIN climbs as each side), {castle: [key]}: they have the gold flag. The key of a piece is its moves. S.pl (which block a piece was put on) is from when the player chose: keep it.
 import * as B from './book.js';
 import {other} from './explain.js';
 import {chance} from './fish.js';
@@ -50,10 +50,8 @@ const through=(p,l)=>{const w=way(l),n=p.path.length;return w.length>n+1&&w[n]==
 export function been(S,me){const o=new Map();for(const l of Object.keys(S.ln))if(l[0]===me)for(const i of new Set(way(l)))o.set(i,(o.get(i)||0)+1);return o}
 // the opponent's move: mostly what is usual, now and then something rare, and sooner what you haven't met. all: theirs()
 export function pick(all,seen){const T=all.reduce((a,e)=>a+e.n,0),w=all.map(e=>((T?e.n/T:1)**.75+.002)/(1+2*(seen.get(e.to)||0)));let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while(i<all.length-1&&(r-=w[i])>0)i++;return all[i]}
-// Just play. gaps: the climbs a castle still misses as [White, Black]
-export const gaps=(S,k)=>castleOf(S,k).l.filter(p=>!p.built).reduce((a,p)=>a.map((n,i)=>n+MIN-Math.min(MIN,S.gc[p.key]?.[i]||0)),[0,0]);
-// the pieces to steer to: those that miss climbs on your side, or all when none does
-export const needs=(S,k,me)=>{const l=castleOf(S,k).l,o=l.filter(p=>!p.built&&(S.gc[p.key]?.[+(me==='b')]||0)<MIN);return o.length?o:l};
+// Just play: the pieces to steer to are those without a good climb on your side, or all when none is left
+export const needs=(S,me)=>{const l=LIST.flatMap((_,k)=>castleOf(S,k).l),o=l.filter(p=>!p.built&&!S.gc[p.key]?.[+(me==='b')]);return o.length?o:l};
 // the positions on the way to pieces
 export const ways=l=>new Set(l.flatMap(p=>{let id=0;return p.path.map(m=>id=step(id,m))}));
 // the last of the pieces that a game came through. ids: its positions
@@ -61,12 +59,9 @@ export const reached=(l,ids)=>{for(let n=ids.length-1;n>=0;n--){const p=l.find(p
 // the variations of a piece: name => the positions that have it. The pieces that branch off belong to it too, except in those that collect the rest
 let NAMES=null;
 export function names(p){if(!NAMES){NAMES=new Map();const rest=new Set(LIST.flatMap((_,k)=>pieces(k)).filter(q=>q.rest).map(q=>q.id)),roots=new Set(LIST.flatMap((_,k)=>pieces(k).map(q=>q.id)));for(let i=0;i<B.N;i++){const n=B.nameOf(i);if(!n||STEP.has(n))continue;const h=home(i);for(let j=i;;j=B.parent(j)){if(roots.has(j)&&(j===h||!rest.has(j))){const m=memo(NAMES,j,()=>new Map());memo(m,n,()=>[]).push(i)}if(!j)break}}}return NAMES.get(p.id)||new Map()}
-// a whole castle. l: its pieces with got of all: how many climbs are done, me: the side that is next, found of names: its variations, built: does it stand. done of all: the climbs of the castle
+// a group of pieces, from when each was a castle. l: its pieces with got of all: how many climbs are done, me: the side that is next, found of names: its variations, built: does it stand. done of all: the climbs of the castle
 export function castleOf(S,k){const up=S.up[k]||[],l=pieces(k).map(p=>{const[w,b]=S.gc[p.key]||[0,0],built=up.includes(p.key),all=2*MIN,n=[...names(p).keys()];return{...p,all,got:built?all:Math.min(w,MIN)+Math.min(b,MIN),me:b<w?'b':'w',built,names:n.length,found:n.filter(x=>S.vd[x]).length}});
  return{l,all:l.reduce((a,p)=>a+p.all,0),done:l.reduce((a,p)=>a+p.got,0)}}
-// pieces that have all their climbs now stand. Gives back the new ones
-export function raise(S,k){const o=castleOf(S,k).l.filter(p=>!p.built&&p.got===p.all);(S.up[k]??=[]).push(...o.map(p=>p.key));return o}
-export const whole=(S,k)=>(S.up[k]||[]).length>=LIST[k].length;
 // a line you lost in a piece on one side, to try it again
 export const lost=(S,p,me)=>S.lo.filter(o=>o.m.length>=p.path.length&&p.path.every((u,i)=>o.m[i].slice(0,4)===u)&&(!me||o.w===me));
 // your finished lines in a piece
@@ -75,7 +70,7 @@ export const linesOf=(S,p)=>Object.keys(S.ln).filter(l=>through(p,l)).sort((a,b)
 export function atlas(p){const next=new Map(),on=new Set();for(const l of names(p).values())for(const i of l){on.add(i);let id=0;for(const m of B.pathTo(i)){const to=step(id,m);if(!next.has(id))next.set(id,{});next.get(id)[m]=to;id=to}}return{next,on}}
 
 /* ---------- older saves ---------- */
-// Before S.lv 7 the player chose the blocks: pieces with all their climbs that were never put on one stand now (tally() in climb.js raises them).
+// Before S.lv 7 the player chose the blocks: pieces with all their climbs that were never put on one stand now.
 // Before S.lv 6 a piece asked for answers to the usual replies: the lines you finished count as climbs wherever they fit, and what is built stays built.
 export function settle(S){if(S.lv<4)adoptClimbs(S);if(S.lv<6)for(const p of LIST.flatMap((_,k)=>pieces(k))){const n=[0,0];for(const l of linesOf(S,p))n[+(l.me==='b')]++;if(n[0]+n[1])S.gc[p.key]=n.map(x=>Math.min(x,MIN))}S.lv=7}
 // Before S.lv 1 only the opening and castle of a climb are known: each one becomes a line of that opening, first as White, then as Black.
