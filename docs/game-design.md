@@ -20,6 +20,14 @@ What makes a game fun and what makes it hard to put down are largely different t
 
 **Never:** loot boxes, offers with a countdown, "your friend misses you" messages, or opponents that are secretly made easier or harder.
 
+## Learning
+
+| Finding | What it means for us |
+|---|---|
+| Practice with feedback went with much more progress per hour than playing: about 3.6 times in a study of more than 40,000 chess players, who spent over 90% of their time on games ([study](https://www.psychologicalscience.org/journals/psychological-science/09567976261452568/)). It shows a link, not a cause | Fix game mistakes right after a game. Practice has to be as close by as the next game |
+| Spread out beats all at once: a clear effect for recalling things again after a while (29 studies, [meta-analysis](https://link.springer.com/10.1007/s10648-020-09572-8)). The gaps don't need to grow | Not done yet: a missed puzzle is gone for good after one clean solve, even a minute later |
+| Mixing kinds of exercises often beats one kind at a time, most of all for things you look at (59 studies, [meta-analysis](https://pubmed.ncbi.nlm.nih.gov/31556629/)). The results differ a lot | Puzzles stay mixed, and the theme is told only afterwards |
+
 ## Mistakes and losing
 
 These are our own choices, not findings. They follow from "feeling capable" above.
