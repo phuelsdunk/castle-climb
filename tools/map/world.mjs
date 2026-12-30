@@ -5,7 +5,8 @@
 // 1 the land: heights from noise, the sea around it, rivers that run downhill. 2 the places settle: near water, on flat ground, close to the
 // openings they belong to. 3 roads, one by one, each the cheapest way: climbing and bridges cost, an existing road is nearly free. 4 the small things.
 import fs from 'fs';import{execFile}from'child_process';import{LANDS,REGIONS,PLACES,SPOTS,TRICKS,WORLD}from'../../land-data.js';import{ASSETS}from'../../land.js';import{order}from'../../map.js';import{pieces}from'../../pieces.js';import{LIST}from'../../pieces-data.js';
-const[cmd,...args]=process.argv.slice(2),RG=+(isNaN(cmd)?args[0]:cmd)||0,ME=LANDS[RG],OUT=new URL('../../land/',import.meta.url),D=JSON.parse(fs.readFileSync(new URL('data/regions.json',import.meta.url))),DT=JSON.parse(fs.readFileSync(new URL('data/tricks.json',import.meta.url)));
+const[cmd,...args]=process.argv.slice(2),SOLID=process.argv.includes('solid'), // the land of the 3D map: wide steps, roads that hardly climb, rivers in valleys
+ RG=+(isNaN(cmd)?args[0]:cmd)||0,ME=LANDS[RG],OUT=new URL('../../land/',import.meta.url),D=JSON.parse(fs.readFileSync(new URL('data/regions.json',import.meta.url))),DT=JSON.parse(fs.readFileSync(new URL('data/tricks.json',import.meta.url)));
 const OP=D.p.flatMap((p,i)=>REGIONS[p[0]].on===RG?[String(i)]:[]),TR=Object.keys(TRICKS).filter(i=>REGIONS[TRICKS[i].r].on===RG),PL=[...OP,...TR],HUB=String(ME.hub),kind=i=>PLACES[i][0],land=i=>TRICKS[i]?.r??D.p[i][0],MINE=REGIONS.map((_,r)=>r).filter(r=>REGIONS[r].on===RG),CAP=Object.fromEntries(MINE.map(r=>[r,String(REGIONS[r].hub)])),Q=Math.max(.64,Math.sqrt((PL.length+2)/33)),up16=v=>Math.round(v/16)*16; // Q: how big the land is
 const W=up16(2496*Q+500*Math.max(0,1-Q)),H=up16(408+2600*Q+600*Math.max(0,1-Q)),C=16,NX=W/C,NY=H/C,N=NX*NY,X=c=>c%NX,Y=c=>c/NX|0,at=(x,y)=>(y|0)*NX+(x|0),D8=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]],sx=x=>x*Q,sy=y=>408+(y-408)*Q;
 // which places belong together: the moves of the book, then the same boards by other moves. The most played of these become roads, some others tunnels, and rare ones magic gates
@@ -31,9 +32,9 @@ const round=(l,k,n)=>{for(;n--;)l=l.map((p,i)=>{const q=Math.min(k,i,l.length-1-
 // a river from its cells: soft bends, falls, and an end in the sea or in the middle of the river it joins
 const stream=(l,T,sea,others)=>{l=round(l,5,2);const n=l.length;l=l.map((p,i)=>{const a=l[Math.max(0,i-2)],b=l[Math.min(n-1,i+2)],h=Math.hypot(b[0]-a[0],b[1]-a[1])||1,w=Math.sin(i/(n-1)*Math.PI)**.5*Math.sin(i*C/54)*9;return[p[0]-(b[1]-a[1])/h*w,p[1]+(b[0]-a[0])/h*w]});
  if(!sea&&others.length){const e=l.at(-1);l.push(others.reduce((a,b)=>Math.hypot(b[0]-e[0],b[1]-e[1])<Math.hypot(a[0]-e[0],a[1]-e[1])?b:a))}
- const falls=[];l=descend(even(l,Math.max(12,n*3)),T,falls);l=round(l,2,1);if(sea){const a=l.at(-9)||l[0],b=l.at(-1),h=Math.hypot(b[0]-a[0],b[1]-a[1])||1;for(let k=1;k<=5;k++)l.push([b[0]+(b[0]-a[0])/h*k*10,b[1]+(b[1]-a[1])/h*k*10])}return{pts:l,falls,sea}};
+ const falls=[];l=even(l,Math.max(12,n*3));if(!SOLID)l=descend(l,T,falls);l=round(l,2,1);if(sea){const a=l.at(-9)||l[0],b=l.at(-1),h=Math.hypot(b[0]-a[0],b[1]-a[1])||1;for(let k=1;k<=5;k++)l.push([b[0]+(b[0]-a[0])/h*k*10,b[1]+(b[1]-a[1])/h*k*10])}return{pts:l,falls,sea}};
 
-const world=seed=>{let r0=seed*7919+13+RG*104729;const rnd=()=>(r0=r0*16807%2147483647)/2147483647;for(let i=0;i<5;i++)rnd();
+const world=(seed,again=ME.roads3||0)=>{let r0=seed*7919+13+RG*104729;const rnd=()=>(r0=r0*16807%2147483647)/2147483647;for(let i=0;i<5;i++)rnd();
  const tab=Array.from({length:4096},rnd),val=(x,y,o)=>{const a=Math.floor(x),b=Math.floor(y),u=x-a,v=y-b,s=u*u*(3-2*u),t=v*v*(3-2*v),h=(i,j)=>tab[((i*374761+j*668265+o*9973)>>>0)%4096];return((h(a,b)*(1-s)+h(a+1,b)*s)*(1-t)+(h(a,b+1)*(1-s)+h(a+1,b+1)*s)*t)*2-1},fbm=(x,y,s,o)=>val(x/s,y/s,o)*.6+val(x*2/s,y*2/s,o+1)*.27+val(x*4/s,y*4/s,o+2)*.13;
  const quant=(f,on,q)=>{const l=[];for(let c=0;c<N;c++)if(on(c))l.push(f[c]);l.sort((a,b)=>a-b);return l[l.length*q|0]};
  // 1 the land: a few overlapping humps, bent and frayed by noise
@@ -43,12 +44,18 @@ const world=seed=>{let r0=seed*7919+13+RG*104729;const rnd=()=>(r0=r0*16807%2147
  let best=0,size=0,k=0;for(let c=0;c<N;c++)if(coast[c]>1&&!comp[c]){k++;const d=spread([c],n=>coast[n]>1);let n=0;for(let q=0;q<N;q++)if(d[q]<1e8){comp[q]=k;n++}if(n>size){size=n;best=k}}
  let rim=0;for(let c=0;c<N;c++)if(L[c]>0){const x=X(c)*C,y=Y(c)*C;if(Math.min(x-60,W-60-x,y-500,H-250-y)<0)rim++}if(rim)return{bad:'touches the edge'};
  const main=c=>comp[c]===best; // the mainland, as far as a road can get: the last strip along the water is too narrow for one
+ if(SOLID)for(let i=0;i<again;i++)rnd(); // the same coast, other roads
  let E=new Float32Array(N);for(let c=0;c<N;c++){const x=X(c)*C,y=Y(c)*C;E[c]=L[c]<=0?-1:fbm(x,y,460,40)*.55+(1-y/H)*.75+Math.min(coast[c],14)/14*.55}
  for(let t=0;t<2;t++){const F=E.slice();for(let c=0;c<N;c++)if(L[c]>0){let s=0,n=0;for(const[a,b]of D8){const q=at(X(c)+a,Y(c)+b);if(L[q]>0){s+=E[q];n++}}if(n)F[c]=(E[c]+s)/(n+1)}E=F}
  const cut=[.4,.68,.87].map(q=>quant(E,main,q)),lev=c=>L[c]<=0?-1:Math.min(cut.filter((q,i)=>E[c]>q&&coast[c]>2+i*2).length,3),F=cut.map((q,i)=>{const f=new Float32Array(N);for(let c=0;c<N;c++)f[c]=L[c]<=0?-1:Math.min((E[c]-q)*6,(coast[c]-(2+i*2)-.5)*.3);return f});
- const tier=new Int8Array(N);for(let c=0;c<N;c++)tier[c]=L[c]<=0?-1:F.filter(f=>f[c]>0).length;
+ if(SOLID)F.forEach((f,k)=>{const cells=on=>Array.from({length:N},(_,c)=>c).filter(on),land=c=>L[c]>0;let on=Uint8Array.from(f,v=>v>0);
+  // nothing narrow: first no necks and corners, then no notches; no small patches; and a wide shelf in front of the next step
+  const wide=(m,n)=>{const d=spread(cells(c=>!m[c])),e=spread(cells(c=>d[c]>n));return m.map((v,c)=>v&&e[c]<=n?1:0)},big=(m,n)=>{const seen=new Uint8Array(N),o=new Uint8Array(N);for(let c=0;c<N;c++)if(m[c]&&!seen[c]){const d=spread([c],q=>m[q]),l=cells(q=>d[q]<1e8);l.forEach(q=>{seen[q]=1;o[q]=l.length>=n?1:0})}return o};
+  on=big(wide(on,7),500);const gap=big(wide(on.map((v,c)=>land(c)&&!v?1:0),6),500);on=on.map((v,c)=>land(c)&&coast[c]>6+k*4&&!gap[c]?1:0);if(k){const d=spread(cells(c=>F[k-1][c]<=0));on=on.map((v,c)=>v&&d[c]>9?1:0)}on=big(on,400);
+  const a=spread(cells(c=>!on[c])),b=spread(cells(c=>on[c]));let g=f.map((v,c)=>on[c]?a[c]-.5:.5-b[c]);for(let t=0;t<6;t++)g=g.map((v,c)=>{let s=v,n=1;for(const[x,y]of D8){const q=c+x+y*NX;if(q>=0&&q<N){s+=g[q];n++}}return s/n});for(let c=0;c<N;c++)f[c]=land(c)?Math.max(-1,Math.min(1,g[c]*.12)):-1});
+ const tier=new Int8Array(N),count=()=>{for(let c=0;c<N;c++)tier[c]=L[c]<=0?-1:F.filter(f=>f[c]>0).length};count();
  const T=(x,y)=>{const a=x/C|0,b=y/C|0;return a<0||b<0||a>=NX||b>=NY?-1:tier[at(a,b)]},flat=(x,y,w,u=62,d=20)=>{const t=T(x,y);if(t<0)return 0;for(let a=-w;a<=w;a+=Math.max(8,w/3))for(let b=-u;b<=d;b+=12)if(T(x+a,y+b)!==t)return 0;return 1};
- const face=new Uint8Array(N);for(let c=0;c<N;c++)if(tier[c]>=0)for(let b=1;b<4;b++)if(Y(c)>=b&&tier[c-b*NX]>tier[c])face[c]=1;
+ const face=new Uint8Array(N),faces=()=>{face.fill(0);for(let c=0;c<N;c++)if(tier[c]>=0)for(let b=1;b<4;b++)if(Y(c)>=b&&tier[c-b*NX]>tier[c])face[c]=1};faces();
  // rivers: from the sea upwards every spot learns where its water goes, so all of them arrive
  const down=new Int32Array(N).fill(-1),len=new Int32Array(N),hp=heap(),hs=new Uint8Array(N);for(let c=0;c<N;c++)if(L[c]<=0){hs[c]=1;hp.push(-9,c)}
  while(hp.n){const[h,c]=hp.pop();for(const[a,b]of D8){const x=X(c)+a,y=Y(c)+b;if(x<0||y<0||x>=NX||y>=NY)continue;const n=at(x,y);if(hs[n])continue;hs[n]=1;down[n]=c;len[n]=len[c]+1;hp.push(Math.max(h,E[n]+.16*fbm(x*C,y*C,120,50)),n)}}
@@ -56,20 +63,24 @@ const world=seed=>{let r0=seed*7919+13+RG*104729;const rnd=()=>(r0=r0*16807%2147
  for(const s of src){if(rivers.length>=Math.max(2,Math.round(3*Q*Q)))break;const p=[];let c=s;while(c>=0&&L[c]>0&&!wet[c]){p.push(c);c=down[c]}if(p.length<(rivers.length?24:40)*Math.min(Q,1.2)||p.some(q=>rivers.some(r=>r.c.some(z=>Math.hypot(X(z)-X(p[0]),Y(z)-Y(p[0]))<20))))continue;for(let i=0;i<3&&c>=0;i++){p.push(c);c=down[c]}p.forEach(q=>wet[q]=1);
   rivers.push({c:p,...stream(p.map(q=>[(X(q)+.5)*C,(Y(q)+.5)*C]),T,L[p.at(-1)]<=0,rivers.flatMap(r=>r.pts))})}
  if(!rivers.length)return{bad:'no river'};
+ // a river never climbs: below every spot it is at most as high as above it, and the land beside it opens into a valley. More than once, because one valley can cut into the river next to it
+ if(SOLID){for(let go=0;go<5;go++){const low=new Int8Array(N).fill(9);for(const r of rivers){let t=9;for(const[x,y]of r.pts){const v=T(x,y);if(v<0)continue;t=Math.min(t,v);const c=at(x/C,y/C);low[c]=Math.min(low[c],t)}}
+  for(let k=0;k<3;k++){const d=spread(Array.from({length:N},(_,c)=>c).filter(c=>low[c]<=k)),f=F[k];for(let c=0;c<N;c++)f[c]=Math.min(f[c],(d[c]-3.5-3*(k-Math.min(k,2)))*.1)}
+  for(let k=1;k<3;k++){const d=spread(Array.from({length:N},(_,c)=>c).filter(c=>F[k-1][c]<=0));for(let c=0;c<N;c++)F[k][c]=Math.min(F[k][c],(d[c]-6)*.1)}count()}faces()}
  const soak=(l,on)=>{for(const[x,y]of l)for(const[a,b]of[[0,0],[-9,0],[9,0],[0,-9],[0,9]]){const c=at((x+a)/C,(y+b)/C);if(L[c]>0)on[c]=1}};
  for(const r of rivers)soak(smooth(r.c.filter((_,i)=>i%3===0||i===r.c.length-1).map(q=>[(X(q)+.5)*C,(Y(q)+.5)*C]),3),wet); // the places settle along the plain course, roads and bridges go by the real one
  const river=spread(Array.from({length:N},(_,c)=>c).filter(c=>wet[c]));
  // 2 where people would settle
  let hb=null;for(let c=0;c<N;c++){const x=X(c)*C+8,y=Y(c)*C+8;if(!main(c)||!flat(x,y,48,40,18)||river[c]<6)continue;let ok=1;for(let a=-190;a<=32&&ok;a+=16)for(let b=130;b<=250;b+=16)if(T(x+a,y+b)>=0||y+b>H-30){ok=0;break}for(const a of[-104,104])if(!flat(x+a,y+20,34,20,10))ok=0;if(ok&&(!hb||y>hb[1]))hb=[x,y]}
  if(!hb)return{bad:'no harbour'};
- const sites=[];for(let c=0;c<N;c++){const x=X(c)*C+8,y=Y(c)*C+8;if(!main(c)||y<640||!flat(x,y,54,72,46)||river[c]<4||coast[c]<4)continue;const near=Math.min(river[c],coast[c]*1.2);sites.push([x,y,1.4-Math.abs(near-6)*.09-tier[c]*.12+rnd()*.5,c])}
+ const sites=[];for(let c=0;c<N;c++){const x=X(c)*C+8,y=Y(c)*C+8;if(!main(c)||y<640||!flat(x,y,...(SOLID?[66,80,66]:[54,72,46]))||river[c]<4||coast[c]<4)continue;const near=Math.min(river[c],coast[c]*1.2);sites.push([x,y,1.4-Math.abs(near-6)*.09-tier[c]*.12+rnd()*.5,c])}
  sites.sort((a,b)=>b[2]-a[2]);const S=[];const far=(a,b)=>Math.hypot((a[0]-b[0])/172,(a[1]-b[1])/200);for(const s of sites)if(far(s,hb)>1.05&&S.every(q=>far(q,s)>1))S.push(s);if(S.length<PL.length+1)return{bad:'only '+S.length+' sites'};
  const who=PL.filter(i=>i!==HUB),pos={};let order=S.map((_,i)=>i);const p=i=>i===HUB?hb:S[order[who.indexOf(i)]],all=[...LINKS.map(l=>[l.a,l.b,1]),...MORE.map(l=>[l.a,l.b,.45])];
  const ix=Object.fromEntries(who.map((w,i)=>[w,i])),A=all.map(l=>[l[0]===HUB?-1:ix[l[0]],ix[l[1]],l[2]]),pt=i=>i<0?hb:S[order[i]];
  const crossing=(a,b,c,d)=>{const o=(p,q,r)=>Math.sign((q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]));return a!==c&&a!==d&&b!==c&&b!==d&&o(a,b,c)!==o(a,b,d)&&o(c,d,a)!==o(c,d,b)};
  // what a set of links and places costs. After a swap only these change
  const touch=who.map((_,i)=>A.flatMap((a,n)=>a[0]===i||a[1]===i?[n]:[])),capital=who.map(w=>CAP[land(w)]===w?-2:CAP[land(w)]===HUB?-1:ix[CAP[land(w)]]),troop=who.map((_,i)=>[i,...who.keys()].filter((v,n)=>!n||capital[v]===i));
- const part=(T,Z)=>{let s=0;const inT=new Set(T);for(const i of T){const a=A[i],p=pt(a[0]),q=pt(a[1]),d=Math.hypot(p[0]-q[0],p[1]-q[1])/250;s+=a[2]*d*d;for(let j=0;j<A.length;j++)if(j!==i&&(!inT.has(j)||j<i)&&crossing(p,q,pt(A[j][0]),pt(A[j][1])))s+=2.2*a[2]}
+ const part=(T,Z)=>{let s=0;const inT=new Set(T);for(const i of T){const a=A[i],p=pt(a[0]),q=pt(a[1]),d=Math.hypot(p[0]-q[0],p[1]-q[1])/250;s+=a[2]*d*d+(SOLID?a[2]*2*Math.abs((tier[p[3]]??0)-(tier[q[3]]??0)):0);for(let j=0;j<A.length;j++)if(j!==i&&(!inT.has(j)||j<i)&&crossing(p,q,pt(A[j][0]),pt(A[j][1])))s+=2.2*a[2]}
   for(const i of Z){const k=kind(who[i]),v=pt(i);s-=v[2]*.5;if(capital[i]>-2){const c=pt(capital[i]);s+=.3*((v[0]-c[0])**2+(v[1]-c[1])**2)/62500}if(k==='volcano')s+=(v[1]-sy(560))/190/Q+(3-tier[v[3]])*1.2;else if(k==='pelican')s+=Math.max(0,Math.min(river[v[3]],coast[v[3]])-5)*.25;else if(k==='city')s+=tier[v[3]]*.2}return s};
  // every other step a place tries a spot close to one it is joined to: with many places a random spot hardly ever helps
  const hood=S.map(s=>S.map((q,i)=>[Math.hypot(q[0]-s[0],q[1]-s[1]),i]).sort((a,b)=>a[0]-b[0]).slice(1,13).map(q=>q[1])),slot=[];order.forEach((s,i)=>slot[s]=i);
@@ -81,10 +92,12 @@ const world=seed=>{let r0=seed*7919+13+RG*104729;const rnd=()=>(r0=r0*16807%2147
  for(const x of[-104,104])for(let a=-3;a<=3;a++)for(let b=-5;b<=1;b++)home[at((hb[0]+x)/C+a,(hb[1]+25)/C+b)]=1;
  const used=new Uint8Array(N),full=c=>{let n=0;for(let u=used[c];u;u&=u-1)n++;return n>3}, // which of its eight sides a spot has roads on: four are enough
   road=new Uint8Array(N),beside=new Uint8Array(N),wind=new Float32Array(N);for(let c=0;c<N;c++)wind[c]=1+2.6*Math.max(0,.3+val(X(c)/4.5,Y(c)/4.5,70));
+ // how far the next step is: a road crosses it head-on, and doesn't fork where its ramp has to be
+ const edge=SOLID&&spread(Array.from({length:N},(_,c)=>c).filter(c=>L[c]>0&&D8.some(([x,y])=>tier[c+x+y*NX]>=0&&tier[c+x+y*NX]!==tier[c])));
  const by=spread(PL.map(cell)); // how far the nearest place is: a road forks well away from it, or leaves it on another side
  wet.fill(0);for(const r of rivers)soak(r.pts,wet);const water=spread(Array.from({length:N},(_,c)=>c).filter(c=>wet[c]));
  const build=(a,b)=>{const s=cell(a),e=cell(b),d=new Float64Array(N).fill(1e15),from=new Int32Array(N).fill(-1),h=heap();d[s]=0;h.push(0,s);while(h.n){const[k,c]=h.pop();if(k>d[c])continue;if(c===e)break;for(let z=0;z<8;z++){const[x,y]=D8[z],n=c+y*NX+x;if(L[n]<=0||coast[n]<2||home[n]===1)continue;const l=Math.hypot(x,y),old=road[c]&&road[n];
-   let w=l*(old?.1:wind[n]*(water[n]<3?1.7:1)*(coast[n]<4?1.8:1)*(face[n]?3.2:1)*(beside[n]&&!road[n]?by[n]<9?6:2.2:1)*(home[n]===2?2.5:1))+(old?0:Math.abs(tier[n]-tier[c])*7+(wet[n]?wet[c]?3:16:0)+((wet[n]||wet[c])&&!!road[n]!==!!road[c]?road[n]||road[c]?40:0:0)+(road[n]&&!road[c]&&n!==e&&!stop[n]?1.5:0)+(!!road[n]!==!!road[c]&&by[n]<9&&n!==e&&c!==s?14:0));if(stop[n]&&n!==e)w+=9;if(!(used[c]>>z&1)&&(full(c)||full(n)))w+=60;
+   let w=l*(old?.1:wind[n]*(water[n]<3?1.7:1)*(coast[n]<4?1.8:1)*(edge?edge[n]<4?3:1:face[n]?3.2:1)*(beside[n]&&!road[n]?by[n]<9?6:2.2:1)*(home[n]===2?2.5:1))+(old?0:Math.abs(tier[n]-tier[c])*(SOLID?45:7)+(edge&&edge[n]<9&&road[n]!==road[c]&&n!==e&&c!==s?18:0)+(wet[n]?wet[c]?3:16:0)+((wet[n]||wet[c])&&!!road[n]!==!!road[c]?road[n]||road[c]?40:0:0)+(road[n]&&!road[c]&&n!==e&&!stop[n]?1.5:0)+(!!road[n]!==!!road[c]&&by[n]<9&&n!==e&&c!==s?14:0));if(stop[n]&&n!==e)w+=9;if(!(used[c]>>z&1)&&(full(c)||full(n)))w+=60;
    if(d[c]+w<d[n]){d[n]=d[c]+w;from[n]=c;h.push(d[n],n)}}}
   if(from[e]<0)return null;const l=[e];while(l.at(-1)!==s)l.push(from[l.at(-1)]);l.reverse();l.forEach((c,i)=>{for(const o of[l[i-1],l[i+1]])if(o!==undefined)used[c]|=1<<D8.findIndex(([x,y])=>c+y*NX+x===o)});for(const c of l){road[c]=1;for(const[x,y]of D8)beside[c+y*NX+x]=1}return l};
  const way=l=>Math.hypot(pos[l.a][0]-pos[l.b][0],pos[l.a][1]-pos[l.b][1]),order1=LINKS.slice().sort((a,b)=>way(a)-way(b));let links0,todo;
@@ -106,7 +119,7 @@ const world=seed=>{let r0=seed*7919+13+RG*104729;const rnd=()=>(r0=r0*16807%2147
  for(const l of segs){const a=name(l[0]),b=name(l.at(-1));if(a===b)continue;for(const[n,c]of[[a,l[0]],[b,l.at(-1)]])if(n[0]==='J')atn[n]??=xy(find(c));const k=[a,b].sort().join();if(E2[k]&&E2[k].n<=l.length)continue;E2[k]={a,b,n:l.length,l}}
  // a crossing with two ways is no crossing
  let ways=Object.values(E2);for(let go=1;go;){go=0;for(const n in atn)if(n[0]==='J'){const m=ways.filter(e=>e.a===n||e.b===n);if(m.length===2){const o=e=>e.a===n?e.b:e.a,x=o(m[0]),y=o(m[1]);if(x===y||ways.some(e=>e.a===x&&e.b===y||e.a===y&&e.b===x)){if(m[0].n+m[1].n>0&&x!==y){ways=ways.filter(e=>!m.includes(e));delete atn[n];go=1;break}continue}const f=m[0].a===n?[...m[0].l].reverse():m[0].l,g=m[1].a===n?m[1].l:[...m[1].l].reverse();ways=ways.filter(e=>!m.includes(e));ways.push({a:x,b:y,n:m[0].n+m[1].n,l:[...f,...g.slice(1)]});delete atn[n];go=1;break}if(m.length<2){ways=ways.filter(e=>!m.includes(e));delete atn[n];go=1;break}}}
- for(const e of ways){const m=e.l.slice(2,-2).map(xy),l=[atn[e.a],...m.filter((_,i)=>i%2===0),atn[e.b]];{const q=even(smooth(l,3),25),D=e.l.length*C;e.pts=q.map((p,i)=>{const a=q[Math.max(0,i-1)],b=q[Math.min(24,i+1)],h=Math.hypot(b[0]-a[0],b[1]-a[1])||1,w=Math.sin(i/24*Math.PI)*Math.sin(i/24*Math.PI*Math.max(2,Math.round(D/110)))*Math.min(9,D*.03);return[+(p[0]-(b[1]-a[1])/h*w).toFixed(1),+(p[1]+(b[0]-a[0])/h*w).toFixed(1)]})}e.stairs=[];const fine=round(descend(even(e.pts,Math.max(30,e.l.length*3)),T,e.stairs),1,1);e.pts=even(fine,25);e.k='r'}
+ for(const e of ways){const m=e.l.slice(2,-2).map(xy),l=[atn[e.a],...m.filter((_,i)=>i%2===0),atn[e.b]];{const q=even(smooth(l,3),25),D=e.l.length*C;e.pts=q.map((p,i)=>{const a=q[Math.max(0,i-1)],b=q[Math.min(24,i+1)],h=Math.hypot(b[0]-a[0],b[1]-a[1])||1,w=Math.sin(i/24*Math.PI)*Math.sin(i/24*Math.PI*Math.max(2,Math.round(D/110)))*Math.min(9,D*.03);return[+(p[0]-(b[1]-a[1])/h*w).toFixed(1),+(p[1]+(b[0]-a[0])/h*w).toFixed(1)]})}e.stairs=[];if(!SOLID)e.pts=even(round(descend(even(e.pts,Math.max(30,e.l.length*3)),T,e.stairs),1,1),25);e.k='r'}
  // how each opening leads to the next over these roads
  const net={};for(const e of ways){(net[e.a]??=[]).push([e.b,e.n]);(net[e.b]??=[]).push([e.a,e.n])}
  const route=(a,b)=>{const d={[a]:0},f={},h=heap();h.push(0,a);while(h.n){const[k,c]=h.pop();if(c===b)break;if(k>d[c])continue;for(const[n,w]of net[c]||[]){const q=k+w+(n[0]!=='J'&&n!==b?6:0);if(!(d[n]<=q)){d[n]=q;f[n]=c;h.push(q,n)}}}if(d[b]===undefined)return null;const l=[b];while(l[0]!==a)l.unshift(f[l[0]]);return l};
@@ -117,7 +130,12 @@ const world=seed=>{let r0=seed*7919+13+RG*104729;const rnd=()=>(r0=r0*16807%2147
  const twins=Object.keys(atn).reduce((s,n)=>{const l=ways.filter(e=>e.a===n||e.b===n).map(e=>{const p=e.a===n?e.pts:[...e.pts].reverse();let d=0,k=1;for(;k<24&&(d+=Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]))<80;k++);return p[k]});return s+l.reduce((t,p,i)=>t+l.slice(0,i).filter(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<50).length,0)},0);
  // places that lie apart from the rest of their land
  const stray=MINE.reduce((s,r)=>{const m=PL.filter(i=>land(i)===r),on=[CAP[r]];for(const i of on)for(const j of m)if(!on.includes(j)&&Math.hypot(pos[i][0]-pos[j][0],pos[i][1]-pos[j][1])<400)on.push(j);return s+m.length-on.length},0);
- return{seed,twins,passes,stray,score:stray*30+twins*40+many*40+through*4+top*.6+long*.03-Math.min(J,22*Q*Q),many,J,through,top:+top.toFixed(1),ways,links,at:atn,L,F,tier,T,flat,rivers,river,coast,main,rnd,fbm,face,wet,pos}};
+ // a way between two places that climbs and soon goes down again, or the other way round, for nothing
+ let bumps=0;if(SOLID)for(const l of links){const runs=[];for(let i=1;i<l.r.length;i++){const e=ways.find(e=>e.a===l.r[i-1]&&e.b===l.r[i]||e.b===l.r[i-1]&&e.a===l.r[i]),p=e.a===l.r[i-1]?e.pts:[...e.pts].reverse();for(let j=1;j<p.length;j++){const t=T(...p[j]),d=Math.hypot(p[j][0]-p[j-1][0],p[j][1]-p[j-1][1]);if(runs.at(-1)?.[0]===t)runs.at(-1)[1]+=d;else runs.push([t,d])}}
+  for(let i=1;i+1<runs.length;i++)if((runs[i-1][0]-runs[i][0])*(runs[i+1][0]-runs[i][0])>0&&runs[i][1]<700)bumps++}
+ // a step so close to the end of its road that there is no room for a ramp
+ let steep=0;if(SOLID)for(const e of ways){const l=even(e.pts,Math.max(9,e.n|0)),t=l.map(p=>T(...p)),px=e.pts.reduce((s,p,i)=>i?s+Math.hypot(p[0]-e.pts[i-1][0],p[1]-e.pts[i-1][1]):0,0)/(l.length-1);let last=0;for(let i=1;i<=l.length;i++)if(i===l.length||t[i]!==t[i-1]){const up=i<l.length&&t[i]>t[i-1],was=last&&t[last]<t[last-1];if((up||was)&&(i-last)*px<(up&&was?160:80))steep++;last=i}}
+ return{bumps,steep,seed,twins,passes,stray,score:(bumps+steep)*15+stray*30+twins*40+many*40+through*4+top*.6+long*.03-Math.min(J,22*Q*Q),many,J,through,top:+top.toFixed(1),ways,links,at:atn,L,F,tier,T,flat,rivers,river,coast,main,rnd,fbm,face,wet,pos}};
 
 // which land a spot belongs to: that of the nearest place, with a frayed border. f[r]>0 inside land r
 const share=w=>{const f=MINE.map(()=>new Float32Array(N)),g=PL.map(i=>[...w.at[i],MINE.indexOf(land(i))]);for(let c=0;c<N;c++){const x=X(c)*C+90*w.fbm(X(c)*C,Y(c)*C,260,110),y=Y(c)*C+90*w.fbm(X(c)*C,Y(c)*C,260,120),d=MINE.map(()=>1e9);for(const[a,b,r]of g){const e=Math.hypot(a-x,(b-y)*1.1);if(e<d[r])d[r]=e}MINE.forEach((_,r)=>{f[r][c]=MINE.length<2?1:Math.max(-3,Math.min(3,(Math.min(...d.filter((_,q)=>q!==r))-d[r])/40))})}return f};
@@ -155,12 +173,27 @@ const furnish=w=>{const F=share(w),edge=c=>MINE.length>1&&Math.max(...F.map(f=>f
   const now=n=>to[n]??n,had=Object.keys(to).map(n=>[to[n],G[n]]);for(const n in to)delete G[n];for(const[n,p]of had)G[n]=p;for(const e of ways){e.a=now(e.a);e.b=now(e.b)}for(const l of w.links)l.r=l.r.map(now);
   if(lack.length)console.error('no room for',lack.join(', '))}
  const got=[...kings,...built],spot=()=>{let c;do c=rnd()*N|0;while(L[c]<=0);return[X(c)*C+rnd()*C,Y(c)*C+rnd()*C]};
+ // 3D: neighbours that no road joins, or only a long way round, need something in between that shows why: a river, a cliff, the sea, or else mountains, a wood or boulders
+ const wall={M:[],t:[],A:[]},cliffs=[],told={river:0,cliff:0,'mountains or wood':0,nothing:0};if(SOLID){
+  const net={},all=Object.keys(G).filter(n=>n[0]!=='J'),gap=(l,x,y)=>l.reduce((m,p)=>Math.min(m,Math.hypot(p[0]-x,p[1]-y)),1e9);for(const e of ways){const l=e.pts.reduce((s,p,i)=>i?s+Math.hypot(p[0]-e.pts[i-1][0],p[1]-e.pts[i-1][1]):0,0);(net[e.a]??=[]).push([e.b,l]);(net[e.b]??=[]).push([e.a,l])}
+  const roads=ways.flatMap(e=>even(e.pts,60)),homes=[...all.flatMap(n=>{const k=PLACES[n]?kind(n):'',big=k==='volcano'||k==='city'?1.7:1;return[[...G[n],34],[G[n][0],G[n][1]-46*big,60*big]]}),...kings.map(q=>[q[0],q[1],60])];
+  const room=(x,y)=>{if(T(x,y)<0)return 0;let m=Math.min(coast[at(x/C,y/C)]*C-20,gap(roads,x,y)-17,gap(RP,x,y)-24);for(const[a,b,q]of homes)m=Math.min(m,Math.hypot(a-x,b-y)-q);for(const q of wall.M)m=Math.min(m,Math.hypot(q[0]-x,q[1]-y)-48*q[2]);for(let a=0;a<8;a++)while(m>12&&T(x+Math.cos(a*.785)*m,y+Math.sin(a*.785)*m)!==T(x,y))m-=8;return m};
+  const near=(a,far)=>{const d={[a]:0},h=heap();h.push(0,a);while(h.n){const[k,c]=h.pop();if(k>d[c]||k>far)continue;for(const[n,l]of net[c]||[])if(!(d[n]<=k+l)){d[n]=k+l;h.push(k+l,n)}}return d};
+  all.forEach((a,i)=>{const[ax,ay]=G[a],way=near(a,1100);all.slice(i+1).forEach(b=>{const[bx,by]=G[b],d=Math.hypot(ax-bx,ay-by);if(d>340||way[b]<d*2.2||all.some(n=>n!==a&&n!==b&&Math.hypot(G[n][0]-ax,G[n][1]-ay)<d&&Math.hypot(G[n][0]-bx,G[n][1]-by)<d))return;
+   let water=0,step=null;for(let k=1;k<30;k++){const x=ax+(bx-ax)*k/30,y=ay+(by-ay)*k/30;if(T(x,y)<0||gap(RP,x,y)<14)water=1;else if(T(x,y)!==T(ax,ay))step??=[x,y]}
+   if(water)return told.river++;if(step){cliffs.push(step);return told.cliff++}
+   let best=null;for(let k=8;k<=22;k++){const x=ax+(bx-ax)*k/30,y=ay+(by-ay)*k/30,m=room(x,y);if(!best||m>best[2])best=[x,y,m]}
+   const ux=-(by-ay)/d,uy=(bx-ax)/d;let n=0;for(let side=0;side<2;side++)for(let q=0;q<d*.6;){const s=side?-q-14:q,j=(rnd()-.5)*16,x=best[0]+ux*s+uy*j,y=best[1]+uy*s-ux*j,m=room(x,y);
+    if(m>34){const k=Math.min(.75,m/62);wall.M.push([x|0,y|0,+k.toFixed(2),rnd()*2|0]);got.push([x,y,58*k,60*k,34*k]);q+=74*k;n++}
+    else if(m>18&&rnd()<.35){wall.A.push([x|0,y|0,'rocks']);got.push([x,y,26,24,14]);homes.push([x,y,20]);q+=40;n++}
+    else{if(m>6)for(const o of[-9,9]){const u=x+uy*o,v=y-ux*o;if(room(u,v)>4){wall.t.push([u|0,v|0,+(.85+rnd()*.3).toFixed(2),rnd()*3|0]);got.push([u,v,12,30,6]);n++}}q+=22}}
+   told[n>2?'mountains or wood':'nothing']++})})}
  const names=[];for(const[ax,ay,t,r] of MINE.flatMap((q,r)=>REGIONS[q].lore.map((t,i)=>[mid[r][0]+(i?150:-150),mid[r][1]+(i?240:-240),t,r]))){let b=null;const w=t.length*13;for(let c=0;c<N;c++){if(L[c]<=0||F[r][c]<=0)continue;const x=X(c)*C,y=Y(c)*C;if(names.some(q=>Math.abs(q[0]-x)<360&&Math.abs(q[1]-y)<220))continue;const d=Math.hypot(x-ax,y-ay);if((!b||d<b[2])&&d<1100&&free(x,y,w,26,8,got))b=[x,y,d]}if(b){names.push([b[0],b[1],t]);got.push([b[0],b[1],w*1.3+30,40,16])}}
- const S0=[],M=[],A=[],t=[],o=[],f=[];
+ const S0=[],M=[...wall.M],A=[...wall.A],t=[...wall.t],o=[],f=[];
  for(let i=0;i<3000&&S0.length<Math.round(4*Q*Q);i++){const[x,y]=spot();if(free(x,y,48,36,18,got)&&S0.every(s=>Math.hypot(s[0]-x,s[1]-y)>480)){S0.push([x|0,y|0]);got.push([x,y,54,40,20])}}
  // mountains stand on the high land, close together
- for(let i=0;i<9000&&M.length<46*Q*Q;i++){const[x,y]=spot(),l=T(x,y),k=.7+rnd()*.4+l*.05;if(rnd()>[.06,.2,.7,1][l]*.6+(edge(at(x/C,y/C))?.8:0)+(M.some(m=>Math.hypot(m[0]-x,m[1]-y)<150)?.25:0))continue;if(free(x,y,60*k,100*k,10,got)&&M.every(m=>Math.abs(m[0]-x)>80||Math.abs(m[1]-y)>38)){M.push([x|0,y|0,+k.toFixed(2),rnd()*2|0])}}
- for(const m of M)got.push([m[0],m[1],66*m[2],70*m[2],24]);
+ for(let i=0;i<9000&&M.length<(SOLID?24:46)*Q*Q;i++){const[x,y]=spot(),l=T(x,y),k=.7+rnd()*.4+l*.05;if(rnd()>[.06,.2,.7,1][l]*.6+(edge(at(x/C,y/C))?.8:0)+(M.some(m=>Math.hypot(m[0]-x,m[1]-y)<150)?.25:0))continue;if(free(x,y,60*k,100*k,10,got)&&M.every(m=>Math.abs(m[0]-x)>80||Math.abs(m[1]-y)>38)){M.push([x|0,y|0,+k.toFixed(2),rnd()*2|0])}}
+ for(const m of M.slice(wall.M.length))got.push([m[0],m[1],66*m[2],70*m[2],24]);
  for(const[id,a]of Object.entries(ASSETS))if(a.on==='land')for(let i=0,n=0;i<1300&&n<Math.ceil(a.n*Q*Q);i++){const[x,y]=spot();if(free(x,y,a.w,a.h,a.d,got)&&A.every(q=>q[2]!==id||Math.hypot(q[0]-x,q[1]-y)>250)){A.push([x|0,y|0,id]);got.push([x,y,a.w,a.h,a.d+6]);n++}}
  const wood=(x,y)=>fbm(x,y,260,80);
  for(let i=0;i<16000&&t.length<330*Q*Q;i++){const[x,y]=spot();if(wood(x,y)>.1&&free(x,y,15,40,4,got)&&t.every(p=>Math.hypot(p[0]-x,(p[1]-y)*1.3)>25))t.push([x|0,y|0,+((.85+rnd()*.4)*Ky(y)).toFixed(2),rnd()*3|0])}
@@ -171,13 +204,25 @@ const furnish=w=>{const F=share(w),edge=c=>MINE.length>1&&Math.max(...F.map(f=>f
  const patch=(fn)=>{const g=new Float32Array(N);for(let c=0;c<N;c++)g[c]=L[c]<=0?-1:Math.min(fn(X(c)*C,Y(c)*C),(coast[c]-1.5)*.2);return outline(g,25)};
  const steps=ways.flatMap(e=>e.stairs||[]),falls=rivers.flatMap((r,i)=>r.falls.map(f=>[...f,i]));
  const bridges=[];for(const e of ways){let on=0,s=[];e.pts.forEach((p,i)=>{if(!i||i===24)return;let m=1e9;for(const r of RP)m=Math.min(m,Math.hypot(r[0]-p[0],r[1]-p[1]));s.push([m,i])});const fine=even(e.pts,120);fine.forEach((p,i)=>{let m=1e9;for(const r of RP)m=Math.min(m,Math.hypot(r[0]-p[0],r[1]-p[1]));if(m<10){if(!on||on[0]>m){if(!on)bridges.push(on=[m,0,0,0]);const a=fine[Math.max(0,i-3)],b=fine[Math.min(119,i+3)];on[0]=m;on[1]=p[0]|0;on[2]=p[1]|0;on[3]=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI|0}}else if(m>26)on=0})}
- const lim=(q,i)=>q; const r1=a=>a.map(v=>v|0);
+ // 3D: how much the land below each step rises towards it. At 1 the cliff has become a slope: where a road climbs, and here and there on its own, but not where the cliff is what keeps two places apart
+ const rise=SOLID&&[1,2,3].map(k=>{const f=w.F[k-1],ease=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)},gap=(l,x,y)=>l.reduce((m,p)=>Math.min(m,Math.hypot(p[0]-x,p[1]-y)),1e9),up=[];
+  for(const e of ways){const l=even(e.pts,120);for(let i=1;i<120;i++)if(f[at(l[i][0]/C,l[i][1]/C)]>0!==f[at(l[i-1][0]/C,l[i-1][1]/C)]>0)up.push(l[i])}
+  const soft=(x,y)=>Math.max(1-ease(46,150,gap(up,x,y)),ease(-.06,.1,fbm(x,y,420,55))*ease(50,150,gap(RP,x,y))*ease(70,170,gap(cliffs,x,y))*ease(110,200,gap(PLS.filter(p=>f[at(p[0]/C,p[1]/C)]<=0),x,y)));
+  const from=new Int32Array(N).fill(-1),far=new Float32Array(N).fill(1e9),q=[];for(let c=0;c<N;c++)if(f[c]>0){far[c]=0;from[c]=c;if(D8.some(([x,y])=>f[c+x+y*NX]<=0))q.push(c)}
+  for(const c of q)for(const[x,y]of D8){const n=c+x+y*NX,s=from[c],d=Math.hypot(X(n)-X(s),Y(n)-Y(s))*C;if(d<far[n]-.1&&d<190){far[n]=d;from[n]=s;q.push(n)}}
+  const memo={},at0=c=>memo[c]??=soft(X(c)*C,Y(c)*C);let g=new Float32Array(N);for(let c=0;c<N;c++)if(L[c]>0&&from[c]>=0&&(f[c]<=0||D8.some(([x,y])=>[1,2,3].some(m=>f[c+m*x+m*y*NX]<=0))))g[c]=at0(from[c])*(1-ease(0,150,far[c]-C/2));
+  for(let t=0;t<2;t++)g=g.map((v,c)=>{let s=v*2,n=2;for(const[x,y]of D8){const o=c+x+y*NX;if(o>=0&&o<N&&f[o]>0===f[c]>0){s+=g[o];n++}}return s/n});g=g.map(v=>Math.min(1,v*1.2)); // all the way up, or a strip of cliff stays
+  // a place stands on level ground
+  for(const[x,y]of PLS.concat(built.map(b=>[b[0],b[1]]))){const v=g[at(x/C,y/C)];if(!v||f[at(x/C,y/C)]>0)continue;for(let b=-6;b<=6;b++)for(let a=-6;a<=6;a++){const c=at(x/C,y/C)+a+b*NX,z=1-ease(40,92,Math.hypot(a,b)*C);if(f[c]<=0)g[c]+=(v-g[c])*z}}
+  return g});
+ if(SOLID)for(let i=0,n=0;i<9000&&n<70*Q*Q;i++){const[x,y]=spot(),c=at(x/C,y/C),k=T(x,y);if(k<0||k>2||!(w.F[k][c]>-.45&&w.F[k][c]<=-.05))continue;const id=rnd()<.6?'rocks':'bush';if(free(x,y,20,22,8,got)){A.push([x|0,y|0,id]);got.push([x,y,24,24,12]);n++}} // boulders and bushes at the foot of the cliffs
+ const r1=a=>a.map(v=>v|0);
 
- return{w:W,h:H,lands:MINE.map((q,r)=>[q,outline(F[r],30),mid[r].map(v=>v|0)]),seed:w.seed,key:Object.fromEntries(PL.map(i=>[i,D.key[i]??i])),in:Object.fromEntries(PL.map(i=>[i,land(i)])),at:Object.fromEntries(Object.entries(G).map(([k,p])=>[k,r1(p)])),ways:[...ways.map(e=>({a:e.a,b:e.b,k:'r',...(e.s&&{s:1}),pts:e.pts.map(r1)})),...pass],links:w.links,coast:outline(L,18),grass:outline(L.map((v,c)=>v<=0?v:Math.min(v,(coast[c]-1.3)*.06)),14),levels:w.F.map((f,i)=>[outline(f,14),FACE[i+1]]),patches:[patch((x,y)=>fbm(x,y,330,90)-.16),patch((x,y)=>fbm(x,y,330,95)-.18),patch((x,y)=>.5-Math.hypot((x-mid[0][0])/660,(y-mid[0][1])/560)+fbm(x,y,240,97)*.5)],rivers:rivers.map(r=>({p:even(r.pts,Math.max(16,r.c.length*.9|0)).map(r1),...(r.sea&&{sea:1})})),falls,steps,bridges:bridges.map(b=>b.slice(1)),names,M,S0,A,t,o,f,sea}};
+ return{w:W,h:H,lands:MINE.map((q,r)=>[q,outline(F[r],30),mid[r].map(v=>v|0)]),seed:w.seed,key:Object.fromEntries(PL.map(i=>[i,D.key[i]??i])),in:Object.fromEntries(PL.map(i=>[i,land(i)])),at:Object.fromEntries(Object.entries(G).map(([k,p])=>[k,r1(p)])),ways:[...ways.map(e=>({a:e.a,b:e.b,k:'r',...(e.s&&{s:1}),pts:e.pts.map(r1)})),...pass],links:w.links,coast:outline(L,18),grass:outline(L.map((v,c)=>v<=0?v:Math.min(v,(coast[c]-1.3)*.06)),14),levels:w.F.map((f,i)=>[outline(f,14),FACE[i+1]]),patches:[patch((x,y)=>fbm(x,y,330,90)-.16),patch((x,y)=>fbm(x,y,330,95)-.18),patch((x,y)=>.5-Math.hypot((x-mid[0][0])/660,(y-mid[0][1])/560)+fbm(x,y,240,97)*.5)],rivers:rivers.map(r=>({p:even(r.pts,Math.max(16,r.c.length*.9|0)).map(r1),...(r.sea&&{sea:1})})),falls,steps,bridges:bridges.map(b=>b.slice(1)),names,M,S0,A,t,o,f,sea,...(SOLID&&{rise,told})}};
 const run=(...a)=>new Promise((d,no)=>execFile('node',[new URL(import.meta.url).pathname,...a.map(String)],(e,o,x)=>e?no(Error(x||e)):d((o+x).trim())));
-if(cmd==='try'){let b=null;const t0=Date.now();for(let s=+args[1];Date.now()-t0<+args[2]*1000;s+=3){const w=world(s);if(!w.bad&&(!b||w.score<b.score))b=w}console.log(b?`${b.score} ${b.seed}`:'')}
-else if(cmd==='find'){const l=(await Promise.all([1,2,3].map(k=>run('try',RG,k,args[1]||40)))).filter(Boolean).map(o=>o.split(' ').map(Number)).sort((a,b)=>a[0]-b[0]);console.log(ME.name,l.map(o=>`seed ${o[1]} (${o[0].toFixed(0)})`).join(', ')||'nothing found')}
-else if(cmd===undefined){for(const t of await Promise.all(LANDS.map((_,r)=>run(r))))console.log(t);
+if(cmd==='try'){let b=null;const t0=Date.now();for(let s=+args[1];Date.now()-t0<+args[2]*1000;s+=3){const w=SOLID?world(ME.seed,s):world(s);if(SOLID)w.seed=s;if(!w.bad&&(!b||w.score<b.score))b=w}console.log(b?`${b.score} ${b.seed}`:'')}
+else if(cmd==='find'){const l=(await Promise.all([1,2,3].map(k=>run('try',RG,k,+args[1]||40,...(SOLID?['solid']:[]))))).filter(Boolean).map(o=>o.split(' ').map(Number)).sort((a,b)=>a[0]-b[0]);console.log(ME.name,l.map(o=>`seed ${o[1]} (${o[0].toFixed(0)})`).join(', ')||'nothing found')}
+else if(cmd===undefined&&!SOLID){for(const t of await Promise.all(LANDS.map((_,r)=>run(r))))console.log(t);
  // what the map needs before a continent is loaded, and the ship lanes from harbour to harbour: the shortest way over water that keeps off the coast and off the other lanes
  const all=LANDS.map((_,r)=>{const f=new URL(r+'.json',OUT),{far,...w}=JSON.parse(fs.readFileSync(f));fs.writeFileSync(f,JSON.stringify(w));return far}),U=32,ax=Math.ceil(WORLD[0]/U),ay=Math.ceil(WORLD[1]/U),dry=new Float32Array(ax*ay).fill(99),q=[];
  all.forEach((w,r)=>{for(const k of w.land){const[x,y]=k.split(',').map(Number),c=((y*U+LANDS[r].at[1])/U|0)*ax+((x*U+LANDS[r].at[0])/U|0);if(dry[c]){dry[c]=0;q.push(c)}}delete w.land});
@@ -186,6 +231,6 @@ else if(cmd===undefined){for(const t of await Promise.all(LANDS.map((_,r)=>run(r
   if(from[e]===undefined)throw Error(`no way over the sea from ${LANDS[a].name} to ${LANDS[b].name}`);const l=[];for(let c=from[e];c!==spot(port[a]);c=from[c]){l.unshift([(c%ax+.5)*U,((c/ax|0)+.5)*U]);for(let x=-7;x<8;x++)for(let y=-7;y<8;y++)busy[c+y*ax+x]=12*(1-Math.max(Math.abs(x),Math.abs(y))/8)}return even(smooth([port[a],...l.filter((_,i)=>i%5===2),port[b]],3),61).map(p=>p.map(Math.round))};
  fs.writeFileSync(new URL('all.json',OUT),JSON.stringify({lands:all,lanes:LANDS.flatMap((_,a)=>LANDS.slice(a+1).map((_,i)=>({a,b:a+1+i,pts:lane(a,a+1+i)})))}))}
 else{const b=world(ME.seed);if(b.bad)throw Error(ME.name+': '+b.bad);const o=furnish(b);const land=new Set();for(let c=0;c<N;c++)if(b.L[c]>0)land.add((X(c)>>1)+','+(Y(c)>>1));o.far={w:W,h:H,mid:o.lands.map(l=>[l[0],...l[2]]),hub:b.pos[HUB].map(v=>v|0),in:Object.fromEntries(PL.map(i=>[o.key[i],o.in[i]])),land:[...land]};
- fs.mkdirSync(OUT,{recursive:true});fs.writeFileSync(new URL(RG+'.json',OUT),JSON.stringify(o));
-  // the heights for the 3D map: for every spot (C wide) how far inside it is of the coast and of each of the three steps. Below 0 is outside
-  const relief=new Int8Array(4*N);[b.L,...b.F].forEach((f,k)=>{for(let c=0;c<N;c++)relief[4*c+k]=Math.round(Math.max(-1,Math.min(1,f[c]/.6))*127)});fs.writeFileSync(new URL(`three/${RG}.relief`,import.meta.url),relief);console.log(`${ME.name}: seed ${b.seed}, score ${b.score.toFixed(0)}, side by side ${b.twins}, over 4 ways ${b.many}, crossings ${b.J}, apart from their land ${b.stray}, through a place ${b.through}, roads ${b.ways.length}`)}
+ const file=SOLID?new URL(`three/${RG}.json`,import.meta.url):new URL(RG+'.json',OUT);const{rise,told}=o;if(SOLID){delete o.far;delete o.rise;delete o.told}fs.mkdirSync(OUT,{recursive:true});fs.writeFileSync(file,JSON.stringify(o));
+  // the heights for the 3D map: for every spot (C wide) how far inside it is of the coast and of each of the three steps (below 0 is outside), then how much it rises towards step 1 or 3, and towards step 2
+  if(SOLID){const relief=new Int8Array(6*N);[b.L,...b.F].forEach((f,k)=>{for(let c=0;c<N;c++)relief[6*c+k]=Math.round(Math.max(-1,Math.min(1,f[c]/.6))*127)});for(let c=0;c<N;c++){relief[6*c+4]=Math.round(Math.max(rise[0][c],rise[2][c])*127);relief[6*c+5]=Math.round(rise[1][c]*127)}fs.writeFileSync(new URL(`three/${RG}.relief`,import.meta.url),relief)}console.log(`${ME.name}: seed ${b.seed}, score ${b.score.toFixed(0)}, side by side ${b.twins}, over 4 ways ${b.many}, crossings ${b.J}, apart from their land ${b.stray}, through a place ${b.through}, roads ${b.ways.length}${SOLID?', up and down for nothing '+b.bumps+', ramps too short '+b.steep+', neighbours without a road: '+JSON.stringify(told):''}`)}

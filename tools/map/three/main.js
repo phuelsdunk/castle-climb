@@ -9,7 +9,7 @@ const $=i=>document.getElementById(i),get=f=>fetch(f).then(r=>{if(!r.ok)throw Er
 const NEAR=.645,MOST=1.6,SHARP=.3,FOV=30,WIDE=.42; // sizes on the screen, as in map.js. SHARP: from where on the sharp squares are there
 const say=t=>{$('say').textContent=t;$('say').hidden=!t};
 try{
-const [w,all,ix,relief,paint,small]=await Promise.all([json('../../../land/0.json'),json('../../../land/all.json'),json('ground.json'),get('0.relief').then(r=>r.arrayBuffer()).then(b=>new Int8Array(b)),get('0.ground').then(r=>r.blob()),get('0.small.webp').then(r=>r.blob())]);
+const [w,all,ix,relief,paint,small]=await Promise.all([json('0.json'),json('../../../land/all.json'),json('ground.json'),get('0.relief').then(r=>r.arrayBuffer()).then(b=>new Int8Array(b)),get('0.ground').then(r=>r.blob()),get('0.small.webp').then(r=>r.blob())]);
 T.ColorManagement.enabled=false; // the colours go through as they are
 const K=near(w),me=LANDS[0],hub=String(me.hub),W=w.w,H=w.h,DPR=Math.min(2,devicePixelRatio||1),time={value:0};
 const gl=new T.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:'high-performance'});gl.outputColorSpace=T.LinearSRGBColorSpace;gl.setPixelRatio(DPR);
@@ -17,27 +17,33 @@ const scene=new T.Scene(),cam=new T.PerspectiveCamera(FOV,1,1,1e5),add=o=>{scene
 const canvas=(a,b)=>{const c=document.createElement('canvas');c.width=a;c.height=b;return c},tex=c=>{const t=new T.CanvasTexture(c);t.colorSpace='';t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=4;return t};
 const paper=async b=>{const i=await createImageBitmap(b),c=canvas(i.width,i.height);c.getContext('2d').drawImage(i,0,0);i.close();return tex(c)};
 
-const flat=o=>new T.MeshBasicMaterial(o); // the ground, just as it is painted
-/* The look of the drawings in a real 3D world: one ordinary camera for everything, no lamp and no real shadows. A face to the east is darker, one to the sky a little lighter, nothing in between */
-const drawn=({alpha=1,solid=alpha===1}={})=>new T.ShaderMaterial({side:T.DoubleSide,transparent:alpha<1,depthWrite:solid,uniforms:{alpha:{value:alpha}},vertexShader:`attribute vec3 color;varying vec3 tint,q;
+const flat=o=>new T.MeshBasicMaterial(o);
+/* The look of the drawings in a real 3D world: one ordinary camera for everything, no lamp and no real shadows. TONE: every direction has its own shade, as if the sun stood in the south-west,
+   so walls that meet never look the same, from whatever side; the darker, the bluer. Walls get darker towards their foot. */
+const TONE='vec3 tone(vec3 c,vec3 n,float k){vec3 q=n*n;k*=q.x*(n.x>0.?.7:.9)+q.y*(n.y<0.?1.:.8)+q.z*(n.z>0.?1.07:.6);return c*k*mix(vec3(.93,.95,1.12),vec3(1.),smoothstep(.68,.98,k));}';
+const drawn=({alpha=1,solid=alpha===1}={})=>new T.ShaderMaterial({side:T.DoubleSide,transparent:alpha<1,depthWrite:solid,uniforms:{alpha:{value:alpha}},vertexShader:`attribute vec3 color;varying vec3 tint,q;varying float up;
 void main(){mat4 m=modelMatrix;
 #ifdef USE_INSTANCING
 m=m*instanceMatrix;
 #endif
-vec4 w=m*vec4(position,1.);tint=color;q=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,fragmentShader:`varying vec3 tint,q;uniform float alpha;
-void main(){vec3 n=normalize(cross(dFdx(q),dFdy(q)));if(dot(n,cameraPosition-q)<0.)n=-n;gl_FragColor=vec4(tint*(1.-.24*smoothstep(.36,.44,n.x)+.05*step(.8,n.z)-.2*step(.35,-n.z)),alpha);}`});
+vec4 w=m*vec4(position,1.);tint=color;q=w.xyz;up=position.z*length(m[2].xyz);gl_Position=projectionMatrix*viewMatrix*w;}`,fragmentShader:`varying vec3 tint,q;varying float up;uniform float alpha;${TONE}
+void main(){vec3 n=normalize(cross(dFdx(q),dFdy(q)));if(dot(n,cameraPosition-q)<0.)n=-n;gl_FragColor=vec4(tone(tint,n,1.-.2*(1.-n.z*n.z)*(1.-smoothstep(0.,20.,up))),alpha);}`});
+// the ground: its painted colours, lighter the higher it is, and shaded where it slopes
+const earth=map=>new T.ShaderMaterial({uniforms:{map:{value:map},part:{value:new T.Vector4(1,1,0,0)}},vertexShader:'uniform vec4 part;varying vec2 v;varying vec3 n;varying float h;void main(){v=uv*part.xy+part.zw;n=normal;h=position.z;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D map;varying vec2 v;varying vec3 n;varying float h;void main(){vec3 c=texture2D(map,v).rgb;c=mix(c,vec3(.96,.93,.6),.2*clamp((h-16.)/132.,0.,1.));c*=1.+clamp(dot(normalize(n).xy,vec2(-.6,-.8))*.75,-.24,.12);gl_FragColor=vec4(c,1.);}'});
 const NOISE='uniform float ft;float fh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float fn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(fh(i),fh(i+vec2(1,0)),f.x),mix(fh(i+vec2(0,1)),fh(i+vec2(1,1)),f.x),f.y);}';
 
 /* how high the land is. f(k): how far inside step k a spot lies, k=0 is the coast */
 const C=16,NX=W/C,NY=H/C,LOW=16,RISE=[0,...w.levels.map(l=>l[1])],BASE=RISE.map((_,k)=>LOW+RISE.slice(0,k+1).reduce((a,b)=>a+b));
-const F=(k,a,b)=>a<0||b<0||a>=NX||b>=NY?-.6:relief[4*(b*NX+a)+k]/127*.6,field=(k,x,y)=>{x/=C;y/=C;const a=Math.floor(x),b=Math.floor(y),u=x-a,v=y-b;return(F(k,a,b)*(1-u)+F(k,a+1,b)*u)*(1-v)+(F(k,a,b+1)*(1-u)+F(k,a+1,b+1)*u)*v};
-const floor=(x,y)=>{let k=0;while(k<3&&field(k+1,x,y)>0)k++;return BASE[k]},ground=(x,y)=>field(0,x,y)>0?floor(x,y):0;
+const F=(k,a,b)=>a<0||b<0||a>=NX||b>=NY?-.6:relief[6*(b*NX+a)+k]/127*.6,field=(k,x,y)=>{x/=C;y/=C;const a=Math.floor(x),b=Math.floor(y),u=x-a,v=y-b;return(F(k,a,b)*(1-u)+F(k,a+1,b)*u)*(1-v)+(F(k,a,b+1)*(1-u)+F(k,a+1,b+1)*u)*v};
+// the land below a step can rise towards it (up: how much, 1 is all the way), then the cliff gives way to a slope
+const swell=(k,x,y)=>{if(k>2)return 0;const i=k===1?5:4,v=(a,b)=>a<0||b<0||a>=NX||b>=NY?0:relief[6*(b*NX+a)+i]/127;x/=C;y/=C;const a=Math.floor(x),b=Math.floor(y),u=x-a,t=y-b;return RISE[k+1]*((v(a,b)*(1-u)+v(a+1,b)*u)*(1-t)+(v(a,b+1)*(1-u)+v(a+1,b+1)*u)*t)};
+const floor=(x,y)=>{let k=0;while(k<3&&field(k+1,x,y)>0)k++;return BASE[k]+swell(k,x,y)},ground=(x,y)=>field(0,x,y)>0?floor(x,y):0;
 
 /* the land in squares: for each step its top, cut along its edge, and the cliff below that edge */
 const SIDE=ix.side,ROCK=[['#b8694a','#d98a62','#c97853','#8a4a35'],['#8d8a92','#b4b1b6','#a09da5','#6a6872'],['#c49a5c','#e6c583','#d6b06f','#96703c']][me.rock],ink=h=>`vec3(${[1,3,5].map(i=>(parseInt(h.slice(i,i+2),16)/255).toFixed(3))})`;
-const whole=await paper(small),plain=flat({map:whole});
-// the cliffs are planks as in the drawings: a is how far along the edge, a.y how far down (0 to 1); the coast (a.y below 0) is a plain sandy edge
-const cliff=new T.ShaderMaterial({side:T.DoubleSide,vertexShader:'attribute vec2 a;varying vec2 v;void main(){v=a;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',fragmentShader:`varying vec2 v;void main(){float x=mod(v.x,34.),w=fwidth(v.x);vec3 c=x>3.&&x<15.?${ink(ROCK[1])}:x>20.&&x<30.?${ink(ROCK[2])}:${ink(ROCK[0])};float l=min(mod(v.x,17.),17.-mod(v.x,17.));c=mix(c,${ink(ROCK[3])},(1.-smoothstep(1.5,1.5+w,l))*.55);c=mix(c,vec3(.043,.247,.235),.28*smoothstep(.62,.7,v.y));gl_FragColor=vec4(v.y<0.?${ink('#b98d54')}:c,1.);}`});
+const whole=await paper(small),plain=earth(whole);
+// the cliffs are planks as in the drawings: a is how far along the edge, a.y how far down (0 to 1); the coast (a.y below 0) is a plain sandy edge. On top hangs a lip of grass
+const cliff=new T.ShaderMaterial({side:T.DoubleSide,vertexShader:'attribute vec2 a;varying vec2 v;void main(){v=a;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',fragmentShader:`varying vec2 v;void main(){float x=mod(v.x,34.),w=fwidth(v.x);vec3 c=x>3.&&x<15.?${ink(ROCK[1])}:x>20.&&x<30.?${ink(ROCK[2])}:${ink(ROCK[0])};float l=min(mod(v.x,17.),17.-mod(v.x,17.));c=mix(c,${ink(ROCK[3])},(1.-smoothstep(1.5,1.5+w,l))*.55);c=mix(c,vec3(.043,.247,.235),.28*smoothstep(.62,.7,v.y));c=mix(${ink('#d3e6a0')},c,smoothstep(.09,.11,v.y));gl_FragColor=vec4(v.y<0.?${ink('#b98d54')}:c,1.);}`});
 const geo=o=>{const g=new T.BufferGeometry();for(const k in o)g.setAttribute(k,new T.BufferAttribute(new Float32Array(o[k]),'uv,a'.includes(k)?2:3));return g};
 // one square of the relief at step k: the piece of land in it, and its edge from left to right as seen from outside
 const cell=(k,a,b)=>{const c=[[a,b],[a+1,b],[a+1,b+1],[a,b+1]].map(([i,j])=>[i*C,j*C,F(k,i,j)]);if(c.every(q=>q[2]<=0))return null;const poly=[],rim=[];for(let i=0;i<4;i++){const p=c[i],q=c[(i+1)%4];if(p[2]>0)poly.push(p);if(p[2]>0!==q[2]>0){const t=p[2]/(p[2]-q[2]),e=[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];poly.push(e);rim.push(e)}}
@@ -46,14 +52,14 @@ const out=(k,[x,y])=>{const gx=field(k,x+8,y)-field(k,x-8,y),gy=field(k,x,y+8)-f
 // how far along its edge every piece starts, so the planks go on without a seam
 const id=(k,p)=>k+':'+Math.round(p[0]*2)+','+Math.round(p[1]*2),along=new Map();{const next=new Map(),ends=new Set();for(let k=1;k<4;k++)for(let b=0;b<NY;b++)for(let a=0;a<NX;a++)for(const[p,q]of cell(k,a,b)?.edge||[]){next.set(id(k,p),[id(k,q),Math.hypot(q[0]-p[0],q[1]-p[1])]);ends.add(id(k,q))}
  for(const first of[...[...next.keys()].filter(i=>!ends.has(i)),...next.keys()])for(let i=first,s=0;next.has(i)&&!along.has(i);){along.set(i,s);const[j,l]=next.get(i);s+=l;i=j}}
-const squares=[];for(let by=0;by*SIDE<H;by++)for(let bx=0;bx*SIDE<W;bx++){const P=[],U=[],R=[],Q=[],n=SIDE/C;
+const squares=[];for(let by=0;by*SIDE<H;by++)for(let bx=0;bx*SIDE<W;bx++){const P=[],U=[],N=[],R=[],Q=[],n=SIDE/C;
  for(let b=by*n;b<by*n+n&&b<NY;b++)for(let a=bx*n;a<bx*n+n&&a<NX;a++)for(let k=0;k<4;k++){const o=cell(k,a,b);if(!o)break;const{c,poly,edge}=o;if(k<3&&c.every(q=>F(k+1,q[0]/C,q[1]/C)>.02))continue;
-  const put=([x,y])=>{P.push(x,-y,BASE[k]);U.push(x/W,1-y/H)};for(let i=2;i<poly.length;i++){put(poly[0]);put(poly[i]);put(poly[i-1])}
-  for(const[p,q]of edge){const s=along.get(id(k,p))||0,l=s+Math.hypot(q[0]-p[0],q[1]-p[1]),h=k?RISE[k]:LOW,f=(e,d)=>{const o=out(k,e);return[e[0]+o[0]*d*4,-(e[1]+o[1]*d*4),BASE[k]-d*(h+1)]};for(const[e,d,u]of[[p,0,s],[q,0,l],[q,1,l],[p,0,s],[q,1,l],[p,1,s]]){R.push(...f(e,d));Q.push(u,k?d:-1)}}}
- if(!P.length)continue;const land=add(new T.Mesh(geo({position:P,uv:U}),plain));if(R.length)add(new T.Mesh(geo({position:R,a:Q}),cliff));
+  const z=(x,y)=>BASE[k]+swell(k,x,y),put=([x,y])=>{P.push(x,-y,z(x,y));U.push(x/W,1-y/H);N.push((z(x-C,y)-z(x+C,y))/2/C,(z(x,y+C)-z(x,y-C))/2/C,1)};for(let i=2;i<poly.length;i++){put(poly[0]);put(poly[i]);put(poly[i-1])}
+  for(const[p,q]of edge){const s=along.get(id(k,p))||0,l=s+Math.hypot(q[0]-p[0],q[1]-p[1]),left=e=>k?z(...e)-BASE[k-1]-swell(k-1,...e):LOW;const low=k&&Math.max(left(p),left(q))<7;if(low&&left(p)<.5&&left(q)<.5)continue;const f=(e,d)=>{const o=out(k,e);return[e[0]+o[0]*d*4,-(e[1]+o[1]*d*4),z(...e)-d*(left(e)+1)]};for(const[e,d,u]of[[p,0,s],[q,0,l],[q,1,l],[p,0,s],[q,1,l],[p,1,s]]){R.push(...f(e,d));Q.push(u,k?low?0:d:-1)}}}
+ if(!P.length)continue;const land=add(new T.Mesh(geo({position:P,uv:U,normal:N}),plain));if(R.length)add(new T.Mesh(geo({position:R,a:Q}),cliff));
  const s=ix.squares.find(q=>q[0]===bx&&q[1]===by);if(s)squares.push({x:bx*SIDE,y:by*SIDE,at:s[2],n:s[3],land,mat:null,busy:false,seen:0})}
-let making=0;const sharpen=async q=>{q.busy=true;making++;try{const t=await paper(paint.slice(q.at,q.at+q.n,'image/webp')),k=[W/SIDE,H/SIDE];t.repeat.set(...k);t.offset.set(-q.x/SIDE,1-k[1]+q.y/SIDE);q.mat=flat({map:t});q.land.material=q.mat}finally{q.busy=false;making--}};
-const drop=q=>{q.land.material=plain;q.mat.map.dispose();q.mat.dispose();q.mat=null};
+let making=0;const sharpen=async q=>{q.busy=true;making++;try{const t=await paper(paint.slice(q.at,q.at+q.n,'image/webp')),k=[W/SIDE,H/SIDE];q.mat=earth(t);q.mat.uniforms.part.value.set(...k,-q.x/SIDE,1-k[1]+q.y/SIDE);q.land.material=q.mat}finally{q.busy=false;making--}};
+const drop=q=>{q.land.material=plain;q.mat.uniforms.map.value.dispose();q.mat.dispose();q.mat=null};
 
 /* the sea: the same bands around the coast as in the drawings, with foam on the shore and small waves. shore: how far it is to the coast, 100 at most */
 const shore=new Float32Array(NX*NY).fill(100);for(let b=0;b<NY;b++)for(let a=0;a<NX;a++){const f=F(0,a,b),g=Math.hypot(F(0,a+1,b)-F(0,a-1,b),F(0,a,b+1)-F(0,a,b-1))/2/C;if(f>=0)shore[b*NX+a]=0;else if([[1,0],[-1,0],[0,1],[0,-1]].some(([x,y])=>F(0,a+x,b+y)>0))shore[b*NX+a]=Math.min(C,-f/(g||1))}
@@ -68,7 +74,7 @@ o=mix(vec3(.933,.98,.98),o,smoothstep(-e,e,s-6.5-1.8*sin(ft*.9+fn(p/140.)*9.)));
 gl_FragColor=vec4(mix(o,vec3(.79,.95,.93),line*.4*(1.-smoothstep(3.,7.,w))*step(43.,s)),1.);}`})));sea.position.set(W/2,-H/2,0);
 
 /* the models. put() collects where each one stands; gather() hands those near the screen to the graphics chip */
-const solid=drawn(),shade=drawn({alpha:.36}),shapes={},shape=id=>shapes[id]??=geo(make(id)),sets={},LIES=/^(pier|bridge|step|spray|magic)$/;
+const solid=drawn(),shade=drawn({alpha:.36}),shapes={},shape=id=>shapes[id]??=geo(make(id)),sets={},LIES=/^(pier|bridge|spray|magic)$/;
 const wide=(id,n)=>shapes[id+n]??=Math.max(...[...shape(id).attributes.position.array].filter((v,i,l)=>i%3===n&&l[i+2-n]<16).map(Math.abs))*1.08; // half of what it covers on the ground, sideways (0) and front to back (1)
 const put=(id,x,y,k=1,o={})=>{(sets[id]??=[]).push({x,y,z:o.z??ground(x,y)-1.5,k,a:o.a||0,d:o.d||k,h:o.h||k,small:o.small});if(!LIES.test(id)&&!/^(pool|pad2?|won|gold)$/.test(id)&&o.z!==0)put('pool',x,y,wide(id,0)*k,{d:wide(id,1)*k,a:o.a,z:(o.z??ground(x,y)-1.5)+2.2,small:o.small})},loose=(id,m=solid)=>{return add(new T.Mesh(shape(id),m))};
 const mills=[],V=(x,y,z)=>new T.Vector3(x,y,z);
@@ -79,11 +85,9 @@ for(const[x,y,q,c]of w.t)put('pn'+c,x,y,q,{small:1,a:x});for(const[x,y,q,c]of w.
 for(const[x,y,id]of w.A)if(!ASSETS[id].flat||id==='wheat')put(id,x,y,K(y)*.95,{small:1});for(const[x,y]of w.S0)put('stones',x,y);for(const s of[-1,1])put('king',w.at[hub][0]+104*s,w.at[hub][1]+10);
 for(const[id,x,y,k]of w.sea)put(id,x,y,k,{z:0});for(const[x,y,a]of w.bridges)put('bridge',x,y,1,{a:-a*Math.PI/180,z:ground(x,y)});
 for(const e of w.ways)if(e.k!=='r')for(const s of['a','b'])put(e.k==='t'?'cave':'magic',...e['p'+s],1);
-/* a road never jumps: below a cliff it climbs on stairs. z of each spot: at least the ground, and no steeper than a stair */
+/* the roads are painted on the ground. fine: the spots your piece walks over, higher on a bridge */
 const fine=(p,d)=>{const o=[];for(let i=1;i<p.length;i++){const[a,b]=[p[i-1],p[i]],n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/d));for(let j=0;j<n;j++)o.push([a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n])}return[...o,p.at(-1)]};
-for(const e of w.ways)if(e.k==='r'){const l=e.fine=fine(e.pts,5).map(([x,y])=>{let z=ground(x,y);for(const b of w.bridges){const d=Math.hypot(b[0]-x,b[1]-y);if(d<33)z=Math.max(z,ground(b[0],b[1])+9-9*(d/33)**2+3)}return[x,y,z,ground(x,y)]}),d=i=>Math.hypot(l[i][0]-l[i-1][0],l[i][1]-l[i-1][1])*1.05;
- for(let i=1;i<l.length;i++)l[i][2]=Math.max(l[i][2],l[i-1][2]-d(i));for(let i=l.length-2;i>=0;i--)l[i][2]=Math.max(l[i][2],l[i+1][2]-d(i+1));
- l.forEach(([x,y,z,g],i)=>{const a=l[Math.max(0,i-1)],b=l[Math.min(l.length-1,i+1)];if(z-g>2&&!w.bridges.some(q=>Math.hypot(q[0]-x,q[1]-y)<36))put('step',x,y,1,{a:-Math.atan2(b[1]-a[1],b[0]-a[0]),z:g-3,h:z-g+3})})}
+for(const e of w.ways)if(e.k==='r')e.fine=fine(e.pts,5).map(([x,y])=>{let z=ground(x,y);for(const b of w.bridges){const d=Math.hypot(b[0]-x,b[1]-y);if(d<33)z=Math.max(z,ground(b[0],b[1])+12-9*(d/33)**2)}return[x,y,z]});
 /* where a river meets a cliff it falls */
 const stripes=canvas(64,64);{const k=stripes.getContext('2d');k.fillStyle='#4fb3c0';k.fillRect(0,0,64,64);k.fillStyle='#d6f3f5';for(const[x,y,h]of[[6,0,40],[20,24,34],[34,6,44],[50,30,30]])k.fillRect(x,y,7,h)}
 const flow=tex(stripes);flow.wrapS=flow.wrapT=T.RepeatWrapping;{const P=[],U=[];for(const r of w.rivers){const l=fine(r.p,4),z=l.map(q=>ground(...q));for(let i=1;i<l.length;i++){const s=Math.sign(z[i-1]-z[i]);if(Math.abs(z[i-1]-z[i])<20)continue;const[a,b]=s>0?[i-1,i]:[i,i-1],q=7+9*Math.min(1,i/l.length*1.5)+2,dx=l[b][0]-l[a][0],dy=l[b][1]-l[a][1],n=Math.hypot(dx,dy)||1,ux=dx/n,uy=dy/n,Z=[[-6,z[a]+1.2],[5,z[a]+1.2],[9,z[a]-8],[13,z[b]+.5]].map(([d,h])=>[l[a][0]+ux*d,l[a][1]+uy*d,h]);
@@ -131,7 +135,10 @@ const tap=(X,Y)=>{if(eye.Z<WIDE){aim={Z:NEAR,X,Y};return}let best=null,b=1e9;for
 
 /* the names stay letters of the page: always sharp */
 const names=Object.entries(w.at).filter(([i])=>i[0]!=='J'&&i[0]!=='T').map(([i,[x,y]])=>({i,x,y:y+(i===hub?-120:16*K(y)+6),t:i[0]==='S'?spotName(i):PLACES[i][1]})),lands=w.lands.map(([r])=>{const ids=Object.keys(w.in).filter(i=>w.in[i]===r&&w.at[i]),l=ids.map(i=>w.at[i]);return{land:1,l:ids,t:REGIONS[r].name,x:l.reduce((a,q)=>a+q[0],0)/l.length,y:l.reduce((a,q)=>a+q[1],0)/l.length}});
-const label=()=>{const close=eye.Z>=WIDE;for(const n of[...names,...lands]){const[X,Y]=on(n.x,n.y,n.z??=ground(n.x,n.y)),v=!!n.land!==close&&X>-70&&X<vw+70&&Y>-30&&Y<vh+10;if(v){if(!n.e){n.e=document.createElement('b');n.e.textContent=n.t;if(n.land)n.e.className='land';$('names').append(n.e)}n.e.style.transform=`translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`}else if(n.e){n.e.remove();n.e=null}}};
+// two names never lie on top of each other: the one nearer to you stays
+const label=()=>{const close=eye.Z>=WIDE,shown=[];for(const n of[...names,...lands].filter(n=>!!n.land!==close).map(n=>[n,...on(n.x,n.y,n.z??=ground(n.x,n.y))]).sort((a,b)=>b[2]-a[2])){const[o,X,Y]=n;if(X>-70&&X<vw+70&&Y>-30&&Y<vh+10&&shown.every(q=>Math.abs(q[1]-X)>(q[0].t.length+o.t.length)*3.6||Math.abs(q[2]-Y)>17))shown.push(n)}
+ const now=new Set(shown.map(q=>q[0]));for(const n of[...names,...lands])if(n.e&&!now.has(n)){n.e.remove();n.e=null}
+ for(const[n,X,Y]of shown){if(!n.e){n.e=document.createElement('b');n.e.textContent=n.t;if(n.land)n.e.className='land';$('names').append(n.e)}n.e.style.transform=`translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`}};
 // which squares are needed
 const near4=()=>{const l=[at(0,0),at(vw,0),at(0,vh),at(vw,vh)],a=Math.min(...l.map(q=>q[0])),b=Math.max(...l.map(q=>q[0])),e=Math.min(...l.map(q=>q[1])),f=Math.max(...l.map(q=>q[1])),t=performance.now(),m=SIDE*.4;let want=null,far=1e9;for(const q of squares){const v=eye.Z>=SHARP&&q.x+SIDE>a-m&&q.x<b+m&&q.y+SIDE>e-m&&q.y<f+m;if(v){q.seen=t;if(!q.mat&&!q.busy){const s=Math.hypot(q.x+SIDE/2-eye.x,q.y+SIDE/2-eye.y);if(s<far){far=s;want=q}}}else if(q.mat&&t-q.seen>4000)drop(q)}if(want&&making<2)sharpen(want)};
 
