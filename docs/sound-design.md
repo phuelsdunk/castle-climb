@@ -58,21 +58,26 @@ The tunes are one recording with a clear note in it, played at different speeds,
 
 ## The music
 
-Code writes and plays it (`music.js`): no recordings, so it weighs nothing and works offline. Every place has a tune of its own in the style of its land, always the same one.
+Code writes and plays it (`music.js`): no recordings, so it weighs nothing and works offline. It sounds like the Middle Ages: church modes in place of major and minor, a drone of root and fifth, a second voice in fifths, and the instruments of that time.
 
-| Land | Style | Instruments |
+| Land | Style | Tells, answers, joins at the height |
 |---|---|---|
-| Open Games | a dance in the village | lute |
-| Sicily | a tarantella | mandolin, lute |
-| France | a waltz by the river | flute, harp |
-| Caro-Kann | a slow song of the mountains | cello, harp |
-| Wild Woods | a walk in the woods | flute, harp |
-| London Shores | a song of the sea | squeezebox, lute |
-| Indian Lands | an evening raga | sitar, drone |
-| Queen's Gambit | a minuet at court | harpsichord |
-| English Isle | a ballad by the lake | recorder, harp |
+| Open Games | an estampie, danced on the village green | lute, recorder, shawm |
+| Sicily | a saltarello, the leaping dance | citole, shawm, recorder |
+| France | a song of the troubadours | harp, vielle, flute |
+| Caro-Kann | pilgrims in the mountains | harp, vielle, horn |
+| Wild Woods | a hunt in the deep woods | lute, flute, horn |
+| London Shores | fishermen, wind and waves | lute, hurdy-gurdy, recorder |
+| Indian Lands | a caravan from the east | oud, flute, shawm |
+| Queen's Gambit | a slow dance at court | psaltery, recorder, vielle |
+| English Isle | a ballad by the fire | harp, recorder, vielle |
 
-- A tune is a theme, the theme again, something else, and the theme once more: what comes back is what one remembers. Then the accompaniment plays alone for a few bars, so that it doesn't tire.
+- The first version was a loop of half a minute, and the player found it too simple and annoying: no ups and downs and no story. So each piece now tells a tale of about two minutes (`PLOT`, `TALE`): a quiet beginning, the theme, a meeting, a dark and slow part, a climb where the theme rises step by step, the height with all instruments, and a soft way home. Then it is quiet for some seconds.
+- Every verse comes twice, first with an open end and then with a closed one, as in the estampies of the 13th and 14th century.
+- The theme belongs to the place and always stays the same. Everything else is new each time (`n`), and there are three plots, so no tale is told twice in a row.
+- A tune goes in steps towards a goal, with a height at another spot in each verse. Steps by pure chance sound aimless.
+- Whoever leaves a place and comes back hears its music go on where it was. Otherwise one would hear only beginnings.
+- At a board the drum is softer than on the map.
 - The strings are worked out like real ones (Karplus and Strong, Digital Synthesis of Plucked-String and Drum Timbres, 1983). The blown and bowed ones are overtones with a little breath.
 - All lands are about equally loud, and well below the pieces on Quiet. It is off for whoever had the sounds off.
 

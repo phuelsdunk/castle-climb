@@ -34,7 +34,7 @@ export function order(w,hub,rest=[]){const nb={},near={},far={},n={},trails=[],k
  // and a puzzle place opens the way to an opening next to it, or the other way round
  for(const b in from){const p=from[b];if(b===hub||p===hub)continue;const a=Object.keys(near[b]).filter(a=>a!==hub&&puz(a)!==puz(p)&&!under(a,b)).sort((x,y)=>near[b][x].d-near[b][y].d)[0];if(a)trails.push({a,b,w:near[b][a].w,or:true})}
  return trails}
-const NEAR=.645,WIDE=.42,FAR=.17,SOFT=10,STOP=8; // the size on the screen: normal, from where on small things and buttons are left out, and place names too. SOFT: how much smaller the picture of the fog is. STOP: where on a road (0 to 24) you stand in front of its puzzle, which is at 12
+const NEAR=.645,STEPS=[.14,.3,NEAR,1],WIDE=.42,FAR=.17,SOFT=10,STOP=8; // the size on the screen: normal, from where on small things and buttons are left out, and place names too. SOFT: how much smaller the picture of the fog is. STOP: where on a road (0 to 24) you stand in front of its puzzle, which is at 12
 // a drawing is made once and kept as a picture: the browser moves one thing instead of forty.
 const kept={},pic=t=>URL.createObjectURL(new Blob([t],{type:'image/svg+xml'}));
 // how much room a drawing takes
@@ -68,7 +68,7 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),stage=$('mstage
  // a continent is drawn when it comes near the screen
  const seen=()=>{if($('openings').hidden)return;for(const o of L)if(!o.p){const s=all.lands[o.n],l=o.at[0]*Z+stage.offsetLeft-view.scrollLeft,t=o.at[1]*Z+stage.offsetTop-view.scrollTop;if(l<view.clientWidth+200&&t<view.clientHeight+200&&l+s.w*Z>-200&&t+s.h*Z>-200)load(o).then(()=>{links(o);draw(o)},()=>{})}};
  view.addEventListener('scroll',()=>{seen();clip()},{passive:true});mist.width=WORLD[0]/SOFT;mist.height=WORLD[1]/SOFT;
- const at=i=>{here=i;const m=S();m.p=lvl(i)?'':c.n+':'+i;if(lvl(i)){last=i;m.at=key(i);m.b[key(i)]=1}x.tune()};
+ const at=i=>{here=i;eye=null;const m=S();m.p=lvl(i)?'':c.n+':'+i;if(lvl(i)){last=i;m.at=key(i);m.b[key(i)]=1}x.tune()};
  const where=k=>all.lands.findIndex(a=>k in a.in);
 
  /* the page. The place in the save decides where you are; at the start that is the place with the most good climbs, or else the first harbour */
@@ -87,15 +87,20 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),stage=$('mstage
   const{x:l,y:t,w,h}=box(x.bare()),d=h/.76;b.firstChild.setAttribute('viewBox',`${l+w/2-d/2} ${t+h/2-d/2} ${d} ${d}`)};
 
  /* zooming: with two fingers, the wheel or the button. Zoomed out you look around, and a tap brings you closer again */
- const size=z=>{Z=Math.max(Math.min(view.clientWidth/WORLD[0],view.clientHeight/WORLD[1]),Math.min(1,z));stage.style.width=WORLD[0]*Z+'px';stage.style.height=WORLD[1]*Z+'px';$('mtop').style.transform=`scale(${Z})`;view.classList.toggle('wide',Z<WIDE);view.classList.toggle('far',Z<FAR);$('mzoom').setAttribute('aria-label',Z<WIDE?'Zoom in':'Zoom out')};
+ const size=z=>{Z=Math.max(least(),Math.min(STEPS.at(-1),z));stage.style.width=WORLD[0]*Z+'px';stage.style.height=WORLD[1]*Z+'px';$('mtop').style.transform=`scale(${Z})`;view.classList.toggle('wide',Z<WIDE);view.classList.toggle('far',Z<FAR);$('mmore').disabled=Z>=STEPS.at(-1);$('mless').disabled=Z<=least()*1.01};
  // p: the spot of the world that stays at x, y of the screen
  const spotAt=(x,y)=>[(view.scrollLeft+x-stage.offsetLeft)/Z,(view.scrollTop+y-stage.offsetTop)/Z];
  const zoom=(z,x=view.clientWidth/2,y=view.clientHeight/2,p=spotAt(x,y),glide=!calm)=>{stage.style.transform='';size(z);view.scrollTo(p[0]*Z+stage.offsetLeft-x,p[1]*Z+stage.offsetTop-y);seen();
   if(glide)view.animate([{opacity:.3},{opacity:1}],{duration:260,easing:'ease-out'});clip()};
- const mine=()=>[c.at[0]+G(here)[0],c.at[1]+G(here)[1]];$('mzoom').onclick=()=>{if(c&&!busy)Z<WIDE?zoom(NEAR,undefined,undefined,mine()):zoom(0)};
+ const mine=()=>[c.at[0]+G(here)[0],c.at[1]+G(here)[1]];
+ // + and -: one step of STEPS each, and the whole world as the last one. eye: the spot you looked at before you went further away, so that + leads back there. Whoever moves the map looks somewhere else
+ let eye=null;const least=()=>Math.min(view.clientWidth/WORLD[0],view.clientHeight/WORLD[1]),step=(up,p)=>{if(!c||busy||grip)return;const z=up?STEPS.find(z=>z>Z*1.05):STEPS.findLast(z=>z<Z/1.05&&z>least()*1.05)??0;if(z===undefined||!up&&Z<=least()*1.01)return;eye=p||eye||(Z<=least()*1.01?mine():spotAt(view.clientWidth/2,view.clientHeight/2));zoom(z,undefined,undefined,eye)};
+ $('mmore').onclick=()=>step(true);$('mless').onclick=()=>step(false);for(const t of['touchmove','wheel'])view.addEventListener(t,()=>{if(Z>least()*1.01)eye=null},{passive:true});
  let grip=null;const pair=e=>{const[a,b]=e.touches,q=view.getBoundingClientRect();return[Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),(a.clientX+b.clientX)/2-q.left,(a.clientY+b.clientY)/2-q.top]};
  view.addEventListener('touchstart',e=>{if(e.touches.length===2&&c&&!busy){const[d,X,Y]=pair(e);grip={d,X,Y,k:1,p:spotAt(X,Y)}}},{passive:true});
- const stretch=(k,X,Y)=>{const o=grip;o.k=k;o.x=X;o.y=Y;if(k<.6&&!o.all){o.all=1;clip(1,1)}stage.style.transform=`translate(${X-o.X+o.p[0]*Z*(1-k)}px,${Y-o.Y+o.p[1]*Z*(1-k)}px) scale(${k})`},release=()=>{const o=grip;grip=null;if(o?.x!==undefined)zoom(Z*o.k,o.x,o.y,o.p,false)};
+ // where the world will lie once you let go: never past its edges or the last step, so that nothing jumps back
+ const rest=(a,size,room)=>size<=room?(room-size)/2:Math.max(room-size,Math.min(0,a));
+ const stretch=(k,X,Y)=>{const o=grip;k=Math.max(least()/Z,Math.min(STEPS.at(-1)/Z,k));o.at??=[stage.offsetLeft-view.scrollLeft,stage.offsetTop-view.scrollTop];o.k=k;o.x=X;o.y=Y;if(k<.6&&!o.all){o.all=1;clip(1,1)}stage.style.transform=`translate(${rest(X-o.p[0]*Z*k,WORLD[0]*Z*k,view.clientWidth)-o.at[0]}px,${rest(Y-o.p[1]*Z*k,WORLD[1]*Z*k,view.clientHeight)-o.at[1]}px) scale(${k})`},release=()=>{const o=grip;grip=null;if(o?.x!==undefined){zoom(Z*o.k,o.x,o.y,o.p,false);eye=o.p}};
  view.addEventListener('touchmove',e=>{if(!grip||e.touches.length<2)return;if(e.cancelable)e.preventDefault();const[d,X,Y]=pair(e);stretch(d/grip.d,X,Y)},{passive:false});
  const lift=e=>{if(e.touches.length<2)release()};view.addEventListener('touchend',lift);view.addEventListener('touchcancel',lift);
  // Safari on a computer: two fingers on the trackpad. On a phone it sends these as well, after the touches
@@ -191,7 +196,7 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),stage=$('mstage
   if($('openings').hidden)return;const from=c;c=o;at(o.hub);fresh=was?[]:[o.hub];draw(from);draw();fresh=[];x.save();look();x.toast(was?`Back at ${LANDS[o.n].name}`:`Land in sight! ${LANDS[o.n].name}`)}catch{x.toast('The map didn\'t load. Reopen the game to try again.')}finally{busy=false}};
  // the shortest way over what you know, or over any road when there is none
  const way=(to,any)=>{const from={[here]:null},q=[here];for(const i of q){if(i===to){const l=[];for(let j=to;from[j];j=other(from[j],j))l.unshift(from[j]);return l}for(const e of of(i))if(any?e.k==='r':open(e)){const j=other(e,i);if(!(j in from)&&(any||open(e))){from[j]=e;q.push(j)}}}};
- view.onclick=ev=>{if(Z<WIDE){const q=view.getBoundingClientRect(),X=ev.clientX-q.left,Y=ev.clientY-q.top;if(c&&!busy)zoom(NEAR,X,Y);return}const g=ev.target.closest('.tap');if(!g||busy)return;const d=g.dataset;if(d.s)return sail(all.lanes[d.s]);if(d.e)return walk(on(c.w.ways[d.e],here));
+ view.onclick=ev=>{if(Z<WIDE){const q=view.getBoundingClientRect();return step(true,spotAt(ev.clientX-q.left,ev.clientY-q.top))}const g=ev.target.closest('.tap');if(!g||busy)return;const d=g.dataset;if(d.s)return sail(all.lanes[d.s]);if(d.e)return walk(on(c.w.ways[d.e],here));
   if(d.do==='past'){const v=sits(meet.e);if(!v.m)v.p=1;return past()}if(d.do){const v=sits(meet.e),q=QUESTS[v.k]||QUESTS[0],id=x.quest(v.i,q[1],q[2],!v.m);if(id){v.i=id;x.save()}return}
   if(d.z)return c.on?.has(+d.z)&&g.closest('#ml'+c.n)?toward(c.w.ways[d.z]):port();
   if(d.n===here&&!meet)return stall(here)?x.spots.go(SPOTS[here[2]][0],here):TRICKS[here]?x.trick(here):climb(+here);
