@@ -1,0 +1,3 @@
+import fs from 'fs';const W=JSON.parse(fs.readFileSync(process.argv[2]||'data/world.json')),R=W.ways.filter(e=>e.k==='r');
+for(const n in W.at){const l=R.filter(e=>e.a===n||e.b===n).map(e=>[e.a===n?e.b:e.a,e.a===n?e.pts:[...e.pts].reverse()]);
+ for(let i=0;i<l.length;i++)for(let j=0;j<i;j++){const at=(p,d)=>{let s=0;for(let k=1;k<p.length;k++){s+=Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]);if(s>=d)return p[k]}return p.at(-1)};const g=[50,80,120].map(d=>{const a=at(l[i][1],d),b=at(l[j][1],d);return Math.hypot(a[0]-b[0],a[1]-b[1])|0});if(g[1]<60)console.log('stop',n,'to',l[i][0],'and',l[j][0],'apart after 50/80/120:',g.join(' '))}}
