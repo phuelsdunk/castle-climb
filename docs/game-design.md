@@ -1,0 +1,46 @@
+# Game design
+
+What research says about games, sound and mistakes, and what Castle Climb does with it. Read this before adding rewards, sounds, texts after a mistake or anything that should bring the player back. Add new findings here, with their source.
+
+**How sure is this?** The studies were read as abstracts and summaries, not as full papers. Most are not about chess apps. What is only our own idea is marked as such. When a real player says something feels wrong, the player is right.
+
+## Fun, not compulsion
+
+What makes a game fun and what makes it hard to put down are largely different things. We build for the first.
+
+| Finding | What we do |
+|---|---|
+| Enjoyment comes with feeling capable and having real choices ([Ryan, Rigby and Przybylski](https://www.doi.org/10.1007/S11031-006-9051-8)), and with feeling connected to others ([later work](https://acris.aalto.fi/ws/portalfiles/portal/40334523/CHI2020_SDT_in_Games_preprint.pdf)) | Free choice of blocks, nothing is locked, opponents with a name, a style and a life, rematches and friends |
+| A win that was close is more fun: in a small lab study 69% picked the game they had only just won over an easy win ([summary](https://bps.org.uk/research-digest/why-risk-losing-more-fun-easy-win)) | New opponents are within 100 points of the player |
+| Curiosity predicted enjoyment best, and was the only thing that predicted playing time. Feedback tied to success helped, but simply making it bigger hurt (1,699 people, [study](https://spiral.imperial.ac.uk/entities/publication/253c32f5-d124-4a23-88b5-9aaaf114608d)) | Openings to discover, every opponent is somebody new. Effects stay small and mean something |
+| People try harder just before a personal best, and often stop after it (133 million online chess games, [study](https://pmc.ncbi.nlm.nih.gov/articles/PMC5828569)) | After a loss we may say how close the best rating is, if it is true |
+| People differ: on Chess.com about 60% tended to stop after a loss and 25% after a win ([study](https://www.cesifo.org/DocDL/cesifo1_wp8603.pdf)) | The end of a game leaves both open: no push to play on |
+| Daily rewards can motivate, but also bring fear of missing out, above all over broken streaks ([study](https://research-portal.uu.nl/ws/files/140472596/3549489.pdf)) | The streak stays small. Mistakes to fix wait without a deadline |
+| Loot boxes are linked to problem gambling ([study](https://www.open-access.bcu.ac.uk/14466/1/Spicer_Loot_Boxes_Problem_Gambling_2021.pdf)) | None, ever |
+
+**Never:** loot boxes, offers with a countdown, "your friend misses you" messages, or opponents that are secretly made easier or harder.
+
+## Mistakes and losing
+
+These are our own choices, not findings. They follow from "feeling capable" above.
+
+- A loss names the winner ("Hakam wins"), not the loser. One kind thing follows, only if it is true. Empty praise doesn't help.
+- A mistake gets a thinking face and one low knock, the same for every mistake. No sad face, no buzz, no shaking.
+- Say what went well first ("4 good moves!"), then why the move was worse and what was better.
+- At most three mistakes of a game are offered to fix, the biggest ones. A long list isn't kind.
+- Opponents don't chat during a game: chess is quiet.
+
+## Sound
+
+No study about chess sounds was found. These are about short sounds in general.
+
+| Finding | What we do |
+|---|---|
+| Sounds are usually less pleasant when they are sharper, rougher, louder or noisier ([model](https://ijdesign.org/index.php/IJDesign/article/view/957/473)). Not a law: for hair dryers sharpness worked the other way ([study](https://dael.euracoustics.org/confs/fa2025/data/articles/000784.pdf)) | Soft is the standard board, with the sharp edge of captures taken off |
+| People recognise a material mostly by how fast its sound fades ([study](https://mcgill.ca/mpcl/files/mpcl/hjortkjaer_2016_jasa.pdf)) | Short recordings of real pieces, no echo |
+| Real-life sounds are learned faster, but people expected them to annoy more after many repeats ([study](https://experts.nau.edu/en/publications/earcons-versus-auditory-icons-in-communicating-computing-events-l/)) | Quiet, and recordings take turns (the taking turns is our own idea) |
+| A delay of about 20 milliseconds after a touch can be noticed ([study](https://epub.uni-regensburg.de/59003/3/3678299.3678331.pdf)) | A WAV that waits ready in memory |
+
+Our own ideas: winning is a short rising tune and losing two calm knocks before the king falls, all played with real pieces. The hand, the weight of the piece, the clock and the opponent's touch change the sound a little. It never depends on how good a move is during play, because that would be a hint.
+
+Measured by us: how sharp a normal move is (an estimate, lower is softer) was 1.0 for a set of heavy pieces, 1.2 for the recordings of Soft, 1.4 for Wood and 2.1 for Clear. The heavy set lost because most of its sound is below 400 Hz, which small phone speakers hardly play. So check every new sound above 500 Hz too: the first knock for mistakes was about 11 dB weaker there than a normal move, and was replaced.

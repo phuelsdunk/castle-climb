@@ -9,7 +9,7 @@ tools/opponent.sh DATA style
 tools/opponent.sh DATA life
 ```
 
-New files go to `DATA/new`. `tools/compare.mjs DATA/new` shows how they differ from the app. A finished step is kept, so after a break the same command goes on where it stopped; delete a file to make it again.
+New files go to `DATA/new`. `tools/compare.mjs DATA/new` shows how they differ from the app. A finished step is kept, so after a break the same command goes on where it stopped. It doesn't notice when something before it has changed: after a change to the code or the data, start with a new folder (the downloads `month.zst` and `style/snap.*` can move along).
 
 | Step | Makes | Source at database.lichess.org | More |
 |---|---|---|---|
@@ -18,18 +18,18 @@ New files go to `DATA/new`. `tools/compare.mjs DATA/new` shows how they differ f
 | `life` | prints what the numbers in `life.js` were set from | Blitz of 2013 and 2014, and the parts of `style` for the gaps between speeds | `life/README.md` |
 
 ## What to expect
-Checked on 30 December 2026 with four processor cores, against version 9.14:
+Checked on 30 December 2026 with four processor cores, against the numbers in version 9.14:
 
 | Numbers | Result |
 |---|---|
 | Opening table, thinking times, weights for Blitz and Bullet | the same to the last digit |
 | Weights for Rapid (also Daily and No clock) | not the same, but as good: both give the real move 28.4% in games kept aside. The ones in the app come from other positions, drawn before these tools were saved. No reason to replace them |
-| Style: the 861 players, their 193,448 positions, loyalty to openings | the same |
-| Style: the 10 directions, their size and `TRUST` | still being checked |
+| Style: the 861 players, their 193,448 positions, loyalty to openings, the size of the directions and `TRUST` | the same |
+| Style: the 10 directions, and what belongs to them (`strong`, `fix`) | nearly the same: 0.999 alike, spread 1.03 times the app. A second fit on the same scores gives exactly the same file, so the small rest comes from the first run |
 | `life.js`: gaps between speeds, how speeds move together, what age adds | the same; how far people are from the gap within 6 points |
 | `life.js`: `K`, `FORM`, `LAST` and the random walk | 32 points a game is sure. The other three are not: the data fit many mixes about equally well (`life/README.md`) |
 
-`moves` takes about an hour, `life` half an hour, nearly all of it downloads, and `style` about three hours, nearly all of it Stockfish.
+`moves` takes about an hour, `life` half an hour, nearly all of it downloads, and `style` about an hour and a half, nearly all of it Stockfish.
 
 ## Set by hand
 These were chosen by comparing, not fitted, so no script gives them:

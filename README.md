@@ -10,6 +10,6 @@ Hints in three steps, a reason for every wrong move, an explorer that rates and 
 
 Opening names: [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) (CC0). `book-data.js` is made (`tools/book`) from the [Lichess broadcast database](https://database.lichess.org/#broadcasts) and is shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Engine: [Stockfish.js 19](https://github.com/nmrugg/stockfish.js), unmodified, GPL 3 (`stockfish-license.txt`).
 
-Puzzles: [Lichess open database](https://database.lichess.org) (CC0). Rules engine: chess.js (BSD-2-Clause, licence at the top of `chess.js`). Font: Fredoka (SIL Open Font License 1.1, `fredoka-license.txt`).
+Puzzles: [Lichess open database](https://database.lichess.org) (CC0). Rules engine: chess.js (BSD-2-Clause, licence at the top of `chess.js`). Sounds of the pieces: real ones, from [Freesound](https://freesound.org) by JJTaynos, el_boss, Amatsuuu, simone_ds and pbimal (CC0, listed in `tools/sound`). Font: Fredoka (SIL Open Font License 1.1, `fredoka-license.txt`).
 
 Working on the app: the rules and what each file does are in [CLAUDE.md](CLAUDE.md), how the data was made is in the README of each folder in `tools`.

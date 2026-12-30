@@ -5,6 +5,7 @@ import * as fish from './fish.js';
 import {esc,cap,COLOR,spoken,play as put} from './explain.js';
 import {weigh,LIMIT,NOBOOK} from './openings.js';
 import {thumb} from './thumb.js';
+import {touch} from './sound.js';
 import {MAT,inside,where,picture} from './castle.js';
 export const wait=ms=>new Promise(r=>setTimeout(r,ms)),short=n=>n.includes(': ')?n.split(': ')[1].split(', ').pop():n,num=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 export const fam=n=>n.split(': ')[0];
@@ -74,7 +75,7 @@ export function castles(x){const{$}=x;let B=null,M=null,look=null,at=-1,grew=nul
   const g=x.begin(new Chess(),me,{k,p,me,free,want:free&&M.ways(free),ids:[0],seen:M.been(S,me),script,id:0,mv:[],kn:0,good:0,name:'',part:'',fresh:[]},{onMove:move});look=null;at=-1;
   $('pt').textContent='Climb';$('pr').textContent=COLOR[me];$('hud').hidden=true;banner(`${MAT[k].k} castle`,p.name);x.acts();
   // first the way to the piece's board
-  if(p.path.length)x.say(p.name,'Watch how it starts.');for(const u of p.path){await wait(g.mv.length?420:700);if(!live(g))return;const m=put(g.ch,u);g.mv.push(u);g.id=B.kids(g.id).find(e=>e.m===u).to;g.lm=m;g.name=B.nameOf(g.id)||g.name;show(m);x.snd.move()}
+  if(p.path.length)x.say(p.name,'Watch how it starts.');for(const u of p.path){await wait(g.mv.length?420:700);if(!live(g))return;const m=put(g.ch,u);g.mv.push(u);g.id=B.kids(g.id).find(e=>e.m===u).to;g.lm=m;g.name=B.nameOf(g.id)||g.name;show(m);x.snd.move(m,{f:touch()})}
   g.kn=g.mv.length;if(!free)g.part=fam(g.name||p.name);const n=B.nameOf(g.id);if(n&&!STEP.has(n)&&!S.vd[n]){g.fresh.push(n);banner('New opening',p.name,'new')}
   if(p.path.length)await wait(500);if(live(g))turn(g)}
  function banner(a,b,c=''){$('cb').hidden=false;$('cb').className=c;$('cb').innerHTML=`<small>${esc(a)}</small><b>${esc(b)}</b>`}
@@ -96,20 +97,20 @@ export function castles(x){const{$}=x;let B=null,M=null,look=null,at=-1,grew=nul
  // the other side: the script, else a book move, sooner one that you haven't met
  async function reply(g){g.on=false;if(g.off)return answer(g);let l=M.theirs(g.p,since(g),g.id);if(g.free){const to=g.p===ANY?l.filter(e=>g.want.has(e.to)):M.theirs(g.p,g.mv.length-g.p.path.length,g.id);if(to.length)l=to}if(!l.length){if(full(g,g.mine))return end(g,g.mine,'You made it to the end of the known moves.');g.off=true;x.say('The known moves end here',FINISH);return answer(g)}x.acts();x.say('They\'re thinking…','');await wait(650);if(!live(g))return;
   const n=g.mv.length,u=(g.mv.every((m,i)=>m.slice(0,4)===g.script[i]?.slice(0,4))&&l.find(e=>e.m===g.script[n]?.slice(0,4))||M.pick(l,g.seen)).m;
-  g.lm=push(g,u,true);arrive(g);show(g.lm);x.snd.move();turn(g)}
+  g.lm=push(g,u,true);arrive(g);show(g.lm);x.snd.move(g.lm,{f:touch()});turn(g)}
  // outside the book: Stockfish answers. Where it can't run, the climb ends and counts
  async function answer(g){x.acts();const[a]=await Promise.all([fish.ask(g.ch.fen(),600),wait(900)]);if(!live(g))return;const n=g.mv.length,u=g.mv.every((m,i)=>m===g.script[i])&&g.script[n]||a?.best;if(!u)return end(g,g.mine,'It isn\'t in the book. It counts.');
-  g.lm=push(g,u,false);show(g.lm);x.snd.move();turn(g)}
+  g.lm=push(g,u,false);show(g.lm);x.snd.move(g.lm,{f:touch()});turn(g)}
  // a good move that can't stay: back to the position before it
  function back(g,m,o,why){g.ch.undo();g.mv.pop();Object.assign(g,o);x.sync();if(g.lm)x.last(g.lm);else x.clr('last');banner(`${MAT[g.k].k} castle`,g.p.name);x.say(`${cap(spoken(m))} is good, but…`,why);g.on=true;x.acts()}
  async function move(u){const g=x.G();if(!g.on)return;g.on=false;const fen=g.ch.fen(),b=B.kids(g.id).find(e=>e.m===u.slice(0,4)),bad=b&&M.trap(g.id,b);
   const o={id:g.id,name:g.name,part:g.part};
-  if(b&&!bad){if(M.leaves(g.p,since(g),b)){const m=push(g,u,false);show(m);x.snd.move();await wait(700);return live(g)&&back(g,m,o,'It leads to an opening with a block of its own. Here you need something rarer. Try another move.')}
-   const rare=M.shaky(g.id,b),m=push(g,u,true);show(m);x.snd.move();
+  if(b&&!bad){if(M.leaves(g.p,since(g),b)){const m=push(g,u,false);show(m);x.snd.move(m);await wait(700);return live(g)&&back(g,m,o,'It leads to an opening with a block of its own. Here you need something rarer. Try another move.')}
+   const rare=M.shaky(g.id,b),m=push(g,u,true);show(m);x.snd.move(m);
    if(rare){x.acts();x.say(`${cap(spoken(m))}…`,'Checking it with Stockfish.');const v=await weigh(fen,u,g.mv.slice(0,-1),LIMIT);if(!live(g))return;if(!v.blind&&v.cost>=LIMIT)return lose(g,m,v)}
    g.good++;g.mine=m;arrive(g);x.mark('good',u.slice(2,4));return turn(g)} // any sound book move will do, however rare
   // outside the book: Stockfish has the word
-  const m=push(g,u,false);show(m);x.snd.move();x.acts();x.say(`${cap(spoken(m))}…`,'Checking it with Stockfish.');
+  const m=push(g,u,false);show(m);x.snd.move(m);x.acts();x.say(`${cap(spoken(m))}…`,'Checking it with Stockfish.');
   const kid=bad&&B.kids(g.id)[0]?.m,v=await weigh(fen,u,g.mv.slice(0,-1),bad?0:LIMIT,kid);if(!live(g))return;
   if(!v.blind&&(bad||v.cost>=LIMIT)||v.blind&&bad)return lose(g,m,v);
   g.good++;g.own=true;g.mine=m;g.more=(g.more||0)+1;if(g.last||done(g,m))return end(g,m,g.last?'You made it to the end of the known moves.':'Your opening is finished.');
@@ -129,6 +130,6 @@ export function castles(x){const{$}=x;let B=null,M=null,look=null,at=-1,grew=nul
   banner(`${g.p.name}, as ${COLOR[g.me]}`,!p?'No block this time':r.built.some(q=>q.key===p.key)?'Piece built!':r.news?'Good climb!':'Climbed again',r.news?'new':'');
   x.say(m?`${cap(spoken(m))}. Good move!`:'You made it to the end!',[p?note:note.replace(' It counts.',''),stands?'':`${p.got} of ${p.all} climbs done.`,`${num(g.good,'good move')}${n?` and ${n} ${n>1?'discoveries':'discovery'}`:''}.`].filter(Boolean).join(' '));
   after(g,r,g.free?['Play again',()=>just()]:[stands?'Climb again':'Next climb',()=>climb(g.k,p.key)])}
- function lose(g,m,v){g.on=false;g.lost=true;const S=x.S(),r=pay(g,false),mv=g.mv.slice(0,-1);S.ol++;S.lo=[...S.lo.filter(o=>o.w!==g.me||!o.m.every((u,i)=>u===mv[i])),{w:g.me,m:mv}].slice(-60);if(!S.om.some(o=>o.m.join()===mv.join()))S.om=[...S.om,{t:'',w:g.me,m:mv}].slice(-60);x.snd.bad();x.shake();x.mark('bad',m.to);if(v.reply)x.draw([[v.reply,'#ff5b3e']]);
-  banner('Climb over','Try this line again','no');x.say(`${cap(spoken(m))} ${v.cost<COST&&!v.blind?'isn\'t good enough':'is a mistake'}`,`${v.text||'It costs more than half a pawn.'}${v.better?` Better was ${v.better}.`:''}`,'sad');after(g,r,['Try again',()=>(g.free?just:o=>climb(g.k,g.p.key,o))({me:g.me,path:mv})])}
+ function lose(g,m,v){g.on=false;g.lost=true;const S=x.S(),r=pay(g,false),mv=g.mv.slice(0,-1);S.ol++;S.lo=[...S.lo.filter(o=>o.w!==g.me||!o.m.every((u,i)=>u===mv[i])),{w:g.me,m:mv}].slice(-60);if(!S.om.some(o=>o.m.join()===mv.join()))S.om=[...S.om,{t:'',w:g.me,m:mv}].slice(-60);x.snd.bad();x.mark('bad',m.to);if(v.reply)x.draw([[v.reply,'#ff5b3e']]);
+  banner(`${g.p.name}, as ${COLOR[g.me]}`,'Try this line again');x.say(g.good>2?`${g.good} good moves!`:'Not quite the one',`${v.text||'It costs more than half a pawn.'}${v.better?` Better was ${v.better}.`:''}`,'think');after(g,r,['Try again',()=>(g.free?just:o=>climb(g.k,g.p.key,o))({me:g.me,path:mv})])}
  return{page,sync}}

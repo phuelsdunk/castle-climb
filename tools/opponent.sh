@@ -1,6 +1,6 @@
 #!/bin/bash
 # Makes the numbers behind an opponent again, from Lichess games: tools/opponent.sh DATA moves|style|life. tools/OPPONENT.md says what to expect.
-# DATA: a folder outside the repository (about 10 GB, the lists of life hold player names). A finished step is not done again: delete its files to repeat it.
+# DATA: a folder outside the repository (about 10 GB, the lists of life hold player names). A finished step is not done again: after a change, use a new folder.
 # The app stays as it is: new files go to DATA/new, and compare.mjs shows how they differ from the app.
 set -euo pipefail
 [ $# = 2 ] || { sed -n 2,4p "$0"; exit 1; }
@@ -9,7 +9,7 @@ case $D/ in "$APP"/*) echo "DATA must be outside the repository"; exit 1;; esac
 MONTH=2026-11
 export OPENBLAS_NUM_THREADS=${OPENBLAS_NUM_THREADS:-4}
 par() { xargs -P4 -d'\n' -I{} bash -c '{}'; } # four commands at a time, stops with an error if one fails
-once() { local f=$1; shift; [ -s "$f" ] || { echo "== $*"; "$@" || { rm -f "$f"; exit 1; }; }; } # a step that fails leaves no half file
+once() { local f=$1; shift; [ -s "$f" ] && [ -e "$f.ok" ] || { echo "== $*"; "$@"; touch "$f.ok"; }; } # without its .ok a file may be half done, so it is made again
 get() { [ -s "$3" ] || { curl -fsS --retry 5 -r "$2" -o "$3.part" "$URL"_$1.pgn.zst && mv "$3.part" "$3"; }; }
 score() { [ -e "$1/scored" ] || { for i in 0 1 2 3; do echo "node $T/human/score.cjs $APP/stockfish-19-lite-single.js $1/$2 $1/s $i 4 1000000000"; done | par; touch "$1/scored"; }; } # no time limit: with one, the result depends on the computer
 
@@ -29,7 +29,7 @@ style() { # human-style.js. Stockfish needs hours for its 193,448 positions
   snaps; cd "$D/style"; once games.txt python3 "$T/style/extract.py" games.txt snap.0 snap.1 snap.2 snap.3
   once pos.json python3 "$T/style/select.py" games.txt . 90 240; once pop.json python3 "$T/style/pop.py" games.txt . 5
   once loyal.json python3 "$T/style/loyalty.py" .
-  score "$D/style" pos.json; [ -s M.3.json ] || for i in 0 1 2 3; do echo "node $T/style/dump.mjs $APP $D/style $i"; done | par
+  score "$D/style" pos.json; for i in 0 1 2 3; do [ -s M.$i.json ] || echo "node $T/style/dump.mjs $APP $D/style $i"; done | par
   once W.npy python3 "$T/style/ceiling.py" .; once pace.json python3 "$T/style/traits.py" .; once style.json python3 "$T/style/export.py" .
   node "$T/style/put.mjs" "$APP" . "$D/new"; node "$T/compare.mjs" "$D/new"; }
 
@@ -38,7 +38,7 @@ life() { # prints what life.js was set from; its numbers are put in by hand
   for m in 201{3,4}-{01,02,03,04,05,06,07,08,09,10,11,12}; do [ -s $m.txt ] || echo "bash $T/life/get.sh $m"; done | xargs -r -P2 -d'\n' -I{} bash -c '{}'
   for f in 20*.txt; do [ -s ../blitz/$f ] || awk '$2=="z"{print $1,$3,$4,$5}' $f > ../blitz/$f; done
   cp -u 2013-{07,08,09,10,11,12}.txt 2014-{01,02,03,04,05}.txt ../mix # how the speeds move together was measured on these
-  snaps; cd "$D/life"; for i in 0 1 2 3; do [ -s sp/$i.txt ] || bash "$T/life/sp.sh" "$D/style" $i "$D/life/sp"; done
+  snaps; cd "$D/life"; for i in 0 1 2 3; do once sp/$i.txt bash "$T/life/sp.sh" "$D/style" $i "$D/life/sp"; done
   python3 "$T/life/fit.py" blitz; python3 "$T/life/speeds.py" .; node "$T/life/check.mjs"; }
 
 case $2 in moves|style|life) $2;; *) sed -n 2p "$0"; exit 1;; esac

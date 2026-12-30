@@ -87,7 +87,7 @@ const odd=adopt({...old,gc:{[a]:5,[b]:[1,0]},up:{0:null,1:[]}});assert.deepEqual
 
 // sw.js: every file of the app is stored, and the marks of the big ones are right
 const sw=read('sw.js').toString(),FILES=JSON.parse(/FILES=(\[.*?\])/.exec(sw)[1].replaceAll("'",'"')),DATA=JSON.parse(/DATA=(\{.*?\})/.exec(sw)[1].replaceAll("'",'"'));
-const app=fs.readdirSync(root).filter(f=>/\.(js|json|html|wasm|woff2|png|webmanifest)$/.test(f)&&!['sw.js','puzzles.json'].includes(f));
+const app=fs.readdirSync(root).filter(f=>/\.(js|json|html|wasm|woff2|wav|png|webmanifest)$/.test(f)&&!['sw.js','puzzles.json'].includes(f));
 assert.deepEqual([...FILES.filter(f=>f!=='./'),...Object.keys(DATA)].sort(),app.sort(),'FILES and DATA in sw.js');
 for(const f in DATA)assert.equal(DATA[f],createHash('sha256').update(read(f)).digest('hex').slice(0,8),`the mark of ${f} in sw.js`);
 // weak book moves: known ones are fine, rare ones without a name go to Stockfish
@@ -96,6 +96,15 @@ for(const s of['f2f4','e2e4 c7c5 d2d4 c5d4 c2c3'])assert.ok(!shaky(...book(s))&&
 assert.ok(shaky(...book('e2e4 e7e6 d1f3')));assert.ok(!shaky(...book('e2e4 e7e6 d2d3 d7d5 g1f3')));
 // when is an opening finished? King safe, three pieces out, nothing being taken
 const {settled}=await import('../pieces.js'),{Chess}=await import('../chess.js'),after=s=>{const c=new Chess();let m;for(const u of s.split(' '))m=c.move({from:u.slice(0,2),to:u.slice(2,4)});return[c,m]};
+// the sounds: every recording lies inside the file, every kind of move has its sound, heavy pieces are deeper, and the hand counts
+{const {notes,force,touch,BOARDS}=await import('../sound.js'),end=(read('sounds.wav').length-44)/2/22050,mv=(fen,u)=>new Chess(fen).move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}),
+  one=(p,o)=>notes({piece:p},o)[0],check=l=>{for(const n of l){assert.ok(n.l.length&&n.l.every(([a,b])=>a>=0&&b>0&&a+b<=end));assert.ok([n.t,n.v,n.r,n.cut,n.s].every(v=>v>=0)&&n.v>0&&n.v<1.5&&n.s<=1)}return l};
+ for(const board in BOARDS)for(const left of[0,5,60,180,600,Infinity,undefined])for(const f of[-1,0,1])for(const piece of'pnbrqk')for(const captured of[undefined,...'pnbrq'])check(notes({piece,captured,san:'x+'},{f,left,board}));
+ const len=left=>one('n',{left}).s;assert.ok(len(0)===.5&&len(20)===.5&&len(180)>.7&&len(180)<.8&&len(400)>len(180)&&len(600)===1&&len(3600)===1&&len()===1);assert.equal(notes({piece:'n'},{left:Infinity}).length,2); // it follows the clock
+ const gap=(fen,u)=>{const l=check(notes(mv(fen,u)));assert.equal(l.length,2,u);return l[1].t},c='r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1';assert.ok(gap(c,'e1c1')>gap(c,'e1g1'));
+ assert.ok(gap('k7/8/8/3pP3/8/8/8/K7 w - d6 0 1','e5d6')>.1);gap('8/P7/8/8/8/8/k7/7K w - - 0 1','a7a8n');gap('7k/8/8/8/8/8/8/R6K w - - 0 1','a1a8'); // en passant, a new piece, check
+ assert.ok(one('p').r>one('r').r&&one('r').r>one('k').r);assert.ok(one('n',{f:1}).v>one('n',{f:-1}).v);assert.ok(notes({piece:'q',captured:'p'})[0].r>notes({piece:'p',captured:'q'})[0].r);
+ const go=v=>force(Array.from({length:10},(_,i)=>[i*16,i*.016*v,0]),150);assert.ok(go(1)===-1&&Math.abs(go(6))<.05&&go(40)===1&&force([],0)<0);for(let i=0;i<50;i++)assert.ok(Math.abs(touch(3,99))<=1)}
 // the board, in a page made of empty elements: taps and drags become moves, a locked board gives none, a pawn at the end asks first, and both rows show the right captures
 {const el=()=>{const c=new Set(),on={},q={};return{on,c,style:{},dataset:{},kids:[],children:[],append(e){this.kids.push(e)},remove(){},setAttribute(k,v){this[k]=v},setPointerCapture(){},
    classList:{add:(...l)=>l.forEach(k=>c.add(k)),remove:(...l)=>l.forEach(k=>c.delete(k)),toggle:(k,v)=>v?c.add(k):c.delete(k)},addEventListener:(k,f)=>on[k]=f,getBoundingClientRect:()=>({left:0,top:0,width:80,height:80}),
@@ -222,11 +231,32 @@ const sha=t=>createHash('sha256').update(t).digest('hex').slice(0,8);
  for(const o of[{sp:'no'},{tm:undefined},{tm:[1800]},{tm:[1,2,3,'<b>']}])assert.equal(times({...g,...o}),undefined);
  assert.ok(!('tm'in adopt({...FRESH(),games:[{id:1,sp:'b3',mv:[],side:'w',elo:1,c:[1,1],tm:7}]}).games[0]))}
 // the explorer: after trying another move, playing the game's own move brings back the rest of the game, and stepping back from a tried move keeps that move
-{const el=()=>({on:{},style:{},dataset:{},classList:{toggle(){},remove(){}},addEventListener(k,f){this.on[k]=f},setAttribute(){}}),ids={},$=i=>ids[i]??=el(),no=()=>{},had=globalThis.addEventListener;let G,move;globalThis.addEventListener=no;
+{const el=()=>({on:{},style:{},dataset:{},classList:{toggle(){},remove(){}},addEventListener(k,f){this.on[k]=f},setAttribute(k,v){this[k]=v}}),ids={},$=i=>ids[i]??=el(),no=()=>{},had=globalThis.addEventListener;let G,move;globalThis.addEventListener=no;
  const {analysis,playedTree}=await import('../analysis.js'),main=['e2e4','e7e5','g1f3','b8c6'],tap=i=>$(i).on.click({}),fw=()=>!$('xf').disabled;
- analysis({$,G:()=>G,begin:(ch,side,g,look)=>{G={ch,side,...g};move=look.onMove},select:no,sync:no,last:no,clr:no,draw:no,slot:no,snd:{move:no}}).open({main,me:'w',tree:playedTree(main,'w')});
+ const X=analysis({$,G:()=>G,begin:(ch,side,g,look)=>{G={ch,side,...g};move=look.onMove},select:no,sync:no,last:no,clr:no,draw:no,slot:no,flip:no,snd:{move:no}});X.open({main,me:'w',tree:playedTree(main,'w')});
  move('d2d4');assert.ok(!fw());tap('xb');assert.ok(fw());tap('xf');assert.match(G.ch.fen(),/3P4/);tap('xb');move('e2e4');assert.ok(fw());for(let i=0;i<3;i++)tap('xf');assert.equal(G.ch.history().join(' '),'e4 e5 Nf3 Nc6');assert.ok(!fw());
+ // a pawn that promotes in the book, which writes it without its piece
+ X.open({main:'d2d4 d7d5 c2c4 c7c6 g1f3 g8f6 b1c3 d5c4 e2e4 b7b5 f1e2 e7e6 a2a4 b5b4 e4e5 b4c3 e5f6 c3b2 f6g7'.split(' '),at:19,me:'w'});await new Promise(f=>later(f,50));assert.match($('xl').innerHTML,/bxa1=Q/);assert.doesNotMatch($('xl').innerHTML,/undefined/);
+ // a card that was picked stays picked when the board turns
+ X.open({main,at:1,me:'w'});await new Promise(f=>later(f,50));$('xl').on.click({target:{closest:()=>({dataset:{u:'c7c5'},getAttribute:()=>'false'})}});tap('xflip');assert.match($('xl').innerHTML,/data-u="c7c5" aria-pressed="true"/);
+ // the same position for the third time ends the game, whatever Stockfish thinks of it
+ {const l='g1f3 g8f6 f3g1 f6g8 g1f3 g8f6 f3g1 f6g8'.split(' ');X.open({main:l,at:8,me:'w'});await new Promise(f=>later(f,500));assert.equal($('hud')['aria-label'],'The game is over')}
  G=null;globalThis.addEventListener=had}
 // the diary's own storage: the newest note counts, but wrong tries are never lost
 {const {join}=await import('../history.js');assert.deepEqual(join([{i:'a',t:1,w:[[1,'e2e4']]},{i:'b',t:9}],[{i:'a',t:2},{i:'b',t:3},{i:'c',t:4}],'i'),[{i:'a',t:2,w:[[1,'e2e4']]},{i:'b',t:9},{i:'c',t:4}])}
+// Fix game mistakes: only the player's own moves are looked at, a search that is stopped says so, and the three biggest stay in the order of the game. The fake engine finds every move bad
+{const {hunt}=await import('../analysis.js'),{worst}=await import('../versus.js'),{Chess}=await import('../chess.js'),look=(me,ok=()=>true)=>{const a={fen:new Chess().fen(),main:['e2e4','e7e5','g1f3','b8c6','f1c4'],me,seen:new Map(),miss:new Map()};return hunt(a,ok,()=>{}).then(r=>[r,[...a.miss.keys()]])};
+ assert.deepEqual(await look('b',()=>false),[false,[]]);assert.deepEqual(await look('w'),[true,[1,3,5]]);assert.deepEqual(await look('b'),[true,[2,4]]);
+ {const {ending}=await import('../versus.js'),e=o=>ending({s:0,why:'Checkmate',name:'Hakam',above:0,n:60,now:1200,best:1300,last:[0],...o});
+  assert.deepEqual(e({above:90}),['Hakam wins','Brave game! Hakam is 90 points stronger.']);assert.equal(e({above:90,n:4,why:'You gave up'})[1],'You gave up.');assert.equal(e({best:1212,why:'You ran out of time'})[1],'You ran out of time. Only 12 points from your best rating.');assert.equal(e({n:81})[1],'You held out for 41 moves.');
+  assert.equal(e({last:[1,1,0,1,0]})[1],'You won 3 of your last 5 games.');assert.equal(e({})[1],'Checkmate.');assert.deepEqual(e({s:1,n:61}),['You win!','Checkmate in 31 moves.']);assert.deepEqual(e({s:.5,why:'Stalemate'}),['A draw','Stalemate. Neither of you gave way.'])}
+ assert.deepEqual(worst([[12,4],[40,30],[11,8],[25,10]]),[4,10,30]);assert.deepEqual(worst([]),[]);
+ // in the save: what one copy fixed stays fixed, what only one has looked through is kept, older games are left alone, and damage goes
+ const g=(id,fx)=>({id,t:id,sp:'no',mv:'e2e4 e7e5 g1f3',side:'w',elo:1000,...(fx!==undefined&&{fx})}),s=(at,...pg)=>adopt({...old,at,pg}),p=s(1,g(1,[0,2]),g(2,null),g(3),g(4,[0,'<b>',9]),g(5,'x')),q=s(2,g(1,[2]),g(2,[0]),g(3),g(6,null)),fx=m=>m.pg.map(g=>g.fx);
+ assert.deepEqual(fx(p),[[0,2],null,undefined,[0],undefined]);for(const m of[merge(p,q),merge(q,p)])assert.deepEqual(fx(m),[[2],[0],undefined,[0],undefined,null])}
+// on the board: a sound move takes the mistake off the list of its game, and after the last one come the buttons that were handed over
+{const ids={},$=i=>ids[i]??={},no=()=>{},S={...FRESH(),pg:[{id:1,mv:'e2e4 e7e5 g1f3 b8c6',side:'w',fx:[0,2]}]};let G,move,acts;const {openings}=await import('../openings.js'),l=[0,2].map(i=>({o:S.pg[0],i,who:'Mira'}));
+ const x=new Proxy({$,S:()=>S,G:()=>G,begin:(ch,side,o,look)=>{move=look.onMove;return G={ch,side,...o}},acts:(...a)=>{acts=a},snd:{good:no,bad:no,move:no}},{get:(o,k)=>o[k]??no}),end=[['Rematch',no,1]];
+ await openings(x).games(l,end,end[0]);for(const[u,left,title]of[['d2d4',[2],'1 of 2'],['b1c3',[],'2 of 2']]){assert.equal(ids.pr.textContent,title);move(u);for(let n=0;n<100&&S.pg[0].fx.length>left.length;n++)await new Promise(f=>later(f,20));assert.deepEqual(S.pg[0].fx,left);if(left.length){assert.equal(acts[0][0],'Next');await acts[0][1]()}}
+ assert.equal(acts[0],end[0])}
 console.log('All good');process.exit();
