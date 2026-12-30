@@ -10,7 +10,7 @@ What makes a game fun and what makes it hard to put down are largely different t
 
 | Finding | What we do |
 |---|---|
-| Enjoyment comes with feeling capable and having real choices ([Ryan, Rigby and Przybylski](https://www.doi.org/10.1007/S11031-006-9051-8)), and with feeling connected to others ([later work](https://acris.aalto.fi/ws/portalfiles/portal/40334523/CHI2020_SDT_in_Games_preprint.pdf)) | Free choice of blocks, nothing is locked, opponents with a name, a style and a life, rematches and friends |
+| Enjoyment comes with feeling capable and having real choices ([Ryan, Rigby and Przybylski](https://www.doi.org/10.1007/S11031-006-9051-8)), and with feeling connected to others ([later work](https://acris.aalto.fi/ws/portalfiles/portal/40334523/CHI2020_SDT_in_Games_preprint.pdf)) | Free choice of blocks, every opening is open in Just play, opponents with a name, a style and a life, rematches and friends |
 | A win that was close is more fun: in a small lab study 69% picked the game they had only just won over an easy win ([summary](https://bps.org.uk/research-digest/why-risk-losing-more-fun-easy-win)) | New opponents are within 100 points of the player |
 | Curiosity predicted enjoyment best, and was the only thing that predicted playing time. Feedback tied to success helped, but simply making it bigger hurt (1,699 people, [study](https://spiral.imperial.ac.uk/entities/publication/253c32f5-d124-4a23-88b5-9aaaf114608d)) | Openings to discover, every opponent is somebody new. Effects stay small and mean something |
 | People try harder just before a personal best, and often stop after it (133 million online chess games, [study](https://pmc.ncbi.nlm.nih.gov/articles/PMC5828569)) | After a loss we may say how close the best rating is, if it is true |
@@ -23,12 +23,13 @@ What makes a game fun and what makes it hard to put down are largely different t
 ## The map: curiosity
 Curiosity predicted enjoyment best in the study above, so the openings became a map you explore. That this map makes people play more is our hope, not a finding.
 
-- **You see a little, not everything:** the fog shows the first bit of every road, and a side quest shows a place far away.
+- **One level opens the next:** when you finish an opening, a road grows to two or three new ones. They glow, but you don't know what they are. A side quest shows a place far away.
+- **A reason to come back:** the first try has a colour by chance, then you play the other one, for a gold flag and a secret way. An opening really is another game from the other side.
 - **Nobody tells you what a place is:** no panel and no board. You find out by playing, and then its name stands on the map.
 - **Few choices at a time:** two to four roads at each stop, all equally good, because in chess there are many good moves.
 - **The world is bigger than what you know:** zoomed out you see dark shapes of land and your own trail in colour, and only harbours let you sail on.
 - **Real secrets:** tunnels and magic gates join openings that really reach the same positions. They come from the opening book, not from us.
-- **Nothing is locked and nothing is random:** no prizes by chance, no waiting, no missing out. The eye button shows the whole land to anyone who wants it.
+- **Nobody gets stuck:** after three tries the road appears without a win. No prizes by chance, no waiting, no missing out. The eye button shows the whole land to anyone who wants it, and Just play stays open to every opening.
 
 ## Learning
 
