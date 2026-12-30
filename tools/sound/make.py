@@ -1,0 +1,18 @@
+# Cuts single chess moves out of recordings from Freesound and writes sounds.wav, with the table TAKES for sound.js.
+# Usage: python3 tools/sound/make.py <folder with the previews, named 546119.mp3 and so on>. Needs numpy and ffmpeg.
+import subprocess,sys,wave,numpy as np
+R=22050
+# name: recording, how long each piece is, where they start (seconds)
+CUT={'move':('733927',.24,[24.41,30.13,35.68,38.44,40.95]),'click':('546119',.11,[0]),'take':('546120',.236,[0]),'takes':('629182',.32,[5.12,9.93]),
+ 'deep':('629181',.22,[2.31,4.79]),'king':('646781',.27,[.05]),'start':('546121',.61,[0])}
+out=[np.zeros(R//50)];at=R//50;table={}
+for k,(f,d,l) in CUT.items():
+  a=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f'{sys.argv[1]}/{f}.mp3','-ac','1','-ar',str(R),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32)
+  for t in l:
+    s=max(0,int((t-.005)*R));x=a[s:s+int((d+.005)*R)].astype(float);x-=x.mean()
+    m=min(len(x)//3,int(.06*R));x[-m:]*=np.linspace(1,0,m)**2;i=R//400;x[:i]*=np.linspace(0,1,i)
+    x*=.8/np.abs(x).max();w=R//20;x*=min(1,.2/np.sqrt(np.convolve(x*x,np.ones(w)/w,'same').max())) # about equally loud
+    table.setdefault('take' if k=='takes' else k,[]).append([round(at/R,3),round(len(x)/R,3)]);gap=np.zeros(R//50);out+=[x,gap];at+=len(x)+len(gap)
+with wave.open('sounds.wav','wb') as w:
+  w.setparams((1,2,R,0,'NONE',''));w.writeframes((np.concatenate(out)*32767).astype('<i2').tobytes())
+print(str(table).replace(' ',''))
