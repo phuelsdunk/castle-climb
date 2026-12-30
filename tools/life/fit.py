@@ -2,7 +2,7 @@
 import sys,os,io,contextlib,numpy as np,re
 from scipy.optimize import minimize
 src=open(os.path.dirname(os.path.abspath(__file__))+'/an.py').read();i=src.index("print('\\nspread");
-exec(src[:i]);rest=src[i:];real=P;rng0=np.random.default_rng(1)
+exec(src[:i]);rest=src[i:];real=sorted(P,key=lambda p:p.tobytes());rng0=np.random.default_rng(1)
 sub=[real[i] for i in rng0.permutation(len(real))[:2600]];N=len(sub);M=max(map(len,sub))
 D=np.zeros((N,M));C=np.zeros((N,M));ok=np.zeros((N,M),bool);r0=np.array([p[:10,1].mean() for p in sub])
 for i,p in enumerate(sub):D[i,:len(p)]=p[:,0];C[i,:len(p)]=p[:,2];ok[i,:len(p)]=1

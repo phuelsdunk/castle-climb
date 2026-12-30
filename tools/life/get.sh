@@ -1,5 +1,5 @@
 # one month: last blitz rating and number of games per player and day. Moves are thrown away
-m=$1; curl -s --retry 3 https://database.lichess.org/standard/lichess_db_standard_rated_$m.pgn.zst | python3 -c "
+set -o pipefail; m=$1; curl -fsS --retry 3 https://database.lichess.org/standard/lichess_db_standard_rated_$m.pgn.zst | python3 -c "
 import sys,zstandard
 z=zstandard.ZstdDecompressor().stream_reader(sys.stdin.buffer)
 while (b:=z.read(1<<22)): sys.stdout.buffer.write(b)" | grep -a '^\[\(Event\|White\|Black\|UTCDate\|WhiteElo\|BlackElo\) ' | awk -F'"' '
