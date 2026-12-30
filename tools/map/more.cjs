@@ -1,7 +1,0 @@
-// walk everywhere, play a wrong move, come back later
-const{chromium}=require('playwright');(async()=>{const b=await chromium.launch(),x=await b.newContext({viewport:{width:360,height:640},reducedMotion:'reduce',hasTouch:true}),p=await x.newPage();p.setDefaultTimeout(4000);p.on('pageerror',e=>console.log('ERR',e.message));
-await p.goto('file://'+__dirname+'/out/index.html');const r=await p.evaluate(async()=>{for(let n=0;n<400;n++){const here=S.here,o=exits(here).filter(o=>!S.been.includes(o.j))[0];if(!S.done.includes(here)&&!node(here)){start('climb');for(let k=0;k<5&&!B.end;k++){const g=good()[0];await tryMove(g.slice(0,2),g.slice(2,4))}dlg.close();await wait(0)}
- if(o){await go([o.e]);continue}const t=S.been.find(i=>exits(i).some(o=>!S.been.includes(o.j)));if(!t)break;await go(way(t))}return[PL.filter(been).length,S.done.length,S.been.length]});console.log('found, climbed, all stops',r.join());
-for(const q of['2','7','21','59','101'])console.log(q,await p.evaluate(async q=>{await go(way(q));start('quest');for(let k=0;k<5&&!B.end;k++){const g=good()[0];await tryMove(g.slice(0,2),g.slice(2,4))}const m=dm.textContent;dlg.close();return m},q));
-await p.reload();console.log('after reload',await p.textContent('#count'),await p.evaluate(()=>document.documentElement.scrollWidth));
-await p.click('#again');await p.click('#again');console.log(await p.textContent('#count'));await p.click('[data-do=climb]');await p.locator('#bd [data-s=a2]').tap();await p.locator('#bd [data-s=a4]').tap();console.log(await p.textContent('#dm'));await b.close()})()

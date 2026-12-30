@@ -57,7 +57,7 @@ assert.deepEqual(adopt({...old,pp:[],pd:on(-1)}).pd,on(-1));assert.deepEqual(mer
 // every drawing: no number missing
 const C=await import('../castle.js'),{dress,item}=await import('../gear.js'),draws=[];
 for(let n=0;n<8;n++)for(let r=0;r<4;r++)draws.push(tree(n,r));
-for(let n=0;n<9;n++)for(const l of[[],[0,1]]){const w={...C.where(n),built:l};draws.push(C.road(w),C.scene(w,n>0||l.length>0),C.inside(w.k,l,[2],false))}
+for(let n=0;n<9;n++)for(const l of[[],[0,1]]){const w={...C.where(n),built:l};draws.push(C.road(w),C.scene(w,n>0||l.length>0))}
 for(let i=0;i<4;i++)for(const k of['bullet','blitz','rapid','no'])draws.push(item(k,i));
 for(const t of'pnbrqk')draws.push(dress('<svg viewBox="0 0 45 45"><g fill="#fff"><path d="M0 0"/><rect x="9.500"/></g></svg>',t,{bullet:1,blitz:1000,rapid:1400,no:1800}));
 for(const d of draws)assert.ok(d&&!/NaN|undefined|null/.test(d))
@@ -87,7 +87,7 @@ const odd=adopt({...old,gc:{[a]:5,[b]:[1,0]},up:{0:null,1:[]}});assert.deepEqual
 
 // sw.js: every file of the app is stored, and the marks of the big ones are right
 const sw=read('sw.js').toString(),FILES=JSON.parse(/FILES=(\[.*?\])/.exec(sw)[1].replaceAll("'",'"')),DATA=JSON.parse(/DATA=(\{.*?\})/.exec(sw)[1].replaceAll("'",'"'));
-const app=fs.readdirSync(root).filter(f=>/\.(js|json|html|wasm|woff2|wav|png|webmanifest)$/.test(f)&&!['sw.js','puzzles.json'].includes(f));
+const app=fs.readdirSync(root).filter(f=>/\.(js|json|html|wasm|woff2|wav|png|webmanifest)$/.test(f)&&!['sw.js','puzzles.json'].includes(f)).concat(fs.readdirSync(new URL('land',root)).map(f=>'land/'+f));
 assert.deepEqual([...FILES.filter(f=>f!=='./'),...Object.keys(DATA)].sort(),app.sort(),'FILES and DATA in sw.js');
 for(const f in DATA)assert.equal(DATA[f],createHash('sha256').update(read(f)).digest('hex').slice(0,8),`the mark of ${f} in sw.js`);
 // weak book moves: known ones are fine, rare ones without a name go to Stockfish
@@ -96,6 +96,16 @@ for(const s of['f2f4','e2e4 c7c5 d2d4 c5d4 c2c3'])assert.ok(!shaky(...book(s))&&
 assert.ok(shaky(...book('e2e4 e7e6 d1f3')));assert.ok(!shaky(...book('e2e4 e7e6 d2d3 d7d5 g1f3')));
 // when is an opening finished? King safe, three pieces out, nothing being taken
 const {settled}=await import('../pieces.js'),{Chess}=await import('../chess.js'),after=s=>{const c=new Chess();let m;for(const u of s.split(' '))m=c.move({from:u.slice(0,2),to:u.slice(2,4)});return[c,m]};
+// the opening map: every piece has one place, on the land that was made for it. Every stop can be reached by road, none has more than four ways on, and the moves on the arrows lead there
+{const D=await import('../land-data.js'),L=await import('../land.js'),land=n=>JSON.parse(read(`land/${n}.json`)),ps=Array.from({length:8},(_,k)=>pieces(k)).flat(),all=land('all'),seen=[];assert.equal(all.length,D.LANDS.length);
+ for(const[r,g]of D.LANDS.entries()){const w=land(r),ids=Object.keys(w.at),hub=String(g.hub),to=new Set([hub]),n={};assert.equal(w.seed,g.seed,g.name+': run node tools/map/world.mjs');
+  for(const[i,key]of Object.entries(w.key)){assert.equal(ps[i].key,key);assert.ok(D.PLACES[i]&&L.DR[D.PLACES[i][0]],`place ${i}`);seen.push(+i)}assert.deepEqual(all[r].in,Object.fromEntries(Object.entries(w.key).map(([i,k])=>[k,w.in[i]])));for(const l of w.lands)assert.ok(D.REGIONS[l[0]].on===r&&w.in[D.REGIONS[l[0]].hub]===l[0]);
+  for(const e of w.ways){assert.ok(w.at[e.a]&&w.at[e.b]);n[e.a]=(n[e.a]||0)+1;n[e.b]=(n[e.b]||0)+1}for(const i of to)for(const e of w.ways)if(e.k==='r'&&(e.a===i||e.b===i))to.add(e.a===i?e.b:e.a);
+  assert.equal(to.size,ids.length,g.name);assert.ok(Math.max(...Object.values(n))<5,g.name);
+  for(const l of w.links){for(let i=1;i<l.r.length;i++)assert.ok(w.ways.some(e=>[e.a,e.b].includes(l.r[i])&&[e.a,e.b].includes(l.r[i-1])));if(l.w.length)assert.deepEqual(ps[l.b].path.slice(0,ps[l.a].path.length),ps[l.a].path)}
+  for(const[a,q,b]of w.quests)assert.ok(w.key[a]&&w.key[b]&&a!==b&&D.QUESTS[q]);assert.doesNotMatch(L.ground(r,w,g,D.REGIONS),/NaN|undefined|null/)}
+ assert.deepEqual(seen.sort((a,b)=>a-b),ps.map((_,i)=>i));assert.doesNotMatch(L.world(all,D.LANDS,D.REGIONS,D.WORLD,()=>'1 of 2',0,''),/NaN|undefined|null/);for(const d of[...Object.values(L.DR),...Object.values(L.ASSETS).map(a=>a.svg)])assert.doesNotMatch(d(),/NaN|undefined|null/);
+ const m=(at,b,o)=>adopt({...old,at:o,mp:{at,b,s:{},q:{}}}),j=merge(m('x',{x:1},9),m('y',{y:1},3));assert.deepEqual(j.mp,{at:'x',b:{x:1,y:1},s:{},q:{}});assert.deepEqual(adopt(old).mp,FRESH().mp);assert.deepEqual(adopt({...old,mp:{at:3,b:[1]}}).mp,FRESH().mp)}
 // the sounds: every recording lies inside the file, every kind of move has its sound, heavy pieces are deeper, and the hand counts
 {const {notes,force,touch,BOARDS}=await import('../sound.js'),end=(read('sounds.wav').length-44)/2/22050,mv=(fen,u)=>new Chess(fen).move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}),
   one=(p,o)=>notes({piece:p},o)[0],check=l=>{for(const n of l){assert.ok(n.l.length&&n.l.every(([a,b])=>a>=0&&b>0&&a+b<=end));assert.ok([n.t,n.v,n.r,n.cut,n.s].every(v=>v>=0)&&n.v>0&&n.v<1.5&&n.s<=1)}return l};

@@ -127,12 +127,13 @@ const begin=(ch,side,o,look)=>{if(view!=='play')show('play');let on=false;const 
  for(const[c,v]of[['ex',G.an],['vs',G.vs],['fin',0]])$('play').classList.toggle(c,!!v);$('cb').hidden=true;BD.open({ch,side,...look});return g};
 
 /* ---------- playing ---------- */
-const NAMES={rated:'Puzzle',daily:"Today's three",review:'Fix puzzle mistakes',rush:'Rush'};
+const NAMES={rated:'Puzzle',daily:"Today's three",review:'Fix puzzle mistakes',rush:'Rush',quest:'Side quest'};
 function say(a,b='',mood=1){$('s1').textContent=a;$('s2').textContent=b;$('sm').innerHTML=piece(rank()[1],'w',mood)}
 function acts(...l){$('act').innerHTML='';for(const[t,f,big,sub]of l){const b=document.createElement('button');b.className=big?'big':'pill';b.textContent=t;if(sub){const s=document.createElement('small');s.textContent=sub;b.append(s)}b.onclick=f;$('act').append(b)}}
 function next(mode){let p,kind;
  if(mode==='daily'){const d=daily(),i=d.ids.find(i=>!d.done.includes(i));if(!i){show(tab);toast('All three done. Come back tomorrow.');return}p=BY[i]}
  else if(mode==='review'){const l=missed();if(!l.length){show(tab);toast('No mistakes left to fix');return}const o=l.filter(i=>i!==G?.p?.id);p=BY[pick(o.length?o:l)]}
+ else if(mode==='quest')return show('openings');
  else if(mode==='rush')p=near(600+R.score*55,x=>!R.used.has(x.id));
  else{const a=aim(S);p=near(a.at);kind=a.kind}
  load(p,mode,kind)}
@@ -172,7 +173,8 @@ function solved(){const clean=!G.miss&&!G.help,p=G.p;S.seen[p.id]=1;S.ok++;jot()
  if(G.mode==='daily'){const D=S.daily;if(!D.done.includes(p.id))D.done.push(p.id);if(D.done.length===3){x+=30;confetti()}}
  gain(x);save();
  const t=p.t.find(t=>t!=='endgame')||p.t[0],bits=[`+${x} XP`];if(d)bits.push(`rating ${S.r} (${d>0?'+':''}${d})`);if(clean&&S.run>2)bits.push(`${S.run} in a row`);
- say(clean?pick(['Brilliant!','You saw it!','Clean finish!','Sharp!']):'Solved',bits.join(', ')+(t?`. ${TH[t][0]}: ${TH[t][1]}`:''));
+ if(G.mode==='quest'){const t=CB.quest()||'Solved!';save();say(t.split('! ')[0].replace(/!?$/,'!'),t.split('! ')[1]||'The road goes on.')}
+ else say(clean?pick(['Brilliant!','You saw it!','Clean finish!','Sharp!']):'Solved',bits.join(', ')+(t?`. ${TH[t][0]}: ${TH[t][1]}`:''));
  const{mode}=G,nx=()=>next(mode),pl=G.placed;finish(G,()=>pl?placed(nx):nx());$('act').lastChild.focus({preventScroll:true})}
 const now=()=>({sol:G.p.mv.slice(G.i),themes:G.p.t,first:G.i===1});
 // three hints for every move: the idea, the piece, the move. The first is free; from the second on the puzzle counts as a miss
@@ -192,7 +194,7 @@ function reveal(){if(!G.on)return;const g=G,{mode}=G;G.on=false;select(null);fai
  const go=()=>{if(g!==G)return;if(G.i<G.p.mv.length){step();later(850,go)}else{const t=G.p.t.find(t=>t!=='endgame')||G.p.t[0];if(t)say(TH[t][0],TH[t][1]);finish(g,()=>g.placed?placed(()=>next(mode)):next(mode))}};go()}
 // a puzzle as a tree: the solution, and what you tried on the way
 const marked=g=>treeOf([{path:g.p.mv,tag:i=>i%2?[2,'ok','The solution']:[1,'ok','In the puzzle']},...(g.tries||[]).map(t=>({path:[...g.p.mv.slice(0,t.i),t.u],tag:i=>i===t.i?[0,'lost','You tried this']:0}))]);
-const finish=(g,nx)=>acts(['Explore',()=>AN.open({fen:g.p.fen,main:g.p.mv,at:1,me:g.side,back:'puzzle',tree:marked(g),tries:g.tries||[],next:['Next puzzle',nx]})],['Next',nx,1]);
+const finish=(g,nx)=>acts(['Explore',()=>AN.open({fen:g.p.fen,main:g.p.mv,at:1,me:g.side,back:'puzzle',tree:marked(g),tries:g.tries||[],next:[g.mode==='quest'?'Map':'Next puzzle',nx]})],[g.mode==='quest'?'Map':'Next',nx,1]);
 function placed(f){const[a,b]=range();confetti();snd.up();pop(piece(rank()[1],'w',1),`Your rating: ${S.r}`,`Most likely between ${a} and ${b}. From here, most puzzles sit just below your level, with a harder one every fifth.`,'Bring it on',f)}
 
 /* ---------- rush ---------- */
@@ -203,8 +205,10 @@ function endRush(){if(!R)return;clearInterval(R.iv);const n=R.score,best=n>S.rus
 
 /* ---------- opening mistakes: openings.js plays them on this board ---------- */
 const AN=analysis({$,G:()=>G,say,acts,begin,sync,last,select,clr,draw,snd,slot:BD.slot,flip:BD.flip});
+// a side quest on the map: a puzzle a little below your level, without a rating
+const quest=([t,s])=>{if(!P.length)return toast('The puzzles are still loading. One moment.');load(near((S.r||900)-100),'quest');say(t,s)};
 const OP=openings({analyse:o=>AN.open(o),$,S:()=>S,G:()=>G,save,say,acts,sync,last,mark,clr,snd,gain,tick,show,toast,draw,begin});
-const CB=castles({$,S:()=>S,G:()=>G,begin,sync,last,mark,clr,draw,snd,say,acts,show,piece,save,gain,tick,confetti,pop,toast,analyse:o=>AN.open(o)});
+const CB=castles({$,S:()=>S,G:()=>G,begin,sync,last,mark,clr,draw,snd,say,acts,show,piece,save,gain,tick,confetti,pop,toast,quest,hero,analyse:o=>AN.open(o)});
 const VS=versus({fix:OP.games,train,$,S:()=>S,G:()=>G,begin,sync,last,slot:BD.slot,snd,say,acts,save,gain,tick,confetti,analyse:o=>AN.open(o),piece,toast,rank:e=>rankOf(e)[1],hero,show,rows,gear:t=>later(1500,()=>{snd.up();confetti();pop(hero(),'New gear!',t,'Put it on')}),view:()=>view,stop:()=>$('play').classList.add('fin')});
 const MY=mystyle({$,S:()=>S,view:()=>view,save,level:k=>VS.level(k),weights:k=>VS.weights(k)});
 const DI=diary({$,past:()=>stored.keep(S).then(stored.all),again:o=>VS.again(o),page:o=>VS.page(o),rank:e=>rankOf(e)[1],S:()=>S,view:()=>view,piece,puzzles:()=>BY,theme:p=>TH[p.t.find(t=>t!=='endgame')||p.t[0]]?.[0]||'Puzzle',analyse:o=>AN.open(o),puzzle:(p,tries)=>AN.open({fen:p.fen,main:p.mv,at:1,me:other(p.fen.split(' ')[1]),back:'puzzle',tree:marked({p,tries}),tries})});

@@ -1,32 +1,27 @@
-# The opening map (mockup)
+# The opening map
 
-Sicily as a land you walk through: every place is an opening of the book, and the roads lead from one to the next. Nothing here is in the app yet.
+Three continents with nine lands, made by code from fixed numbers. `land/0.json` to `land/2.json` (one continent each) and `land/all.json` (the shapes for the world map) are the result; never edit them by hand.
 
-`python3 build.py` puts everything into `out/index.html`, one page that works offline.
+- `node world.mjs` makes all of them again, always exactly the same, in a few seconds. `node world.mjs 0` makes one continent and leaves `all.json` as it is, so finish with the full run.
+- `node world.mjs find 0` tries many numbers for a continent for 40 seconds and prints the best three, lowest score first. Put the one you like into `seed` in `land-data.js` and run `node world.mjs`.
+- `node regions.mjs` reads from the opening book which land each place belongs to and which places share positions, into `data/regions.json`. Only needed when pieces or lands change.
+- `node shot.cjs` puts pictures into `out/`: the first steps on a phone and a computer, and the whole world without fog. Needs Playwright.
 
-| File | What it holds |
+## How a continent is made (`world.mjs`)
+1. **Land:** a few humps, bent and frayed by noise. The sea gets deeper towards the edge, so no coast is cut straight. Rivers run downhill to the sea.
+2. **Places:** they settle on flat, dry ground near water, close to the openings they belong to and to the first place of their land.
+3. **Roads, one by one:** each takes the cheapest way. Climbing a cliff costs, a bridge costs more, and a road that is already there is nearly free. A place or crossing with four roads gets no fifth. Where roads meet there is a crossing.
+4. **Tunnels and magic gates:** pairs of places that reach the same positions by other moves; the rare ones are gates.
+5. **Borders:** a spot belongs to the land of the nearest place, with a frayed line.
+6. **The rest:** mountains, woods, animals and small things on free ground.
+
+The score of a continent: roads side by side, more than four ways, places apart from their land, ways through other places and long ways are bad.
+
+## What to change where
+| What | Where |
 |---|---|
-| `world.mjs` | Makes the land, settles the places and builds the roads. Writes `data/world.json` |
-| `map.js` | Name, text and drawing of each place, and the helpers for roads and mountains |
-| `places.js` | Drawings of the places, and the helpers and colours all drawings share |
-| `assets.js` | Small things beside the roads, one entry each: where, how many, how big, drawing |
-| `play.js` | Placing things, fog, walking, climbs, side quests |
-| `page.html` | Page and styles |
-| `data/` | Boards, moves and links from the opening book, and the scripts (`.mjs`) they came from |
+| Names and texts of the places, lands, colours, seeds, where a continent lies | `land-data.js` |
+| A drawing: places (`DR`) and small things (`ASSETS`: how many, how big, where they may stand) | `land.js` |
+| Walking, fog, signs, side quests | `map.js` |
 
-## How the land is made
-`node world.mjs` tries many lands for about 50 seconds and keeps the best; `node world.mjs 53` makes the one in use again (about a second). Then run `build.py`.
-
-1. **Land:** a few humps, bent and frayed by noise. A land that touches the edge of the canvas is thrown away, or its coast would be cut straight. Rivers run downhill to the sea.
-2. **Places:** they look for flat, dry ground near water, with room around them, and close to the openings they belong to.
-3. **Roads, one by one:** each takes the cheapest way. Climbing a cliff costs, a bridge costs more, rough ground a little, and a road that is already there is nearly free. Where roads meet there is a crossing.
-4. **The rest:** mountains, woods and small things on the free ground.
-
-The best land has at most 4 ways at every stop, short ways and few roads that lead through another place.
-
-## Changing it
-- **Change or add a drawing:** edit its entry in `assets.js`, then `node sheet.cjs` shows all of them on one picture. Things find a free spot by themselves: they never stand on a road, a place or the river.
-- **More or fewer of something:** its `n` in `assets.js`, then `node world.mjs 53` and `build.py`.
-- **Another region:** its places in `map.js` and its links at the top of `world.mjs`; the drawings stay the same.
-- **Rules:** a stop has 4 ways on at most, all roads are equal, no panel from the bottom.
-- **Check:** `node walk.mjs` (every place can be reached, every move is legal), `node shot.cjs` (a first walk with pictures) and `node more.cjs` (visits everything). The last two need Playwright.
+A new seed moves the places, never the progress: the save knows places by their moves (`S.mp`). After a change run `node tools/test.mjs`: it checks that every piece has one place, every stop can be reached by road, none has more than four ways and the moves on the roads are right.

@@ -48,7 +48,6 @@ export function parts(st){const z=st*5/7,G=216,wh=30+z*3,o=[],many=st===4||st>5,
  if(many){put(116,G-26,28,26);put(116,G-wh,28,wh-26,'top');}else{put(116,G-wh,28,wh,'top');put(144,G-wh/2,21,wh/2);put(144,G-wh,21,wh/2,'top')}
  if(st>1)tw(130,34,78+z*7,many?3:2,wh,'back');if(st>4){tw(46,20,46+z*2,1,0,'back');tw(214,20,46+z*2,1,0,'back')}
  return o.sort((a,b)=>(b[1]+b[3])-(a[1]+a[3])||a[0]-b[0])}
-const shape=([x,y,w,h,kind])=>kind==='roof'?`M${x} ${y+h}L${x+w/2} ${y}L${x+w} ${y+h}z`:`M${x} ${y}h${w}v${h}h${-w}z`;
 // what to cut out of the drawing for a chunk: a roof has its flag, a wall its battlements, a corner turret the low wall beside it
 // half: a started chunk, cut to a full row at the bottom and half a row on top
 const cutout=([x,y,w,h,kind,layer,half])=>{if(half){const t=h/3;return`<path d="M${x} ${y+h}v${-2*t}h${w/2}v${t}h${w/2}v${t}z"/>`}const e=kind==='roof'?17:kind==='top'?6:0,side=layer==='back'&&w===20?14:0;return`<rect x="${x-side}" y="${y-e}" width="${w+2*side+(kind==='roof'?2:0)}" height="${h+e}"/>`};
@@ -60,12 +59,6 @@ const poles=([x,y,w,h])=>{const D='#7a4a22',L='#c88a45',l=x+1.6,r=x+w-1.6,c=x+w/
  return`<g fill="none">${w===21||w===28?`<path d="M${l} ${g}L${r} ${y+2}" stroke="${L}" stroke-width="1.6"/>`:`<path d="${d}" stroke="${D}" stroke-width="1.1"/>`}<path d="M${l} ${g}V${y}M${r} ${g}V${y}" stroke="${D}" stroke-width="2.2"/><path d="M${x} ${y+1.3}H${x+w}" stroke="${L}" stroke-width="2.6"/></g>`};
 const scaffold=(st,built,half)=>{const P=parts(st),on=new Set([...built,...half]);return P.map((p,i)=>!built.includes(i)&&carries(P,i,on)?poles(p):'').join('')};
 const standing=(st,built,half)=>{const P=parts(st);return[...built.map(i=>P[i]),...half.map(i=>[...P[i],1])]};
-// a castle on its own page: built blocks are solid, started ones half solid, and the rest is a faint shadow. label: what a screen reader says for each block
-// whole: is it finished? on: the block that is selected. grew: the blocks that were just worked on
-export function inside(st,built,half,whole,on=-1,grew=[],label=[]){const P=parts(st),up=i=>whole||built.includes(i),some=i=>!up(i)&&half.includes(i);
- const lift=on<0?'':`<g class="lift">${up(on)||some(on)?solid(st,[some(on)?[...P[on],1]:P[on]],'lift'):''}<path d="${shape(P[on])}" fill="${up(on)||some(on)?'none':'#ffce4a'}" fill-opacity=".75" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></g>`;
- const taps=P.map((p,i)=>`<path class="part${grew.includes(i)?' grew':''}" data-p="${i}" d="${shape(p)}" role="button" tabindex="0" aria-label="${label[i]||''}"/>`).join('');
- return`<svg viewBox="${st<2?'34 92 192 130':'24 42 212 180'}">${whole?castle(st):`<g opacity=".2">${castle(st)}</g>${scaffold(st,built,half)}${solid(st,standing(st,built,half),'built')}`}${lift}${taps}</svg>`}
 export const picture=st=>`<svg viewBox="${st<2?'34 92 192 130':'24 42 212 180'}" width="100%" height="100%" aria-hidden="true">${castle(st)}</svg>`;
 
 /* ---------- the scene behind the home screen: woods, the newest whole castle, and the next one being built ---------- */
