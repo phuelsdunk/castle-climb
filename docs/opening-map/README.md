@@ -5,6 +5,23 @@ A plan, not in the game yet. It says which places there are, how they are joined
 - `network.json`: the network.
 - `index.html`: the same network to look at. Open it in a browser, and press Play from the start to try the order.
 
+- `land.html`: the network on its land, the step before the 3D map. It needs the pictures in `land/`.
+
+## On land
+
+The network only says who is joined to whom. Its even grid was there to show that everything has room; on land the places and roads lie freely.
+
+- `node terrain.mjs` makes the land (`land/0.json` to `land/2.json`), always the same for the same numbers in `SEED`. `around.js` is the part that is new; noise, cliffs, valleys, borders and scenery are the generator's own (`tools/map/world.mjs`).
+- `node picture.cjs` paints it and writes `land.html`. Needs Playwright. It uses the flat drawings the app had before the 3D map.
+
+How the land is made:
+1. The plan is bent like a sheet of rubber, and every place looks for a spot nearby, not too close to others.
+2. The land grows around the roads, with bays and capes. In front of a harbour there is open sea. The two southern islands are turned over, so that every harbour looks south.
+3. Heights: a place is at most one step above or below its neighbours, and each stands on level ground. Rivers run to the sea around the places.
+4. Every road looks for the cheapest way over the ground, but only through the strip that is nearer to it than to any other road. So roads wind and never cross.
+
+It stops when roads cross, a place stands in a river or on a slope, or a road finds no way: then take another number.
+
 ## What is on it
 
 | | |
