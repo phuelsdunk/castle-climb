@@ -1,4 +1,4 @@
-// The drawings of the places on the opening map, for the list of places, and the small things on the land. The map itself is 3D (models.js); tools/map/world.mjs reads the sizes of the small things.
+// The drawings of the places on the opening map, for the list of places, and the small things on the land. The map itself is 3D (models.js); docs/opening-map/terrain.mjs reads the sizes of the small things.
 import {TRICKS} from './land-data.js';
 import {THINGS,LOOK} from './signs.js';
 // drawn from the front and a little from above: every shape has a light front, a dark side and a top

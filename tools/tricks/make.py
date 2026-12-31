@@ -6,7 +6,7 @@ tools/map/data/tricks.json  {place: [where its road comes from, how often its th
 A place gets puzzles from its land's own openings first, spread over its ratings. The choice depends only on the
 database and the puzzle's ID. Run it once: tools/update_puzzles.py keeps the ratings fresh afterwards.
 
-Usage: python3 tools/tricks/make.py lichess_db_puzzle.csv.zst, then node tools/map/world.mjs. Needs: chess, zstandard, node.
+Usage: python3 tools/tricks/make.py lichess_db_puzzle.csv.zst, then node docs/opening-map/terrain.mjs. Needs: chess, zstandard, node.
 """
 import collections, hashlib, json, math, pathlib, subprocess, sys
 

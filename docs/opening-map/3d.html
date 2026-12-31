@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Opening map in 3D</title>
-<!-- Step 3 of README.md. The app's own 3D map (world.js, models.js) with the lands of the plan: the import map hands it plan.js in place of land-data.js -->
-<script type="importmap">{"imports":{"../../land-data.js":"./plan.js"}}</script>
+<!-- Step 3 of README.md. The whole map of the app at once, with all names: world.js, models.js and land/ of the app itself -->
+<base href="../../">
 <style>
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
@@ -35,21 +35,19 @@ canvas{position:absolute;inset:0;width:100%;height:100%}
 <div id="b"><button id="in" aria-label="Closer">+</button><button id="out" aria-label="Further away">−</button><button id="n" aria-label="Turn north up">N</button></div>
 <div id="i" role="status"></div><div id="w" role="status">Loading the islands</div></main>
 <script type="module">
-import {world,NEAR,WIDE} from '../../world.js';
-import {near} from '../../land.js';
-import {LANDS,PLACES,WORLD} from './plan.js';
-import {LANES} from './land/sea.js';
+import {world,NEAR,WIDE} from './world.js';
+import {near} from './land.js';
+import {LANDS,PLACES,WORLD,spotName} from './land-data.js';
 const $=i=>document.getElementById(i),json=f=>fetch(f).then(r=>{if(!r.ok)throw Error(f);return r.json()}),ISLES=LANDS.map(l=>l.name);
 let E;const tags=[],spots=[];
 const about=p=>p.kind==='opening'?p.harbour?'Harbour, the start of the island':`Opening, level ${p.level} from the harbour`:p.kind==='puzzle'?`${p.type} puzzles, ${p.difficulty.toLowerCase()}`:p.kind==='game'?`${p.type}, ${p.difficulty.toLowerCase()}`:'';
-const tell=s=>{$('i').replaceChildren();if(!s)return;const b=document.createElement('b');b.textContent=s.p.name;$('i').append(b,`${s.p.land} · ${about(s.p)}`)};
+const tell=s=>{$('i').replaceChildren();if(!s)return;const b=document.createElement('b');b.textContent=s.p.name;$('i').append(b,[s.p.land,about(s.p)].filter(Boolean).join(' · '))};
 // the names lie over the picture as text: the lands from far away, the places from near
 const frame=()=>{const W=$('v').clientWidth,H=$('v').clientHeight,close=E.eye.Z>=WIDE;for(const t of tags){let on=t.land?!close:close;if(on){const[x,y]=E.on(t.x,t.y,t.z);on=x>-80&&y>-40&&x<W+80&&y<H+40;if(on)t.e.style.transform=`translate(${x}px,${y}px) translate(-50%,${t.land?'-50%':'0'})`}if(on!==t.on){t.on=on;t.e.hidden=!on}}};
 const tag=(text,kind,x,y,z)=>{const e=document.createElement('span');e.textContent=text;e.className=kind;e.hidden=true;$('t').append(e);tags.push({e,x,y,z,land:kind==='land',on:false})};
 try{
- const net=await json('network.json');
+ const net=await json('docs/opening-map/network.json'),all=await json('land/all.json');
  E=world($('v'),$('c'),{live:()=>!document.hidden,frame,tap:(X,Y)=>{const[x,y]=E.at(X,Y);let b=null,m=110;for(const s of spots){const d=Math.hypot(s.x-x,s.y-25-y);if(d<m){m=d;b=s}}tell(b)}});
- E.gl.setClearColor(0x176f7c); // behind the edge of the sea
  E.fly(WORLD[0]/2,WORLD[1]/2,0,true);E.run();document.addEventListener('visibilitychange',()=>document.hidden||E.run());
  for(const n of[0,1,2]){
   const w=await json(`land/${n}.json`),o=await E.land(n,w),K=near(w),things=[],hub=w.at[LANDS[n].hub];
@@ -58,10 +56,11 @@ try{
    if(mouth)return void things.push([m,x,y-10,k]);
    things.push(['pad',x,y,K(y),{z}]);if(p.harbour)things.push(['ship',x-130,y+176,k,{z:0}],['pier',x,y,1,{z:z-9}]);else things.push([m,x,y-(m==='volcano'?120:m==='city'?52:42)*K(y),k]);
    const s={p,x:x+o.x,y:y+o.y,z};spots.push(s);tag(p.kind==='opening'?p.name:p.type,p.kind,s.x,s.y+24,z);(mid[p.land]??=[]).push(s)});
+  for(const i in w.at)if(/^S\d[02678]/.test(i)){const[x,y]=w.at[i],z=o.high(x,y),s={p:{name:spotName(i),land:net.places.find(p=>p.id==='T'+i[1]+'0').land,kind:'spot'},x:x+o.x,y:y+o.y,z};things.push(['pad2',x,y,K(y),{z}],['S'+i[2],x,y-42*K(y),K(y)*.88]);spots.push(s);tag(s.p.name,'spot',s.x,s.y+24,z)}
   E.show(o,new Set(w.ways.keys()),things);
   for(const l in mid){const c=mid[l],a=[0,1].map(z=>c.reduce((s,q)=>s+(z?q.y:q.x),0)/c.length);tag(l,'land',...a,60)}
  }
- E.lanes(LANES);
+ E.lanes(all.lanes.map(l=>l.pts));
  for(const l of[...new Set(spots.map(s=>s.p.land))]){const g=document.createElement('optgroup');g.label=l;for(const s of spots.filter(s=>s.p.land===l).sort((a,b)=>a.p.kind.localeCompare(b.p.kind)*-1||a.p.name.localeCompare(b.p.name)))g.append(new Option(s.p.name,spots.indexOf(s)));$('q').append(g)}
  $('q').prepend(new Option('Go to a place',''));$('q').value='';
  $('q').onchange=()=>{const s=spots[$('q').value];if(s){E.fly(s.x,s.y-20,NEAR);tell(s)}};

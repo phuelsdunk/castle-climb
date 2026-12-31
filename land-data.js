@@ -1,40 +1,49 @@
-// The lands of the opening map and what stands in them, written by hand. tools/map/world.mjs makes the continents for it.
+// The lands of the opening map and what stands in them, written by hand. docs/opening-map makes the continents for it.
 // A number is the place of a piece in LIST (pieces-data.js), counted through all castles. tools/test.mjs checks that the land still fits.
-// The continents, by White's first move. seed: the continent that world.mjs makes again, roads: which road network it has, hub: the harbour, at: where it lies in the world, rock: the colour of the cliffs
+// The continents, by White's first move. seed: the land that terrain.mjs makes again, hub: the harbour, at: where it lies in the world (found by sea.mjs), rock: the colour of the cliffs
 export const LANDS=[
-{name:"King's Continent",seed:1,roads:55,hub:58,at:[500,0],rock:0},
-{name:"Queen's Continent",seed:12,roads:22,hub:43,at:[0,5500],rock:2},
-{name:'English Isle',seed:12,roads:1061,hub:42,at:[4200,6100],rock:1}];
-export const WORLD=[6900,10200];
+{name:"King's Continent",seed:19,hub:58,at:[496,-336],rock:0},
+{name:"Queen's Continent",seed:4,hub:43,at:[7856,6384],rock:2},
+{name:'English Isle',seed:2,hub:42,at:[-144,9264],rock:1}];
+export const WORLD=[15280,14832];
 // The lands on them. on: the continent, hub: the first place, tops: the openings that start there (what branches off follows by itself), hue: the colour, lore: names in the countryside, tricks: the names of its puzzle places in the order of THEMES, turn: which themes are easy here (TRICKS)
 export const REGIONS=[
 {name:'Open Games',on:0,hub:26,tops:[8,9,31,34,54,62,73,119,120],hue:104,lore:['Lantern Hills','Bell Meadows'],
  turn:1,tricks:["Two-Pronged Inn", "The Swift Crown", "The Open Larder", "The Knighting Hall", "The Iron Shackle", "The King's Crypt", "The Hidden Door", "The Spider's Tower", "Spitroast Hut", "The Generous Miller", "Shepherd's Whistle", "Honeypot Hut"],
- games:[["Miller's Green",5],["Bellmead Lists",0],["Blackthorn Keep",2],["Goose Common",7]]},
+ games:[["Miller's Green",5],["Bellmead Lists",0],["Blackthorn Keep",2],["Goose Common",7]],
+ more:[["Larkspur Green",1,1],["Harvest Ring",3,0],["Cobblers' Yard",4,1],["Hopfield Court",6,0],["Windmill Lists",8,2],["Beacon Mount",9,1],["Old Market Square",10,2],["Kingfisher Bridge",11,2]]},
 {name:'Sicily',on:0,hub:0,tops:[],hue:168,lore:['Whispering Wood','Stormwind'],
  turn:1,tricks:["Trident House", "The Quick Dagger", "The Lost Coin", "The Page's Oath", "The Nailed Banner", "Tomb of Seven Kings", "The Drawn Curtain", "The Lion's Cage", "The Olive Skewer", "The Vintner's Gift", "The Siren's Hut", "The Mousetrap"],
- games:[["Lemon Square",1],["The Lists of Palermo",2],["Etna's Shadow",4],["Norman Tiltyard",8]]},
+ games:[["Lemon Square",1],["The Lists of Palermo",2],["Etna's Shadow",4],["Norman Tiltyard",8]],
+ more:[["Fishermen's Quay",0,1],["Orange Court",3,1],["Vulcan's Anvil",5,0],["Cicada Square",6,2],["Saracen Watch",7,2],["Almond Terrace",9,2],["Corsair's Landing",10,0],["Temple Steps",11,0]]},
 {name:'France',on:0,hub:6,tops:[],hue:78,lore:['Vineyard Slopes','Lavender Rise'],
  turn:2,tricks:["Twin Arrow Keep", "The Swift Verdict", "The Unwatched Vault", "Coronation Tower", "The Tailor's Pin", "Old King's Rest", "The Hollow Haystack", "The Rabbit Snare", "Row of Spears", "The Last Loaf", "The Fox's Errand", "The Baited Hook"],
- games:[["Lavender Green",3],["The Lists of Avignon",4],["Château Noir",0],["Ravenstone",11]]},
-{name:'Caro-Kann',on:0,hub:4,tops:[],hue:190,lore:['The Grey Fells','Stillwater'],
+ games:[["Lavender Green",3],["The Lists of Avignon",4],["Château Noir",0],["Ravenstone",11]],
+ more:[["Vintners' Yard",1,0],["Sunflower Field",2,1],["Pont des Chevaliers",5,2],["Rosemary Court",6,2],["Chapel Meadow",7,0],["Cooper's Green",8,1],["Marshal's Camp",9,1],["Poplar Avenue",10,0]]},
+{name:'Caro-Kann',on:0,hub:4,tops:[],hue:38,lore:['The Grey Fells','Stillwater'],
  turn:2,tricks:["The Two-Headed Eagle", "The Sudden Bell", "The Unlocked Gate", "The Ladder of Crowns", "The Cobbler's Nail", "The Empty Throne", "The Loose Shutter", "The Fishing Weir", "The Straight Arrow", "The Burnt Bridge", "The False Alarm", "Moth and Candle"],
- games:[["Acorn Green",2],["Baker's Field",6],["Grimwall",8],["Duckpond Green",4]]},
+ games:[["Acorn Green",2],["Baker's Field",6],["Grimwall",8],["Duckpond Green",4]],
+ more:[["Slate Quarry",0,0],["Heron Lake",1,1],["Shepherd's Fold",3,1],["Granite Hall",5,2],["Misty Moor",7,1],["Rowan Court",9,0],["Millstone Yard",10,2],["Raven's Perch",11,2]]},
 {name:'Wild Woods',on:0,hub:58,tops:[17,22,37,56],hue:142,lore:['Tanglewood','Owl Hollow'],
  turn:0,tricks:["Pitchfork Farm", "Kingfall Cottage", "The Forgotten Purse", "Squire's Climb", "House of Stocks", "Hall of Fallen Kings", "The Hidden Archer", "Huntsman's Snare", "The Long Lance", "Tower of the Bold Gift", "The Piper's Tower", "The Golden Bait"],
- games:[["Willow Green",0],["Stag Field",1],["Wolfsmoor Keep",5],["Foxglove Lists",10]]},
+ games:[["Willow Green",0],["Stag Field",1],["Wolfsmoor Keep",5],["Foxglove Lists",10]],
+ more:[["Fern Hollow",2,0],["Badger's Court",3,2],["Toadstool Ring",4,1],["Hollow Oak",6,1],["Moonlit Glade",7,2],["Antler Hall",8,0],["Bramble Yard",9,2],["Owl's Parliament",11,0]]},
 {name:'London Shores',on:1,hub:43,tops:[24,35,70,69,71,88,93,95,25,53,55,57],hue:178,lore:['Misty Downs','Lamplight Heath'],
  turn:0,tricks:["The Forked Oar", "The Quick Tide", "The Stray Barrel", "The Cabin Boy", "The Anchor Chain", "The Drowned Crown", "The Lifting Fog", "The Lobster Pot", "The Harpoon Tower", "The Sunken Gold", "The Wrecker's Lamp", "The Mermaid's Song"],
- games:[["Cheapside Green",9],["Smithfield",5],["The Black Tower",3],["Ravenscourt",6]]},
+ games:[["Cheapside Green",9],["Smithfield",5],["The Black Tower",3],["Ravenscourt",6]],
+ more:[["Lighthouse Lawn",0,2],["Shipwrights' Yard",1,0],["Gull Point",2,1],["Lamplighters' Lane",4,0],["Tide Gate",7,0],["Ropewalk Green",8,2],["Harbourmaster's Court",10,1],["Foghorn Pier",11,1]]},
 {name:'Indian Lands',on:1,hub:13,tops:[12,14,28,33,66],hue:80,lore:['The Amber Plain','Tiger Grass'],
  turn:1,tricks:["The Twin Tusks", "The Monsoon Flash", "The Fallen Mango", "The Mahout's Rise", "The Tethered Elephant", "The Marble Tomb", "The Parting Reeds", "The Tiger Pit", "The Bamboo Spear", "The Spice Offering", "The Peacock's Dance", "The Jasmine Lure"],
- games:[["Banyan Green",10],["Peacock Field",9],["Nightjar Fort",7],["Mango Court",8]]},
+ games:[["Banyan Green",10],["Peacock Field",9],["Nightjar Fort",7],["Mango Court",8]],
+ more:[["Lotus Court",0,0],["Elephant Gate",1,2],["Monsoon Terrace",2,2],["Tiger's Rest",3,0],["Saffron Square",4,2],["Marble Steps",5,1],["Cobra Yard",6,1],["Lantern Ghat",11,1]]},
 {name:"Queen's Gambit",on:1,hub:3,tops:[],hue:136,lore:['The Royal Woods','Crownfield'],
  turn:2,tricks:["The Royal Scissors", "The Royal Decree", "The Forgotten Jewel", "The Golden Stairs", "The Hat Pin", "The Toppled Statue", "The Parted Hedge", "The Birdcage", "The Royal Lancers", "The Queen's Gift", "The Dropped Glove", "The Poisoned Chalice"],
- games:[["Rose Green",6],["Crown Field",3],["The Iron Court",9],["Gauntlet Field",11]]},
+ games:[["Rose Green",6],["Crown Field",3],["The Iron Court",9],["Gauntlet Field",11]],
+ more:[["Swan Lawn",0,2],["Velvet Court",1,2],["Herald's Field",2,0],["Mirror Garden",4,2],["Coronet Green",5,0],["Falconers' Yard",7,1],["Sceptre Hall",8,0],["Marigold Terrace",10,1]]},
 {name:'English Isle',on:2,hub:42,tops:[1,5,40],hue:126,lore:['Heather Moor','Kingsbarrow'],
  turn:0,tricks:["The Toasting Fork", "The Short Reign", "The Unminded Pie", "The Kitchen Boy", "The Brooch House", "Barrow of Kings", "The Arrow Slit", "The Foxhole", "The Longbow Tower", "The Knight's Farewell", "The Jester's Trick", "Lady of the Lake"],
- games:[["Maypole Green",11],["Camlann Field",7],["Stormhold",1],["Dragonmere",10]]}];
+ games:[["Maypole Green",11],["Camlann Field",7],["Stormhold",1],["Dragonmere",10]],
+ more:[["Clover Lists",0,1],["Archers' Butts",2,2],["Standing Stones",3,2],["Barley Green",4,0],["Tinkers' Fair",5,1],["Foxhunt Yard",6,0],["Chalk Horse Down",8,1],["Abbey Close",9,0]]}];
 // pieces that don't start with the moves of the place they belong to
 export const NEAR={41:11,67:3};
 // a place: its drawing, its name on the map and what it is about
@@ -197,6 +206,7 @@ export const TRICKS=Object.fromEntries(REGIONS.flatMap((g,r)=>g.tricks.map((name
 for(const i in TRICKS)PLACES[i]=[i,TRICKS[i].name];
 // the stops for puzzles and games on the roads of every land, the last two once on every continent ('S', the land, the number here): [what happens there (app.js), its name]
 export const SPOTS=[['daily',"Today's three"],['game'],['rush','Rush'],['game'],['game'],['game'],['fix','Repair shop'],['see','Fortune teller'],['post','Pigeon tower']];
-// the places for games: the land, the event (EVENTS in events.js), how hard, and the name. Numbers 3, 4 and 5 are easy, medium and hard in every land, 1 is one of them, so that every event is there once easy, once medium and once hard
-export const GAMES=Object.fromEntries(REGIONS.flatMap((g,r)=>g.games.map(([name,e],i)=>['S'+r+[3,4,5,1][i],{r,e,lv:i<3?i:r%3,name}])));
+// the places for games: the land, the event (EVENTS in events.js), how hard, and the name. Numbers 3, 4 and 5 are easy, medium and hard in every land, 1 is one of them
+// more: the other eight events, so that every land has all twelve: name, event, how hard. Their id is 'G', the land and the event in base 36
+export const GAMES=Object.fromEntries(REGIONS.flatMap((g,r)=>[...g.games.map(([name,e],i)=>['S'+r+[3,4,5,1][i],{r,e,lv:i<3?i:r%3,name}]),...g.more.map(([name,e,lv])=>['G'+r+e.toString(36),{r,e,lv,name}])]));
 export const spotName=i=>GAMES[i]?.name||SPOTS[i[2]][1];

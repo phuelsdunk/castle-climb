@@ -25,11 +25,11 @@ Curiosity predicted enjoyment best in the study above, so the openings became a 
 
 - **One level opens the next:** when you finish an opening, a road grows to two or three new ones. They glow, but you don't know what they are. Puzzles stand on the roads, and a chest shows a place far away.
 - **Puzzles wait, they don't nag:** you may sneak past for free, a missed one stays so that you can come back, and one nobody wants gets bored and leaves. Being away costs nothing.
-- **A reason to come back:** the first try has a colour by chance, then you play the other one, for a gold flag and a secret way. An opening really is another game from the other side.
+- **A reason to come back:** the first try has a colour by chance, then you play the other one, for a gold flag. An opening really is another game from the other side.
 - **Nobody tells you what a place is:** no panel and no board. You find out by playing, and then its name stands on the map.
 - **Few choices at a time:** two to four roads at each stop, all equally good, because in chess there are many good moves.
 - **The world is bigger than what you know:** zoomed out you see dark shapes of land and your own trail in colour, and only harbours let you sail on.
-- **Real secrets:** tunnels and magic gates join openings that really reach the same positions. They come from the opening book, not from us.
+- **Real secrets:** tunnels and magic gates join openings that really reach the same positions. They come from the opening book, not from us. Since version 11 they are stops of their own, as in Mario: finish the place beside one, and a side road leads there. You can come out at a place no road has reached yet, on another island even.
 - **Nobody gets stuck:** after three tries the road appears without a win. No prizes by chance, no waiting, no missing out. The whole land can be seen from the start, and the pigeon tower plays any opening.
 
 ## Learning

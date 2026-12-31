@@ -1,12 +1,12 @@
 # The opening map
 
-A plan, not in the game yet: which places there are, how they are joined, in which order they open, and the land they stand on. It is made in three steps. Each step has a page to look at, and the next one starts only when the player likes it, because a change in an early step changes everything after it.
+The map of the game since version 11: which places there are, how they are joined, in which order they open, and the land they stand on. It is made in three steps. Each step has a page to look at, and the next one starts only when the player likes it, because a change in an early step changes everything after it.
 
 | Step | Decides | Made by | Look at |
 |---|---|---|---|
 | 1 Network | which places there are, who is joined to whom, what opens when | by hand and with scripts, see below | `index.html` (Play from the start tries the order) |
-| 2 Land | coasts, heights, rivers, where every place stands, how the roads and ships run | `node terrain.mjs`, then `node picture.cjs` | `land.html`, flat drawings |
-| 3 3D | nothing new: it shows step 2 with the 3D map of the app | `node ../../tools/map/bake.cjs docs/opening-map` | `3d.html` |
+| 2 Land | coasts, heights, rivers, where every place stands, how the roads and ships run | `node terrain.mjs` (3 minutes), then `node picture.cjs` | `land.html`, flat drawings |
+| 3 3D | nothing new: it paints the ground for the game | `node ../../tools/map/bake.cjs` | the game, or `3d.html` for the whole map at once |
 
 The pages need a web server (or the website: `docs/opening-map/3d.html`), only `index.html` opens by itself. `picture.cjs` and `bake.cjs` need Playwright (`NODE_PATH=$(npm root -g)`).
 
@@ -29,15 +29,16 @@ Check: every place can be reached, all openings without a single puzzle, game or
 
 It stops when roads cross, a place stands in a river or on a slope, a road finds no way or a harbour is shut in: then take another number. About one number in ten works for the big continent.
 
-`land/N.json` is the land in the format of the app, `land/N.relief` its heights, `land/sea.js` the places of the islands and the lanes, `land/flat-N.webp` the flat pictures. `plan.js` is `land-data.js` with these islands and a new colour for Caro-Kann: its blue looked like a lake from far away.
+7. Today's three, Rush and a repair shop for every land, and a fortune teller and a pigeon tower for every island, get a short side road wherever there is room (`SPOTTED`). They are not in `network.json`.
+8. `app.mjs` turns all of it into the land of the game: `land/N.json` and `land/all.json` of the repository. Every road says there what opens it.
+
+`land/N.json` in this folder also holds what only painting needs, `land/sea.js` the places of the islands and the lanes, `land/flat-N.webp` the flat pictures. The heights go straight to `land/N.relief` of the game. `node terrain.mjs land` leaves the islands where they are in the sea; when `sea.mjs` finds other spots, `app.mjs` says which numbers belong into `land-data.js`.
 
 ## Step 3: the 3D map
 
-`bake.cjs` paints the ground (`land/N.ground`, `land/N.webp`, `land/ground.json`). `3d.html` then draws it with the app's own `world.js` and `models.js`; an import map hands them `plan.js` in place of `land-data.js`. So a change to the look of the app's map shows here too, and nothing here is in the app. Everything is open on this page: it is for looking, not for playing.
+`bake.cjs` paints the ground (`land/N.ground`, `land/N.webp`, `land/ground.json`) and writes the marks of the big files into `sw.js`. The game then draws it (`world.js`, `models.js`) and opens place after place (`order()` and `links()` in `map.js`). `3d.html` shows everything at once with all names: it is for looking, not for playing.
 
-Check: all places and roads are there, names can be read from near, ships don't touch land, and it works on a phone.
-
-What is left for the game itself: the order in which places open, the places for games that are new, old saves, and the size of the download.
+Check: `node tools/test.mjs` (every place can be reached, also without puzzles, and there is always a way back to the harbour), names can be read from near, ships don't touch land, and it works on a phone.
 
 ## What is on it
 
@@ -49,7 +50,7 @@ What is left for the game itself: the order in which places open, the places for
 | Tunnels and magic gates | 24 and 10, each with two mouths |
 | Islands | King's Continent, Queen's Continent, English Isle |
 
-Not placed yet: Today's three, Rush, the repair shops, the fortune tellers and the pigeon towers.
+Besides: Today's three, Rush and a repair shop in each land, a fortune teller and a pigeon tower on each island.
 
 ## The rules
 
@@ -59,16 +60,16 @@ Not placed yet: Today's three, Rush, the repair shops, the fortune tellers and t
 - **Nobody needs puzzles, games or passages** to reach an opening. A puzzle place on the way to an opening can be walked past.
 - **Themes stand near the opening they fit** (`tools/map/data/tricks.json`): 62 of the 108 puzzle places are 1 or 2 steps from it, none more than 5. Among those, easy ones tend to be nearer to the harbour.
 - **Games get harder further out.**
-- **Games are side branches.** They can take long, so each stands at the end of a short road that leads nowhere else: beside an opening, a puzzle place or a crossing, one at most to each. Every land has each of the 12 kinds (`EVENTS` in `events.js`) once, and every kind is easy, medium and hard in three lands each. Every land has an easy, a medium and a hard tournament. The 36 places the app has already keep their name, kind and difficulty.
+- **Games are side branches.** They can take long, so each stands at the end of a short road that leads nowhere else: beside an opening, a puzzle place or a crossing, one at most to each. Every land has each of the 12 kinds (`EVENTS` in `events.js`) once, and every kind is easy, medium and hard in three lands each. Every land has an easy, a medium and a hard tournament. The 36 places from version 10 keep their name, kind and difficulty.
 - **Secret exits, as in Mario.** A tunnel or gate is a place of its own beside an opening. Its side road appears once that opening is passed. You come out at the other mouth, and the opening beside it is open, even if no road has reached it yet. Tunnels stay on an island, gates lead to another one. Both ends reach the same board by other moves, in at least 100 games of the book. One to an opening at most.
 - **In the plan the harbour lies in a bay,** so that the lands fan out around it. At the edge they were squeezed and the first roads got too long.
 
 ## How to read `network.json`
 
-- `places`: `id` is what the game uses: the moves for an opening (the key of the piece, `-` for the start), `T..` for a puzzle place and `S..` for a place for games (`land-data.js`). `G..` is a place for games that the app doesn't have yet: the land and the number of the event (a and b are 10 and 11). `cross..`, `tunnel..` and `gate..` are only names in this file. `level` counts openings from the harbour along the main roads.
+- `places`: `id` is what the game uses: the moves for an opening (the key of the piece, `-` for the start), `T..` for a puzzle place and `S..` for a place for games (`land-data.js`). `G..` for one that came with version 11: the land and the number of the event (a and b are 10 and 11). `cross..`, `tunnel..` and `gate..` are only names in this file. `level` counts openings from the harbour along the main roads.
 - `roads`, by `kind`:
   - `main`: the way to an opening. It appears once the opening before it is passed. Four games beside a crossing use it too. With `crossings` it lies behind that many further crossings, and one of the places before them has to be passed too.
-  - `either`: over a puzzle place or to a game. It appears once the place at one of its ends is passed.
+  - `either`: over a puzzle place or to a game. It appears once the place at one of its ends is passed. A game beside a puzzle place is there as soon as you can walk to that place.
   - `loop`: between two openings that share positions. It appears once both are passed.
   - `passage`: the side road to a tunnel or gate.
 - `passages`: the two openings, their mouths, and the moves and number of games that join them.
@@ -76,5 +77,5 @@ Not placed yet: Today's three, Rush, the repair shops, the fortune tellers and t
 
 ## Still open
 
-- Should magic gates wait for the gold flag (won with both colours), so that they stay special?
-- Should ships sail only after a few levels, so that a new player begins with one island?
+- Should magic gates wait for the gold flag (won with both colours), so that they stay special? Now they open like tunnels, after one good climb.
+- Should ships sail only after a few levels, so that a new player begins with one island? Now they sail from the start.

@@ -1,4 +1,4 @@
-// Which openings lie in which land and which of them share positions, from the opening book: node regions.mjs writes data/regions.json for world.mjs
+// Which openings lie in which land and which of them share positions, from the opening book: node regions.mjs writes data/regions.json for docs/opening-map/app.mjs
 // p: [land, the place its road comes from, the moves from there]. l: two places of a continent that share positions by other moves, and how often that was played
 import fs from 'fs';import * as B from '../../book.js';import * as M from '../../pieces.js';import{LIST}from'../../pieces-data.js';import{Chess}from'../../chess.js';import{REGIONS,LANDS,NEAR}from'../../land-data.js';
 const ps=LIST.flatMap((_,k)=>M.pieces(k)),at=new Map(ps.map((p,i)=>[p.id,i])),up=ps.map(p=>p.id?at.get(M.home(B.parent(p.id))):-1),W={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'};

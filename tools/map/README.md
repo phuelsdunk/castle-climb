@@ -1,26 +1,16 @@
 # The opening map
 
-Three continents with nine lands, made by code from fixed numbers. `land/0.json` to `land/2.json` (one continent each) and `land/all.json` (where each place is, and the ship lanes) are the result; never edit them by hand.
+Three islands with nine lands, made by code from fixed numbers. `land/0.json` to `land/2.json` (one island each) and `land/all.json` (where each place is, the ship lanes, where every tunnel and magic gate comes out) are the result; never edit them by hand.
 
-- `node world.mjs` makes all of them again, always exactly the same, in about 20 seconds. `node world.mjs 0` makes one continent and leaves `all.json` as it is, so finish with the full run.
-- `node world.mjs find 0` tries many road networks for a continent for 40 seconds (more with a third number) and prints the best three, lowest score first. It takes only those with room for every special place, and with an easy puzzle behind the harbour. Put the one you like into `roads` in `land-data.js` and run `node world.mjs`.
+**How the map is planned and made, step by step, is in `docs/opening-map/README.md`.** Here are the generator, the painting and the tools for looking at it.
+
+- `world.mjs` is the generator of the land. `docs/opening-map/terrain.mjs` takes its parts and runs them; it can't be run by itself.
 - `node regions.mjs` reads from the opening book which land each place belongs to and which places share positions, into `data/regions.json`. Only needed when pieces or lands change.
-- `node bake.cjs` paints the ground (`ground()` in `ground.js`) into the pictures the app shows (`land/N.webp` small, `land/N.ground` sharp squares, `land/ground.json` where each square is) and writes their marks into `sw.js`. Run it after `world.mjs` and after every change of `ground()`. Needs Playwright.
+- `node bake.cjs` paints the ground (`ground()` in `ground.js`) into the pictures the app shows (`land/N.webp` small, `land/N.ground` sharp squares, `land/ground.json` where each square is) and writes their marks into `sw.js`. Run it after `terrain.mjs` and after every change of `ground()`. Needs Playwright.
 - Safari's engine runs on Linux too: `apt install webkit2gtk-driver xvfb`, then `WebKitWebDriver` with its `MiniBrowser`. It has no touch, but shows how long a frame takes. In December 2026 a frame took a second there while Chrome was fine.
 - `data/tricks.json`: where the puzzle places belong, made by `tools/tricks`.
 - `node shot.cjs` puts pictures of the map in the app into `out/`; its first lines tell how to take your own. Needs Playwright.
 - `sh make.sh` does all of it: land, ground, pictures.
-
-## How a continent is made (`world.mjs`)
-1. **Land:** a few humps, bent and frayed by noise. The sea gets deeper towards the edge, so no coast is cut straight. Rivers run downhill to the sea in soft bends (`stream()`), and where one meets a cliff it falls down its face.
-2. **Places:** they settle on flat, dry ground near water, close to the openings they belong to and to the first place of their land. Only where a road can get to: not behind a strip of land that is too narrow for one.
-3. **Roads, one by one:** each takes the cheapest way. Climbing a cliff costs, a bridge costs more, and so does a road along a river or the shore; roads never meet on the water, and a road that is already there is nearly free. A place or crossing with four roads gets no fifth. When there is no way left for one, everything starts again with that road first. Where roads meet there is a crossing.
-4. **Tunnels and magic gates:** pairs of places that reach the same positions by other moves; the rare ones are gates.
-5. **Borders:** a spot belongs to the land of the nearest place, with a frayed line.
-6. **The rest:** mountains, woods, animals and small things on free ground.
-7. **Ship lanes:** from harbour to harbour, the shortest way over water that keeps off the coasts and off the other lanes.
-
-The score of a continent: roads side by side, more than four ways, places apart from their land, ways through other places and long ways are bad.
 
 ## What to change where
 | What | Where |
@@ -30,7 +20,7 @@ The score of a continent: roads side by side, more than four ways, places apart 
 | The puzzle places: which building and thing | `signs.js` |
 | Walking, puzzles on the roads, places for puzzles and games | `map.js` |
 
-A new seed moves the places, never the progress: the save knows places by their moves (`S.mp`). After a change run `node tools/test.mjs`: it checks that every piece and puzzle place has one place, the openings can be reached without a puzzle, every stop can be reached by road, none has more than four ways and the moves on the roads are right.
+A new land moves the places, never the progress: the save knows places by their moves (`S.mp`). After a change run `node tools/test.mjs`: it checks that every piece and puzzle place has one place, the openings can be reached without a puzzle, every stop can be reached by road, none has more than four ways and the moves on the roads are right.
 
 ## The map in 3D (`world.js`)
 - **Land:** `land/N.relief` holds the heights: for every spot (16 steps wide) how far inside the coast and each of the three cliffs it lies, as four signed bytes, and then how much the ground rises towards the next step, as two more. The steps are wide and without narrow bits, rivers lie in valleys and never climb, and roads hardly climb: linked places prefer the same height, a road crosses a step head-on, and going up and soon down again costs a lot. The run prints how often that still happens, and how many ramps are too short.

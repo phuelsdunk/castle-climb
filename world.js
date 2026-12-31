@@ -33,7 +33,7 @@ const fine=(p,d)=>{const o=[];for(let i=1;i<p.length;i++){const[a,b]=[p[i-1],p[i
 export function world(box,cv,x){
 const [WW,WH]=WORLD,time={value:0},lands=[];let DPR=Math.min(2,devicePixelRatio||1);
 T.ColorManagement.enabled=false; // the colours go through as they are
-const gl=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});gl.outputColorSpace=T.LinearSRGBColorSpace;gl.setPixelRatio(DPR);
+const gl=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});gl.outputColorSpace=T.LinearSRGBColorSpace;gl.setPixelRatio(DPR);gl.setClearColor(0x176f7c); // the sea goes on behind its edge
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(FOV,1,1,1e5),add=o=>{scene.add(o);return o};
 const solid=drawn(),shade=drawn({alpha:.36}),air=drawn({alpha:.6,solid:true}),shapes={},shape=id=>shapes[id]??=geo(make(id)),LIES=/^(pier|bridge|spray|magic|dot|ring|pool|pad.*|won|gold)$/;
 
@@ -78,8 +78,11 @@ const out=(k,[x,y])=>{const gx=field(k,x+8,y)-field(k,x-8,y),gy=field(k,x,y+8)-f
 // how far along its edge every piece starts, so the planks go on without a seam
 const id=(k,p)=>k+':'+Math.round(p[0]*2)+','+Math.round(p[1]*2),along=new Map();{const next=new Map(),ends=new Set();for(let k=1;k<4;k++)for(let b=0;b<NY;b++)for(let a=0;a<NX;a++)for(const[p,q]of cell(k,a,b)?.edge||[]){next.set(id(k,p),[id(k,q),Math.hypot(q[0]-p[0],q[1]-p[1])]);ends.add(id(k,q))}
  for(const first of[...[...next.keys()].filter(i=>!ends.has(i)),...next.keys()])for(let i=first,s=0;next.has(i)&&!along.has(i);){along.set(i,s);const[j,l]=next.get(i);s+=l;i=j}}
-const squares=[];for(let by=0;by*SIDE<H;by++)for(let bx=0;bx*SIDE<W;bx++){const P=[],U=[],R=[],Q=[],n=SIDE/C;
- for(let b=by*n;b<by*n+n&&b<NY;b++)for(let a=bx*n;a<bx*n+n&&a<NX;a++)for(let k=0;k<4;k++){const o=cell(k,a,b);if(!o)break;const{c,poly,edge}=o;if(k<3&&c.every(q=>F(k+1,q[0]/C,q[1]/C)>.02))continue;
+const squares=[];for(let by=0;by*SIDE<H;by++)for(let bx=0;bx*SIDE<W;bx++){const P=[],U=[],R=[],Q=[],n=SIDE/C,runs=[];
+ // flat ground is one long strip and not many small squares, half a step wider on all sides so that no gap shines through
+ const strip=(k,b)=>{const q=runs[k];if(!q)return;runs[k]=null;const[x,X,y,Y]=[q[0]*C-.5,q[1]*C+.5,b*C-.5,b*C+C+.5];for(const[u,v]of[[x,y],[X,Y],[X,y],[x,y],[x,Y],[X,Y]]){P.push(u,-v,BASE[k]);U.push(u/W,1-v/H)}};
+ for(let b=by*n;b<by*n+n&&b<NY;b++,runs.forEach((_,k)=>strip(k,b-1)))for(let a=bx*n;a<bx*n+n&&a<NX;a++)for(let k=0;k<4;k++){const o=cell(k,a,b);if(!o)break;const{c,poly,edge}=o;if(k<3&&c.every(q=>F(k+1,q[0]/C,q[1]/C)>.02))continue;
+  if(c.every(q=>q[2]>0&&!swell(k,q[0],q[1]))){if(runs[k]?.[1]!==a){strip(k,b);runs[k]=[a,a]}runs[k][1]++;continue}
   const z=(x,y)=>BASE[k]+swell(k,x,y),put=([x,y])=>{P.push(x,-y,z(x,y));U.push(x/W,1-y/H)};for(let i=2;i<poly.length;i++){put(poly[0]);put(poly[i]);put(poly[i-1])}
   for(const[p,q]of edge){const s=along.get(id(k,p))||0,l=s+Math.hypot(q[0]-p[0],q[1]-p[1]),left=e=>k?z(...e)-BASE[k-1]-swell(k-1,...e):LOW;const low=k&&Math.max(left(p),left(q))<7;if(low&&left(p)<.5&&left(q)<.5)continue;const f=(e,d)=>{const o=out(k,e);return[e[0]+o[0]*d*4,-(e[1]+o[1]*d*4),z(...e)-d*(left(e)+1)]};for(const[e,d,u]of[[p,0,s],[q,0,l],[q,1,l],[p,0,s],[q,1,l],[p,1,s]]){R.push(...f(e,d));Q.push(u,k?low?0:d:-1)}}}
  if(!P.length)continue;const land=stand(new T.Mesh(geo({position:P,uv:U}),plain));if(R.length)stand(new T.Mesh(geo({position:R,a:Q}),cliff));
@@ -91,7 +94,7 @@ const dist=new Float32Array(NX*NY).fill(100);for(let b=0;b<NY;b++)for(let a=0;a<
 for(const s of[1,-1])for(let n=0;n<NX*NY;n++){const i=s>0?n:NX*NY-1-n,a=i%NX,b=i/NX|0;for(const[x,y]of[[-s,0],[0,-s],[-s,-s],[s,-s]])if(a+x>=0&&a+x<NX&&b+y>=0&&b+y<NY)dist[i]=Math.min(dist[i],dist[i+x+y*NX]+C*Math.hypot(x,y))}
  for(let b=Math.ceil(oy/C);b<Math.min(SY,(oy+H)/C-1);b++)for(let a=Math.ceil(ox/C);a<Math.min(SX,(ox+W)/C-1);a++){const x=a-ox/C,y=b-oy/C,i=x|0,j=y|0,u=x-i,v=y-j,q=j*NX+i,d=(dist[q]*(1-u)+dist[q+1]*u)*(1-v)+(dist[q+NX]*(1-u)+dist[q+NX+1]*u)*v;shore[b*SX+a]=Math.min(shore[b*SX+a],d*2.55)}deep.needsUpdate=true;
  // the roads lie on the ground as two bands, a light rim and the way itself, a round end on both sides. Which of them are there is up to show()
- o.ways=w.ways.map((e,i)=>{if(e.k!=='r')return null;const l=fine(e.pts,5).map(([x,y])=>{let z=high(x,y);for(const b of w.bridges){const d=Math.hypot(b[0]-x,b[1]-y);if(d<33)z=Math.max(z,high(b[0],b[1])+12-9*(d/33)**2)}return[x,y,z]});return{l,band(more){if(this[more])return this[more];const P=[],g=(x,y,z)=>[x,-y,Math.max(z-3,high(x,y))+1.6+(more?0:.6)],rows=l.map((p,i)=>{const a=l[Math.max(0,i-1)],b=l[Math.min(l.length-1,i+1)],d=Math.hypot(b[0]-a[0],b[1]-a[1])||1,u=-(b[1]-a[1])/d,v=(b[0]-a[0])/d,h=5.5*K(p[1])-1+(more?2.6:0);return[-1,-.33,.33,1].map(s=>g(p[0]+u*h*s,p[1]+v*h*s,p[2]))});
+ o.ways=w.ways.map((e,i)=>{const l=fine(e.pts,9).map(([x,y])=>{let z=high(x,y);for(const b of w.bridges){const d=Math.hypot(b[0]-x,b[1]-y);if(d<33)z=Math.max(z,high(b[0],b[1])+12-9*(d/33)**2)}return[x,y,z]});return{l,band(more){if(this[more])return this[more];const P=[],g=(x,y,z)=>[x,-y,Math.max(z-3,high(x,y))+1.6+(more?0:.6)],rows=l.map((p,i)=>{const a=l[Math.max(0,i-1)],b=l[Math.min(l.length-1,i+1)],d=Math.hypot(b[0]-a[0],b[1]-a[1])||1,u=-(b[1]-a[1])/d,v=(b[0]-a[0])/d,h=5.5*K(p[1])-1+(more?2.6:0);return[-1,-.33,.33,1].map(s=>g(p[0]+u*h*s,p[1]+v*h*s,p[2]))});
   for(let i=1;i<rows.length;i++)for(let j=0;j<3;j++){const[a,b,c,d]=[rows[i-1][j],rows[i-1][j+1],rows[i][j+1],rows[i][j]];P.push(...a,...b,...c,...a,...c,...d)}const body=P.length;for(const p of[l[0],l.at(-1)]){const h=5.5*K(p[1])-1+(more?2.6:0),q=t=>g(p[0]+h*Math.cos(t),p[1]+h*Math.sin(t),p[2]);for(let i=0;i<12;i++)P.push(...g(...p),...q(i*Math.PI/6),...q((i+1)*Math.PI/6))}return this[more]={P,body}}}});
  // what always stands there
  const S={},still=(...a)=>put(S,o,...a),hub=w.at[LANDS[n].hub];

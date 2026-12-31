@@ -1,18 +1,21 @@
-// Lays network.json onto land: node terrain.mjs, then node picture.cjs. Step 2 of README.md, not part of the app.
-// It borrows the generator of the app (tools/map/world.mjs): its noise, cliffs, rivers, borders and scenery. What is turned round: there
+// Lays network.json onto land: node terrain.mjs (with 'land' the islands keep their places in the sea, which is quicker), then node picture.cjs. Step 2 of README.md. land/N.json here holds everything for painting; the land of the app (land/ of the repository) is made from it by app.mjs.
+// It borrows the generator (tools/map/world.mjs): its noise, cliffs, rivers, borders and scenery. What is turned round: there
 // the land comes first and the places settle on it, here the places and roads stand and the land grows around them.
-// shortcut: takes the generator apart by its text and stops when that has changed, build the network into world.mjs once the plan is agreed
+// shortcut: takes the generator apart by its text and stops when that has changed, join both files when the land needs more than new numbers
 import fs from 'fs';import{execFile}from'child_process';import{promisify}from'util';
 const SEED=[19,4,2]; // one number for each island: another one makes other coasts, heights and rivers
 const here=new URL('.',import.meta.url),root=new URL('../../',here),src=fs.readFileSync(new URL('tools/map/world.mjs',root),'utf8');
 const cut=(a,b)=>{const i=src.indexOf(a),j=src.indexOf(b,i);if(i<0||j<0)throw Error('world.mjs has changed: '+a);return src.slice(i,j)},swap=(s,a,b)=>{if(!s.includes(a))throw Error('world.mjs has changed: '+a);return s.replace(a,()=>b)};
-{const t=new URL('.terrain.tmp.mjs',root);fs.writeFileSync(t,build());try{for(const o of await Promise.all(SEED.map((s,i)=>promisify(execFile)('node',[t.pathname,i,s]))))process.stdout.write(o.stdout)}finally{fs.unlinkSync(t)}await import('./sea.mjs')}
+// Today's three, Rush and the repair shop of every land, and once on every island the fortune teller and the pigeon tower: each at the end of a short road of its own, beside a place with a free side, rather an opening, some further out than others. Today's three stands as near to the harbour as there is room
+const SPOTTED=` const built=[];{const lev=Object.fromEntries(NET.places.map((p,i)=>[name[p.id],p.level])),first=(()=>{const l=new Set([HUB]);for(const i of l)for(const r of NET.roads)if(r.kind==='main'&&!r.crossings&&name[r.a]===i&&!(+name[r.b]>=0))l.add(name[r.b]);return l})(),big=[...MINE].sort((a,b)=>PL.filter(i=>land(i)===b).length-PL.filter(i=>land(i)===a).length);
+ for(const[kd,want]of[[0,0],[6,1],[2,2],[7,0],[8,1]])for(const r of kd<7?MINE:[big[kd-7]??big[0]]){const l=Object.keys(G).filter(n=>/^[\\dJT]/.test(n)&&land(n)===r),low=Math.min(...l.map(n=>lev[n]));let s=null;const far=n=>Math.abs(lev[n]-low-want)*130+(+n>=0?0:150)+(want||first.has(n)?0:900);
+  for(const n of l.sort((a,b)=>far(a)-far(b))){if(ways.filter(e=>e.a===n||e.b===n).length>3)continue;const[x,y]=G[n],off=far(n);if(s&&off+130>=s[0])continue;for(let v=y-500;v<=y+500;v+=24)for(let u=x-500;u<=x+500;u+=24){const d=Math.hypot(u-x,v-y);if(d<130||d>500||s&&d+off>=s[0]||T(u,v)<0||!free(u,v+4,46,88,26,built))continue;
+   const q=even(smooth([[x,y],[(x+u)/2+(v-y)*.14,(y+v)/2-(u-x)*.14],[u,v]],3),25);if(q.slice(5).some(p=>rp.some(o=>Math.hypot(o[0]-p[0],o[1]-p[1])<34)||PLS.some(([a,b,i])=>i!==n&&Math.abs(a-p[0])<wideOf(i)&&p[1]>b-105&&p[1]<b+20))||q.some(p=>T(...p)<0||RP.some(o=>Math.hypot(o[0]-p[0],o[1]-p[1])<30)))continue;const up=q.filter((p,i)=>i&&T(...p)!==T(...q[i-1])).length,cost=d+off+up*200;if(up>1||s&&cost>=s[0])continue;s=[cost,n,u,v,q]}}
+  if(!s)throw Error('no room for '+SPOTS[kd][1]+' in '+REGIONS[r].name);const id='S'+r+kd,[,n,u,v,q]=s;ways.push({a:n,b:id,k:'r',s:1,pts:q});rp.push(...q);G[id]=[u,v];PLS.push([u,v,id]);built.push([u,v,56,95,44])}}
+`;
+{const t=new URL('.terrain.tmp.mjs',root);fs.writeFileSync(t,build());try{for(const o of await Promise.all(SEED.map((s,i)=>promisify(execFile)('node',[t.pathname,i,s]))))process.stdout.write(o.stdout)}finally{fs.unlinkSync(t)}if(process.argv[2]!=='land')await import('./sea.mjs');await import('./app.mjs')}
 function build(){
- let furnish=cut('const furnish=w=>','// a new player finds');
- furnish=swap(furnish,furnish.slice(furnish.indexOf(' const pass=w.passes'),furnish.indexOf(' const free=')),' const pass=[];\n');
- furnish=swap(furnish,furnish.slice(furnish.indexOf(' // the places for puzzles and games'),furnish.indexOf(' const got=')),' const built=[];\n');
- furnish=swap(furnish,"kings=[-104,104].map(x=>[hb[0]+x,hb[1]+25,40,120,14])",'kings=[]');
- furnish=swap(furnish,'busy=[[hb[0]-120,hb[1]+190,110]]',"busy=[[hb[0],hb[1]+190,150]]");
+ const furnish=swap(cut('const furnish=w=>','// the end: terrain'),'/*spots*/',SPOTTED);
  return `import fs from 'fs';import{LANDS,REGIONS,PLACES,SPOTS}from'./land-data.js';import{ASSETS}from'./land.js';
 const RG=+process.argv[2],ME=LANDS[RG],NET=JSON.parse(fs.readFileSync('${new URL('network.json',here).pathname}')),K=2; // K: how many steps of the land one step of the network is
 const isle=["King's Continent","Queen's Continent",'English Isle'][RG],ALL=NET.places.filter(p=>p.island===isle).map(p=>RG?{...p,y:-p.y}:p) /* the two southern islands are turned over, so that every harbour looks south and its island grows up from it */,HUB=String(ME.hub),name=Object.fromEntries(NET.places.map((p,i)=>[p.id,p.kind==='opening'?String(i):p.kind==='crossing'?'J'+i:p.id]));
@@ -21,5 +24,6 @@ const pos0=Object.fromEntries(ALL.map(p=>[name[p.id],[p.x,p.y]])),PL=ALL.filter(
 ${cut('const heap=','const world=')}
 ${fs.readFileSync(new URL('around.js',here),'utf8').replace('/*land*/',()=>swap(cut('const world=',' const sites='),'Math.round(3*Q*Q)','Math.round(1.2*Q*Q)'))}
 ${cut('const share=','const furnish=')}${furnish}
-const w=world(+process.argv[3]);if(w.bad){console.log(RG,process.argv[3],99,w.bad);process.exit(process.argv[4]?0:1)}const o=furnish(w),{rise,told:neighbours}=o;if(process.argv[4]){console.log(RG,w.seed,w.told['up and down on one road'],w.told.climbs,JSON.stringify(w.told));process.exit()}o.steps=w.steps;o.dry=[...w.L.keys()].filter(c=>w.L[c]>0&&X(c)%4===0&&Y(c)%4===0).map(c=>[X(c)*C,Y(c)*C]);o.falls=w.falls;delete o.told;${cut('const relief=','fs.writeFileSync(new URL(RG').replace('b.L,...b.F','w.L,...w.F')}fs.writeFileSync('${new URL('land/',here).pathname}'+RG+'.relief',relief);delete o.rise;delete o.links;delete o.key;fs.mkdirSync('${new URL('land/',here).pathname}',{recursive:true});fs.writeFileSync('${new URL('land/',here).pathname}'+RG+'.json',JSON.stringify(o));console.log(isle,W+'x'+H,JSON.stringify({...w.told,neighbours}));
+const w=world(+process.argv[3]);if(w.bad){console.log(RG,process.argv[3],99,w.bad);process.exit(process.argv[4]?0:1)}const o=furnish(w),{rise,told:neighbours}=o;if(process.argv[4]){console.log(RG,w.seed,w.told['up and down on one road'],w.told.climbs,JSON.stringify(w.told));process.exit()}o.steps=w.steps;o.dry=[...w.L.keys()].filter(c=>w.L[c]>0&&X(c)%4===0&&Y(c)%4===0).map(c=>[X(c)*C,Y(c)*C]);o.falls=w.falls;delete o.told;const relief=new Int8Array(6*N);[w.L,...w.F].forEach((f,k)=>{for(let c=0;c<N;c++)relief[6*c+k]=Math.max(f[c]>0?1:-127,Math.round(Math.max(-1,Math.min(1,f[c]/.6))*127))});for(let c=0;c<N;c++){relief[6*c+4]=Math.round(Math.max(rise[0][c],rise[2][c])*127);relief[6*c+5]=Math.round(rise[1][c]*127)}
+fs.writeFileSync('${new URL('land/',root).pathname}'+RG+'.relief',relief);delete o.rise;delete o.links;delete o.key;fs.mkdirSync('${new URL('land/',here).pathname}',{recursive:true});fs.writeFileSync('${new URL('land/',here).pathname}'+RG+'.json',JSON.stringify(o));console.log(isle,W+'x'+H,JSON.stringify({...w.told,neighbours}));
 `}
