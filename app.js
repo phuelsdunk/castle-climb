@@ -234,7 +234,7 @@ function found(clean){const T=G.T,k=S.mp.k[T]??={n:0},n=NEED,{t,name}=TRICKS[T],
  const road=CB.leads(T);k.n=0;G.won=true;confetti();$('pt').textContent=name;if(k.d){k.g=1;return['Gold flag!',`You know the ${th.toLowerCase()} by heart.`]}
  k.d=today();G.secret=false;return[`You found the ${th}!`,what+(road?' A new road appears on the map.':'')]}
 const OP=openings({analyse:o=>AN.open(o),$,S:()=>S,G:()=>G,save,say,acts,sync,last,mark,clr,snd,gain,tick,show,toast,draw,begin});
-const CB=castles({$,tune:()=>tune(),S:()=>S,G:()=>G,begin,sync,last,mark,clr,draw,snd,say,acts,show,piece,save,gain,tick,confetti,pop,toast,quest,trick,spots,hero,bare,analyse:o=>AN.open(o)});
+const CB=castles({$,tune:()=>tune(),S:()=>S,G:()=>G,begin,sync,last,mark,clr,draw,snd,say,acts,show,save,gain,tick,confetti,pop,toast,quest,trick,spots,hero,bare,analyse:o=>AN.open(o)});
 const VS=versus({fix:OP.games,$,S:()=>S,G:()=>G,begin,sync,last,slot:BD.slot,snd,say,acts,save,gain,tick,confetti,analyse:o=>AN.open(o),piece,toast,rank:e=>rankOf(e)[1],hero,show,rows,map:()=>CB.redraw(),leads:i=>CB.leads(i),gear:t=>later(1500,()=>{snd.up();confetti();pop(hero(),'New gear!',t,'Put it on')}),view:()=>view,stop:()=>$('play').classList.add('fin')});
 const MY=mystyle({$,S:()=>S,view:()=>view,save,level:k=>VS.level(k),weights:k=>VS.weights(k)});
 const DI=diary({$,past:()=>stored.keep(S).then(stored.all),again:o=>VS.again(o),page:o=>VS.page(o),rank:e=>rankOf(e)[1],S:()=>S,view:()=>view,piece,puzzles:()=>BY,theme:p=>themeOf(p)?.[0]||'Puzzle',analyse:o=>AN.open(o),puzzle:(p,tries)=>AN.open({fen:p.fen,main:p.mv,at:1,me:other(p.fen.split(' ')[1]),back:'puzzle',tree:marked({p,tries}),tries})});
