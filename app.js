@@ -14,7 +14,7 @@ import {dress,worn,item,goal,metal} from './gear.js';
 import {diary,dayOf} from './diary.js';
 import {mystyle} from './mystyle.js';
 import * as fish from './fish.js';
-import {TRICKS,THEMES,LEVELS,BAND} from './land-data.js';
+import {TRICKS,THEMES,LEVELS} from './land-data.js';
 import {TRIES} from './map.js';
 import {analysis,treeOf} from './analysis.js';
 import {other,facts,words,hints,play as put1} from './explain.js';
@@ -154,7 +154,7 @@ function rate(win){const was=rank(),old=S.r,t=today();if(S.last&&S.last<t)S.rd=r
 const rated=()=>G.mode==='daily'||(G.mode==='trick'||G.mode==='quest')&&G.first||G.mode==='rush'&&S.n<PLACE-1; // Rush only helps to find the level. A puzzle without a clock has the last word
 // note the puzzle for the diary, with the wrong tries
 function jot(){const i=G.p.id,w=(G.tries||[]).map(t=>[t.i,t.u]),old=S.pp.find(o=>o.i===i);S.pp=[...S.pp.filter(o=>o!==old),{i,t:Date.now(),...((w.length||old?.w)&&{w:w.length?w:old.w})}].slice(-1500);}
-function fail(){jot();if(G.miss){save();return}G.miss=true;if(G.mode==='quest')CB.quest('missed');if(G.mode==='trick'&&G.secret){const t=S.mp.t;t[G.T]=(t[G.T]||0)+1;if(t[G.T]===TRIES&&CB.leads(G.T))toast('Three good tries. A road appeared on the map.')}S.run=0;S.seen[G.p.id]=1;if(!S.miss.includes(G.p.id))S.miss.push(G.p.id);
+function fail(){jot();if(G.miss){save();return}G.miss=true;if(G.mode==='quest')CB.quest('missed');if(G.mode==='trick'){const k=S.mp.k[G.T]??={n:0};k.m=(k.m||0)+1}if(G.mode==='trick'&&G.secret){const t=S.mp.t;t[G.T]=(t[G.T]||0)+1;if(t[G.T]===TRIES&&CB.leads(G.T))toast('Three good tries. A road appeared on the map.')}S.run=0;S.seen[G.p.id]=1;if(!S.miss.includes(G.p.id))S.miss.push(G.p.id);
  if(!G.help&&rated())G.d=rate(false);if(G.mode==='rush'){R.lives--;hud()}save()}
 // flying west can put the date back a day: that is no new day. A day further ahead was a wrong clock
 function tick(){const y=today();if(S.day<y||S.day>today(1)){S.days=S.day===today(-1)?S.days+1:1;S.day=y;S.bestDay=Math.max(S.bestDay,S.days);if(S.days>1)toast(`${S.days}-day streak!`)}}
@@ -202,17 +202,18 @@ function endRush(){if(!R)return;clearInterval(R.iv);const n=R.score,best=n>S.rus
 const AN=analysis({$,G:()=>G,say,acts,begin,sync,last,select,clr,draw,snd,slot:BD.slot,flip:BD.flip});
 // a puzzle on a road of the map (map.js): like any rated puzzle the first time (first), and without a rating when you come back for it
 const quest=(id,t,s,first)=>{if(!P.length)return void toast('The puzzles are still loading. One moment.');begun();const p=BY[id]||near(aim(S).at,known());load(p,'quest');G.first=first;base();say(t,s);return p.id};
-/* a puzzle place of the map (TRICKS): puzzles with one theme, of one difficulty. What the theme is stays a secret until NEED are solved without help, or FEW if you are stronger than the place.
- On another day the same again gives the gold flag, now well mixed. S.mp.k: n: solved in this round, d: the day it was finished, g: gold */
-const NEED=5,FEW=2,TOP=[...BAND,2200],need=T=>S.n>=PLACE&&S.r>TOP[TRICKS[T].lv]?FEW:NEED,spotOf=T=>S.mp.k[T]||{n:0};
+/* a puzzle place of the map (TRICKS): puzzles with one theme. An easy place asks for less than your rating, a hard one for more (GAP), and every miss makes it EASE easier until the next clean solve. What the theme is stays a secret until NEED are solved without help.
+ On another day the same again gives the gold flag, now well mixed. S.mp.k: n: solved in this round, m: misses it still makes up for, d: the day it was finished, g: gold */
+const NEED=3,GAP=[-150,0,150],EASE=100,spotOf=T=>S.mp.k[T]||{n:0};
 // the roads: sooner the themes you have found
 const known=()=>{const l=new Set(Object.keys(S.mp.k).filter(T=>S.mp.k[T].d).flatMap(T=>THEMES[TRICKS[T].t][2].split(' '))),ok=p=>p.t.some(t=>l.has(t));return Math.random()<.7&&P.filter(ok).length>200?ok:()=>1};
 function trick(T){if(!ALL.some(p=>p.s===T))return void toast('The puzzles are still loading. One moment.');begun();
- const k=spotOf(T),{r,lv}=TRICKS[T],again=k.d&&!k.g&&k.d<today(),mix=Object.keys(TRICKS).filter(i=>i!==T&&TRICKS[i].r===r&&TRICKS[i].lv===lv),s=Math.random()<(again?.5:.2)?pick(mix):T; // a few others are always among them, so that you have to look
- const free=l=>l.filter(p=>!S.seen[p.id]),all=ALL.filter(p=>p.s===s),l=free(all).length?free(all):all.filter(p=>p.id!==G?.p?.id),p=pick(l.sort((a,b)=>Math.abs(a.r-S.r)-Math.abs(b.r-S.r)).slice(0,8)),first=!S.seen[p.id];
- load(p,'trick');Object.assign(G,{T,first,secret:!k.d,again});$('pt').textContent=k.d?TRICKS[T].name:'Puzzle';base();if(!k.d||again)say($('s1').textContent,`${Math.min(k.n,need(T)-1)} of ${need(T)} solved${again?' for the gold flag. Other tricks are mixed in.':'.'}`)}
+ const k=spotOf(T),{r,lv}=TRICKS[T],again=k.d&&!k.g&&k.d<today(),mix=Object.keys(TRICKS).filter(i=>i!==T&&TRICKS[i].r===r&&TRICKS[i].lv===lv),s=Math.random()<(again?.5:.2)?pick(mix):T,goal=S.r+GAP[lv]-EASE*(k.m||0),far=p=>Math.abs(p.r-goal)+(p.s[1]===T[1]?0:100); // a few others are always among them, so that you have to look
+ const free=l=>l.filter(p=>!S.seen[p.id]),all=ALL.filter(p=>TRICKS[p.s]?.t===TRICKS[s].t), // the theme from all lands, sooner from this one
+  l=free(all).length?free(all):all.filter(p=>p.id!==G?.p?.id),p=pick(l.sort((a,b)=>far(a)-far(b)).slice(0,8)),first=!S.seen[p.id];
+ load(p,'trick');Object.assign(G,{T,first,secret:!k.d,again});$('pt').textContent=k.d?TRICKS[T].name:'Puzzle';base();if(!k.d||again)say($('s1').textContent,`${Math.min(k.n,NEED-1)} of ${NEED} solved${again?' for the gold flag. Other tricks are mixed in.':'.'}`)}
 // what a solved puzzle does for its place: [title, text]
-function found(clean){const T=G.T,k=S.mp.k[T]??={n:0},n=need(T),{t,name}=TRICKS[T],[th,what]=THEMES[t];
+function found(clean){const T=G.T,k=S.mp.k[T]??={n:0},n=NEED,{t,name}=TRICKS[T],[th,what]=THEMES[t];if(clean)k.m=Math.max(0,(k.m||0)-1);
  if(k.d&&!G.again)return['',k.g?'':'Come back another day for the gold flag.'];if(!clean)return['',`${k.n} of ${n} solved. This one doesn't count, but the next one can.`];
  if(++k.n<n)return['',`${k.n} of ${n} solved.`];
  const road=CB.leads(T);k.n=0;G.won=true;confetti();$('pt').textContent=name;if(k.d){k.g=1;return['Gold flag!',`You know the ${th.toLowerCase()} by heart.`]}

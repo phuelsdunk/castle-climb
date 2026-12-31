@@ -14,7 +14,7 @@ The pages need a web server (or the website: `docs/opening-map/3d.html`), only `
 
 `network.json` is all there is. Its even grid only shows that everything has room; on land the places lie freely. How it was made: every book move that leads from one opening into another is a possible road. Each opening gets the road by its own moves, the most played first, and places are spread out evenly. Roads that stay too long get a puzzle place, then gaps and dead ends do, and games go on side branches. Puzzle places then trade spots within their land until most are close to the opening their theme fits. The scripts for this were not kept.
 
-Check: every place can be reached, all openings without a single puzzle, game or passage, no road crosses another, four ways at most.
+Check: every place can be reached, all openings without a single game or passage, no road crosses another, four ways at most.
 
 ## Step 2: the land
 
@@ -38,7 +38,7 @@ It stops when roads cross, a place stands in a river or on a slope, a road finds
 
 `bake.cjs` paints the ground (`land/N.ground`, `land/N.webp`, `land/ground.json`) and writes the marks of the big files into `sw.js`. The game then draws it (`world.js`, `models.js`) and opens place after place (`order()` and `links()` in `map.js`). `3d.html` shows everything at once with all names: it is for looking, not for playing.
 
-Check: `node tools/test.mjs` (every place can be reached, also without puzzles, and there is always a way back to the harbour), names can be read from near, ships don't touch land, and it works on a phone.
+Check: `node tools/test.mjs` (every place can be reached, no opening before the puzzle places on its way, and there is always a way back to the harbour), names can be read from near, ships don't touch land, and it works on a phone.
 
 ## What is on it
 
@@ -57,7 +57,7 @@ Besides: Today's three, Rush and a repair shop in each land, a fortune teller an
 - **Famous first.** The most played openings stand by the harbour and their variations behind them. No opening is more than 5 levels from its harbour.
 - **Four ways at most** from every place, ships not counted. Where an opening has more variations, they share a crossing. No two roads cross.
 - **Evenly spread.** All roads are about equally long. A road that stays too long gets a puzzle place in the middle, a gap gets one that joins two openings, and some dead ends get one too.
-- **Nobody needs puzzles, games or passages** to reach an opening. A puzzle place on the way to an opening can be walked past.
+- **Nobody needs games or passages** to reach an opening. A puzzle place on the way to an opening blocks the road until it is solved or tried three times (since 11.2). That is fair because its puzzles follow the player's rating and get easier after a miss.
 - **Themes stand near the opening they fit** (`tools/map/data/tricks.json`): 62 of the 108 puzzle places are 1 or 2 steps from it, none more than 5. Among those, easy ones tend to be nearer to the harbour.
 - **Games get harder further out.**
 - **Games are side branches.** They can take long, so each stands at the end of a short road that leads nowhere else: beside an opening, a puzzle place or a crossing, one at most to each. Every land has each of the 12 kinds (`EVENTS` in `events.js`) once, and every kind is easy, medium and hard in three lands each. Every land has an easy, a medium and a hard tournament. The 36 places from version 10 keep their name, kind and difficulty.
