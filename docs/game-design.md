@@ -63,6 +63,52 @@ These are our own choices, not findings. They follow from "feeling capable" abov
 - At most three mistakes of a game are offered to fix, the biggest ones. A long list isn't kind.
 - Opponents don't chat during a game: chess is quiet.
 
+## Explanations: how we measured them
+
+Why a move was a mistake is told by fixed rules (`explain.js`), filled in from Stockfish's output. On 29 December 2026 we measured how good these texts are and improved them in rounds. This is our own measurement, not a finding from a study.
+
+**The labels**, written down before the first round. When in doubt, the lower one:
+
+- **Good:** tells the main reason, and it is true.
+- **Unclear:** true, but vague or a side issue. "They have a good answer" without a reason is unclear.
+- **Wrong:** false or misleading.
+
+**One round:**
+
+1. **Draw** 150 new mistakes at random, the kind a player rated about 1500 makes. Never the ones a rule was made from.
+2. **Grade** every text next to the board, the good line, the bad line and a deeper look by Stockfish.
+3. **Find a reason** for the weak ones.
+4. **Count it on both moves.** A good reason fits the bad move often and the better move almost never. "Can't castle any more" fitted 78 bad and 9 better moves and stayed; "space in the centre" fitted 17 and 22 and went.
+5. **Look for damage:** texts for good moves stay the same, old and new are compared on puzzles and strong games, the tests pass, the text fits the box.
+6. **Again with new mistakes.** Stop at the goal, after 6 rounds, or after two rounds that gain less than 2 points.
+
+| Sample | Good | Unclear | Wrong |
+|---|---|---|---|
+| Before, 48 to 60 at a time | 60 to 62% | 32 to 35% | 5 to 7% |
+| Round 1, 150 | 68% | 30% | 2% |
+| Round 2, 150 | 75% | 24% | 1% |
+| Round 3, 150 | 79% | 21% | 1% |
+| Round 4, 150 | 72% | 27% | 1% |
+| Round 5, 150 (version 7.4) | 73% | 27% | 0% |
+| Last check, 300 (version 8.2) | **75%** | 24% | 1% |
+
+**What we learned:**
+
+- **About 75% is where it stopped.** The goal was 80%, missed twice. One round of 150 can be off by about 7 points either way, so rounds 2 to 5 are one level and not a rise and a fall.
+- **The right reason was usually missing from the rules.** Choosing better among the reasons already there could fix about 14% of the unclear texts at most. A learned table for choosing changed almost nothing and was dropped.
+- **More rules of this kind probably won't reach 80%.** Texts written in advance for common mistakes are the idea left, but the common ones covered only about 4% of new mistakes.
+
+**How sure is this?** Claude wrote the rules and graded them, and knew which were its own. Nobody else is known to have checked the grades. So 75% is a self-assessment, and it is from version 8.2. The scripts and the graded examples were not kept: next time they belong in `tools`.
+
+### The same way for the game's messages
+
+An idea, not done yet: grade what the game says after a win, a loss, a missed puzzle, a new road or a break.
+
+- **Labels:** good is true, kind and useful. Unclear is true but empty. Wrong is false, pushy or discouraging.
+- **Count it on the opposite moment too:** "+40 XP" fits almost any win and says little, "New best rating!" would fit only one.
+- **Somebody else grades:** not whoever wrote the texts, and without knowing which version is new. The player grades a part, and if they see it differently, the player is right.
+- **What it can't tell:** whether the game is fun. Only players can.
+
 ## Sound
 
 No study about chess sounds was found. These are about short sounds in general.
