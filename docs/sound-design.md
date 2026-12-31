@@ -92,7 +92,7 @@ How a tale is told (our own idea):
 
 ## The music at a board
 
-`band.js` plays one of the 158 melodies in `tunes.js` and follows the game (since 12.3, the player's idea):
+`band.js` plays one of the 158 melodies in `tunes.js` and follows the game (since 12.4, the player's idea):
 
 | What happens | What changes |
 |---|---|
