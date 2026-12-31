@@ -7,7 +7,7 @@
 import {LANDS,REGIONS,PLACES,QUESTS,ISLE,MIXED,GAMES,spotName,TRICKS,THEMES,LEVELS} from './land-data.js';
 import {DR,near,SPOT} from './land.js';
 import {esc} from './explain.js';
-import {painter} from './gear.js';
+import {painter,men} from './gear.js';
 const calm=globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches,wait=t=>new Promise(r=>setTimeout(r,t));
 const json=async f=>{const r=await fetch('land/'+f+'.json');if(!r.ok)throw Error(f);return r.json()};
 const node=i=>i[0]==='J',stall=i=>i in ISLE,door=i=>'tg'.includes(i[0]),lvl=i=>!node(i)&&!stall(i)&&!door(i),other=(e,i)=>e.a===i?e.b:e.a,back=l=>[...l].reverse(),NM=i=>PLACES[i][1];
@@ -122,7 +122,7 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
   if(me){const[mx,my]=stand();enter('');
    if(meet){const v=sits(meet.e),l=line(meet.e,here);if(v)enter(v.m?'Try again':'Solve');
     for(const d of blocks(v)?[-1]:[-1,1]){let i=STOP+d;while(i>1&&i<23&&Math.hypot(l[i][0]-mx,l[i][1]-my)<76)i+=d;tag(o,ARROW,...l[i],{cls:'go'+(d<0?' seen':''),to:l[i+d],near:1,t:d<0?'Back':`Road to the ${wind(l)}`,go:()=>walk(d<0?[]:on(meet.e,here))})}}
-   else if(dock){tag(o,ARROW,mx,my-106,{cls:'go',to:[mx,my-QUAY],near:1,t:'Back to the harbour',go:()=>pier(false)});
+   else if(dock){tag(o,ARROW,mx,my-150,{cls:'go',to:[mx,my-QUAY],near:1,t:'Back to the harbour',go:()=>pier(false)});
     // where ships go from here, one below the other. Each arrow points to its island
     lanes().filter(l=>l.a===o.n||l.b===o.n).forEach((l,i)=>{const{name}=LANDS[l.a===o.n?l.b:l.a],p=l.a===o.n?l.pts.at(-1):l.pts[0],X=mx-90,Y=my+100+i*76,a=Math.atan2(p[1]-l.pts[l.a===o.n?0:60][1],p[0]-l.pts[l.a===o.n?0:60][0]);tag(o,`${ARROW}<b>${name}</b>`,X,Y,{cls:'go sail',z:0,to:[X+99*Math.cos(a),Y+99*Math.sin(a)],near:1,t:`Set sail to ${name}`,go:()=>sail(l)})})}
    else{const put=[],what=door(here)?'Go through':here==='champ'||node(here)?'':MIXED[here]||TRICKS[here]||here==='daily'||here==='fix'?'Solve':here==='see'?'Look':'Play'; // put: what an arrow must not cover: the other arrows
@@ -150,7 +150,9 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
   for(const o of[...L,{tags:far}])for(const q of o.tags){if(!(q.near?close:!close)||!E.clearAt(q.x,q.y)){q.e.style.visibility='hidden';continue}const[X,Y0]=E.on(q.x,q.y,q.z),k=q.k?Z*1.34:q.near?Math.min(1.15,.72+Z*.43):1,Y=Y0+q.y2*(q.wide?1:Z*1.34),out=X<-120||X>w+120||Y<-60||Y>h+100;q.e.style.visibility=out?'hidden':'';if(out)continue;
    if(q.cls.startsWith('name'))names.push([q,X,Y,k]);else css(q.e,X,Y,k);if(q.to){const[a,b]=E.on(q.to[0],q.to[1],q.z);q.e.firstElementChild.style.transform=`rotate(${(Math.atan2(b-Y0,a-X)*180/Math.PI).toFixed(0)}deg)`}}
   const put=[];for(const n of names.sort((a,b)=>b[2]-a[2])){const[q,X,Y,k]=n,l=q.len??=Math.min(13,q.e.textContent.length)*(q.wide?5.6:4.3);if(put.some(p=>Math.abs(p[1]-X)<p[0].len+l&&Math.abs(p[2]-Y)<(q.wide?34:26)))q.e.style.visibility='hidden';else{put.push(n);css(q.e,X,Y,k)}}
-  const[X,Y]=E.on(...pos);E.foot(pos[0]+4,pos[1]+9,pos[2]+6);css(me,X,Y-(hop||(calm?0:Math.abs(Math.sin(t/520))*4))*Z*1.34,Math.max(.62,Z*1.34))};
+  const[X,Y]=E.on(...pos),up=hop||(calm?0:Math.abs(Math.sin(t/520))*4),k=Math.max(.62,Z*1.34);E.foot(pos[0]+4,pos[1]+9,pos[2]+6);css(me,X,Y-up*Z*1.34,k);
+  // you and the opponents are models in the picture itself
+  const crowd=[],man=(id,e,x,y,z,k)=>{const o=men.get(e.firstElementChild?.dataset.man);if(o)crowd.push([id,o,x,y,z+8,k])};if(me.style.opacity!=='0')man(me,me,pos[0],pos[1],pos[2]+up*2,k/Z);if(close)for(const o of L)for(const q of o.tags)if(q.cls==='who')man(q,q.e,q.x,q.y,q.z,1.34);E.crowd(crowd)};
  // where your piece stands: at a place, at a puzzle on a road or on the landing stage
  const line=(e,i)=>e.a===i?e.pts:back(e.pts),stand=()=>meet?line(meet.e,here)[STOP]:dock?[G(here)[0],G(here)[1]+QUAY]:G(here);
  const look=(now,Z,[X,Y]=stand())=>E.fly(c.at[0]+X,c.at[1]+Y-50,Z??Math.max(E.eye.Z,WIDE),now||calm);

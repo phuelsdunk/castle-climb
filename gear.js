@@ -17,16 +17,17 @@ const armour=(t,[,c,l])=>{const[y,w]=AT[t],W=t==='p'?9:10,h=35.5-y,d=`M${f(22.5-
 // svg: the plain piece from app.js, t: which piece, best: S.gp. The box is wider, so that sword and shield fit
 // own: draws your second best item in the colours of your strongest habit (mystyle.js), so that the best one keeps its full metal
 export const second=(best={})=>{const l=GEAR.filter(([k])=>best[k]).sort((a,b)=>best[b[0]]-best[a[0]]);return(l[1]||l[0])?.[0]};
-// the same in 3D: painted by the map (portrait() in world.js) as soon as it is there, the drawings above are for before that and for phones without it
+// the same in 3D: painted like the houses of the map (portrait() in world.js) as soon as it is there, the drawings above are for before that and for phones without it
 // One picture is drawn at a time, between two frames, so a long list of people doesn't hold up the app; the KEEP newest stay
-let paint=null,busy=false;const KEEP=80,made=new Map(),due=new Map(),early=new Map(); // early: drawn before the map was there, they change to 3D by themselves
+let paint=null,busy=false;const KEEP=80,made=new Map(),due=new Map(),early=new Map();export const men=new Map(); // men: who stands on the map, by data-man (crowd() in world.js).
+// early: drawn before the map was there, they change to 3D by themselves
 export const painter=f=>{paint=f;for(const e of document.querySelectorAll('svg[data-early]')){const o=early.get(e.dataset.early);if(o)e.outerHTML=solid(o,e.dataset.early[0]==='^')}};
-const work=()=>{const[k,o]=due.entries().next().value||[];if(!k)return busy=false;due.delete(k);try{made.set(k,paint(o,k[0]==='^'));if(made.size>KEEP)made.delete(made.keys().next().value);for(const e of document.querySelectorAll('image[data-who]'))if(e.dataset.who===k)e.setAttribute('href',made.get(k))}catch(e){console.warn(e)}setTimeout(work,15)};
+const work=()=>{const[k,o]=due.entries().next().value||[];if(!k)return busy=false;due.delete(k);try{made.set(k,paint(o));if(made.size>KEEP)made.delete(made.keys().next().value);for(const e of document.querySelectorAll('image[data-who]'))if(e.dataset.who===k)e.setAttribute('href',made.get(k))}catch(e){console.warn(e)}setTimeout(work,15)};
 // one item for figure.js. m: its metal, habit: whose colours and picture it has (HABIT in bots.js)
 export const wear=(s,m,habit)=>{const[c,l]=habit?.[4]||[];return!habit?m.slice(1,3):s==='shield'?[...(m?m.slice(1,3):[l,l]),c,habit[5]]:[c,m?m[2]:l,c,habit[5]]};
 const nameFor=o=>JSON.stringify(o).replaceAll('"',"'").replace(/<[^>]*>/g,''); // without the picture: its colour says which it is
-export const solid=(o,above)=>{if(!paint)return'';const k=(above?'^':'')+nameFor(o),u=made.get(k);if(!u){due.set(k,o);if(!busy){busy=true;setTimeout(work)}}return`<svg viewBox="-6.5 -7 53 53" overflow="visible" aria-hidden="true"><image x="-4" y="${above?4.6:-7}" width="53" height="53" data-who="${k}"${u?` href="${u}"`:''}/></svg>`};
-// above: for the map, seen from above
+export const solid=(o,above)=>{if(!paint)return'';const k=nameFor(o);if(above){if(!men.has(k))men.set(k,o);return`<i data-man="${k}"></i>`}const u=made.get(k);if(!u){due.set(k,o);if(!busy){busy=true;setTimeout(work)}}return`<svg viewBox="-6.5 -7 53 53" overflow="visible" aria-hidden="true"><image x="-4" y="-7" width="53" height="53" data-who="${k}"${u?` href="${u}"`:''}/></svg>`};
+// above: for the map, where it is a model and no picture
 export function dress(svg,t,best={},own,above){
  const mine=second(best),o={t};for(const[k,s]of GEAR)if(best[k])o[s]=wear(s,METAL[metal(best[k])],k===mine&&own?.habit);const big=solid(o,above);if(big)return big;const n=(above?'^':'')+nameFor(o);early.set(n,o);svg=svg.replace("<svg ",`<svg data-early="${n}" `);
  const id=`bod${++clips}`,ink=svg.match(/<g fill[^>]*>(.*)<rect x="9.500"/)[1];svg=svg.replaceAll('#3a2430','#4a2a2a').replace('stroke-width="1.700"','stroke-width="1.100"').replace(/<\/svg>$/,`<clipPath id="${id}">${ink}<rect x="9.500" y="35.500" width="26" height="6" rx="3"/></clipPath><g clip-path="url(#${id})"><path d="M26.500 0H45v45H25q4-8 1.500-17t1-14-1-14z" fill="#8a4f3c" opacity=".17"/><path d="M31 0H45v45H30q3-9 1-17t2-13z" fill="#8a4f3c" opacity=".12"/></g>${t==='p'?'<g fill="#ff8f7a" opacity=".6"><circle cx="18.500" cy="14.700" r="1.200"/><circle cx="26.500" cy="14.700" r="1.200"/></g>':''}</svg>`);const m=k=>METAL[metal(best[k])],mod=own&&second(best),on=(k,s)=>!m(k)?'':k===mod?own(s,t,m(k)):DRAW[s](t,m(k));

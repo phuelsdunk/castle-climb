@@ -37,6 +37,15 @@ Curiosity predicted enjoyment best in the study above, so the openings became a 
 - **Real secrets:** tunnels and magic gates join openings that really reach the same positions. They come from the opening book, not from us. Since version 11 they are stops of their own, as in Mario: finish the place beside one, and a side road leads there. You can come out at a place no road has reached yet, on another island even.
 - **Nobody gets stuck:** after three tries the road appears without a win. No prizes by chance, no waiting, no missing out. The land can be made out through the mist from the start, and only Champions' Isle comes as a surprise.
 
+### One hand draws everything
+Our own choice, made with the player after comparing many looks (December 2026). A piece with soft light, shine and a thin smooth line looked like a plastic toy on a drawn map, however finely it was made. So everything you can play or be, places and pieces, shares:
+
+- **The paint:** flat, full colours in three shades by direction (`TONE` in `world.js`), no shine.
+- **The line:** dark, strong and a little uneven, as thick on a piece as on a house beside it.
+- **The place:** a piece stands in the scene. It is never a picture laid over the map.
+
+Tried and not taken: a map as finely made as the pieces (the hard corners are what makes the watercolour charming), pieces cut from few flat sides (harder to recognise), and colours that bleed into each other.
+
 ## Learning
 
 | Finding | What it means for us |

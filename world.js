@@ -72,6 +72,9 @@ const gather=()=>{const r=Math.hypot(vw,vh)/2/eye.Z*1.6;if(got&&Math.hypot(got.x
  for(const{l,m}of[...lands.flatMap(o=>[...o.still,...o.live]),...lane]){let n=0;for(const e of l)if(!(far&&e.small)&&Math.abs(e.x-eye.x)<R&&Math.abs(e.y-eye.y)<R){const k=e.k*(e.dot?Math.max(1,.3/eye.Z):1);m.setMatrixAt(n++,m4.compose(V(e.x,-e.y,e.z),q4.setFromAxisAngle(Z1,e.a),V(k,k*(e.d||1),k)))}m.count=n;m.visible=n>0;m.instanceMatrix.needsUpdate=true}};
 let lane=[];
 const kid=add(new T.Mesh(shape('pool'),shade)),ship=add(new T.Mesh(shape('ship'),solid));kid.scale.setScalar(18);ship.visible=kid.visible=false;
+// the people on the map, l: [whose it is, figure, x, y, z, size]. They look at you however the map is turned, and stand a bit nearer to you than they are (NEARER): that moves nothing on the screen, but no house, hill or plate cuts into them
+const NEARER=250,men=new Map(),crowd=l=>{for(const[id,m]of men)if(!l.some(q=>q[0]===id&&q[1]===m.o)){lift([m]);men.delete(id)}
+ for(const[id,o,x,y,z,k]of l){let m=men.get(id);if(!m){men.set(id,m=add(new T.Mesh(geo(figure(o)),house)));m.o=o;m.frustumCulled=false}m.scale.setScalar(k);m.rotation.z=turn*Math.PI/180-.3;m.position.set(x,-y,z).addScaledVector(back3,NEARER)}};
 const clouds=Array.from({length:30},(_,i)=>{const r=n=>{const x=Math.sin(i*91.7+n*47.3)*1e4;return x-Math.floor(x)};const m=add(new T.Mesh(shape('puff'),air));m.scale.setScalar(1+r(4));return{m,x:r(1)*(WW+2000),y:r(2)*WH,z:420+160*r(3),v:14+14*r(5)}});
 
 /* one continent. n: which, w: land/N.json. Its spots count from its own corner, x and y say where that lies in the world */
@@ -174,29 +177,23 @@ float bend(ivec2 p,ivec2 e,float m){return abs(far(p+e)+far(p-e)-2.*m);}
 ivec2 G;vec2 R;
 vec4 dotAt(vec2 e){vec2 a=R+e,i=floor(a),f=a-i;ivec2 b=G+ivec2(i);return mix(mix(texelFetch(c,b,0),texelFetch(c,b+ivec2(1,0),0),f.x),mix(texelFetch(c,b+ivec2(0,1),0),texelFetch(c,b+ivec2(1),0),f.x),f.y);}
 float mark(vec2 e){return step(.96,texelFetch(c,G+ivec2(floor(R+e+.5)),0).a);}
-void main(){G=ivec2(gl_FragCoord.xy)+ivec2(${PAD});w=(vec2(G)-o.xy)/s.z;w=mat2(lie.x,lie.y,-lie.y,lie.x)*vec2(w.x,w.y/${Math.cos(TILT).toFixed(4)})*exp2(-lie.z);R=(vec2(brush(7.),brush(vec2(-1./7.)))-.5)*(cut>0.?.8:2.6)*s.z;vec4 t=dotAt(vec2(0));vec3 q=t.rgb;
+void main(){G=ivec2(gl_FragCoord.xy)+ivec2(${PAD});w=(vec2(G)-o.xy)/s.z;w=mat2(lie.x,lie.y,-lie.y,lie.x)*vec2(w.x,w.y/${Math.cos(TILT).toFixed(4)})*exp2(-lie.z);R=(vec2(brush(7.),brush(vec2(-1./7.)))-.5)*(cut>0.?1.3:2.6)*s.z;vec4 t=dotAt(vec2(0));vec3 q=t.rgb;
 ivec2 P=G+ivec2(floor(R+.5));int e=max(1,int(.7*s.z+.5)),z7=max(1,int(float(e)*.7+.5));float m=far(P),l=max(max(bend(P,ivec2(e,0),m),bend(P,ivec2(0,e),m)),max(bend(P,ivec2(z7,z7),m),bend(P,ivec2(z7,-z7),m)))*cam.z;
 float rim=smoothstep(5.,10.,l),fold=smoothstep(1.5,3.,l),a=smoothstep(.45,.95,t.a/.8);
 vec3 g=abs(dotAt(vec2(2.5,0)*s.z).rgb-q)+abs(dotAt(vec2(0,2.5)*s.z).rgb-q);float n=brush(70.)*.6+brush(23.)*.4;
 q=1.-(1.-q)*(.46+.4*n+.1*(brush(2.5)-.5));q*=1.-.16*smoothstep(.12,.5,g.r+g.g+g.b);q=mix(q,vec3(.24,.21,.34),a*max(rim*.8,fold*.35)*(.45+.55*brush(11.)));q=mix(q,vec3(.985,.97,.94),.1);q-=.035*brush(1.3);
 float b=smoothstep(.94,.99,t.a),n1=0.,n2=0.;for(int i=0;i<12;i++){float h=float(i)*.5236;vec2 z=vec2(cos(h),sin(h))*s.z;n1=max(n1,mark(z*1.3));n2+=mark(z*5.)+mark(z*3.5);}
 vec3 u=t.rgb;u=mix(vec3(dot(u,vec3(.3,.59,.11))),u,1.14);u=u*(.95+.09*brush(30.));u=mix(u,vec3(.2,.13,.22),max(rim*.85,fold*.5));
-q=mix(q,vec3(1.,.985,.94),(1.-b)*a*min(1.,n2/12.)*.38);q=mix(q,vec3(.2,.13,.22),(1.-b)*a*n1*.75);q=mix(q,u,b);
+q=mix(q,vec3(1.,.985,.94),(1.-b)*a*min(1.,n2/12.)*.38);q=mix(q,vec3(.2,.13,.22),(1.-b)*n1*(cut>0.?1.:a*.75));q=mix(q,u,b);
 gl_FragColor=vec4(q,cut>0.?max(b,n1):1.);}`}));sheet.frustumCulled=false;page.add(sheet);
 const paint=()=>{const W=cv.width+2*PAD,H=cv.height+2*PAD;if(pic.width!==W||pic.height!==H)pic.setSize(W,H);U.s.value.set(W,H,DPR);U.cam.value.set(0,0,eye.Z);U.o.value.copy(GRID.go.value);{const k=Math.log2(eye.Z/NEAR),b=turn*Math.PI/180;U.lie.value.set(Math.cos(b),Math.sin(b),k-Math.floor(k))}
  gl.setRenderTarget(pic);gl.render(scene,cam);gl.setRenderTarget(null);gl.render(page,cam)};
 
-/* Pictures of the pieces people play as (figure.js), painted like the map, with nothing around them: on the map, in games and in lists. Drawn twice as big as needed, so that every edge is soft. above: seen from as high as the land, so that the foot lies flat on the map
-   SKIN: rounder light than on the map: three washes that run into each other, the paint a bit uneven, and metal that shines */
-const SKIN=new T.ShaderMaterial({side:T.DoubleSide,uniforms:GRID,vertexShader:SPOT+'attribute vec3 color;attribute float shine;varying vec3 tint,q,m;varying float g;void main(){tint=color;q=position;m=normal;g=shine;gl_Position=spot((modelMatrix*vec4(position,1.)).xyz);}',fragmentShader:`uniform vec3 gz;varying vec3 tint,q,m;varying float g;${NOISE}
-void main(){vec3 n=normalize(m),f=cross(dFdx(q),dFdy(q)),L=normalize(vec3(-.55,-.62,.68));if(dot(f,gz)<0.)f=-f;if(dot(n,f)<0.)n=-n;
-float w=fn(q.xz*.45+q.y*.3),d=dot(n,L)+.16*(w-.5),v=max(0.,dot(n,gz));vec3 c=tint*mix(vec3(.60,.58,.76),vec3(.84,.82,.90),smoothstep(-.45,-.05,d));c=mix(c,tint*1.03,smoothstep(.12,.5,d));
-c*=1.-.22*pow(1.-v,3.);float h=dot(n,normalize(L+gz)),r=dot(reflect(-gz,n),vec3(0.,0.,1.));c=mix(c,vec3(1.),smoothstep(.93,.985,h)*(g>.5?.8:.28));if(g>.5)c*=.88+.26*smoothstep(-.1,.25,r)-.16*smoothstep(.45,.6,r);
-gl_FragColor=vec4(c*(.95+.06*w+.04*fn(q.xz*2.2)),1.);}`});
+/* Pictures of the pieces people play as (figure.js) for games, lists and the round button, with nothing around them: the paint, the ink and the three shades of the houses. Drawn twice as big as needed, so that every edge is soft */
 const lone=new T.Scene(),out=new T.WebGLRenderTarget(1,1),BIG=704;
-const portrait=(o,above)=>{const p=figure(o),g=new T.BufferGeometry();for(const k in p)g.setAttribute(k,new T.BufferAttribute(p[k],k==='shine'?1:3));
- const m=new T.Mesh(g,SKIN),n=BIG,W=n+2*PAD,k=n/(above?58:49),line=n/210,keep=Object.values(GRID).map(u=>[u.value,u.value.clone()]),b=-.3,s=Math.sin(b),c=Math.cos(b),up=above?Math.PI/2-TILT:.3,S=Math.sin(up),K=Math.cos(up);m.frustumCulled=false;m.position.set(WW/2,-WH/2,0);lone.add(m);
- GRID.gx.value.set(c*k,s*k,0);GRID.gy.value.set(-s*S*k,c*S*k,K*k);GRID.gz.value.set(K*s,-K*c,S);GRID.go.value.set(0,-Math.round((above?20.5:18.5)*K*k),0);GRID.gs.value.set(W/2,W/2,0);pic.setSize(W,W);out.setSize(n,n);U.s.value.set(W,W,line);U.cam.value.set(0,0,k/line);U.o.value.set(0,0,0);U.lie.value.set(1,0,0);U.cut.value=1;
+const portrait=o=>{const g=geo(figure(o));
+ const m=new T.Mesh(g,house),n=BIG,W=n+2*PAD,k=n/49,line=n/80,keep=Object.values(GRID).map(u=>[u.value,u.value.clone()]),b=-.3,s=Math.sin(b),c=Math.cos(b),up=.3,S=Math.sin(up),K=Math.cos(up);m.frustumCulled=false;m.position.set(WW/2,-WH/2,0);lone.add(m);
+ GRID.gx.value.set(c*k,s*k,0);GRID.gy.value.set(-s*S*k,c*S*k,K*k);GRID.gz.value.set(K*s,-K*c,S);GRID.go.value.set(0,-Math.round(18.5*K*k),0);GRID.gs.value.set(W/2,W/2,0);pic.setSize(W,W);out.setSize(n,n);U.s.value.set(W,W,line);U.cam.value.set(0,0,k/line);U.o.value.set(0,0,0);U.lie.value.set(1,0,0);U.cut.value=1;
  gl.setClearColor(0,0);gl.setRenderTarget(pic);gl.render(lone,cam);gl.setRenderTarget(out);gl.render(page,cam);const px=new Uint8Array(n*n*4);gl.readRenderTargetPixels(out,0,0,n,n,px);gl.setRenderTarget(null);gl.setClearColor(0x176f7c);U.cut.value=0;for(const[u,v]of keep)u.copy(v);lone.remove(m);g.dispose();stir();
  const q=canvas(n,n),x=q.getContext('2d'),d=x.createImageData(n,n);for(let y=0;y<n;y++)d.data.set(px.subarray((n-1-y)*n*4,(n-y)*n*4),y*n*4);x.putImageData(d,0,0);const half=canvas(n/2,n/2),z=half.getContext('2d');z.imageSmoothingQuality='high';z.drawImage(q,0,0,n/2,n/2);return half.toDataURL()};
 
@@ -213,7 +210,7 @@ const frame=t=>{if(!x.live()){on9=false;return}requestAnimationFrame(frame);cons
  if(!moving)told=0;else if(!told){told=t;n9=0}else{n9++;if(t-told>1000){slow=n9*1000/(t-told)<40?slow+1:0;told=0;if(slow>2&&DPR>1){DPR=Math.max(1,DPR-.5);slow=0;gl.setPixelRatio(DPR);fit()}}}
  if(lifting)thin();clear();paint()};
 const run=()=>{size();if(!on9){on9=true;was=0;requestAnimationFrame(frame)}};
-return{portrait,reveal,clearAt:(x,y)=>want[(y/FS|0)*FX+(x/FS|0)]>120,gl,eye,land,show,grow,run,fly,step,on,at,stir,least,lands,most:MOST,turn:()=>turn,north:(d=0)=>{turn=d;place();stir()},
+return{portrait,crowd,reveal,clearAt:(x,y)=>want[(y/FS|0)*FX+(x/FS|0)]>120,gl,eye,land,show,grow,run,fly,step,on,at,stir,least,lands,most:MOST,turn:()=>turn,north:(d=0)=>{turn=d;place();stir()},
  // roads and ship lanes: dots on the water
  lanes:l=>{const S={};S.dot=l.flatMap(p=>fine(p,31).map(([x,y])=>({x,y,z:2,k:1,a:0,dot:1})));lane=hand(S);got=null},
  // the soft shadow below your piece, and the ship you sail with
