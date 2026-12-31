@@ -268,6 +268,8 @@ for(const q of[0,1,2]){const w=JSON.parse(read(`land/${q}.json`)),r=new Int8Arra
   now={tune:'e2e4 e7e6'};const home=next(),strings=next(),one=next();assert.deepEqual([home.m,strings.m,one.m],[15,-1,0]);assert.ok(strings.notes.some(n=>n.i==='harp')&&!mel(strings).size);assert.deepEqual([...mel(one)].sort(),['harp','oud']);next();assert.deepEqual([...mel(next())],['harp']);
   now={...now,stage:1};assert.deepEqual(ms(1),[3]);const soft=next(),drum=b=>Math.max(...b.notes.filter(n=>n.i==='drum').map(n=>n.v));next();next();next();assert.ok(drum(soft)<drum(next())/2);
   now={tune:'d2d4',left:5};assert.equal(next().m,0,'at once in the last seconds')}
+ // back to a relative while the old tune comes home: it goes on with a new line, not inside one
+ {let now={tune:'e2e4 c7c5'};const next=band(()=>now);for(let i=0;i<6;i++)next();now={tune:'e2e4 e7e6'};assert.equal(next().m,15);now={tune:'e2e4 c7c5',stage:1};assert.equal(next().m,8)}
  // puzzles in a row, however quick: every tune gets its verse, the same theme goes on, and a harder puzzle waits for the end of the verse too
  for(const len of[2,5,9]){let i=0,run=0;const T=THEMES.map(t=>t[0]),next=band(()=>({tune:T[(i/len|0)%12],diff:[0,300,-300][(i/len|0)%3]}));for(;i<400;i++){const b=next();if(b.m>=0&&b.m!==15)run++;else if(b.m<0){assert.ok(run>=7,len+': '+run);run=0}}}
  {let now={tune:'Fork',diff:0};const next=band(()=>now),low=b=>b.notes.filter(n=>n.i==='drum').length===1;for(let i=0;i<3;i++)next();now={tune:'Fork',diff:300};for(let i=3;i<8;i++){const b=next();assert.ok(b.m===i&&!low(b))}const b=next();assert.ok(b.m===8&&low(b))}

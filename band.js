@@ -65,13 +65,13 @@ export function band(what){let k=0,cur,unit=0,home=false,hand=0,grow=0,told;
   if(grow){for(const n of b.notes)if(!n.tune&&n.i!=='drone')n.v*=1-grow/5;grow--}
   if(hand){hand--;if(who&&told&&told!==who){b.notes.push(...mine.map(n=>({...n,p:n.p-up(who)+up(told),v:n.v*(hand?.75:.5),i:told})));for(const n of mine)n.v*=hand?.4:.8}}
   if(!hand&&who)told=who;b.m=k%16;if(!o.still)k++;return{...paced(b),m:b.m}};
- return()=>{const o=what(),was=home;home=false;cur??=o;
-  if(o.tune===cur.tune&&o.stage===cur.stage&&!o.still===!cur.still&&size(o.diff)===size(cur.diff)){if(was)k=(k|3)+1;return play(cur=o)}
+ return()=>{const o=what(),was=home;home=false;cur??=o;if(was)k=(k|3)+1; // after coming home it goes on with a new line
+  if(o.tune===cur.tune&&o.stage===cur.stage&&!o.still===!cur.still&&size(o.diff)===size(cur.diff))return play(cur=o);
   const old={...cur,left:o.left},other=tuneOf(o.tune).family!==tuneOf(cur.tune).family||!o.still!==!cur.still,late=o.left<=10,m=k%16;
   if(!late&&!cur.still&&k){
    if(o.diff!=null&&cur.diff!=null&&(other?k<8:size(o.diff)!==size(cur.diff)&&k%8))return play(old);
    if((other||o.stage===2)&&!was&&k%8)return ending(old);          // at k%8 it has just come home by itself
    if(!other&&o.stage!==2&&(o.stage!==cur.stage?k%4:m>8&&m<12))return play(old)}
   const first=cur.still||!k;if(o.stage===1&&!cur.stage&&!other)grow=4;hand=late||first?0:2;cur=o;
-  if(other)k=0;else if(was)k=(k|3)+1;
+  if(other)k=0;
   return other&&!late&&!first&&!o.still?strings():play(o)}}
