@@ -32,7 +32,7 @@ It stops when roads cross, a place stands in a river or on a slope, a road finds
 
 7. `app.mjs` turns all of it into the land of the game: `land/N.json` and `land/all.json` of the repository. Every road says there what opens it.
 
-`land/N.json` in this folder also holds what only painting needs, `land/sea.js` the places of the islands and the lanes, `land/flat-N.webp` the flat pictures. The heights go straight to `land/N.relief` of the game. `node terrain.mjs land` leaves the islands where they are in the sea; when `sea.mjs` finds other spots, `app.mjs` says which numbers belong into `land-data.js`.
+`land/N.json` in this folder also holds what only painting needs, `land/sea.js` the places of the islands and the lanes, `land/flat-N.webp` the flat pictures. The heights go straight to `land/N.relief` of the game: `hills()` in `tools/map/hills.mjs` first turns the steps and cliffs into soft land with round hills, mountains and volcanoes. `node terrain.mjs land` leaves the islands where they are in the sea; when `sea.mjs` finds other spots, `app.mjs` says which numbers belong into `land-data.js`.
 
 ## Step 3: the 3D map
 

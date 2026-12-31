@@ -52,9 +52,9 @@ try{
  for(const n in LANDS){
   const w=await json(`land/${n}.json`),o=await E.land(n,w),K=near(w),things=[],hub=w.at[LANDS[n].hub];
   const mid={};net.places.forEach((p,i)=>{if(p.island!==ISLES[n])return;const[x,y]=w.at[p.kind==='opening'?i:p.kind==='crossing'?'J'+i:p.id],z=o.high(x,y);
-   if(p.kind==='crossing')return;const mouth=p.kind==='tunnel'||p.kind==='gate',m=mouth?p.kind==='tunnel'?'cave':'magic':p.kind==='opening'?PLACES[i][0]:p.kind==='game'?'game':p.id,k=K(y)*(m==='volcano'?1:.88);
+   if(p.kind==='crossing')return;const mouth=p.kind==='tunnel'||p.kind==='gate',m=mouth?p.kind==='tunnel'?'cave':'magic':p.kind==='opening'?PLACES[i][0]:p.kind==='game'?'game':p.id,k=K(y)*.88,v=w.vents[i];
    if(mouth)return void things.push([m,x,y-10,k]);
-   things.push([p.kind==='special'?'pad2':'pad',x,y,K(y),{z}]);if(p.harbour)things.push(['ship',x-130,y+176,k,{z:0}],['pier',x,y,1,{z:z-9}]);else things.push([m,x,y-(m==='volcano'?120:m==='city'?52:42)*K(y),k]);
+   things.push([p.kind==='special'?'pad2':'pad',x,y,K(y),{z}]);if(p.harbour)things.push(['ship',x-130,y+176,k,{z:0}],['pier',x,y,1,{z:z-9}]);else things.push(v?[m,v[0],v[1],v[2]/100]:[m,x,y-(m==='city'?52:42)*K(y),k]);
    const s={p,x:x+o.x,y:y+o.y,z};spots.push(s);tag(p.kind==='puzzle'?p.type:p.name,p.kind,s.x,s.y+24,z);(mid[p.land]??=[]).push(s)});
   E.show(o,new Set(w.ways.keys()),things);
   for(const l in mid){const c=mid[l],a=[0,1].map(z=>c.reduce((s,q)=>s+(z?q.y:q.x),0)/c.length);tag(l,'land',...a,60)}

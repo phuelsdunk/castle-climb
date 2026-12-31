@@ -1,2 +1,2 @@
-export {WebGLRenderer,Scene,PerspectiveCamera,Mesh,InstancedMesh,BufferGeometry,BufferAttribute,PlaneGeometry,MeshBasicMaterial,ShaderMaterial,CanvasTexture,DataTexture,Matrix4,Vector3,Vector4,Quaternion,ColorManagement,DoubleSide,RedFormat,LinearSRGBColorSpace,LinearMipmapLinearFilter,LinearFilter,RepeatWrapping,ShapeUtils} from 'three';
+export {WebGLRenderer,Scene,OrthographicCamera,Mesh,InstancedMesh,BufferGeometry,BufferAttribute,PlaneGeometry,ShaderMaterial,CanvasTexture,DataTexture,Matrix4,Vector3,Vector4,Quaternion,ColorManagement,DoubleSide,RedFormat,LinearSRGBColorSpace,LinearMipmapLinearFilter,LinearFilter,ShapeUtils,WebGLRenderTarget,DepthTexture,FloatType} from 'three';
 export {SVGLoader} from 'three/addons/loaders/SVGLoader.js';

@@ -1,12 +1,12 @@
 // The lands of the opening map and what stands in them, written by hand. docs/opening-map makes the continents for it.
 // A number is the place of a piece in LIST (pieces-data.js), counted through all castles. tools/test.mjs checks that the land still fits.
-// The continents, by White's first move. seed: the land that terrain.mjs makes again, hub: the harbour, at: where it lies in the world (found by sea.mjs), rock: the colour of the cliffs
+// The continents, by White's first move. seed: the land that terrain.mjs makes again, hub: the harbour, at: where it lies in the world (found by sea.mjs)
 import HOME from './land/games.js';
 export const LANDS=[
-{name:"King's Continent",seed:4,hub:58,at:[9328,9264],rock:0},
-{name:"Queen's Continent",seed:16,hub:43,at:[-272,-336],rock:2},
-{name:'English Isle',seed:5,hub:42,at:[6448,6704],rock:1},
-{name:"Champions' Isle",seed:24,hub:'champ',at:[8048,3504],rock:1}];
+{name:"King's Continent",seed:4,hub:58,at:[9328,9264]},
+{name:"Queen's Continent",seed:16,hub:43,at:[-272,-336]},
+{name:'English Isle',seed:5,hub:42,at:[6448,6704]},
+{name:"Champions' Isle",seed:24,hub:'champ',at:[8048,3504]}];
 export const WORLD=[19120,19632];
 // The lands on them. on: the continent, hub: the first place, tops: the openings that start there (what branches off follows by itself), hue: the colour, lore: names in the countryside, tricks: the names of its puzzle places in the order of THEMES, turn: which themes are easy here (TRICKS)
 export const REGIONS=[

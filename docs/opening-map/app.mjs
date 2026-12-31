@@ -13,7 +13,7 @@ LANDS.forEach((L,n)=>{const w=read(`land/${n}.json`),rule=new Map(net.roads.map(
  // the moves that lead from an opening to the next, for the arrows: only where no other opening lies between them
  const nb={};for(const e of w.ways){(nb[e.a]??=[]).push(e.b);(nb[e.b]??=[]).push(e.a)}
  w.links=Object.keys(w.in).flatMap(b=>{const[,a,words]=D.p[b]||[];if(!(a in w.in)||!words?.length)return[];const from={[a]:null},q=[String(a)];for(const i of q){if(i===b){const r=[];for(let j=b;j!==null;j=from[j])r.unshift(j);return[{a:String(a),b,w:words,r}]}if(i!==String(a)&&+i>=0)continue;for(const j of nb[i])if(!(j in from)){from[j]=i;q.push(j)}}return[]});
- for(const k of['steps','dry','falls','off','coast','grass','patches'])delete w[k];
+ for(const k of['steps','dry','falls','off','coast','grass','patches','levels','M'])delete w[k];
  all.lands[n]={w:w.w,h:w.h,hub:w.at[L.hub],in:Object.fromEntries(Object.entries(w.key).map(([i,k])=>[k,w.in[i]]))};delete w.lands;write(n,w)});
 PAIRS.forEach(([a,b],i)=>all.lanes.push({a,b,pts:even(LANES[i],61)}));
 // tunnels and magic gates: where each comes out. n: its island, r: its land

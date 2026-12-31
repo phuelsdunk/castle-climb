@@ -34,9 +34,8 @@ const ASKEW=-.5,askew=make=>()=>spin(ASKEW,make); // a house shows its right sid
 const house=(m,roof=m[2])=>spin(ASKEW,()=>{box(0,0,0,44,32,28,m[0]);gable(0,0,28,44,32,23,roof,m[0]);win(-11,-16,9);arch(8,-16,0,6,19,NIGHT);box(14,6,34,8,8,20,m[1]);around(44,32)});
 const dome=(x,y,z,q,c)=>{lathe(x,y,z,[[q*.72,0],[q*1.02,q*.45],[q*1.05,q*.8],[q*.86,q*1.3],[q*.45,q*1.75],[q*.14,q*2.15],[.1,q*2.6]],c);beam([x,y,z+q*2.4],[x,y,z+q*2.6+8],1.2,'#5a1a24');ball(x,y,z+q*2.6+9,3,GOLD)};
 const tent=(x,y,q,h,a,b,f)=>{const n=16,r=ring(x,y,0,q,q,n),s=ring(x,y,h*.12,q*.97,q*.97,n),t=[x,y,h];for(let i=0;i<n;i++){const j=(i+1)%n,c=i>>1&1?b:a;quad(r[i],r[j],s[j],s[i],c);tri(s[i],s[j],t,c)}const k=q+.6;tri([x-q*.3,y-k*.98,0],[x+q*.3,y-k*.98,0],[x,y-q*.42,h*.56],NIGHT);if(f)flag(x,y,h-3)};
-const volcano=(k=1)=>{const n=18,l=[[138,0],[96,22],[68,56],[50,92],[41,122]],jag=(i,j)=>1+.09*Math.sin(i*2.7+j*1.9)*(j<4?1:.2);loft(l.map(([r,h],j)=>ring(0,0,h*k,r*k,r*k,n).map((p,i)=>[p[0]*jag(i,j),p[1]*.82*jag(i,j),p[2]])),(j,i)=>i%5===2?'#ff5b3e':(i+j)%3?'#9c5550':'#b06a5c');move(0,0,0,()=>{cyl(0,0,119*k,36*k,4*k,RED,34*k);cyl(0,0,123*k,22*k,1.5*k,GOLD);for(const[x,y,z,r]of[[-4,0,146,13],[14,6,160,17],[34,-4,177,12],[4,4,171,11]])ball(x*k,y*k,z*k,r*k,'#fff3dc')})};
-// a mountain with one or two tops and snow
-const peak=(x,y,r,h,s)=>{const n=11,l=[[1,0],[.74,.24],[.5,.5],[.3,.74],[.13,.92],[.01,1]],a=(i,j)=>1+.2*Math.sin(i*3.1+s*2+j)*Math.sin(i*1.7+j*2.1+s);loft(l.map(([q,z],j)=>ring(x+r*.08*Math.sin(j+s),y,h*z*(j&&j<5?1+.04*Math.sin(j*5+s):1),r*q,r*q*.72,n,s).map((p,i)=>[x+(p[0]-x)*a(i,j),y+(p[1]-y)*a(i,j),p[2]+(j>0&&j<5?h*.04*Math.sin(i*2.3+j*4+s):0)])),(j,i)=>j>=3||j===2&&(i+(s|0))%3===0?'#ffffff':(i*7+j*3)%4===0?'#7e8db8':'#96a5cc')};
+// fire and smoke: the volcano itself is part of the land (rocks() in world.js)
+const volcano=k=>move(0,0,0,()=>{for(const[x,y,h,q]of[[0,0,46,11],[-13,3,30,8],[13,2,34,8]])lathe(x,y,-4,[[q*.6,0],[q,h*.25],[q*.55,h*.6],[.1,h]],x?RED:GOLD,8);for(const[x,z,r]of[[-6,56,10],[8,70,13],[24,86,10],[36,98,7]])ball(x,4,z,r,'#fff3dc',r*.8,r*.8)},k);
 const rock=(x,y,k)=>loft([ring(x,y,-2,16*k,12*k,7),ring(x-1,y,9*k,14*k,10*k,7),ring(x-2*k,y+1,17*k,6*k,5*k,7)],'#a9b3bd');
 const jigsaw=(x,y,z,k)=>{box(x,y,z,13*k,4,13*k,GOLD);for(const[a,b]of[[0,8],[8,0]])lean(0,()=>ball(x+a*k,y,z+(6.5+b)*k,3.2*k,GOLD,2.4,3.2*k,8))};
 // h: how high the head is
@@ -76,7 +75,7 @@ export const MODELS={
  sails:()=>{for(let i=0;i<4;i++)roll(i*Math.PI/2+.38,()=>{beam([0,0,0],[0,0,48],1.8,WO[2]);box(8,0,12,13,1.4,33,'#ffe0b0')});move(0,0,0,()=>lean(Math.PI/2,()=>cyl(0,0,-2,5,5,WO[3])))},
  tents:()=>{tent(-26,8,28,48,'#fff3dc','#ffb070',1);tent(22,-4,32,66,'#fff3dc',RED,1)},
  onion:()=>{box(0,0,0,62,40,34,BR[0],BR[1]);for(const[x,y]of[[-22,-8],[22,-8],[-22,12],[22,12]]){cyl(x,y,34,9.500,15,CM[0]);dome(x,y,48,10.500,'#3f9d92')}cyl(0,2,34,14,28,CM[0]);dome(0,2,61,17,GOLD);arch(0,-20,0,8,20,NIGHT,BR[3]);win(-20,-20,9);win(20,-20,9)},
- volcano:()=>volcano(),hill:()=>volcano(.52),
+ volcano:()=>volcano(1),hill:()=>volcano(.7),
  pelican:()=>{cyl(0,0,-3,72,5,'#d9d2a0');cyl(0,0,1,62,2,'#4fb3c0');for(const x of[-5,8])cyl(x,0,2,1.700,16,'#e09f22',1.7,0,5);ball(-2,0,30,27,'#ffffff',15,15);beam([16,0,34],[24,0,62],7,'#ffffff',8);ball(25,0,68,10.500,'#ffffff');loft([[[32,-5,64],[32,5,64],[34,0,74]],[[62,-1,54],[62,1,54],[62,0,58]]],GOLD);ball(28,-9,71,1.700,'#210a18');ball(28,9,71,1.700,'#210a18');ball(-8,-13,32,17,'#dfe6ea',5,9)},
  daily:()=>{tent(0,0,46,80,'#fff3dc',RED,0);flag(0,0,77,'#5fa9a6')},
  rush:()=>{cyl(0,0,0,32,12,ST[0],32,ST[4]);cyl(0,0,12,25,6,'#a8703a');cyl(0,0,78,25,6,'#a8703a');lathe(0,0,18,[[18,0],[17,12],[4,30],[17,48],[18,60]],(j)=>j<1?'#ffb03a':'#d8f2f2');for(let i=0;i<4;i++){const a=i*Math.PI/2+.8;cyl(21*Math.cos(a),21*Math.sin(a),18,1.700,60,'#4a2a12',1.7,0,6)}},
@@ -86,11 +85,9 @@ export const MODELS={
  see:()=>{tent(0,0,44,78,'#5f3f8f','#7a56ad',0);cyl(0,-38,0,7,7,'#c98a12',4);ball(0,-38,16,11,'#a5ecff');for(let i=0;i<9;i++){const a=-1.2+i*.48;ball(3+9*Math.cos(a+1.6),0,91+9*Math.sin(a+1.6),2.2+1.6*Math.sin(i/8*Math.PI),GOLD,2,2.2+1.6*Math.sin(i/8*Math.PI),6)}},
  pn0:()=>pine(['#3fae8c','#69cda4']),pn1:()=>pine(['#2f9680','#53b797']),pn2:()=>pine(['#57bf90','#86dcae']),
  ok0:()=>oak('#58b98a','#8adcab'),ok1:()=>oak('#f0a04b','#ffcb7d'),ok2:()=>oak('#e8743f','#ffa56c'),
- mt0:()=>{peak(16,4,60,122,1.3);peak(-30,-6,46,90,4)},mt1:()=>{peak(4,4,68,126,2.6);peak(38,-8,36,64,.7)},
  king:()=>{box(0,0,0,56,44,24,ST[0],ST[4]);lathe(0,0,24,[[19,0],[17,12],[14,36],[20,42],[20,50],[11,50.500]],ST[0]);lathe(0,0,74,[[13,0],[19,16],[20,23],[13,29],[3,30]],ST[0]);box(0,0,103,6,6,22,ST[4]);box(0,0,112,20,6,6,ST[4]);for(const x of[-5,5])box(x,-17,88,4,3,2.4,ST[3]);beam([-5,-16.500,80],[5,-16.500,80],1.2,ST[3]);lathe(0,0,24,[[20,0],[19,5]],'#3fae8c')},
  ruin:()=>{for(const[x,h]of[[-30,46],[22,62]]){box(x,0,0,16,14,h,ST[0],ST[4]);box(x-4,0,h,7,14,8,ST[0])}box(15,0,58,24,13,8,ST[0]);move(-6,-8,0,()=>rock(0,0,.6))},
  fallen:()=>spin(.15,()=>{move(-6,0,15,()=>roll(Math.PI/2,()=>lathe(0,0,-40,[[21,0],[21,9],[14,15],[11,40],[18,52],[18,66],[12,70],[17,84],[8,92]],ST[0])));for(const[x,y,z]of[[-52,-14,7],[44,12,5]])box(x,y,0,13,12,z,ST[1],ST[0])}),
- spray:()=>ball(0,0,1,7,'#eefafa',7,5,8),
  stones:()=>{for(const[a,b,h]of[[-26,20,26],[2,28,30],[28,18,25],[-40,-4,32],[40,-6,30],[-14,-20,28],[18,-22,33]])move(a,b,0,()=>spin(a,()=>loft([ring(0,0,-2,7.500,5.500,6),ring(0,0,h*.8,6.500,4.500,6),ring(1,0,h,4,3,6)],ST[0])))},
  sheep:()=>{lamb(-20,6,.3);lamb(20,8,2.7);lamb(2,-10,-.2)},
  cow:()=>{beast('#fff6e6','#b9a692',28,()=>{for(const s of[-1,1])beam([-1,s*3,4],[-2,s*6,9],1.2,'#d9a05f');ball(6,0,-2,3.5,'#ffb7a0')});ball(-7,-4,24,6,'#5a3a3a',5,5);ball(5,4,24,5,'#5a3a3a',5,5)},
