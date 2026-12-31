@@ -2,7 +2,8 @@
 
 Not part of the app yet: `music.js` still plays there. This is a proposal to listen to.
 
-- `index.html`: every tune, live, with buttons for the stage of the game and sliders for the time left and for how hard a puzzle is. It needs a web server, like the app.
+- `index.html`: see and hear it switch. Three games and a puzzle for every theme play through on the board, with the notes, the band and the clock. It needs a web server, like the app.
+- `demo.js`: those games and puzzles, made by `demo.mjs` with Stockfish, our book and `puzzles/`.
 - `band.js`: the tunes and `bar()`, which works out one bar at a time from what is going on right now. So there is no end and no gap, and a change comes at the next bar line.
 - `node docs/music/render.mjs <folder>` checks the tunes and writes samples (WAV, each an endless loop) and `listen.html`, the page in one file.
 

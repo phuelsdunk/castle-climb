@@ -2,55 +2,120 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<title>Castle Climb music</title>
+<meta name="claude:search" content="An interactive music demo for a chess game. Play through a chess game or a puzzle and see and hear how medieval music switches with the opening, the middlegame, the endgame, the clock and the difficulty. A teal page with a chess board, a scrolling score, and a band of harp, oud, flute, fiddle, horn and drum.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Music samples</title>
 <style>
-*{box-sizing:border-box;margin:0}
-body{font:16px/1.4 Inter,system-ui,sans-serif;color:#17201f;background:#fffaf0;max-width:640px;margin:auto;padding:16px 16px 104px}
-h1{font-size:22px}h2{font-size:17px;margin:20px 0 8px}p{margin:4px 0}
-.g{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
-button{font:inherit;color:inherit;min-height:44px;padding:8px 12px;border:1px solid #cdbfa6;border-radius:10px;background:#fff;cursor:pointer}
-button[aria-pressed=true]{background:#0c6b74;border-color:#0c6b74;color:#fff}
-:focus-visible{outline:3px solid #0c7d86;outline-offset:2px}
-label{display:block;margin-top:12px}input{width:100%;height:32px;accent-color:#0c6b74}
-#bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px;background:#fff;border-top:1px solid #cdbfa6}
-#bar div{max-width:608px;margin:auto;display:flex;gap:12px;align-items:center}#go{min-width:88px}
+@font-face{font-family:Fredoka;src:url(../../fredoka.woff2) format("woff2");font-weight:300 700}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:dark;background:#0c5560;color:#fff;font:500 16px/1.4 Fredoka,ui-rounded,system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1{font-size:26px;line-height:1.1;font-weight:600}h2{font-size:18px;font-weight:600}
 [hidden]{display:none!important}
+main{max-width:980px;margin:auto;padding:16px 16px 96px;display:grid;gap:16px}
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+button{font:inherit;color:inherit;min-height:44px;border:0;border-radius:14px;padding:6px 14px;background:#136a76;cursor:pointer}
+button[aria-pressed=true]{background:#ffce4a;color:#2b1d00}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #ffce4a;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px}.soft{color:#c4e4e4;font-size:15px}
+#bd{display:grid;grid-template-columns:repeat(8,1fr);border-radius:10px;overflow:hidden;width:100%;max-width:270px;margin:auto;aspect-ratio:1}
+#bd i{background:#f3ead8;aspect-ratio:1;display:block}#bd .d{background:#5fa9a6}#bd .l{background:#ffdf85}#bd .d.l{background:#e6b84a}#bd svg{display:block;width:100%;height:100%}
+#side{display:grid;gap:14px;align-content:start}
+#name{font-size:24px;font-weight:600;line-height:1.15}#next{min-height:22px;color:#ffce4a;font-size:15px}
+#cv{display:block;width:100%;height:150px;margin-bottom:10px;border-radius:14px;background:#083f48}
+#band{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:13px}
+#band svg{display:block;width:min(100%,58px);margin:auto;transition:transform .12s}#band div{opacity:.28;transition:opacity .4s}#band .on{opacity:1}#band .hit svg{transform:translateY(-5px) scale(1.08)}
+#ph{display:grid;grid-template-columns:repeat(16,1fr);gap:3px;margin-bottom:6px}#ph i{height:14px;border-radius:4px;background:#2b8794}#ph .f{background:#ffce4a}#ph .n{outline:3px solid #fff}
+label{display:block}input{display:block;width:100%;height:44px;margin:0;accent-color:#ffce4a}
+.fam{display:grid;gap:12px}.fam h2{font-size:15px;color:#c4e4e4;font-weight:500;margin-bottom:6px}
+#dock{position:fixed;inset:auto 0 0;background:#083f48;padding:10px 16px}#dock div{max-width:948px;margin:auto;display:flex;gap:8px}
+#go{background:#ff5b3e;color:#2b0700;font-weight:600;font-size:19px;flex:1;text-align:center}#dock button{min-height:52px}
+@media(min-width:680px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr auto}header,#score,#tune,#themes{grid-column:1/-1}#now{grid-column:2;grid-row:2}#bd{grid-column:1;grid-row:2/4;max-width:460px;margin:0}#side{grid-column:2;grid-row:3}.fam{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){#band svg,#band div{transition:none}#band .hit svg{transform:none}}
 </style>
 </head>
 <body>
-<h1>Music samples</h1>
-<p>Press Play, then change anything. The music goes on and changes at the next bar.</p>
-<div id="l"></div>
-<div id="game"><h2>Stage of the game</h2><div class="g" id="st"></div></div>
-<label id="clk"><span id="lt"></span><input id="left" type="range" min="0" max="70" value="70"></label>
-<label id="elo"><span id="dt"></span><input id="diff" type="range" min="-400" max="400" step="50" value="0"></label>
-<div id="bar"><div><button id="go">Play</button><span id="now" role="status"></span></div></div>
+<main>
+<header><h1>Music that follows the game</h1><div class="row" id="mode"><button id="mg">A game</button><button id="mp">A puzzle</button></div></header>
+<div id="now"><p id="name"></p><p class="soft" id="mv"></p><p id="next" role="status"></p></div>
+<div id="bd" role="img"></div>
+<section id="score"><canvas id="cv" role="img" aria-label="The notes as they are played, one colour for each instrument. The two lines at the bottom are the held note that never stops."></canvas><div id="band"></div></section>
+<div id="side">
+ <div class="row" id="games"></div>
+ <div><h2 id="jh">Jump to a switch</h2><div class="row" id="jump" style="margin-top:8px"></div></div>
+ <label id="clk"><span id="lt"></span><input id="left" type="range" min="3" max="65" value="65"></label>
+ <label id="elo"><span id="dt"></span><input id="diff" type="range" min="-400" max="400" step="50" value="0"></label>
+</div>
+<div class="fam" id="themes"></div>
+<section id="tune"><div id="ph" aria-hidden="true"></div><p class="soft">The tune has 16 bars. The yellow ones are the same in every tune of its family.</p></section>
+</main>
+<div id="dock"><div><button id="back" aria-label="Move back">Back</button><button id="go">Play</button><button id="fwd" aria-label="Next move">Next</button></div></div>
 <script type="module">
 import {tone} from '../../music.js';
-import {bar,TUNES,soft} from './band.js';
-const $=i=>document.getElementById(i),RATE=32000,BLOWN=['flute','vielle','horn','drone'],s={tune:'Sicilian Defense',stage:0,left:null,diff:0};
-let ac,out,k=0,next=0,timer=0;const have={},FAMILY={'Sicilian Defense':'Sicilian openings (oud and bowed strings)','French Defense':'French openings (harp and bowed strings)',"King's Indian setups":"King's Indian openings (harp and flute)",Fork:'Puzzles: two at once',Pin:'Puzzles: on one line','Quick checkmate':'Puzzles: the hunt for the king','Hanging piece':'Puzzles: a piece to catch','Luring a defender away':'Puzzles: lured away','Pawn promotion':'Puzzles: promotion'};
-const press=(b,on)=>b.setAttribute('aria-pressed',on),button=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;return b};
-for(const f in FAMILY){const h=document.createElement('h2'),g=document.createElement('div');h.textContent=FAMILY[f];g.className='g';for(const n in TUNES)if(TUNES[n].family===f)g.append(button(n,()=>{if(s.tune!==n){s.tune=n;k=0}start();paint()}));$('l').append(h,g)}
-['Opening','Middlegame','Endgame'].forEach((t,i)=>$('st').append(button(t,()=>{s.stage=i;paint()})));
-function paint(){const p=TUNES[s.tune].kind==='puzzle';for(const b of $('l').querySelectorAll('button'))press(b,b.textContent===s.tune);[...$('st').children].forEach((b,i)=>press(b,i===s.stage));$('game').hidden=$('clk').hidden=p;$('elo').hidden=!p;
- $('lt').textContent=`Time left: ${s.left==null?'plenty':s.left+' seconds'}`;$('dt').textContent=`The puzzle is ${s.diff?`${Math.abs(s.diff)} points ${s.diff>0?'harder':'easier'} than your rating`:'at your rating'}`;$('go').textContent=timer?'Stop':'Play';$('now').textContent=timer?s.tune:''}
-$('left').oninput=e=>{const v=+e.target.value;s.left=v>60?null:v;paint()};$('diff').oninput=e=>{s.diff=+e.target.value;paint()};
-const state=()=>TUNES[s.tune].kind==='puzzle'?{tune:s.tune,diff:s.diff}:{tune:s.tune,stage:s.stage,left:s.left};
+import {bar,TUNES,soft,speed} from './band.js';
+import {SH,GAMES,PUZZLES} from './demo.js';
+const $=i=>document.getElementById(i),RATE=32000,BLOWN=['flute','vielle','horn','drone'],STAGE=['Opening','Middlegame','Endgame'];
+const COL={harp:'#ffce4a',psaltery:'#ffa36b',oud:'#ff7a5c',flute:'#9be8c0',vielle:'#f3a6d0',horn:'#fff3d6',drum:'#8fd3ea'};
+const ICON={harp:['Harp','<path d="M12 41V9q14-6 22 6L13 41z" fill="none"/><path d="M17 11v24M22 11.500v18M27 13v10"stroke-width="1.300"/>'],psaltery:['Zither','<path d="M12 10h21l7 26H5z" fill="none"/><path d="M12 16h22M10.500 22h25M9 28h28" stroke-width="1.300"/>'],oud:['Oud','<path d="M20 20c10-6 20 2 17 11s-15 11-21 4-2-12 4-15z"/><path d="M20 21L9 10l-6 3"/><circle cx="28" cy="29" r="3.500" fill="#0c5560" stroke="none"/>'],flute:['Flute','<path d="M6 38L38 6" stroke-width="5"/><g fill="#0c5560" stroke="none"><circle cx="16" cy="28" r="1.500"/><circle cx="21" cy="23" r="1.500"/><circle cx="26" cy="18" r="1.500"/></g>'],vielle:['Fiddle','<path d="M12 24c5-4 6-2 8-5s7-1 6 3 0 5-3 7-1 6-6 8-11-1-11-6 2-4 6-7z"/><path d="M23 21L36 7M18 8l22 26" stroke-width="2"/>'],horn:['Horn','<path d="M6 12c2 14 12 22 27 18l3-9c4 5 5 13 1 18-18 4-33-8-34-27z"/>'],drum:['Drum','<circle cx="22" cy="22" r="16" fill="none"/><circle cx="22" cy="22" r="11"/>']};
+const FAMILY={Fork:'Two at once',Pin:'On one line','Quick checkmate':'The hunt for the king','Hanging piece':'A piece to catch','Luring a defender away':'Lured away','Pawn promotion':'Promotion'};
+const s={mode:'game',g:0,i:4,p:'Fork',left:null,diff:0};
+/* ---- what is going on, and the band's next bar for it */
+const story=()=>s.mode==='game'?GAMES[s.g].steps:PUZZLES[s.p].steps,now=()=>story()[s.i];
+const state=()=>{const q=now();return s.mode==='game'?{tune:q.t??story().find(o=>o.t).t,stage:q.s,left:s.left,still:!q.t}:{tune:s.p,diff:s.diff}};
+const label=o=>o.still?'Before the opening is known':s.mode==='game'?o.tune+(o.stage?`, ${STAGE[o.stage].toLowerCase()}`:''):o.tune;
+let ac,out,k=0,next=0,timer=0,on=false,bars=[],was='',tuneWas='',last='',count=0;const have={};
 const sample=(i,p)=>{const q=i==='drum'?p:Math.round(p/3)*3,n=i+q;if(!have[n]){const d=soft(i,tone(i,q)),b=ac.createBuffer(1,d.length,RATE);b.copyToChannel(d,0);have[n]=b}return[have[n],2**((p-q)/12)]};
 function strike(o,at){const[b,r]=sample(o.i,o.p),n=ac.createBufferSource(),g=ac.createGain(),blown=BLOWN.includes(o.i),end=at+Math.min(b.duration/r-.01,blown?o.d:o.d+1.2),fade=o.i==='drone'?.6:blown?.12:.3;n.buffer=b;n.playbackRate.value=r;g.gain.setValueAtTime(o.v,at);g.gain.setValueAtTime(o.v,Math.max(at,end-fade));g.gain.linearRampToValueAtTime(0,end);n.connect(g).connect(out);n.start(at);n.stop(end+.02)}
-// the next bar is worked out only just before it begins, so a change is heard at the next bar line
-function step(){while(next<ac.currentTime+.35){if(next<ac.currentTime)next=ac.currentTime+.05;const b=bar(k++,state());for(const o of b.notes)strike(o,next+o.t);next+=b.sec}}
-function start(){if(timer)return;if(!ac){ac=new(window.AudioContext||webkitAudioContext)();const hall=ac.createConvolver(),w=ac.createGain(),lim=ac.createDynamicsCompressor(),n=ac.sampleRate*1.6|0,b=ac.createBuffer(2,n,ac.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);let q=0;for(let i=0;i<n;i++){q+=.35*(Math.random()*2-1-q);d[i]=q*Math.exp(-i/n*6)}}
-  hall.buffer=b;out=ac.createGain();w.gain.value=.45;out.connect(lim);out.connect(hall).connect(w).connect(lim);lim.connect(ac.destination)}
- // everything this tune can need, before the first note, so that nothing stutters
- for(let q=0;q<16;q++)for(const stage of[0,1,2])for(const o of bar(q,{...state(),stage}).notes)sample(o.i,o.p);
- ac.resume();next=Math.max(next,ac.currentTime+.1);timer=setInterval(step,60);step()}
-const stop=()=>{clearInterval(timer);timer=0;ac.suspend()};
-$('go').onclick=()=>{timer?stop():start();paint()};
-document.addEventListener('visibilitychange',()=>{if(timer)document.hidden?ac.suspend():ac.resume()}); // a sleeping page has slow timers: it waits and goes on where it was
-paint();
+// one bar. Inside a family the tune goes on at the same place, a tune from elsewhere begins at its beginning
+function make(at){const o=state();if(o.tune!==tuneWas){if(TUNES[o.tune].family!==TUNES[tuneWas]?.family)k=0;tuneWas=o.tune}const b=bar(k,o),t=label(o);if(o.still)b.notes=b.notes.filter(n=>n.i==='drone');else k++;
+ const x={at,sec:b.sec,notes:b.notes,t,sw:t!==was,short:o.stage&&o.tune===last?STAGE[o.stage]:t,m:(o.still?-1:(k-1)%16),tune:o.tune};was=t;last=o.tune;bars.push(x);if(bars.length>40)bars.shift();return x}
+function step(){while(next<ac.currentTime+.35){if(next<ac.currentTime)next=ac.currentTime+.05;
+  if(++count%2===0&&s.i<story().length-1){s.i++;paint()}else if(count%2===0&&s.mode==='puzzle'&&count%16===0){s.i=0;paint()} // a move every second bar
+  const b=make(next);for(const o of b.notes)strike(o,next+o.t);next+=b.sec}}
+function start(){try{if(!ac){ac=new(window.AudioContext||webkitAudioContext)();const hall=ac.createConvolver(),w=ac.createGain(),lim=ac.createDynamicsCompressor(),n=ac.sampleRate*1.6|0,b=ac.createBuffer(2,n,ac.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);let q=0;for(let i=0;i<n;i++){q+=.35*(Math.random()*2-1-q);d[i]=q*Math.exp(-i/n*6)}}
+   hall.buffer=b;out=ac.createGain();w.gain.value=.45;out.connect(lim);out.connect(hall).connect(w).connect(lim);lim.connect(ac.destination);bars=[];k=0;was=tuneWas=''}
+  warm();ac.resume();next=Math.max(next,ac.currentTime+.1);on=true;timer=setInterval(step,60);step()}catch{$('next').textContent='This browser can\'t play the music.'}paint()}
+// the tones a tune can need are worked out before it plays, so that nothing stutters
+function warm(){if(ac)for(let q=0;q<64;q++)for(const stage of s.mode==='game'?[0,1,2]:[0])for(const o of bar(q,{...state(),stage}).notes)sample(o.i,o.p)}
+function stop(){clearInterval(timer);timer=0;on=false;ac.suspend();paint()}
+document.addEventListener('visibilitychange',()=>{if(on)document.hidden?ac.suspend():ac.resume()}); // a sleeping page has slow timers: it waits and goes on where it was
+/* ---- the page */
+const piece=p=>{if(p==='.')return'';const w=p<'a',t=p.toLowerCase(),[f,l]=w?['#fffaf0','#3a2430']:['#4a2238','#210a18'];return`<svg viewBox="0 0 45 45"><g fill="${f}" stroke="${l}" stroke-width="1.700" stroke-linejoin="round" stroke-linecap="round">${SH[t]}<rect x="9.500" y="35.500" width="26" height="6" rx="3"/>${w?'':'<path d="M13 38.500h19" stroke="#8d5273" stroke-width="1.500"/>'}${t==='n'?`<circle cx="17.800" cy="14" r="1.500" fill="${w?l:'#ffd9b0'}" stroke="none"/>`:''}</g></svg>`};
+const press=(b,v)=>b.setAttribute('aria-pressed',v),btn=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{f();count=0;paint();if(!on)ghost();else warm()};return b};
+const jumps=()=>story().reduce((l,q,i)=>{const p=story()[i-1];if(!i||q.t!==p.t||q.s!==p.s)l.push([i,!i?'Start':q.s?STAGE[q.s]:q.t]);return l},[]);
+let listed='';
+function paint(){const g=s.mode==='game',q=now(),f=!g&&PUZZLES[s.p].flip,key=s.mode+s.g;
+ $('bd').innerHTML=Array.from({length:64},(_,n)=>{const c=f?63-n:n,sq='abcdefgh'[c%8]+(8-(c>>3));return`<i class="${((c>>3)+c)%2?'d':''}${q.m&&(q.m.slice(0,2)===sq||q.m.slice(2)===sq)?' l':''}">${piece(q.b[c])}</i>`}).join('');
+ $('bd').setAttribute('aria-label',`Chess board, ${q.n?`after ${q.n}`:'at the start'}`);
+ $('mv').textContent=g?(s.i?`Move ${Math.ceil(s.i/2)}${s.i%2?'':', Black'}: ${q.n}`:'Before the first move'):s.i?`Solution, move ${s.i} of ${story().length-1}: ${q.n}`:'Find the best move';
+ for(const i of['games','jh','jump','clk'])$(i).hidden=!g;$('elo').hidden=$('themes').hidden=g;press($('mg'),g);press($('mp'),!g);
+ if(g&&listed!==key){listed=key;$('jump').replaceChildren(...jumps().map(([i,t])=>btn(t,()=>{s.i=i})))}
+ if(g){const l=jumps(),at=l.findLastIndex(([i])=>i<=s.i);[...$('jump').children].forEach((b,i)=>press(b,i===at));[...$('games').children].forEach((b,i)=>press(b,i===s.g))}else for(const b of $('themes').querySelectorAll('button'))press(b,b.textContent===s.p);
+ $('lt').textContent=`Time on the lower clock: ${s.left==null?'more than a minute':`${s.left} seconds`}. Speed ×${speed(s.left).toFixed(2)}`;
+ $('dt').textContent=s.diff?`The puzzle is ${Math.abs(s.diff)} points ${s.diff>0?'harder':'easier'} than you`:'The puzzle is right at your level';
+ $('go').textContent=on?'Pause':'Play';$('back').disabled=!s.i;$('fwd').disabled=s.i>=story().length-1;if(!on)$('name').textContent=label(state())}
+// before the first Play: how it will look
+function ghost(){if(ac)return;bars=[];k=0;was=tuneWas='';let t=-9;while(t<.3){const b=make(t);t+=b.sec}}
+const cv=$('cv'),cx=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)'),kids={};
+$('band').innerHTML=Object.entries(ICON).map(([i,[n,d]])=>`<div data-i="${i}"><svg viewBox="0 0 44 44" fill="${COL[i]}" stroke="${COL[i]}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>${n}</div>`).join('');for(const e of $('band').children)kids[e.dataset.i]=e;
+$('ph').innerHTML='<i></i>'.repeat(16);let shown='',cell='';
+function draw(){requestAnimationFrame(draw);const w=cv.clientWidth,h=cv.clientHeight,r=Math.min(2,devicePixelRatio||1);if(cv.width!==(w*r|0)||cv.height!==(h*r|0)){cv.width=w*r;cv.height=h*r}
+ const t=ac?ac.currentTime:0,cur=bars.findLast(b=>b.at<=t)??bars[0],head=calm.matches&&cur?cur.at+cur.sec:t,px=w/8,X=u=>w*.9+(u-head)*px;cx.setTransform(r,0,0,r,0,0);cx.clearRect(0,0,w,h);cx.font='600 14px Fredoka,sans-serif';
+  for(const b of bars){const x=X(b.at);if(x+b.sec*px<0)continue;if(b.sw){cx.fillStyle='#ffce4a';cx.fillRect(x-1.500,0,3,h)}else{cx.fillStyle='#ffffff1f';cx.fillRect(x,30,1,h)}
+  for(const o of b.notes){const a=X(b.at+o.t);if(o.i==='drone'){cx.fillStyle='#2b8794';cx.fillRect(a,h-(o.p<55?9:17),b.sec*px+1,5);continue}
+   const live=o.t+b.at<=t&&t<o.t+b.at+o.d,y=o.i==='drum'?h-30:h-40-(o.p-48)*(h-80)/46;cx.globalAlpha=o.t+b.at>t?.35:live?1:.75;cx.fillStyle=COL[o.i];if(o.i==='drum'){cx.beginPath();cx.arc(a+4,y,2+o.v*8,0,7);cx.fill()}else{cx.beginPath();cx.roundRect(a+1,y-3,Math.max(4,o.d*px-3),live?8:6,3);cx.fill()}cx.globalAlpha=1}}
+ // the names of the switches, each up to the next one
+ const l=bars.filter(b=>b.sw&&b.at<=t+.35).map(b=>({n:b.short,x:X(b.at)+8}));l.forEach((o,i)=>{o.x=i===l.length-1?Math.max(8,Math.min(o.x,w-8-cx.measureText(o.n).width)):Math.max(8,o.x)});
+ l.forEach((o,i)=>{const end=l[i+1]?l[i+1].x-10:w;if(end<=o.x)return;cx.save();cx.beginPath();cx.rect(0,0,end,26);cx.clip();cx.fillStyle='#ffce4a';cx.fillText(o.n,o.x,20);cx.restore()});
+ cx.fillStyle='#fff';cx.fillRect(X(head),30,2,h-30);
+ for(const i in kids){const n=cur?.notes.filter(o=>o.i===i)??[];kids[i].classList.toggle('on',!!n.length);kids[i].classList.toggle('hit',on&&n.some(o=>cur.at+o.t<=t&&t<cur.at+o.t+.14))}
+ if(cur){const c=cur.tune+cur.m;if(c!==cell){cell=c;const T=TUNES[cur.tune],R=TUNES[T.family],kin=Object.values(TUNES).filter(o=>o.family===T.family);[...$('ph').children].forEach((e,i)=>{e.className=(kin.length>1&&kin.every(o=>JSON.stringify(o.bars[i])===JSON.stringify(R.bars[i]))?'f':'')+(i===cur.m?' n':'')})}
+  if(on){const n=label(state()),v=cur.t+'|'+n;if(v!==shown){shown=v;$('name').textContent=cur.t;$('next').textContent=n===cur.t?'':`At the next bar: ${n}`}}else if(shown){shown='';$('next').textContent=''}}}
+$('games').append(...GAMES.map((g,i)=>btn(g.name,()=>{s.g=i;s.i=0})));
+for(const f in FAMILY){const d=document.createElement('div'),h=document.createElement('h2'),r=document.createElement('div');h.textContent=FAMILY[f];r.className='row';r.append(...Object.keys(TUNES).filter(n=>TUNES[n].family===f).map(n=>btn(n,()=>{s.p=n;s.i=0})));d.append(h,r);$('themes').append(d)}
+const turn=(m,i)=>()=>{if(s.mode===m)return;s.mode=m;s.i=i;count=0;paint();on?warm():ghost()};$('mg').onclick=turn('game',4);$('mp').onclick=turn('puzzle',0);
+$('left').oninput=e=>{const v=+e.target.value;s.left=v>60?null:v;paint();if(!on)ghost()};$('diff').oninput=e=>{s.diff=+e.target.value;paint();on?warm():ghost()};
+$('back').onclick=()=>{s.i--;count=0;paint();if(!on)ghost()};$('fwd').onclick=()=>{s.i++;count=0;paint();if(!on)ghost()};$('go').onclick=()=>on?stop():start();
+const hot=window.claude?.hot;hot?.snapshot?.(()=>s);const boot=d=>{if(d?.mode&&(d.mode==='game'?GAMES[d.g]?.steps:PUZZLES[d.p]?.steps)?.[d.i])Object.assign(s,d);$('left').value=s.left??65;$('diff').value=s.diff;paint();ghost();draw()};hot?.ready?hot.ready(boot):boot(hot?.data);
 </script>
 </body>
 </html>
