@@ -86,8 +86,8 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
   const drop=l=>{l=l.filter(n=>{const e=c.w.ways[n];return!e.s&&!e.f&&!sits(e)&&e!==meet?.e&&Math.hypot(e.pts[0][0]-e.pts[24][0],e.pts[0][1]-e.pts[24][1])>150});if(room<1||!l.length)return;room--;m.r[c.n+':'+l[Math.random()*l.length|0]]={t:now,k:Math.random()*QUESTS.length|0}};
   if(c.grow.length&&Math.random()<.7)drop(c.grow);if(gone>0||gone<-1){m.d=day;for(let n=Math.max(1,Math.min(BACK,gone));n--;)drop([...c.on])}prune(c);x.save()};
  const portrait=()=>{const b=$('tome');b.innerHTML=x.hero();
-  // only the piece counts, not what it wears. It is always equally tall and in the middle, and the ring cuts off gear that sticks out
-  const{x:l,y:t,w,h}=box(x.bare()),d=h/.76;b.firstChild.setAttribute('viewBox',`${l+w/2-d/2} ${t+h/2-d/2} ${d} ${d}`)};
+  // always equally tall and in the middle, with room for crowns and gear inside the ring
+  const{x:l,y:t,w,h}=box(x.bare()),d=h/.59;b.firstChild.setAttribute('viewBox',`${l+w/2-d/2} ${t+h/2-d/2} ${d} ${d}`)};
 
  /* which moves lead where. The arrows name a move only when it is certain and leads one way */
  // a crossing with fewer than three roads so far is only a bend: no sign, and you walk on to the next stop
@@ -114,7 +114,7 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
    th.push([stall(i)?'pad2':both(i)?'pad3':hit(i)?'pad':'pad0',X,Y,K,{z}]);if(hit(i)||S().w[i])th.push([both(i)?'gold':'won',X+21,Y-1,1,{z}]);if(lvl(i)&&!hit(i))th.push(['ring',X,Y,1,{z:z+2}]);
    if(hub){if(ships())th.push(['ship',X-92,Y+196,k,{z:0}],['pier',X,Y,1,{z:z-9}],['quay',X,Y+QUAY-8,1,{z:z-9}])}else{const v=w.vents[i];th.push(v?[m,v[0],v[1],v[2]/100]:[m,X,Y-(m==='city'?52:42)*K,k])} // the fire of a volcano, which is part of the land
    if(stall(i)||GAMES[i]){const n=x.spots.left(i),who=x.spots.who(i),say=x.spots.sign(i),l=X-44*K,name=stall(i)||hit(i)?esc(spotName(i)):'';if(name||say)tag(o,`${name}${say?`<i>${esc(say)}</i>`:''}`,X,Y,{cls:'name',y2:20,near:1});
-    if(who)tag(o,who,X-36,Y+2,{cls:'who',k:1,near:1});if(say)tag(o,bubble(say==='Thinking…'?'think':'new'),l,Y,{cls:'say',k:1,y2:-62,near:1});if(n)tag(o,String(n),X+36,Y,{cls:'left',k:1,y2:-92,near:1})}
+    if(who)tag(o,who,X-48,Y+2,{cls:'who',k:1,near:1});if(say)tag(o,bubble(say==='Thinking…'?'think':'new'),l,Y,{cls:'say',k:1,y2:-62,near:1});if(n)tag(o,String(n),X+36,Y,{cls:'left',k:1,y2:-92,near:1})}
    else if(hit(i)&&!(hub&&me&&dock))tag(o,esc(NM(i)),hub?X-92:X,hub?Y+196:Y,{cls:'name',y2:20,near:1,...hub&&{z:0}})}
   for(const n of o.on){const e=w.ways[n],v=sits(e,o);if(!v)continue;const[X,Y]=e.pts[STOP],q=QUESTS[v.k]||QUESTS[0],K=o.K(Y),z=high(X,Y);th.push(['pad0',X,Y,K,{z}]);if(blocks(v))th.push(['ring',X,Y,1,{z:z+2}]);if(q[0])th.push([q[0],X,Y-42*K,K*.8]);else tag(o,x.piece('n','b',1),X,Y-42*K,{cls:'who big',k:1,near:1});
    tag(o,v.m?bubble('again'):'',X,Y-42*K,{cls:'say',k:1,y2:-58,near:1,t:q[1]+(v.m?', to solve again':''),go:()=>me?toward(e):port()})}
@@ -143,14 +143,14 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
  let far=[];const lands=()=>{for(const t of far)t.e.remove();far=[];const f={at:[0,0],g:{high:()=>30},tags:far};for(const o of L)if(o.w)for(const r of new Set(Object.values(o.w.in))){const l=Object.keys(o.w.in).filter(i=>o.w.in[i]===r),b=l.filter(been),mid=k=>b.reduce((s,i)=>s+G(i,o)[k],0)/b.length+o.at[k];if(b.length)tag(f,esc(REGIONS[r].name)+(l.length>1?`<i>${b.length} of ${l.length}</i>`:''),mid(0),mid(1),{cls:'name land',wide:1})}};
  const drawAll=()=>{for(const o of L)if(o.w&&o!==c)draw(o);draw()};
  // your piece. pos: where it is in the world, hop: how far it is in the air
- let pos=[0,0,0],hop=0;const me=$('mme'),hero=()=>{me.innerHTML=x.hero();me.setAttribute('aria-label',dock?'The landing stage':here?said(here)+(node(here)||here==='champ'?'':door(here)?'. Go through':'. Play it'):'You')},rest=()=>{const[a,b]=stand();pos=[a+c.at[0],b+c.at[1],c.g.high(...dock?G(here):[a,b])+2]};
+ let pos=[0,0,0],hop=0;const me=$('mme'),hero=()=>{me.innerHTML=x.hero(true);me.setAttribute('aria-label',dock?'The landing stage':here?said(here)+(node(here)||here==='champ'?'':door(here)?'. Go through':'. Play it'):'You')},rest=()=>{const[a,b]=stand();pos=[a+c.at[0],b+c.at[1],c.g.high(...dock?G(here):[a,b])+2]};
  // every frame: everything over the picture goes to its spot. Of two names that would lie on top of each other the one nearer to you stays
  const css=(e,X,Y,k)=>e.style.transform=`translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`+(k===1?'':` scale(${k.toFixed(3)})`),W=()=>view.clientWidth,H=()=>view.clientHeight;
  let ticks=0;const frame=t=>{if(!c)return;const Z=E.eye.Z,close=Z>=WIDE,names=[],w=W(),h=H();if(++ticks%10===1){seen();$('mmore').disabled=Z>=E.most-.01;$('mless').disabled=Z<=E.least()*1.02;const n=$('mnorth');n.hidden=Math.abs(E.turn())<2;n.firstElementChild.style.transform=`rotate(${E.turn()}deg)`}
   for(const o of[...L,{tags:far}])for(const q of o.tags){if(!(q.near?close:!close)||!E.clearAt(q.x,q.y)){q.e.style.visibility='hidden';continue}const[X,Y0]=E.on(q.x,q.y,q.z),k=q.k?Z*1.34:q.near?Math.min(1.15,.72+Z*.43):1,Y=Y0+q.y2*(q.wide?1:Z*1.34),out=X<-120||X>w+120||Y<-60||Y>h+100;q.e.style.visibility=out?'hidden':'';if(out)continue;
    if(q.cls.startsWith('name'))names.push([q,X,Y,k]);else css(q.e,X,Y,k);if(q.to){const[a,b]=E.on(q.to[0],q.to[1],q.z);q.e.firstElementChild.style.transform=`rotate(${(Math.atan2(b-Y0,a-X)*180/Math.PI).toFixed(0)}deg)`}}
   const put=[];for(const n of names.sort((a,b)=>b[2]-a[2])){const[q,X,Y,k]=n,l=q.len??=Math.min(13,q.e.textContent.length)*(q.wide?5.6:4.3);if(put.some(p=>Math.abs(p[1]-X)<p[0].len+l&&Math.abs(p[2]-Y)<(q.wide?34:26)))q.e.style.visibility='hidden';else{put.push(n);css(q.e,X,Y,k)}}
-  const[X,Y]=E.on(...pos);E.foot(pos[0],pos[1],pos[2]);css(me,X,Y-(hop||(calm?0:Math.abs(Math.sin(t/520))*4))*Z*1.34,Math.max(.62,Z*1.34))};
+  const[X,Y]=E.on(...pos);E.foot(pos[0]+4,pos[1]+9,pos[2]+6);css(me,X,Y-(hop||(calm?0:Math.abs(Math.sin(t/520))*4))*Z*1.34,Math.max(.62,Z*1.34))};
  // where your piece stands: at a place, at a puzzle on a road or on the landing stage
  const line=(e,i)=>e.a===i?e.pts:back(e.pts),stand=()=>meet?line(meet.e,here)[STOP]:dock?[G(here)[0],G(here)[1]+QUAY]:G(here);
  const look=(now,Z,[X,Y]=stand())=>E.fly(c.at[0]+X,c.at[1]+Y-50,Z??Math.max(E.eye.Z,WIDE),now||calm);

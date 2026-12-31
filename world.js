@@ -71,7 +71,7 @@ const m4=new T.Matrix4(),q4=new T.Quaternion();let got=null;
 const gather=()=>{const r=Math.hypot(vw,vh)/2/eye.Z*1.6;if(got&&Math.hypot(got.x-eye.x,got.y-eye.y)<r*.18&&r<got.r*1.1&&r>got.r*.7)return;got={x:eye.x,y:eye.y,r};const R=r*1.3+150,far=eye.Z<FAR;
  for(const{l,m}of[...lands.flatMap(o=>[...o.still,...o.live]),...lane]){let n=0;for(const e of l)if(!(far&&e.small)&&Math.abs(e.x-eye.x)<R&&Math.abs(e.y-eye.y)<R){const k=e.k*(e.dot?Math.max(1,.3/eye.Z):1);m.setMatrixAt(n++,m4.compose(V(e.x,-e.y,e.z),q4.setFromAxisAngle(Z1,e.a),V(k,k*(e.d||1),k)))}m.count=n;m.visible=n>0;m.instanceMatrix.needsUpdate=true}};
 let lane=[];
-const kid=add(new T.Mesh(shape('pool'),shade)),ship=add(new T.Mesh(shape('ship'),solid));kid.scale.setScalar(16);ship.visible=kid.visible=false;
+const kid=add(new T.Mesh(shape('pool'),shade)),ship=add(new T.Mesh(shape('ship'),solid));kid.scale.setScalar(18);ship.visible=kid.visible=false;
 const clouds=Array.from({length:30},(_,i)=>{const r=n=>{const x=Math.sin(i*91.7+n*47.3)*1e4;return x-Math.floor(x)};const m=add(new T.Mesh(shape('puff'),air));m.scale.setScalar(1+r(4));return{m,x:r(1)*(WW+2000),y:r(2)*WH,z:420+160*r(3),v:14+14*r(5)}});
 
 /* one continent. n: which, w: land/N.json. Its spots count from its own corner, x and y say where that lies in the world */
@@ -186,7 +186,7 @@ gl_FragColor=vec4(q,cut>0.?max(b,n1):1.);}`}));sheet.frustumCulled=false;page.ad
 const paint=()=>{const W=cv.width+2*PAD,H=cv.height+2*PAD;if(pic.width!==W||pic.height!==H)pic.setSize(W,H);U.s.value.set(W,H,DPR);U.cam.value.set(0,0,eye.Z);U.o.value.copy(GRID.go.value);{const k=Math.log2(eye.Z/NEAR),b=turn*Math.PI/180;U.lie.value.set(Math.cos(b),Math.sin(b),k-Math.floor(k))}
  gl.setRenderTarget(pic);gl.render(scene,cam);gl.setRenderTarget(null);gl.render(page,cam)};
 
-/* Pictures of the pieces people play as (figure.js), painted like the map, with nothing around them: on the map, in games and in lists. Drawn twice as big as needed, so that every edge is soft.
+/* Pictures of the pieces people play as (figure.js), painted like the map, with nothing around them: on the map, in games and in lists. Drawn twice as big as needed, so that every edge is soft. above: seen from as high as the land, so that the foot lies flat on the map
    SKIN: rounder light than on the map: three washes that run into each other, the paint a bit uneven, and metal that shines */
 const SKIN=new T.ShaderMaterial({side:T.DoubleSide,uniforms:GRID,vertexShader:SPOT+'attribute vec3 color;attribute float shine;varying vec3 tint,q,m;varying float g;void main(){tint=color;q=position;m=normal;g=shine;gl_Position=spot((modelMatrix*vec4(position,1.)).xyz);}',fragmentShader:`uniform vec3 gz;varying vec3 tint,q,m;varying float g;${NOISE}
 void main(){vec3 n=normalize(m),f=cross(dFdx(q),dFdy(q)),L=normalize(vec3(-.55,-.62,.68));if(dot(f,gz)<0.)f=-f;if(dot(n,f)<0.)n=-n;
@@ -194,9 +194,9 @@ float w=fn(q.xz*.45+q.y*.3),d=dot(n,L)+.16*(w-.5),v=max(0.,dot(n,gz));vec3 c=tin
 c*=1.-.22*pow(1.-v,3.);float h=dot(n,normalize(L+gz)),r=dot(reflect(-gz,n),vec3(0.,0.,1.));c=mix(c,vec3(1.),smoothstep(.93,.985,h)*(g>.5?.8:.28));if(g>.5)c*=.88+.26*smoothstep(-.1,.25,r)-.16*smoothstep(.45,.6,r);
 gl_FragColor=vec4(c*(.95+.06*w+.04*fn(q.xz*2.2)),1.);}`});
 const lone=new T.Scene(),out=new T.WebGLRenderTarget(1,1),BIG=704;
-const portrait=o=>{const p=figure(o),g=new T.BufferGeometry();for(const k in p)g.setAttribute(k,new T.BufferAttribute(p[k],k==='shine'?1:3));
- const m=new T.Mesh(g,SKIN),n=BIG,W=n+2*PAD,k=n/53,line=n/200,keep=Object.values(GRID).map(u=>[u.value,u.value.clone()]),b=-.3,s=Math.sin(b),c=Math.cos(b),S=Math.sin(.3),K=Math.cos(.3);m.frustumCulled=false;m.position.set(WW/2,-WH/2,0);lone.add(m);
- GRID.gx.value.set(c*k,s*k,0);GRID.gy.value.set(-s*S*k,c*S*k,K*k);GRID.gz.value.set(K*s,-K*c,S);GRID.go.value.set(0,-Math.round(21.5*K*k),0);GRID.gs.value.set(W/2,W/2,0);pic.setSize(W,W);out.setSize(n,n);U.s.value.set(W,W,line);U.cam.value.set(0,0,k/line);U.o.value.set(0,0,0);U.lie.value.set(1,0,0);U.cut.value=1;
+const portrait=(o,above)=>{const p=figure(o),g=new T.BufferGeometry();for(const k in p)g.setAttribute(k,new T.BufferAttribute(p[k],k==='shine'?1:3));
+ const m=new T.Mesh(g,SKIN),n=BIG,W=n+2*PAD,k=n/(above?58:49),line=n/210,keep=Object.values(GRID).map(u=>[u.value,u.value.clone()]),b=-.3,s=Math.sin(b),c=Math.cos(b),up=above?Math.PI/2-TILT:.3,S=Math.sin(up),K=Math.cos(up);m.frustumCulled=false;m.position.set(WW/2,-WH/2,0);lone.add(m);
+ GRID.gx.value.set(c*k,s*k,0);GRID.gy.value.set(-s*S*k,c*S*k,K*k);GRID.gz.value.set(K*s,-K*c,S);GRID.go.value.set(0,-Math.round((above?20.5:18.5)*K*k),0);GRID.gs.value.set(W/2,W/2,0);pic.setSize(W,W);out.setSize(n,n);U.s.value.set(W,W,line);U.cam.value.set(0,0,k/line);U.o.value.set(0,0,0);U.lie.value.set(1,0,0);U.cut.value=1;
  gl.setClearColor(0,0);gl.setRenderTarget(pic);gl.render(lone,cam);gl.setRenderTarget(out);gl.render(page,cam);const px=new Uint8Array(n*n*4);gl.readRenderTargetPixels(out,0,0,n,n,px);gl.setRenderTarget(null);gl.setClearColor(0x176f7c);U.cut.value=0;for(const[u,v]of keep)u.copy(v);lone.remove(m);g.dispose();stir();
  const q=canvas(n,n),x=q.getContext('2d'),d=x.createImageData(n,n);for(let y=0;y<n;y++)d.data.set(px.subarray((n-1-y)*n*4,(n-y)*n*4),y*n*4);x.putImageData(d,0,0);const half=canvas(n/2,n/2),z=half.getContext('2d');z.imageSmoothingQuality='high';z.drawImage(q,0,0,n/2,n/2);return half.toDataURL()};
 

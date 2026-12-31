@@ -108,7 +108,7 @@ function show(v){const from=view;view=v;if(v!=='play'){tab=v;look()}for(const i 
 const ico={diary:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#ffce4a"/><path d="M15 13h19a3 3 0 013 3v20a3 3 0 01-3 3H15z" fill="#fffaf0" stroke="#3a2500" stroke-width="2.600" stroke-linejoin="round"/><path d="M20 13v26" stroke="#3a2500" stroke-width="2.600"/><path d="M25 21h7M25 27h7" stroke="#ff5b3e" stroke-width="3" stroke-linecap="round"/>'};
 const svg=(k)=>`<svg viewBox="0 0 52 52" aria-hidden="true">${ico[k]}</svg>`;
 // your piece with its gear, the same on the map and in a game
-const hero=()=>{const t=rank()[1];return dress(piece(t,'w',1),t,S.gp,MY.own())};
+const hero=above=>{const t=rank()[1];return dress(piece(t,'w',1),t,S.gp,MY.own(),above)};
 const bare=()=>piece(rank()[1],'w',1).replace(/^<svg[^>]*>|<\/svg>$/g,'');
 // on Me: the games that aren't finished, and the diary
 function rows(){$('rows').innerHTML=VS.cards()+row('diary',svg('diary'),'Diary',DI.today(),'›')}
