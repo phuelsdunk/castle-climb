@@ -18,7 +18,7 @@ const V=(x,y,z)=>new T.Vector3(x,y,z),PAD=26,GRID=Object.fromEntries(['gx','gy',
 /* The look of the drawings in a real 3D world: one ordinary camera for everything, no lamp and no real shadows. TONE: every direction has its own shade, as if the sun stood in the south-west,
    so walls that meet never look the same, from whatever side; the darker, the bluer. Walls get darker towards their foot. */
 const TONE='vec3 tone(vec3 c,vec3 n,float k){vec3 q=n*n;k*=q.x*(n.x>0.?.7:.9)+q.y*(n.y<0.?1.:.8)+q.z*(n.z>0.?1.07:.6);k=k>.93?1.06:k>.78?.9:.72;return c*k*mix(vec3(.93,.95,1.12),vec3(1.),smoothstep(.68,.98,k));}';
-const drawn=({alpha=1,solid=alpha===1,mark=1}={})=>new T.ShaderMaterial({side:T.DoubleSide,transparent:alpha<1,depthWrite:solid,uniforms:{...GRID,alpha:{value:alpha*mark}},vertexShader:`${SPOT}attribute vec3 color;varying vec3 tint,q;
+const drawn=({alpha=1,mark=1}={})=>new T.ShaderMaterial({side:T.DoubleSide,transparent:alpha<1,depthWrite:alpha===1,uniforms:{...GRID,alpha:{value:alpha*mark}},vertexShader:`${SPOT}attribute vec3 color;varying vec3 tint,q;
 void main(){mat4 m=modelMatrix;
 #ifdef USE_INSTANCING
 m=m*instanceMatrix;
@@ -50,7 +50,7 @@ const [WW,WH]=WORLD,time={value:0},lands=[];let DPR=Math.min(2,devicePixelRatio|
 T.ColorManagement.enabled=false; // the colours go through as they are
 const gl=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});gl.outputColorSpace=T.LinearSRGBColorSpace;gl.setPixelRatio(DPR);gl.setClearColor(0x176f7c); // the sea goes on behind its edge
 const scene=new T.Scene(),cam=new T.OrthographicCamera(),add=o=>{scene.add(o);return o};
-const solid=drawn({mark:.8}),house=drawn(),shade=drawn({alpha:.36}),air=drawn({alpha:.6,solid:true}),shapes={},shape=id=>shapes[id]??=geo(make(id)),LIES=/^(pier|quay|bridge|magic|dot|ring|pool|pad.*|won|gold)$/;
+const solid=drawn({mark:.8}),house=drawn(),shade=drawn({alpha:.36}),shapes={},shape=id=>shapes[id]??=geo(make(id)),LIES=/^(pier|quay|bridge|magic|dot|ring|pool|pad.*|won|gold)$/;
 
 /* the sea: the same bands around the coast as on the painted land, with foam on the shore and small waves. shore: how far it is to the coast, 100 at most, for the whole world */
 const SX=Math.ceil(WW/C),SY=Math.ceil(WH/C),shore=new Uint8Array(SX*SY).fill(255),deep=new T.DataTexture(shore,SX,SY,T.RedFormat);deep.unpackAlignment=1;deep.magFilter=deep.minFilter=T.LinearFilter;deep.needsUpdate=true;
@@ -75,7 +75,6 @@ const kid=add(new T.Mesh(shape('pool'),shade)),ship=add(new T.Mesh(shape('ship')
 // the people on the map, l: [whose it is, figure, x, y, z, size]. They look at you however the map is turned, and stand a bit nearer to you than they are (NEARER): that moves nothing on the screen, but no house, hill or plate cuts into them
 const NEARER=250,men=new Map(),crowd=l=>{for(const[id,m]of men)if(!l.some(q=>q[0]===id&&q[1]===m.o)){lift([m]);men.delete(id)}
  for(const[id,o,x,y,z,k]of l){let m=men.get(id);if(!m){men.set(id,m=add(new T.Mesh(geo(figure(o)),house)));m.o=o;m.frustumCulled=false}m.scale.setScalar(k);m.rotation.z=turn*Math.PI/180-.3;m.position.set(x,-y,z).addScaledVector(back3,NEARER)}};
-const clouds=Array.from({length:30},(_,i)=>{const r=n=>{const x=Math.sin(i*91.7+n*47.3)*1e4;return x-Math.floor(x)};const m=add(new T.Mesh(shape('puff'),air));m.scale.setScalar(1+r(4));return{m,x:r(1)*(WW+2000),y:r(2)*WH,z:420+160*r(3),v:14+14*r(5)}});
 
 /* one continent. n: which, w: land/N.json. Its spots count from its own corner, x and y say where that lies in the world */
 async function land(n,w){const[relief,small,ix,paint]=await Promise.all([get(n+'.relief').then(r=>r.arrayBuffer()),get(n+'.webp').then(r=>r.blob()),get('ground.json').then(r=>r.json()),get(n+'.ground').then(r=>r.blob())]);
@@ -204,7 +203,6 @@ const frame=t=>{if(!x.live()){on9=false;return}requestAnimationFrame(frame);cons
  if(glide&&!hands.size){eye.x+=glide[0]*dt*1000;eye.y+=glide[1]*dt*1000;const k=Math.exp(-dt*3.5);glide=[glide[0]*k,glide[1]*k];if(Math.hypot(...glide)*eye.Z<.01)glide=null}
  place();x.frame(t);gather();for(const o of lands)for(const s of o.mills)s.rotation.y=calm?0:t/2600;
  for(let i=grown.length;i--;){const g=grown[i],k=(t-g.at)/g.ms;for(const[j,q]of g.m.entries())q.geometry.setDrawRange(0,Math.max(0,Math.floor(g.n*Math.min(1,k)/18)*18))}
- {const v=(eye.Z-.3)/.35,a=.55*(1-Math.max(0,Math.min(1,v)));air.uniforms.alpha.value=a;for(const q of clouds){q.m.visible=a>.01;q.m.position.set((q.x+time.value*q.v)%(WW+2000)-1000,-q.y,q.z)}}
  // a phone that can't keep up gets fewer dots, before the picture is drawn: a new size empties the canvas
  if(!moving)told=0;else if(!told){told=t;n9=0}else{n9++;if(t-told>1000){slow=n9*1000/(t-told)<40?slow+1:0;told=0;if(slow>2&&DPR>1){DPR=Math.max(1,DPR-.5);slow=0;gl.setPixelRatio(DPR);fit()}}}
  if(lifting)thin();clear();paint()};
