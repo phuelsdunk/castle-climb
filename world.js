@@ -136,7 +136,7 @@ const twist=(a,X,Y)=>{const p=at(X,Y);turn=((turn+a+540)%360+360)%360-180;place(
 // go somewhere. now: at once
 const fly=(x,y,Z=eye.Z,now=calm)=>{aim=glide=back=null;led=true;if(now){Object.assign(eye,{x,y,Z});goal=null;place()}else goal={x,y,Z};stir()};
 // go along with your piece while it walks. The zoom stays yours, and whoever drags the map (led) isn't pulled back
-const follow=(x,y)=>{if(led&&!hands.size)goal={Z:aim?.Z??goal?.Z??eye.Z,x,y}};
+const follow=(x,y)=>{if(!led||hands.size)return;goal={Z:aim?.Z??goal?.Z??eye.Z,x,y};if(back)back={x,y}};
 // one step closer or further away, and the whole world as the last one. From there one step leads back to where you were
 const step=n=>{const Z=aim?.Z??goal?.Z??eye.Z,l=n>0?STEPS.find(z=>z>Z*1.05):STEPS.findLast(z=>z<Z/1.05&&z>least()*1.05)??0;if(l===undefined)return;if(n<0)back??={x:eye.x,y:eye.y};const b=back;fly(n>0&&b?b.x:eye.x,n>0&&b?b.y:eye.y,Math.max(least(),l));back=n<0||l<WIDE?b:null};
 /* fingers, mouse and wheel. Buttons on the map keep their click, unless the finger moved */
