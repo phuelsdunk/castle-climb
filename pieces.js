@@ -50,12 +50,6 @@ const through=(p,l)=>{const w=way(l),n=p.path.length;return w.length>n+1&&w[n]==
 export function been(S,me){const o=new Map();for(const l of Object.keys(S.ln))if(l[0]===me)for(const i of new Set(way(l)))o.set(i,(o.get(i)||0)+1);return o}
 // the opponent's move: mostly what is usual, now and then something rare, and sooner what you haven't met. all: theirs()
 export function pick(all,seen){const T=all.reduce((a,e)=>a+e.n,0),w=all.map(e=>((T?e.n/T:1)**.75+.002)/(1+2*(seen.get(e.to)||0)));let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while(i<all.length-1&&(r-=w[i])>0)i++;return all[i]}
-// Just play: the pieces to steer to are those without a good climb on your side, or all when none is left
-export const needs=(S,me)=>{const l=LIST.flatMap((_,k)=>castleOf(S,k).l),o=l.filter(p=>!p.built&&!S.gc[p.key]?.[+(me==='b')]);return o.length?o:l};
-// the positions on the way to pieces
-export const ways=l=>new Set(l.flatMap(p=>{let id=0;return p.path.map(m=>id=step(id,m))}));
-// the last of the pieces that a game came through. ids: its positions
-export const reached=(l,ids)=>{for(let n=ids.length-1;n>=0;n--){const p=l.find(p=>p.id===ids[n]&&(!p.rest||[1,2].every(i=>ids[n+i]===undefined||home(ids[n+i])===p.id)));if(p)return p}};
 // the variations of a piece: name => the positions that have it. The pieces that branch off belong to it too, except in those that collect the rest
 let NAMES=null;
 export function names(p){if(!NAMES){NAMES=new Map();const rest=new Set(LIST.flatMap((_,k)=>pieces(k)).filter(q=>q.rest).map(q=>q.id)),roots=new Set(LIST.flatMap((_,k)=>pieces(k).map(q=>q.id)));for(let i=0;i<B.N;i++){const n=B.nameOf(i);if(!n||STEP.has(n))continue;const h=home(i);for(let j=i;;j=B.parent(j)){if(roots.has(j)&&(j===h||!rest.has(j))){const m=memo(NAMES,j,()=>new Map());memo(m,n,()=>[]).push(i)}if(!j)break}}}return NAMES.get(p.id)||new Map()}

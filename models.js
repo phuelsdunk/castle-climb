@@ -1,5 +1,5 @@
 import {SVGLoader,ShapeUtils} from './three.js';
-import {TRICKS} from './land-data.js';
+import {TRICKS,MIXED,RIVAL} from './land-data.js';
 import {THINGS,LOOK} from './signs.js';
 // The 3D models of the map, made by code from a few solid shapes, in the colours of the drawings in land.js. No state: world.js puts them on the land.
 // x to the right, y away from you, z up, one step is one step of the map. The foot of a model stands at 0, 0, 0 and its front looks towards you (-y)
@@ -58,7 +58,7 @@ const BUILT={
  barn:m=>{box(0,0,0,62,38,28,m[0]);gable(0,0,28,62,38,28,m[2],m[0]);box(-8,-19.300,0,26,1.500,19,NIGHT);beam([-20,-20.500,0],[4,-20.500,19],1.300,'#f0bb80');beam([4,-20.500,0],[-20,-20.500,19],1.300,'#f0bb80');around(62,38);return[78,19,-20.500,13]},
  gate:m=>{box(0,0,26,50,18,10,m[0],m[1]);for(const x of[-1,1]){box(x*20,0,0,14,18,28,m[0]);cyl(x*33,0,0,13,44,m[0],13,m[1])}teeth(50,18,36,m);arch(0,-9.500,0,13,26,NIGHT);return[66,-33,-14,24]},
  dock:m=>{cyl(0,0,-1,58,2.500,'#5fc3cf',56,'#8fe0dc',18);for(const x of[-34,34])for(const y of[-14,14])cyl(x,y,0,2.500,13,WO[3],2.500,0,6);box(0,0,12,82,38,4,WO[0],WO[4]);box(-6,2,16,46,26,20,m[0]);gable(-6,2,36,46,26,18,m[2],m[0]);arch(-14,-11,16,6,15,NIGHT);return[74,5,-12.500,26]}};
-const puzzle=i=>{const{r,t,lv}=TRICKS[i],[b,k]=LOOK(r,t),turned=/hut|inn|hall|barn|dock/.test(b);let z;spin(turned?ASKEW:0,()=>{const[top,x,y,h]=BUILT[b](WALLS[lv]);z=top;jigsaw(x,y,h,.8)});thing(k,z)};
+const signed=(b,k,lv,jig)=>{const turned=/hut|inn|hall|barn|dock/.test(b);let z;spin(turned?ASKEW:0,()=>{const[top,x,y,h]=BUILT[b](WALLS[lv]);z=top;if(jig)jigsaw(x,y,h,.8)});thing(k,z)};
 export const MODELS={
  palace:()=>castle(['#fff3dc','#d9bb8c','#d9576a','#6b2f45','#fffaf0']),gate:()=>castle(ST),low:()=>castle(ST,-1),keep:()=>move(0,0,0,()=>castle(BR),.84),
  fort:()=>{box(0,0,0,76,34,30,WO[0],WO[1]);teeth(76,34,30,WO);arch(0,-17,0,9,21,NIGHT,WO[3]);for(const x of[-38,38])for(const y of[-15,15]){cyl(x,y,0,12,42,WO[1]);cone(x,y,42,15.5,19,WO[2])}},
@@ -77,14 +77,12 @@ export const MODELS={
  onion:()=>{box(0,0,0,62,40,34,BR[0],BR[1]);for(const[x,y]of[[-22,-8],[22,-8],[-22,12],[22,12]]){cyl(x,y,34,9.500,15,CM[0]);dome(x,y,48,10.500,'#3f9d92')}cyl(0,2,34,14,28,CM[0]);dome(0,2,61,17,GOLD);arch(0,-20,0,8,20,NIGHT,BR[3]);win(-20,-20,9);win(20,-20,9)},
  volcano:()=>volcano(),hill:()=>volcano(.52),
  pelican:()=>{cyl(0,0,-3,72,5,'#d9d2a0');cyl(0,0,1,62,2,'#4fb3c0');for(const x of[-5,8])cyl(x,0,2,1.700,16,'#e09f22',1.7,0,5);ball(-2,0,30,27,'#ffffff',15,15);beam([16,0,34],[24,0,62],7,'#ffffff',8);ball(25,0,68,10.500,'#ffffff');loft([[[32,-5,64],[32,5,64],[34,0,74]],[[62,-1,54],[62,1,54],[62,0,58]]],GOLD);ball(28,-9,71,1.700,'#210a18');ball(28,9,71,1.700,'#210a18');ball(-8,-13,32,17,'#dfe6ea',5,9)},
- S0:()=>{tent(0,0,46,80,'#fff3dc',RED,0);flag(0,0,77,'#5fa9a6')},
- S2:()=>{cyl(0,0,0,32,12,ST[0],32,ST[4]);cyl(0,0,12,25,6,'#a8703a');cyl(0,0,78,25,6,'#a8703a');lathe(0,0,18,[[18,0],[17,12],[4,30],[17,48],[18,60]],(j)=>j<1?'#ffb03a':'#d8f2f2');for(let i=0;i<4;i++){const a=i*Math.PI/2+.8;cyl(21*Math.cos(a),21*Math.sin(a),18,1.700,60,'#4a2a12',1.7,0,6)}},
- S3:()=>{cyl(0,0,0,52,6,'#3b7f50',52,'#8fe0b0',22);for(let i=0;i<12;i++){const a=i/12*2*Math.PI;if(i!==9)cyl(48*Math.cos(a),48*Math.sin(a),5,2.4,13,'#c98a4b',2.4,0,6)}cyl(30,8,5,4,28,'#7a4a22',3.5,0,7);ball(30,8,50,20,'#3fa37a');ball(25,4,56,14,'#74d3a4');cyl(-6,0,5,2.4,70,'#fff3dc',2,0,7);ball(-6,0,77,4.5,GOLD);for(let i=0;i<8;i++){const a=i/8*2*Math.PI,p=k=>[-6+28*k*Math.cos(a),28*k*Math.sin(a),74-68*k**1.6];for(let j=0;j<4;j++)beam(p(j/4),p((j+1)/4),1.2,i%2?GOLD:RED,4)}},
- S4:()=>{cyl(0,0,0,60,4,'#d9b36a',60,'#f1d494',22);tent(-30,16,25,54,'#fff3dc','#5fa9a6',0);flag(-30,16,53,GOLD);tent(31,16,25,54,'#fff3dc',RED,0);flag(31,16,53,GOLD);for(const x of[-42,1,44])cyl(x,-22,3,2.4,18,WO[3],2.4,0,6);for(let i=0;i<8;i++)box(-36.6+i*10.75,-22,9,10.75,2,8,i%2?'#fff3dc':i%4?RED:'#5fa9a6')},
- S5:()=>castle(DK),
- S6:()=>{cabin('#3f9d92');move(0,-15,46,()=>{roll(.8,()=>{beam([0,-4,-16],[0,-4,18],2.6,'#c98a4b');box(0,-4,16,17,8,9,'#9fb0b6')});roll(-.8,()=>{beam([0,-6,-16],[0,-6,-6],2.4,'#c98a4b');box(0,-6,-7,12,3,3,'#8f6a3a');box(0,-6,-4,5,2,24,'#d8e4e6')})})},
- S7:()=>{tent(0,0,44,78,'#5f3f8f','#7a56ad',0);cyl(0,-38,0,7,7,'#c98a12',4);ball(0,-38,16,11,'#a5ecff');for(let i=0;i<9;i++){const a=-1.2+i*.48;ball(3+9*Math.cos(a+1.6),0,91+9*Math.sin(a+1.6),2.2+1.6*Math.sin(i/8*Math.PI),GOLD,2,2.2+1.6*Math.sin(i/8*Math.PI),6)}},
- S8:()=>{cyl(0,0,0,25,56,ST[0]);cone(0,0,56,31,34,RED);for(const[x,z]of[[-9,16],[9,18],[-8,36],[9,37]])arch(x,-23.500,z,4.5,11,'#2a1712');for(const[x,y,z]of[[32,-8,62],[-30,-6,70]]){ball(x,y,z,7,'#ffffff',4.5,4.5);ball(x+6,y,z+4,3.2,'#ffffff');quad([x-2,y,z+2],[x+3,y,z+2],[x,y-12,z+11],[x-6,y-12,z+10],'#e8eef2');quad([x+3,y,z+2],[x-2,y,z+2],[x-6,y+12,z+10],[x,y+12,z+11],'#e8eef2')}},
+ daily:()=>{tent(0,0,46,80,'#fff3dc',RED,0);flag(0,0,77,'#5fa9a6')},
+ rush:()=>{cyl(0,0,0,32,12,ST[0],32,ST[4]);cyl(0,0,12,25,6,'#a8703a');cyl(0,0,78,25,6,'#a8703a');lathe(0,0,18,[[18,0],[17,12],[4,30],[17,48],[18,60]],(j)=>j<1?'#ffb03a':'#d8f2f2');for(let i=0;i<4;i++){const a=i*Math.PI/2+.8;cyl(21*Math.cos(a),21*Math.sin(a),18,1.700,60,'#4a2a12',1.7,0,6)}},
+ game:()=>{cyl(0,0,0,52,6,'#3b7f50',52,'#8fe0b0',22);for(let i=0;i<12;i++){const a=i/12*2*Math.PI;if(i!==9)cyl(48*Math.cos(a),48*Math.sin(a),5,2.4,13,'#c98a4b',2.4,0,6)}cyl(30,8,5,4,28,'#7a4a22',3.5,0,7);ball(30,8,50,20,'#3fa37a');ball(25,4,56,14,'#74d3a4');cyl(-6,0,5,2.4,70,'#fff3dc',2,0,7);ball(-6,0,77,4.5,GOLD);for(let i=0;i<8;i++){const a=i/8*2*Math.PI,p=k=>[-6+28*k*Math.cos(a),28*k*Math.sin(a),74-68*k**1.6];for(let j=0;j<4;j++)beam(p(j/4),p((j+1)/4),1.2,i%2?GOLD:RED,4)}},
+ cup:()=>{cyl(0,0,0,60,4,'#d9b36a',60,'#f1d494',22);tent(-30,16,25,54,'#fff3dc','#5fa9a6',0);flag(-30,16,53,GOLD);tent(31,16,25,54,'#fff3dc',RED,0);flag(31,16,53,GOLD);for(const x of[-42,1,44])cyl(x,-22,3,2.4,18,WO[3],2.4,0,6);for(let i=0;i<8;i++)box(-36.6+i*10.75,-22,9,10.75,2,8,i%2?'#fff3dc':i%4?RED:'#5fa9a6')},
+ fix:()=>{cabin('#3f9d92');move(0,-15,46,()=>{roll(.8,()=>{beam([0,-4,-16],[0,-4,18],2.6,'#c98a4b');box(0,-4,16,17,8,9,'#9fb0b6')});roll(-.8,()=>{beam([0,-6,-16],[0,-6,-6],2.4,'#c98a4b');box(0,-6,-7,12,3,3,'#8f6a3a');box(0,-6,-4,5,2,24,'#d8e4e6')})})},
+ see:()=>{tent(0,0,44,78,'#5f3f8f','#7a56ad',0);cyl(0,-38,0,7,7,'#c98a12',4);ball(0,-38,16,11,'#a5ecff');for(let i=0;i<9;i++){const a=-1.2+i*.48;ball(3+9*Math.cos(a+1.6),0,91+9*Math.sin(a+1.6),2.2+1.6*Math.sin(i/8*Math.PI),GOLD,2,2.2+1.6*Math.sin(i/8*Math.PI),6)}},
  pn0:()=>pine(['#3fae8c','#69cda4']),pn1:()=>pine(['#2f9680','#53b797']),pn2:()=>pine(['#57bf90','#86dcae']),
  ok0:()=>oak('#58b98a','#8adcab'),ok1:()=>oak('#f0a04b','#ffcb7d'),ok2:()=>oak('#e8743f','#ffa56c'),
  mt0:()=>{peak(16,4,60,122,1.3);peak(-30,-6,46,90,4)},mt1:()=>{peak(4,4,68,126,2.6);peak(38,-8,36,64,.7)},
@@ -133,4 +131,4 @@ const pine=([a,b])=>{cyl(0,0,-3,4,16,'#7a4a22',3.5,0,7);cone(0,0,9,16.500,26,a,1
 const oak=(a,b)=>{cyl(0,0,-3,6,30,'#7a4a22',4,0,7);ball(-11,2,38,15,a,14,13);ball(11,1,38,15,a,14,13);ball(0,-4,48,16,b,15,14);ball(0,8,40,14,a,13,13)};
 const deck=m=>{const h=x=>9-9*(x/33)**2;for(let i=0;i<11;i++){const x=-30+i*6;box(x,0,h(x)-1,5.400,21,3,i%2?m[0]:m[4])}for(const y of[-10.500,10.500]){for(let i=0;i<6;i++){const a=-33+i*11,b=a+11;beam([a,y,h(a)+10],[b,y,h(b)+10],1.700,m[1],5)}for(const x of[-32,-16,0,16,32])cyl(x,y,h(x)-8,1.900,19,m[1],1.9,0,5)}};
 // the corners (three for each face) and colours of a model
-export const make=id=>{P=[];C=[];M=[];TRICKS[id]?puzzle(id):MODELS[id]();return{position:new Float32Array(P),color:new Float32Array(C)}};
+export const make=id=>{P=[];C=[];M=[];const t=TRICKS[id],a=MIXED[id],b=RIVAL[id];t?signed(...LOOK(t.r,t.t),t.lv,true):a?signed(a[0],'ask',a[1],true):b?signed(b[0],'rival',b[1]):MODELS[id]();return{position:new Float32Array(P),color:new Float32Array(C)}};

@@ -4,6 +4,7 @@ import {Chess} from './chess.js';
 import {play} from './explain.js';
 import {person,dice} from './human-style.js';
 import {dress,DRAW,METAL,AT} from './gear.js';
+import {GAMES} from './land-data.js';
 // each habit: adjective, noun, its name on the About page, what the bot does, its colour (dark, light) and its picture (40 x 40, VAR is the colour)
 export const HABIT={
  castle:['Careful','Hermit','Castling','castles often',['#8a5a34','#ddb48c'],
@@ -36,8 +37,8 @@ export const CLEAR=.3; // from here on a habit is more than average. A second on
 // the title for some habits: a, the strongest, b, the second, and the words. held: the strongest so far stays it until another is clearly ahead
 export function title(z,keys=Object.keys(z),held){const l=keys.slice().sort((x,y)=>z[y]-z[x]);if(z[held]>CLEAR&&z[l[0]]-z[held]<CLEAR)l.sort((x,y)=>(y===held)-(x===held));const[a,b]=l,great=z[a]-z[b]>1;return{a,b,great,text:`${great?'Great ':z[b]>CLEAR?HABIT[b][0]+' ':''}${HABIT[a][1]}`}}
 // timed: only with a clock you can see how fast somebody plays
-// by: their rating and clock when you met, which keep name and habits the same for a friend
-export function bot(who,elo,timed,by=[elo,timed]){const p=person(who,elo),old=by[0]===elo?p:person(who,by[0]),z=Object.fromEntries(Object.keys(HABIT).map(k=>[k,old.habit(k)])),t=title(z,Object.keys(HABIT).filter(k=>by[1]||k!=='pace'));
+// by: their rating and clock when you met, which keep name and habits the same for a friend, and last the place where you met, which says what openings they like (friends.js)
+export function bot(who,elo,timed,by=[elo,timed]){const p=person(who,elo,GAMES[by[4]]?.likes),old=by[0]===elo?p:person(who,by[0]),z=Object.fromEntries(Object.keys(HABIT).map(k=>[k,old.habit(k)])),t=title(z,Object.keys(HABIT).filter(k=>by[1]||k!=='pace'));
  const n=ALL[Math.floor(dice(who,'name')()*ALL.length)];return{...n,who,elo,timed,p,z,...t,full:`${n.name} the ${t.text}`}}
 const emblem=(k,x,y,s)=>`<g transform="translate(${x-20*s} ${y-20*s}) scale(${s})" fill="#fff6df" stroke="#4a2a2a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${HABIT[k][5].replaceAll('VAR',HABIT[k][4][0])}</g>`;
 // metal: for your own gear, which keeps it on the edge
@@ -60,11 +61,11 @@ const SETUP=/(London System|Colle System|Torre Attack|Barry Attack|Veresov|Stone
 export function family(n){const[f,v='']=n.split(': '),s=/^(Queen's Pawn Game|Indian Defense)$/.test(f)&&v.match(SETUP);return s?[s[1],'']:[f,v.split(',')[0].replace(/ Variation$/,'')]}
 // where the games from these moves on end up: [[name, chance], ...], the most likely first. DEEP: half moves from the start, CUT: rarer ways count for the name they have so far
 const DEEP=8,CUT=.01;
-function reached(p,side,start,known,B){const ch=new Chess(),got={},go=(id,name,pr,ply)=>{const h=known(ch),n=Object.values(h).reduce((a,c)=>a+c,0);
+function reached(p,side,start,known,B){const ch=new Chess(),got={},go=(id,name,pr,ply,mv)=>{const h=known(ch),n=Object.values(h).reduce((a,c)=>a+c,0);
   if(ply>=DEEP||n<20||pr<CUT){const[f,v]=family(name),o=got[f]??={p:0,v:{}};o.p+=pr;o.v[v]=(o.v[v]||0)+pr;return}
-  const l=B.kids(id);for(const[u,c]of Object.entries(ch.turn()===side?p.taste(h,ply):h)){if(c/n<.002)continue;const e=l.find(e=>e.m===u);play(ch,u);go(e?e.to:-1,e&&B.nameOf(e.to)||name,pr*c/n,ply+1);ch.undo()}};
+  const l=B.kids(id);for(const[u,c]of Object.entries(ch.turn()===side?p.taste(h,ply,mv):h)){if(c/n<.002)continue;const e=l.find(e=>e.m===u);play(ch,u);go(e?e.to:-1,e&&B.nameOf(e.to)||name,pr*c/n,ply+1,[...mv,u]);ch.undo()}};
  let id=0,name='';for(const u of start){play(ch,u);id=B.kids(id).find(e=>e.m===u)?.to??-1;name=B.nameOf(id)||name}
- go(id,name,1,start.length);
+ go(id,name,1,start.length,start);
  // a variant only if most of those games go there
  return Object.entries(got).filter(([f])=>f).map(([f,{p,v}])=>{const[t,q]=Object.entries(v).sort((a,b)=>b[1]-a[1])[0];return[t&&t!=='Normal'&&q>=.6*p?`${f} (${t})`:f,p]}).sort((a,b)=>b[1]-a[1])}
 // In three steps with a pause before each, so that a clock on the page behind keeps running smoothly

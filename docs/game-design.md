@@ -24,14 +24,17 @@ What makes a game fun and what makes it hard to put down are largely different t
 Curiosity predicted enjoyment best in the study above, so the openings became a map you explore. That this map makes people play more is our hope, not a finding.
 
 - **One level opens the next:** when you finish an opening, a road grows to two or three new ones. They glow, but you don't know what they are. Puzzles stand on the roads, and a chest shows a place far away.
-- **Every place counts, and none is a wall:** openings and puzzle places both block the road. Easy, medium and hard follow the player's own rating, a miss makes the next puzzle easier, and after three misses the road opens anyway.
-- **Puzzles on the road wait, they don't nag:** you may sneak past for free, a missed one stays so that you can come back, and one nobody wants gets bored and leaves. Being away costs nothing.
+- **Every place counts, and none is a wall:** openings, puzzle places and games all block the road, as in Mario. Every difficulty follows the player's own rating, a miss makes the next puzzle easier, and after three tries the road opens anyway.
+- **Every game place has its own people:** its opponents like the openings of that place, everything else about them is random. Popular lands have more places, so whoever visits places at random meets the same mix of players as in real life. You choose only the speed.
+- **A place to come back to every day:** Today's three, Rush, puzzles and opponents in easy, medium and hard, tournaments, the repair shop and the fortune teller stand together on Champions' Isle. Ships go there after ten places, and nothing there has to be finished.
+- **Puzzles on the road wait, they don't nag:** there is no way past one without a try, but you may turn round, after a miss you may walk on, a missed one stays so that you can come back, and one nobody wants gets bored and leaves. Being away costs nothing.
 - **A reason to come back:** the first try has a colour by chance, then you play the other one, for a gold flag. An opening really is another game from the other side.
 - **Nobody tells you what a place is:** no panel and no board. You find out by playing, and then its name stands on the map.
-- **Few choices at a time:** two to four roads at each stop, all equally good, because in chess there are many good moves.
+- **One way in, everywhere.** Every place opens with the same button at the bottom of the screen, within reach of the thumb: Play, Solve, Look or Go through. A tap on the place does the same. The button is what everybody can find, the tap is the short way for those who know it. It stays in one spot because under the piece it covered arrows and buildings.
+- **Few choices at a time:** two to four roads at each stop, all equally good, because in chess there are many good moves. Each points somewhere else: roads that go the same way are one road at first and fork later, and arrows never lie on top of each other.
 - **The world is bigger than what you know:** mist lies over what you haven't reached, thin enough to make out coasts and other islands, and your own trail is clear and in colour. Only harbours let you sail on.
 - **Real secrets:** tunnels and magic gates join openings that really reach the same positions. They come from the opening book, not from us. Since version 11 they are stops of their own, as in Mario: finish the place beside one, and a side road leads there. You can come out at a place no road has reached yet, on another island even.
-- **Nobody gets stuck:** after three tries the road appears without a win. No prizes by chance, no waiting, no missing out. The whole land can be seen from the start, and the pigeon tower plays any opening.
+- **Nobody gets stuck:** after three tries the road appears without a win. No prizes by chance, no waiting, no missing out. The land can be made out through the mist from the start, and only Champions' Isle comes as a surprise.
 
 ## Learning
 

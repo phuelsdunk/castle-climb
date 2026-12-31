@@ -1,22 +1,23 @@
-// The events at the places for games on the map: what is played, who comes, and how it stands. No state and no page here: versus.js plays the games.
+// The tournaments on Champions' Isle: what is played, who comes, and how it stands. No state and no page here: versus.js plays the games.
 // ev, an event that is going on (S.ev, by place): id: a random number from which everybody in it is worked out, e: which event, sp: the speed, l: how strong the others are, me: your rating when it began, g: your results (1, .5, 0) by the number of the game
+// Until version 12 every place for games had an event: one that was begun there goes on. Single game and Revenge are only for those
 import {dice} from './human-style.js';
 const ROUND=['quarter-final','semi-final','final'],sum=l=>l.reduce((a,b)=>a+(b||0),0);
 export const half=p=>String(p).replace('0.5','½').replace('.5','½');
-// n: its name, rule: what it says when you come in (who: the name of the first opponent), d: how much stronger than you the others are at an easy, a medium and a hard place, so that a flag takes about the same luck in every event (tools/test.mjs counts it), only: which speeds fit
+// n: its name, rule: what it says when you come in (who: the name of the first opponent), d: how much stronger than you the others are, so that everybody wins an event about as often, 45 in 100 (tools/test.mjs counts it), only: which speeds fit
 export const EVENTS=[
- {n:'Single game',d:[-180,0,160],rule:w=>`One game against ${w}. Win it.`},
- {n:'Best of three',d:[-120,0,100],rule:w=>`Up to three games against ${w}. Who scores more?`},
- {n:'Knockout',d:[-370,-270,-170],rule:()=>'Quarter-final, semi-final, final. Lose once and you are out. After a draw you play again.'},
- {n:'Round robin',d:[-180,-60,50],field:4,rounds:3,rule:()=>'Four players, and everybody plays everybody once. Come first.'},
- {n:'Swiss',d:[-250,-130,-40],field:8,rounds:4,rule:()=>'Eight players, four rounds. You always meet somebody with about as many points as you. Come first.'},
- {n:'Arena',d:[-280,-170,-80],field:8,rounds:5,rule:()=>'Eight players, five rounds. A win gives 2 points, a draw 1. After two wins in a row the next win counts double. Come first.'},
- {n:'King of the hill',d:[-320,-190,-90],rule:w=>`${w} is the king. Beat them and the hill is yours, then keep it twice. A draw is good enough for whoever is king.`},
- {n:'Simul',d:[-110,-10,90],only:p=>p.k==='rapid'||p.k==='no',rule:()=>'Three games at the same time. Score 2 points or more.'},
- {n:'Armageddon',d:[-130,20,190],only:p=>p.t,rule:w=>`One game against ${w}, and it can't end level: White has more time, but a draw is a win for Black.`},
- {n:'Lightning',d:[-90,-10,70],only:p=>p.k==='bullet',rule:()=>'Up to five very fast games, each against somebody new. Score 3 points.'},
- {n:'Opening battle',d:[-210,-90,20],rule:w=>`Two games against ${w}, one with each colour. Both begin with the opening of this land. Score more than they do.`},
- {n:'Revenge',d:[-180,0,160],rule:(w,back)=>back?`${w} beat you once. Now you get another chance.`:`Nobody has beaten you yet, so ${w} will try. One game.`}];
+ {n:'Single game',d:0,rule:w=>`One game against ${w}. Win it.`},
+ {n:'Best of three',d:0,rule:w=>`Up to three games against ${w}. Who scores more?`},
+ {n:'Knockout',d:-270,rule:()=>'Quarter-final, semi-final, final. Lose once and you are out. After a draw you play again.'},
+ {n:'Round robin',d:-60,field:4,rounds:3,rule:()=>'Four players, and everybody plays everybody once. Come first.'},
+ {n:'Swiss',d:-130,field:8,rounds:4,rule:()=>'Eight players, four rounds. You always meet somebody with about as many points as you. Come first.'},
+ {n:'Arena',d:-170,field:8,rounds:5,rule:()=>'Eight players, five rounds. A win gives 2 points, a draw 1. After two wins in a row the next win counts double. Come first.'},
+ {n:'King of the hill',d:-190,rule:w=>`${w} is the king. Beat them and the hill is yours, then keep it twice. A draw is good enough for whoever is king.`},
+ {n:'Simul',d:-10,only:p=>p.k==='rapid'||p.k==='no',rule:()=>'Three games at the same time. Score 2 points or more.'},
+ {n:'Armageddon',d:20,only:p=>p.t,rule:w=>`One game against ${w}, and it can't end level: White has more time, but a draw is a win for Black.`},
+ {n:'Lightning',d:-10,only:p=>p.k==='bullet',rule:()=>'Up to five very fast games, each against somebody new. Score 3 points.'},
+ {n:'Opening battle',d:-90,rule:w=>`Two games against ${w}, one with each colour. Both begin with the same opening. Score more than they do.`},
+ {n:'Revenge',d:0,rule:(w,back)=>back?`${w} beat you once. Now you get another chance.`:`Nobody has beaten you yet, so ${w} will try. One game.`}];
 export const TWOFOLD=.6; // Armageddon: how much of White's time Black gets
 // number i of the others in an event
 export const guest=(ev,i)=>{const r=dice(ev.id,'p'+i);return{who:r()*2**32>>>0,elo:Math.round(Math.max(400,Math.min(2900,ev.l+(r()-r())*100+(ev.e===2?i*40:0)))/10)*10}};
@@ -39,4 +40,5 @@ export function stand(ev,w='They'){const g=ev.g,n=g.length,p=sum(g),last=g[n-1],
   case 7:{const l=[0,1,2].filter(i=>!Number.isFinite(g[i])),b=2-p;return l.length?{over:false,won:false,next:l.map(i=>[i,i+1]),say:n?b>0?`${half(b)} more point${b>1?'s':''} to go.`:'That is enough already!':'',step:'Next board'}:end(p>=2,p>=2?'You beat the simul!':`${half(p)} of 3 points. You needed 2.`)}
   case 9:return p>=3?end(true,`${n} games, and you have your 3 points!`):p+5-n<3?end(false,`${half(p)} points. You needed 3.`):on(n+1,n?`${half(p)} of 3 points so far.`:'');
   default:if(!n)return on(1,'');{const black=sideOf(ev,0)==='b',won=last===1||ev.e===8&&last===.5&&black;return end(won,ev.e===8&&last===.5?black?'A draw is a win for Black, so this one is yours!':'A draw is a win for Black.':'')}}}
+export const draw=was=>{const e=1+(Math.random()*10|0);return e===was?draw(was):e}; // which event comes next, another one than before
 export const sideOf=(ev,n)=>ev.side||((ev.id+n)%2?'b':'w');

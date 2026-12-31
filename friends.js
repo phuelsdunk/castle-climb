@@ -1,5 +1,5 @@
 // Friends: bots you like and can play again whenever you want. S.fr: {who: {by: how you met, g: your games, r: [your wins, draws, losses], t: last change, off: 1 once you removed them, e: the rating then, for versions before 9}}.
-// by: [rating, 1 if with a clock, when, which rating], g: [when, which rating, what it did to theirs]. Their life (life.js) follows from these, and name, title and habits stay as they were when you met.
+// by: [rating, 1 if with a clock, when, which rating, the place where you met], g: [when, which rating, what it did to theirs]. Their life (life.js) follows from these, and name, title and habits stay as they were when you met.
 // Everybody else can say no. Their answers come from their number, so asking again changes nothing until something has happened.
 import {dice} from './human-style.js';
 import {life} from './life.js';
@@ -7,7 +7,7 @@ import {SPEEDS} from './versus.js';
 export const friend=(S,who)=>{const f=S.fr[who];return f&&!f.off?f:null};
 const met=(S,who)=>S.pg.filter(g=>g.who===who);
 // how you met the person of a game (before version 9 a game didn't say when), and all your games with them
-export function root(S,o){const b=S.fr[o.who]?.by||o.by;if(b?.length>3)return b;const a=met(S,o.who)[0]||o;return[b?.[0]||a.elo,b?b[1]:+!!SPEEDS[a.sp].t,a.id,SPEEDS[a.sp].k]}
+export function root(S,o){const b=S.fr[o.who]?.by||o.by;if(b?.length>3)return b;const a=met(S,o.who)[0]||o;return[b?.[0]||a.elo,b?b[1]:+!!SPEEDS[a.sp].t,a.id,SPEEDS[a.sp].k,...a.pl?[a.pl]:[]]}
 export const games=(S,who)=>[...new Map([...(S.fr[who]?.g||[]),...met(S,who).map(g=>[g.t,SPEEDS[g.sp].k,-g.d])].map(g=>[g[0],g])).values()].sort((a,b)=>a[0]-b[0]);
 // their life up to now, kept until the next day or the next game
 const kept=new Map();

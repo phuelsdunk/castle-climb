@@ -1,7 +1,8 @@
 // The saved progress: an empty save, loading an old one (adopt) and joining two copies so that nothing earned is lost (merge). tools/test.mjs tests it.
 import {PLACE} from './elo.js';
 import {SPEEDS} from './versus.js';
-import {GAMES} from './land-data.js';
+import {hosts} from './land-data.js';
+import {EVENTS} from './events.js';
 import {root} from './friends.js';
 import {RATINGS} from './life.js';
 /* from when there were castles: how many stood, for old saves */
@@ -21,11 +22,11 @@ export const adopt=o=>{const f=FRESH();for(const k in f)if(o&&o[k]!==null&&typeo
  if(![0,1,2].includes(o?.mu))f.mu=f.snd?1:0; // the music: off for whoever had the sounds off
  if(Array.isArray(f.game?.mv)&&!f.games.some(g=>g?.id===1))f.games.push({id:1,sp:'no',mv:f.game.mv,side:f.game.side,elo:f.game.elo});f.game=null;
  f.games=f.games.filter(g=>g&&num(g.id)&&num(g.elo)&&Array.isArray(g.mv)&&SPEEDS[g.sp]&&(!SPEEDS[g.sp].t||Array.isArray(g.c))&&(!SPEEDS[g.sp].d||g.at>0)); // game: from when there was only one
- for(const g of f.games){if(!Array.isArray(g.tm))delete g.tm;if(!GAMES[g.pl])delete g.pl;if(!g.pl||!num(g.ev)||!num(g.n)){delete g.ev;delete g.n}} // the time left after each move, and the place on the map
+ for(const g of f.games){if(!Array.isArray(g.tm))delete g.tm;if(!hosts(g.pl))delete g.pl;if(!g.pl||!num(g.ev)||!num(g.n)){delete g.ev;delete g.n}} // the time left after each move, and the place on the map
  if(f.daily&&!(Array.isArray(f.daily.ids)&&Array.isArray(f.daily.done)))f.daily=null;
  for(const k in f.gc)if(!Array.isArray(f.gc[k]))delete f.gc[k];for(const k in f.up)if(!Array.isArray(f.up[k]))delete f.up[k];
- {const m=f.mp,o=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};f.mp={at:typeof m.at==='string'?m.at:'',b:o(m.b),s:o(m.s),c:o(m.c),t:o(m.t),r:Object.fromEntries(Object.entries(o(m.r)).filter(([k,v])=>/^\d:\d+$/.test(k)&&v&&num(v.t)&&num(v.k)&&(v.i===undefined||typeof v.i==='string'))),d:typeof m.d==='string'?m.d:'',k:Object.fromEntries(Object.entries(o(m.k)).filter(([i,v])=>/^T\d[0-9a-b]$/.test(i)&&v&&num(v.n)&&(v.m===undefined||num(v.m))&&(v.d===undefined||typeof v.d==='string'))),w:Object.fromEntries(Object.entries(o(m.w)).filter(([i,v])=>GAMES[i]&&num(v)&&v>0)),p:/^\d:[JSGtg]\w+$/.test(m.p)?m.p:'',v:[2,3].includes(m.v)?m.v:0}} // the map
- f.ev=Object.fromEntries(Object.entries(f.ev).filter(([i,v])=>GAMES[i]&&v&&num(v.id)&&v.e===GAMES[i].e&&SPEEDS[v.sp]&&num(v.l)&&num(v.me)&&Array.isArray(v.g)&&v.g.every(s=>s==null||[0,.5,1].includes(s))&&(!v.b||num(v.b.who)))); // the events that are going on
+ {const m=f.mp,o=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};f.mp={at:typeof m.at==='string'?m.at:'',b:o(m.b),s:o(m.s),c:o(m.c),t:o(m.t),r:Object.fromEntries(Object.entries(o(m.r)).filter(([k,v])=>/^\d:\d+$/.test(k)&&v&&num(v.t)&&num(v.k)&&(v.i===undefined||typeof v.i==='string'))),d:typeof m.d==='string'?m.d:'',k:Object.fromEntries(Object.entries(o(m.k)).filter(([i,v])=>/^T\d[0-9a-b]$/.test(i)&&v&&num(v.n)&&(v.m===undefined||num(v.m))&&(v.d===undefined||typeof v.d==='string'))),w:Object.fromEntries(Object.entries(o(m.w)).filter(([i,v])=>hosts(i)&&num(v)&&v>0)),p:/^\d:\w+$/.test(m.p)?m.p:'',v:[2,3,4].includes(m.v)?m.v:0}} // the map
+ f.ev=Object.fromEntries(Object.entries(f.ev).filter(([i,v])=>hosts(i)&&v&&num(v.id)&&EVENTS[v.e]&&SPEEDS[v.sp]&&num(v.l)&&num(v.me)&&Array.isArray(v.g)&&v.g.every(s=>s==null||[0,.5,1].includes(s))&&(!v.b||num(v.b.who)))); // the events that are going on
  f.om=f.om.filter(l=>l&&Array.isArray(l.m));
  f.lo=(o&&o.lo===undefined?f.om:f.lo).filter(l=>l&&Array.isArray(l.m)).map(l=>({w:l.w,m:l.m}));if(o&&o.lo===undefined)f.lo=f.lo.filter(l=>!Object.keys(f.ln).some(k=>k.startsWith(l.w+l.m.join('')))); // the climbs you lost. Older saves only have the mistakes
  if(o&&!o.cv)f.cp=Math.max(f.cp,fromFloors(floors(f))); // saves from before the castles
