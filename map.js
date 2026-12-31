@@ -7,6 +7,7 @@
 import {LANDS,REGIONS,PLACES,QUESTS,ISLE,MIXED,GAMES,spotName,TRICKS,THEMES,LEVELS} from './land-data.js';
 import {DR,near,SPOT} from './land.js';
 import {esc} from './explain.js';
+import {painter} from './gear.js';
 const calm=globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches,wait=t=>new Promise(r=>setTimeout(r,t));
 const json=async f=>{const r=await fetch('land/'+f+'.json');if(!r.ok)throw Error(f);return r.json()};
 const node=i=>i[0]==='J',stall=i=>i in ISLE,door=i=>'tg'.includes(i[0]),lvl=i=>!node(i)&&!stall(i)&&!door(i),other=(e,i)=>e.a===i?e.b:e.a,back=l=>[...l].reverse(),NM=i=>PLACES[i][1];
@@ -69,7 +70,7 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
  /* the page. The place in the save decides where you are; at the start that is the place with the most good climbs, or else the first harbour */
  const page=()=>arrive().catch(e=>{console.error(e);x.toast('The map didn\'t load. Reopen the game to try again.')});
  let made=null;const make=async()=>{const l=await json('all');
-  try{E=(await import('./world.js')).world(view,$('mcv'),{tap,frame,live:()=>!$('openings').hidden});view.classList.add('on');globalThis.MAP=E} // MAP: for tools/map/shot.cjs
+  try{E=(await import('./world.js')).world(view,$('mcv'),{tap,frame,live:()=>!$('openings').hidden});view.classList.add('on');globalThis.MAP=E;painter(E.portrait)} // MAP: for tools/map/shot.cjs
   // without 3D graphics the list of places still works: choosing the place where you are starts it
   catch(e){console.error(e);E=new Proxy({none:true,eye:{x:0,y:0,Z:NEAR},land:async()=>({high:()=>0})},{get:(t,k)=>t[k]??(()=>{})});x.toast('This browser can\'t draw the map. The list of places at the top still works.')}
   all=l};

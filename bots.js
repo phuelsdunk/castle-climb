@@ -3,7 +3,7 @@
 import {Chess} from './chess.js';
 import {play} from './explain.js';
 import {person,dice} from './human-style.js';
-import {dress,DRAW,METAL,AT} from './gear.js';
+import {dress,DRAW,METAL,AT,wear,solid} from './gear.js';
 import {GAMES} from './land-data.js';
 // each habit: adjective, noun, its name on the About page, what the bot does, its colour (dark, light) and its picture (40 x 40, VAR is the colour)
 export const HABIT={
@@ -47,6 +47,7 @@ export function themed(slot,k,t,metal){const[c,l]=HABIT[k][4],y=AT[t][0],g=DRAW[
  return slot==='armour'?g+emblem(k,22.5,(y+35.5)/2+1.3,Math.min(.33,(35.5-y)/34)):slot==='cape'?g+emblem(k,8.2,35,.24)+emblem(k,36.8,35,.24):g} // the sword only has the colour
 // x.piece draws a plain piece, x.rank gives the piece for a rating
 export function look(b,x){const r=dice(b.who,'gear'),l=Object.keys(DRAW),own=l.splice(r()*4|0,1)[0],other=l[r()*3|0],m=METAL[r()*4|0],t=x.rank(b.elo),lay=s=>s===own?themed(s,b.a,t):s===other?DRAW[s](t,m):'';
+ const big=solid({t,[own]:wear(own,null,HABIT[b.a]),[other]:wear(other,m)});if(big)return big;
  return dress(x.piece(t,'w',1),t).replace('viewBox="-6.5 -7 53 53"','viewBox="-7.5 -8 56 54.5"').replace('<g fill',lay('cape')+'<g fill').replace(/<\/svg>$/,lay('armour')+lay('shield')+lay('sword')+'</svg>')}
 // a first move in words
 const FILE=["queen's rook's","queen's knight's","queen's bishop's","queen's","king's","king's bishop's","king's knight's","king's rook's"];

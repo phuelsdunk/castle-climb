@@ -27,7 +27,7 @@ export function mystyle(x){const{$}=x;let busy=false,dead=false,cur=null; // cur
  // your habits and title, once there are enough games. S.my.a: the strongest one so far
  function habits(){const m=x.S().my;if(!(m?.n>=MIN))return null;const f=read(m,m.e/m.n),z=Object.fromEntries(Object.keys(HABIT).filter(k=>k!=='pace').map(k=>[k,f(k)])),t=title(z,undefined,m.a);return{z,t,flat:!(z[t.a]>CLEAR)}}
  // for dress(): the item in your colours
- const own=()=>{const h=habits();return h&&!h.flat?(s,t,metal)=>themed(s,h.t.a,t,metal):null};
+ const own=()=>{const h=habits();return h&&!h.flat?Object.assign((s,t,metal)=>themed(s,h.t.a,t,metal),{habit:HABIT[h.t.a]}):null};
  function show(){const S=x.S(),m=S.my,left=todo().length,n=m?.n||0,all=n+left,soft=t=>`<p class="soft">${t}</p>`;let h;
   if(all<MIN)h=`<div class="cd"><b>Finish ${MIN-all} more game${MIN-all===1?'':'s'}</b> and you'll see here what you do more or less than others: castling, giving check, using your knights and more.<div class="bar"><i style="width:${all/MIN*100}%"></i></div><small>${all} of ${MIN} games. Games under ${SHORT/2} moves don't count.</small></div>`;
   else if(n<MIN)h=`<div class="cd">${dead?"Stockfish can't run in this view, so your games can't be looked at here.":`<b>Looking at your games</b><div class="bar"><i style="width:${n/MIN*100}%"></i></div><small>This takes a few minutes the first time. You can use the app meanwhile.</small>`}</div>`;
