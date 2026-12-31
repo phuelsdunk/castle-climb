@@ -33,6 +33,15 @@ export function order(w){const home={},level=i=>i in w.in,trails=[];
 // a puzzle blocks like any other place: its road ends there (half: the end you can get to), and what lies behind it is not there yet. from: where you can be anyway, so wherever you have been stays
 export function dam(ways,roads,from,shut){const to=new Set(from),on=new Set(),half=new Map();for(const i of to)for(const n of roads){const e=ways[n];if((e.a===i||e.b===i)&&!shut(n))to.add(e.a===i?e.b:e.a)}
  for(const n of roads){const a=to.has(ways[n].a),b=to.has(ways[n].b);if(a||b)on.add(n);if(a!==b)half.set(n,a?'a':'b')}return{to,on,half}}
+/* the steps in which new roads grow, always away from the level you have just finished (from). grow, rest, half: see links().
+ Each road is {n, h: the half that grows, was: the half that is already there, back: it grows from its end b} */
+export function growth(ways,{on,grow,rest,half},from){const left=new Set(grow),steps=[],P=new Set([from]),ends=n=>[ways[n].a,ways[n].b],add=n=>ends(n).forEach(i=>P.add(i)); // P: where the roads have got to, nearest first
+ if(rest.length){steps.push(rest.map(([n,h])=>({n,h:h==='a'?'b':'a',was:h,back:h==='b'})));rest.forEach(([n])=>add(n))}
+ while(left.size){let now=[...left].filter(n=>ends(n).some(i=>P.has(i)));
+  if(!now.length){const s=P.size;for(const i of P)for(const n of on)if(!left.has(n)&&ends(n).includes(i))add(n);if(P.size>s)continue;now=[...left]} // on along the roads that were there before
+  const l=[...P],far=i=>P.has(i)?l.indexOf(i):1e9;steps.push(now.map(n=>({n,h:half.get(n)||'',was:'',back:far(ways[n].b)<far(ways[n].a)})));for(const n of now){add(n);left.delete(n)}}
+ return steps}
+const PACE=700; // how long one step of new roads grows, in ms
 const NEAR=.645,WIDE=.42,STOP=12,QUAY=176; // sizes on the screen as in world.js. STOP: where on a road (0 to 24) its puzzle is, a place like any other. QUAY: how far the landing stage is from its harbour
 // the drawings for the list of places: each is made once and kept as a picture
 const kept={},pic=t=>URL.createObjectURL(new Blob([t],{type:'image/svg+xml'}));
@@ -43,7 +52,7 @@ const art=(k,f)=>{if(!kept[k]){const b=box(f()),v=[Math.floor(b.x)-5,Math.floor(
 // x: what app.js lends. pieces(): all pieces in the order of LIST with their state, climb(i)
 export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
  let E=null,all=null,c=null,ps=[],here='',last='',busy=false,meet=null,dock=false; // E: the 3D world, c: the continent you are on, dock: you stand on the landing stage of its harbour, where the ships leave, meet: the puzzle you stand at (e: its road)
- const L=LANDS.map((l,n)=>({n,at:l.at,hub:String(l.hub),on:null,grow:[],half:new Map(),rest:[],tags:[]})),FAR=L[3],LAST=REGIONS.length-1; // the special island and its land
+ const L=LANDS.map((l,n)=>({n,at:l.at,hub:String(l.hub),on:null,grow:[],half:new Map(),rest:[],steps:[],tags:[]})),FAR=L[3],LAST=REGIONS.length-1; // the special island and its land
  let isle,dots=-1;const lanes=()=>ships()?all.lanes.filter(l=>isle||l.b!==3):[]; // isle: is it open? Until then nothing shows that it is there. dots: how many lanes are drawn
  // the sea is a road too: no pier, ship or lane before the first harbour is passed. Whoever may sail to the special island has long been at sea
  const ships=()=>isle||LANDS.slice(0,3).some(l=>free(l.hub));
@@ -109,14 +118,17 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
  // the button at the bottom, the same at every place: what a tap on it does, so does a tap on the place
  const enter=t=>{$('mdo').innerHTML=t?`<button>${t}</button>`:''};
  $('mdo').onclick=e=>{if(e.target.closest('button')&&!busy)play()};
- function draw(o=c){const w=o.w,me=o===c,ids=Object.keys(w.at).filter(i=>!node(i)&&known(i,o)),th=[],high=o.g.high;clearTimeout(o.later);for(const t of o.tags)t.e.remove();o.tags=[];o.spots=ids;fog();
+ // next: the roads of the last step have grown, now comes the next step. Any other reason to draw shows everything at once
+ function draw(o=c,next){if(next)o.steps.shift();else{o.steps=calm||E.none?[]:growth(o.w.ways,o,o===c?last:o.hub);o.grow=[];o.rest=[]}
+  // late: the roads that aren't there yet, with the half that is. A place shows up when its road has reached it
+  const w=o.w,me=o===c,now=o.steps[0]||[],late=new Map(o.steps.flat().map(q=>[q.n,q.was])),near=new Set([...o.on].filter(n=>!late.has(n)).flatMap(n=>[w.ways[n].a,w.ways[n].b])),soon=new Set([...late.keys()].flatMap(n=>[w.ways[n].a,w.ways[n].b]).filter(i=>!near.has(i)&&i!==o.hub&&!been(i)&&!(lvl(i)&&S().s[key(i)]))),ids=Object.keys(w.at).filter(i=>!node(i)&&known(i,o)&&!soon.has(i)),th=[],high=o.g.high;clearTimeout(o.later);for(const t of o.tags)t.e.remove();o.tags=[];o.spots=ids;fog();
   for(const i of ids){const[X,Y]=G(i,o),K=o.K(Y),k=size(i,o),z=high(X,Y),hub=i===o.hub,m=what(i);if(door(i)){th.push(['pad2',X,Y,K,{z}],[m,X,Y-36*K,k*1.6]);if(!been(i))th.push(['ring',X,Y,1,{z:z+2}]);continue}
    th.push([stall(i)?'pad2':both(i)?'pad3':hit(i)?'pad':'pad0',X,Y,K,{z}]);if(hit(i)||S().w[i])th.push([both(i)?'gold':'won',X+21,Y-1,1,{z}]);if(lvl(i)&&!hit(i))th.push(['ring',X,Y,1,{z:z+2}]);
    if(hub){if(ships())th.push(['ship',X-92,Y+196,k,{z:0}],['pier',X,Y,1,{z:z-9}],['quay',X,Y+QUAY-8,1,{z:z-9}])}else{const v=w.vents[i];th.push(v?[m,v[0],v[1],v[2]/100]:[m,X,Y-(m==='city'?52:42)*K,k])} // the fire of a volcano, which is part of the land
    if(stall(i)||GAMES[i]){const n=x.spots.left(i),who=x.spots.who(i),say=x.spots.sign(i),l=X-44*K,name=stall(i)||hit(i)?esc(spotName(i)):'';if(name||say)tag(o,`${name}${say?`<i>${esc(say)}</i>`:''}`,X,Y,{cls:'name',y2:20,near:1});
     if(who)tag(o,who,X-48,Y+2,{cls:'who',k:1,near:1});if(say)tag(o,bubble(say==='Thinking…'?'think':'new'),l,Y,{cls:'say',k:1,y2:-62,near:1});if(n)tag(o,String(n),X+36,Y,{cls:'left',k:1,y2:-92,near:1})}
    else if(hit(i)&&!(hub&&me&&dock))tag(o,esc(NM(i)),hub?X-92:X,hub?Y+196:Y,{cls:'name',y2:20,near:1,...hub&&{z:0}})}
-  for(const n of o.on){const e=w.ways[n],v=sits(e,o);if(!v)continue;const[X,Y]=e.pts[STOP],q=QUESTS[v.k]||QUESTS[0],K=o.K(Y),z=high(X,Y);th.push(['pad0',X,Y,K,{z}]);if(blocks(v))th.push(['ring',X,Y,1,{z:z+2}]);if(q[0])th.push([q[0],X,Y-42*K,K*.8]);else tag(o,x.piece('n','b',1),X,Y-42*K,{cls:'who big',k:1,near:1});
+  for(const n of o.on){const e=w.ways[n],v=sits(e,o);if(!v||late.has(n))continue;const[X,Y]=e.pts[STOP],q=QUESTS[v.k]||QUESTS[0],K=o.K(Y),z=high(X,Y);th.push(['pad0',X,Y,K,{z}]);if(blocks(v))th.push(['ring',X,Y,1,{z:z+2}]);if(q[0])th.push([q[0],X,Y-42*K,K*.8]);else tag(o,x.piece('n','b',1),X,Y-42*K,{cls:'who big',k:1,near:1});
    tag(o,v.m?bubble('again'):'',X,Y-42*K,{cls:'say',k:1,y2:-58,near:1,t:q[1]+(v.m?', to solve again':''),go:()=>me?toward(e):port()})}
   for(const[X,Y,t]of w.names)tag(o,esc(t),X,Y,{cls:'lore',near:1});
   if(me){const[mx,my]=stand();enter('');
@@ -127,18 +139,16 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
     lanes().filter(l=>l.a===o.n||l.b===o.n).forEach((l,i)=>{const{name}=LANDS[l.a===o.n?l.b:l.a],p=l.a===o.n?l.pts.at(-1):l.pts[0],X=mx-90,Y=my+100+i*76,a=Math.atan2(p[1]-l.pts[l.a===o.n?0:60][1],p[0]-l.pts[l.a===o.n?0:60][0]);tag(o,`${ARROW}<b>${name}</b>`,X,Y,{cls:'go sail',z:0,to:[X+99*Math.cos(a),Y+99*Math.sin(a)],near:1,t:`Set sail to ${name}`,go:()=>sail(l)})})}
    else{const put=[],what=door(here)?'Go through':here==='champ'||node(here)?'':MIXED[here]||TRICKS[here]||here==='daily'||here==='fix'?'Solve':here==='see'?'Look':'Play'; // put: what an arrow must not cover: the other arrows
     enter(what);
-    for(const a of exits(here)){let i=1;while(i<20&&(Math.hypot(a.l[i][0]-mx,a.l[i][1]-my)<76||put.some(([x,y])=>Math.hypot(a.l[i][0]-x,a.l[i][1]-y)<74)))i++;put.push(a.l[i]);const[X,Y]=a.l[i],to=a.l[i+1];
+    for(const a of exits(here)){if(late.has(w.ways.indexOf(a.e)))continue;let i=1;while(i<20&&(Math.hypot(a.l[i][0]-mx,a.l[i][1]-my)<76||put.some(([x,y])=>Math.hypot(a.l[i][0]-x,a.l[i][1]-y)<74)))i++;put.push(a.l[i]);const[X,Y]=a.l[i],to=a.l[i+1];
      const v=a.e.pts[12],z=v&&sits(a.e)&&Math.abs(X-v[0])<50&&Math.abs(Y-v[1])<70; // a puzzle stands right there: the arrow leads to it
      const e=tag(o,ARROW+(a.mv?`<b>${esc(a.mv)}</b>`:''),X,Y,{cls:'go'+(a.seen?' seen':''),to,left:X<mx,near:1,t:a.t,go:()=>z?toward(a.e):walk(on(a.e,here))}).e;if(X<mx)e.classList.add('left')}
     if(here===o.hub&&ships())tag(o,ARROW,mx,my+QUAY-20,{cls:'go',to:[mx,my+QUAY+60],near:1,t:'To the landing stage',go:()=>pier(true)});}}
-  // a road that has just appeared grows out of the level that opened it
-  const wait=new Set(),roads=()=>new Set([...o.on].filter(n=>!wait.has(n)).map(n=>n+(o.half.get(n)||late&&o.rest.find(q=>q[0]===n)?.[1]||'')));let late=false;
-  if((o.grow.length||o.rest.length)&&!calm&&!E.none){late=o.rest.length>0;const P=new Set(ids.filter(i=>lvl(i)&&free(i)&&!o.grow.every(n=>w.ways[n].a!==i&&w.ways[n].b!==i))),list=o.rest.map(([n,h])=>{P.add(w.ways[n].a).add(w.ways[n].b);return[n+(h==='a'?'b':'a'),h==='b',0]});let l=[...o.grow],k=+late;while(l.length){const now=l.filter(n=>P.has(w.ways[n].a)||P.has(w.ways[n].b)),go=now.length?now:l;for(const n of go){const e=w.ways[n];list.push([n+(o.half.get(n)||''),!P.has(e.a),k*.45]);P.add(e.a).add(e.b)}l=l.filter(n=>!go.includes(n));k++}
-   for(const n of o.grow)wait.add(n);E.grow(o.g,list);o.later=setTimeout(()=>{wait.clear();late=false;E.show(o.g,roads(),th)},k*450+500)}
-  E.show(o.g,roads(),th);o.grow=[];o.rest=[];lands();if(me)hero();E.stir()}
+  // roads that have just appeared grow one step after the other, and each step stays while the next one grows
+  if(now.length)o.later=setTimeout(()=>draw(o,true),PACE);
+  E.show(o.g,[...o.on].map(n=>late.has(n)?late.get(n)&&n+late.get(n):n+(o.half.get(n)||'')).filter(Boolean),th,now.map(q=>[q.n+q.h,q.back]),PACE);lands();if(me&&!next)hero();E.stir()}
  const q0=v=>QUESTS[v.k]||QUESTS[0];
  // the mist lifts around every place and road you know, on the continents you have been to, and over the water in front of their harbours
- const fog=()=>E.reveal(L.filter(o=>o.spots&&(o===c||o.spots.some(been))).flatMap(o=>[...o.spots.map(i=>[G(i,o),330]),...[...o.on].flatMap(n=>o.w.ways[n].pts.filter((_,i)=>i%4===0&&(!o.half.has(n)||(o.half.get(n)==='a'?i<=STOP:i>=STOP))).map(p=>[p,240])),[[G(o.hub,o)[0],G(o.hub,o)[1]+330],800]].map(([[a,b],r])=>[a+o.at[0],b+o.at[1],r])));
+ const fog=()=>E.reveal(L.filter(o=>o.spots&&(o===c||o.spots.some(been))).flatMap(o=>[...o.spots.map(i=>[G(i,o),330]),...[...o.on].filter(n=>!o.steps.slice(1).some(l=>l.some(q=>q.n===n))).flatMap(n=>o.w.ways[n].pts.filter((_,i)=>i%4===0&&(!o.half.has(n)||(o.half.get(n)==='a'?i<=STOP:i>=STOP))).map(p=>[p,240])),[[G(o.hub,o)[0],G(o.hub,o)[1]+330],800]].map(([[a,b],r])=>[a+o.at[0],b+o.at[1],r])));
  // zoomed out: the lands you have been to, each name in the middle of the places you know there
  let far=[];const lands=()=>{for(const t of far)t.e.remove();far=[];const f={at:[0,0],g:{high:()=>30},tags:far};for(const o of L)if(o.w)for(const r of new Set(Object.values(o.w.in))){const l=Object.keys(o.w.in).filter(i=>o.w.in[i]===r),b=l.filter(been),mid=k=>b.reduce((s,i)=>s+G(i,o)[k],0)/b.length+o.at[k];if(b.length)tag(f,esc(REGIONS[r].name)+(l.length>1?`<i>${b.length} of ${l.length}</i>`:''),mid(0),mid(1),{cls:'name land',wide:1})}};
  const drawAll=()=>{for(const o of L)if(o.w&&o!==c)draw(o);draw()};
