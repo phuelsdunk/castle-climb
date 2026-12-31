@@ -25,6 +25,7 @@ Check: every place can be reached without a passage, no road crosses another, fo
 3. Every place then looks for a good spot of its own: level, dry, not too close to others, near those it is joined to. Some regions are friendlier than others, so there are crowded corners and lonely roads.
 4. Only where a road would still cross a narrow bay does the land reach across. The way of the ships stays free.
 5. Every road looks for the cheapest way over the ground, but only through the strip that is nearer to it than to any other road. So roads wind and never cross. Where water cuts that strip off, it goes round.
+   Two roads that leave a place side by side then become one road, as people would build them, and fork where they really part: far enough from the place, on level ground, away from rivers, with room for an arrow (`CLEAR`) between all three. The fork is a crossing of its own (`J1000` and up) and only in the land: `network.json` doesn't know it. The shared pieces stand at the end of the list of roads, because saves know a road by its number.
 6. `sea.mjs` puts the islands into one sea: apart from each other, with the three harbours looking onto the same water, on a map that is neither long nor wide. Then it draws the ship lanes over open water, clear of the coasts: always the shortest way. The special island comes last, far out: at least 2,500 steps (`FAR`) from every other lane, while a ship lifts the mist only 700 steps around it. So nobody sails past it before it opens.
 
 It stops when roads cross, a place stands in a river or on a slope, a road finds no way or a harbour is shut in: then take another number. About every third number works for the big continent.
@@ -55,6 +56,7 @@ The three big islands have nothing but openings, puzzle places, places for games
 
 - **Famous first.** The most played openings stand by the harbour and their variations behind them. No opening is more than 5 levels from its harbour.
 - **Four ways at most** from every place, ships not counted. Where an opening has more variations, they share a crossing. No two roads cross.
+- **Roads that go the same way are one road.** They fork where they part, not at the place itself, so every arrow has its own direction and enough room for a finger (the player's wish).
 - **Evenly spread.** All roads are about equally long. A road that stays too long gets a puzzle place or a place for games in the middle, a gap gets one that joins two openings, and some dead ends get one too.
 - **Every place has to be passed before the road goes on, as in Mario,** no matter if it is an opening, a puzzle place or a place for games (the player's wish). What lies behind it isn't there before: no road, only mist. On the way to an opening there are 3 to 4 puzzle places and games on average, 7 at most. Only tunnels and gates are extra.
 - **Nobody gets stuck.** A game is passed with a win, an opening with one good climb. After three tries that didn't work any place lets you pass. A game given up in the first moves is no try.

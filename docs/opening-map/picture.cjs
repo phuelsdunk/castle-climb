@@ -15,7 +15,7 @@ await b.close();
  // where each picture lies, in steps of the page (one is K steps of the land)
  const K=2,size=w=>[w.w/K,w.h/K],at=AT.map(p=>p.map(v=>v/K));
  const spot=net.places.map((p,i)=>{const n=isle.indexOf(p.island),q=box[n].at[p.kind==='opening'?i:p.kind==='crossing'?'J'+i:p.id];return[Math.round(at[n][0]+q[0]/K),Math.round(at[n][1]+q[1]/K)]}),lines=net.roads.map(()=>'');
- box.forEach((w,n)=>{const mine=[...net.roads.keys()].filter(i=>net.places.find(p=>p.id===net.roads[i].a).island===isle[n]);w.ways.forEach((e,j)=>{const l=e.pts.map(q=>q.map((v,z)=>+(at[n][z]+v/K).toFixed(1)));lines[mine[j]]='M'+l.map(q=>q.join(' ')).join('L')})});
+ box.forEach((w,n)=>{const mine=[...net.roads.keys()].filter(i=>net.places.find(p=>p.id===net.roads[i].a).island===isle[n]);w.ways.slice(0,mine.length).forEach((e,j)=>{const all=e.from?[...w.ways.find(q=>q.b===e.a).pts,...e.pts]:e.pts,l=all.map(q=>q.map((v,z)=>+(at[n][z]+v/K).toFixed(1)));lines[mine[j]]='M'+l.map(q=>q.join(' ')).join('L')})});
  const ships=LANES.map(l=>'M'+l.map(p=>p.map(v=>v/K).join(' ')).join('L'));
  put('<title>Opening roads</title>','<title>Opening map on land</title>');put('<h1>Opening roads</h1>','<h1>Opening map on land</h1>');
  put('const HOME=',`const SPOT=${JSON.stringify(spot)},LINE=${JSON.stringify(lines)},SHIPS=${JSON.stringify(ships)},LAND=${JSON.stringify(at.map((p,n)=>[...p.map(Math.round),...size(box[n])]))};N.forEach((n,i)=>{[n[4],n[5]]=SPOT[i]});\nconst HOME=`);

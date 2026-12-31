@@ -8,7 +8,7 @@ if(''+WORLD!==''+SIZE||LANDS.some((l,n)=>''+l.at!==''+AT[n]))throw Error(`Put in
 const kind=Object.fromEntries(net.places.map(p=>[p.id,p])),name=Object.fromEntries(net.places.map((p,i)=>[p.id,p.kind==='opening'?String(i):p.kind==='crossing'?'J'+i:p.id])),all={lands:[],lanes:[],doors:{}};
 const even=(l,n)=>{const s=[0];for(let i=1;i<l.length;i++)s.push(s[i-1]+Math.hypot(l[i][0]-l[i-1][0],l[i][1]-l[i-1][1]));let j=1;return Array.from({length:n},(_,k)=>{const t=s.at(-1)*k/(n-1);while(j<l.length-1&&s[j]<t)j++;const u=(t-s[j-1])/((s[j]-s[j-1])||1);return[0,1].map(z=>Math.round(l[j-1][z]+(l[j][z]-l[j-1][z])*u))})};
 LANDS.forEach((L,n)=>{const w=read(`land/${n}.json`),rule=new Map(net.roads.map(r=>[name[r.a]+'>'+name[r.b],r])),level=i=>+i>=0||i in TRICKS||i in GAMES||i==='champ';
- w.ways=w.ways.map(({a,b,pts})=>{const r=rule.get(a+'>'+b),q=r?.kind;return{a,b,...(r?.crossings&&{c:r.crossings}),...(q==='loop'&&{l:1}),...(q==='passage'?{s:1}:q==='either'?{e:1}:q==='free'&&{f:1}),pts}});
+ w.ways=w.ways.map(({a,b,from,pts})=>{const r=rule.get((from||a)+'>'+b),q=r?.kind;return{a,b,...(r?.crossings&&{c:r.crossings}),...(q==='loop'&&{l:1}),...(q==='passage'?{s:1}:q==='either'?{e:1}:q==='free'&&{f:1}),pts}});
  w.in=Object.fromEntries(Object.entries(w.in).filter(([i])=>level(i)));w.key=Object.fromEntries(Object.keys(w.in).map(i=>[i,D.key[i]??i]));
  // the moves that lead from an opening to the next, for the arrows: only where no other opening lies between them
  const nb={};for(const e of w.ways){(nb[e.a]??=[]).push(e.b);(nb[e.b]??=[]).push(e.a)}

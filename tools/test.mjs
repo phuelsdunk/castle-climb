@@ -95,6 +95,8 @@ const {settled}=await import('../pieces.js'),{Chess}=await import('../chess.js')
   // finishing what is open opens everything in the end, and there is a way back from every stop to the harbour
   const{trails:T,home}=order(w),grows=skip=>{const on=new Set([hub]);for(let k=0;k<on.size;){k=on.size;for(const t of T)if((t.tree||t.or)&&on.has(t.a)&&!skip(t.b)&&(!t.x||t.x.some(i=>on.has(i)))&&(t.p||[]).every(i=>on.has(i)))on.add(t.b)}return on};
   assert.equal(grows(()=>false).size,Object.keys(w.key).length,g.name);
+  // roads to two new places don't run side by side: they are one road and fork later
+  {const go=(p,d)=>{let l=0,i=1;for(;i<24&&l<d;i++)l+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return p[i-1]},side=[];w.ways.forEach((e,i)=>w.ways.slice(0,i).forEach(q=>{if(e.a===q.a&&!e.s&&!q.s&&[90,130,170].every(d=>{const u=go(e.pts,d),v=go(q.pts,d);return Math.hypot(u[0]-v[0],u[1]-v[1])<60}))side.push(e.a+'>'+e.b+' '+q.b)}));assert.deepEqual(side,[],g.name)}
   // every place blocks, as in Mario: what has only one way in opens behind the place before it, never sooner, and that goes for openings, puzzle places and games
   for(const has of[i=>+i>=0,i=>i in D.TRICKS,i=>i in D.GAMES]){const t=T.find(t=>t.tree&&!t.x&&t.a!==hub&&has(t.a)&&!T.some(q=>q!==t&&(q.tree||q.or)&&q.b===t.b));assert.ok(t,g.name);assert.ok(!grows(i=>i===t.a).has(t.b));assert.equal(blocker(T,t.b,i=>i===t.a),t.a)}
   for(const t of T)if(t.tree)assert.ok(t.w.slice(1).every(k=>w.ways[k].a[0]==='J'),'nothing but crossings on a road');
