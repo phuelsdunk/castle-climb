@@ -1,5 +1,5 @@
 // Paints land/N.json (terrain.mjs) into land/N.webp and writes land.html, the network on its land. With the flat drawings the app had in version 9 (land.js of 9332dcb). Needs Playwright
-const{chromium}=require('playwright'),{execFileSync}=require('child_process'),fs=require('fs'),path=require('path'),R=path.join(__dirname,'../..'),SCALE=.7;
+const{chromium}=require('playwright'),{execFileSync}=require('child_process'),fs=require('fs'),path=require('path'),R=path.join(__dirname,'../..'),SCALE=.5;
 (async()=>{const t=R+'/.land.tmp.mjs';fs.writeFileSync(t,execFileSync('git',['show','9332dcb:land.js'],{cwd:R,maxBuffer:1e8}));let old;try{old=await import(t)}finally{fs.unlinkSync(t)}
  const D=await import(R+'/land-data.js'),net=JSON.parse(fs.readFileSync(__dirname+'/network.json')),isle=["King's Continent","Queen's Continent",'English Isle'],b=await chromium.launch(),box=[];
  await Promise.all([0,1,2].map(async n=>{const w=JSON.parse(fs.readFileSync(`${__dirname}/land/${n}.json`)),me=D.LANDS[n],K=old.near(w),climbs=w.steps;w.steps=[];const g=old.ground(n,w,me,D.REGIONS),inn=s=>s.replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,''),h=w.at[me.hub];
@@ -13,11 +13,11 @@ await b.close();
  // the page: index.html with the places and roads where the land has them
  let h=fs.readFileSync(__dirname+'/index.html','utf8');const put=(a,b)=>{if(h.split(a).length!==2)throw Error('index.html has changed: '+a);h=h.replace(a,()=>b)};
  // where each picture lies, in steps of the page (one is K steps of the land)
- const K=box[0].off[2],size=w=>[w.w/K,w.h/K],[a,c,e]=box.map(size),gap=-260,at=[[Math.max(0,(c[0]+e[0]+gap-a[0])/2),0],[0,a[1]+gap],[c[0]+gap,a[1]+gap+(c[1]-e[1])/3]];
+ const K=box[0].off[2],size=w=>[w.w/K,w.h/K],[a,c,e]=box.map(size),gap=-260,at=[[0,(c[1]+gap+e[1]-a[1])/2],[a[0]+gap,0],[a[0]+gap+(c[0]-e[0])/2,c[1]+gap]];
  const spot=net.places.map((p,i)=>{const n=isle.indexOf(p.island),q=box[n].at[p.kind==='opening'?i:p.kind==='crossing'?'J'+i:p.id];return[Math.round(at[n][0]+q[0]/K),Math.round(at[n][1]+q[1]/K)]}),lines=net.roads.map(()=>'');
  box.forEach((w,n)=>{const mine=[...net.roads.keys()].filter(i=>net.places.find(p=>p.id===net.roads[i].a).island===isle[n]);w.ways.forEach((e,j)=>{const l=e.pts.map(q=>q.map((v,z)=>+(at[n][z]+v/K).toFixed(1)));lines[mine[j]]='M'+l.map(q=>q.join(' ')).join('L')})});
  // ships: the shortest way over water that keeps off the coasts
- const U=32,NX=150,NY=180,dry=Array(NX*NY).fill(99),q=[];box.forEach((w,n)=>w.dry.forEach(p=>{const c=((at[n][1]+p[1]/K)/U|0)*NX+((at[n][0]+p[0]/K)/U|0);if(dry[c]){dry[c]=0;q.push(c)}}));const round=c=>[1,-1,NX,-NX,NX+1,NX-1,1-NX,-1-NX].map(o=>c+o).filter(n=>n>=0&&n<NX*NY&&Math.abs(n%NX-c%NX)<2);for(const c of q)for(const n of round(c))if(dry[n]>dry[c]+1){dry[n]=dry[c]+1;q.push(n)}
+ const U=32,NX=275,NY=215,dry=Array(NX*NY).fill(99),q=[];box.forEach((w,n)=>w.dry.forEach(p=>{const c=((at[n][1]+p[1]/K)/U|0)*NX+((at[n][0]+p[0]/K)/U|0);if(dry[c]){dry[c]=0;q.push(c)}}));const round=c=>[1,-1,NX,-NX,NX+1,NX-1,1-NX,-1-NX].map(o=>c+o).filter(n=>n>=0&&n<NX*NY&&Math.abs(n%NX-c%NX)<2);for(const c of q)for(const n of round(c))if(dry[n]>dry[c]+1){dry[n]=dry[c]+1;q.push(n)}
  const lane=([a,b])=>{const [s,t]=[a,b].map(i=>{const[x,y]=spot[i];return[x,y+165]}),of=p=>(p[1]/U|0)*NX+(p[0]/U|0),d=new Map([[of(s),0]]),from=new Map,open=new Set([of(s)]);while(open.size){let c=null;for(const o of open)if(c===null||d.get(o)<d.get(c))c=o;open.delete(c);if(c===of(t))break;for(const n of round(c)){if(!dry[n])continue;const w=d.get(c)+(Math.abs(n-c)===1||Math.abs(n-c)===NX?1:1.414)*(1+Math.max(0,4-dry[n])*.8);if(!(d.get(n)<=w)){d.set(n,w);from.set(n,c);open.add(n)}}}
   if(!from.has(of(t)))throw Error('no way over the sea');const l=[];for(let c=from.get(of(t));c!==of(s);c=from.get(c))l.unshift([(c%NX+.5)*U,((c/NX|0)+.5)*U]);const m=[s,...l.filter((_,i)=>i%4===2),t];return'M'+s.join(' ')+m.slice(1,-1).map((p,i)=>`Q${p.join(' ')} ${(p[0]+m[i+2][0])/2} ${(p[1]+m[i+2][1])/2}`).join('')+'L'+t.join(' ')},ships=[[58,43],[58,42],[43,42]].map(lane);
  put('<title>Opening roads</title>','<title>Opening map on land</title>');put('<h1>Opening roads</h1>','<h1>Opening map on land</h1>');

@@ -15,12 +15,13 @@ The network only says who is joined to whom. Its even grid was there to show tha
 - `node picture.cjs` paints it and writes `land.html`. Needs Playwright. It uses the flat drawings the app had before the 3D map.
 
 How the land is made:
-1. The plan is bent like a sheet of rubber, and every place looks for a spot nearby, not too close to others.
-2. The land grows around the roads, with bays and capes. In front of a harbour there is open sea. The two southern islands are turned over, so that every harbour looks south.
-3. Heights: a place is at most one step above or below its neighbours, and each stands on level ground. Rivers run to the sea around the places.
-4. Every road looks for the cheapest way over the ground, but only through the strip that is nearer to it than to any other road. So roads wind and never cross.
+1. The app's own generator makes the land first, without knowing the network: coasts, cliffs, valleys and rivers. It is far bigger than the places need (`PAD`), so whole regions stay empty: room for later, and something to look at.
+2. The network looks for its home. Every harbour with open sea to its south and a way out for ships is tried, with the plan turned, mirrored and stretched. The best is where most of it already stands on good ground.
+3. Every place then looks for a good spot of its own: level, dry, not too close to others, near those it is joined to. Some regions are friendlier than others, so there are crowded corners and lonely roads.
+4. Only where a road would still cross a narrow bay does the land reach across. The way of the ships stays free.
+5. Every road looks for the cheapest way over the ground, but only through the strip that is nearer to it than to any other road. So roads wind and never cross. Where water cuts that strip off, it goes round.
 
-It stops when roads cross, a place stands in a river or on a slope, or a road finds no way: then take another number.
+It stops when roads cross, a place stands in a river or on a slope, a road finds no way or a harbour is shut in: then take another number. About one number in ten works for the big continent.
 
 ## What is on it
 
@@ -43,7 +44,7 @@ Not placed yet: Today's three, Rush, the repair shops, the fortune tellers and t
 - **Harder further out:** easy puzzles and games near the harbour, hard ones far away. Themes stand near the opening they fit (`tools/map/data/tricks.json`) where the spacing allows it.
 - **Games are side branches.** They can take long, so each stands at the end of a short road that leads nowhere else: beside an opening, a puzzle place or a crossing, one at most to each. Every land has each of the 12 kinds (`EVENTS` in `events.js`) once, and every kind is easy, medium and hard in three lands each. Every land has an easy, a medium and a hard tournament. The 36 places the app has already keep their name, kind and difficulty.
 - **Secret exits, as in Mario.** A tunnel or gate is a place of its own beside an opening. Its side road appears once that opening is passed. You come out at the other mouth, and the opening beside it is open, even if no road has reached it yet. Tunnels stay on an island, gates lead to another one. Both ends reach the same board by other moves, in at least 100 games of the book. One to an opening at most.
-- **The harbour lies in a bay,** so that the lands fan out around it. At the edge of the island they were squeezed and the first roads got too long.
+- **In the plan the harbour lies in a bay,** so that the lands fan out around it. At the edge they were squeezed and the first roads got too long.
 
 ## How to read `network.json`
 
