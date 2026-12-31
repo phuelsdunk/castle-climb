@@ -6,7 +6,7 @@ export const LANDS=[
 {name:"King's Continent",seed:4,hub:58,at:[9328,9264],rock:0},
 {name:"Queen's Continent",seed:16,hub:43,at:[-272,-336],rock:2},
 {name:'English Isle',seed:5,hub:42,at:[6448,6704],rock:1},
-{name:"Champions' Isle",seed:7,hub:'champ',at:[7728,3824],rock:1}];
+{name:"Champions' Isle",seed:24,hub:'champ',at:[8048,3504],rock:1}];
 export const WORLD=[19120,19632];
 // The lands on them. on: the continent, hub: the first place, tops: the openings that start there (what branches off follows by itself), hue: the colour, lore: names in the countryside, tricks: the names of its puzzle places in the order of THEMES, turn: which themes are easy here (TRICKS)
 export const REGIONS=[
@@ -213,7 +213,10 @@ for(const i in TRICKS)PLACES[i]=[i,TRICKS[i].name];
 export const GAMES=Object.fromEntries(REGIONS.flatMap((g,r)=>[...g.games.map((name,i)=>['S'+r+[3,4,5,1][i],name]),...g.more.map(([name,e])=>['G'+r+e.toString(36),name])]).map(([i,name])=>[i,{name,r:HOME[i][0],likes:HOME[i][1]}]));
 for(const i in GAMES)PLACES[i]=['game',GAMES[i].name];
 // the places on Champions' Isle: what happens there (app.js) and its name
-export const ISLE={daily:"Today's three",rush:'Rush',random:'Random opponent',cup:'Tournaments',fix:'Repair shop',see:'Fortune teller'};
+export const ISLE={daily:"Today's three",rush:'Rush',p0:'Easy puzzles',p1:'Medium puzzles',p2:'Hard puzzles',r0:'Easy opponent',random:'Medium opponent',r2:'Hard opponent',cup:'Tournaments',fix:'Repair shop',see:'Fortune teller'};
+// the ones for any puzzle and for any opponent: [building, how hard]. 'random' is in saves
+export const MIXED={p0:['hut',0],p1:['tower',1],p2:['keep',2]},RIVAL={r0:['hut',0],random:['tower',1],r2:['keep',2]};
+export const GAP=[-150,0,150]; // easy, medium and hard: so far from your own rating, for puzzles and for opponents
 PLACES.champ=['ship',"Champions' Harbour"];
-export const hosts=i=>i in GAMES||i==='random'||i==='cup'; // can a game stand there?
+export const hosts=i=>i in GAMES||i in RIVAL||i==='cup'; // can a game stand there?
 export const spotName=i=>GAMES[i]?.name||ISLE[i];

@@ -3,7 +3,7 @@
 // the land comes first and the places settle on it, here the places and roads stand and the land grows around them.
 // shortcut: takes the generator apart by its text and stops when that has changed, join both files when the land needs more than new numbers
 import fs from 'fs';import{execFile}from'child_process';import{promisify}from'util';
-const SEED=[4,16,5,7]; // one number for each island, the special one last: another one makes other coasts, heights and rivers
+const SEED=[4,16,5,24]; // one number for each island, the special one last: another one makes other coasts, heights and rivers
 const here=new URL('.',import.meta.url),root=new URL('../../',here),src=fs.readFileSync(new URL('tools/map/world.mjs',root),'utf8');
 const cut=(a,b)=>{const i=src.indexOf(a),j=src.indexOf(b,i);if(i<0||j<0)throw Error('world.mjs has changed: '+a);return src.slice(i,j)},swap=(s,a,b)=>{if(!s.includes(a))throw Error('world.mjs has changed: '+a);return s.replace(a,()=>b)};
 {const t=new URL('.terrain.tmp.mjs',root);fs.writeFileSync(t,build());try{for(const o of await Promise.all(SEED.map((s,i)=>promisify(execFile)('node',[t.pathname,i,s]))))process.stdout.write(o.stdout)}finally{fs.unlinkSync(t)}if(process.argv[2]!=='land')await import('./sea.mjs');await import('./app.mjs')}

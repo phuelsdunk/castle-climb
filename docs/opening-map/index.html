@@ -36,7 +36,8 @@ text{font:500 13px system-ui,sans-serif;text-anchor:middle;fill:var(--ink);strok
 <aside id="i" aria-live="polite"></aside>
 <script>{
 // places: name ('' is a crossing), land, how many levels from the harbour, moves, x, y, o: opening, x: crossing, t: mouth of a tunnel, m: magic gate, p: puzzle place with its theme and difficulty, g: place for games with the openings its opponents like
-const N=[["Sicilian Defense","Sicily",1,"1.e4 c5",1628,1522,"o"],
+const N=[
+["Sicilian Defense","Sicily",1,"1.e4 c5",1628,1522,"o"],
 ["Knight to f3 first (Zukertort)","English Isle",1,"1.Nf3",3566,2583,"o"],
 ["Sicilian with d6","Sicily",2,"1.e4 c5 2.Nf3 d6",1373,1701,"o"],
 ["Queen's Gambit","Queen's Gambit",1,"1.d4 d5 2.c4",1269,2970,"o"],
@@ -490,13 +491,19 @@ const N=[["Sicilian Defense","Sicily",1,"1.e4 c5",1628,1522,"o"],
 ["Champions' Harbour","Champions' Isle",-1,"",3855,60,"s"],
 ["","Champions' Isle",-1,"",3855,230,"x"],
 ["Today's three","Champions' Isle",-1,"",3695,120,"s"],
-["Rush","Champions' Isle",-1,"",3705,310,"s"],
-["Random opponent","Champions' Isle",-1,"",3855,390,"s"],
-["Repair shop","Champions' Isle",-1,"",4005,310,"s"],
+["Rush","Champions' Isle",-1,"",3705,300,"s"],
+["Medium opponent","Champions' Isle",-1,"",4005,300,"s"],
+["Repair shop","Champions' Isle",-1,"",3855,390,"s"],
 ["Fortune teller","Champions' Isle",-1,"",4015,120,"s"],
-["Tournaments","Champions' Isle",-1,"",3855,550,"s"]];
+["Tournaments","Champions' Isle",-1,"",4010,470,"s"],
+["Easy puzzles","Champions' Isle",-1,"",3420,260,"s"],
+["Medium puzzles","Champions' Isle",-1,"",3560,350,"s"],
+["Hard puzzles","Champions' Isle",-1,"",3440,480,"s"],
+["Easy opponent","Champions' Isle",-1,"",4160,230,"s"],
+["Hard opponent","Champions' Isle",-1,"",4170,400,"s"]];
 // roads: from, to, then 0 and how many crossings it lies behind, or 1 for a loop and the moves that join its ends, 2 for the side road to a passage, or 3 for a road over a puzzle place that opens from either side
-const R=[[148,72,0,3],
+const R=[
+[148,72,0,3],
 [150,101,0,1],
 [7,32,0,0],
 [7,154,0,0],
@@ -1015,7 +1022,12 @@ const R=[[148,72,0,3],
 [452,454,0,-1],
 [452,455,0,-1],
 [452,456,0,-1],
-[455,458,0,-1]];
+[455,458,0,-1],
+[454,460,0,-1],
+[460,459,0,-1],
+[460,461,0,-1],
+[455,462,0,-1],
+[455,463,0,-1]];
 // hidden passages: a, b, t: tunnel or m: magic gate, games, the moves that join them, the two mouths
 const X=[
 [20,93,"m",3204,"1.d4 Nf6 2.Nf3 d5 3.g3 g6 4.Bg2 Bg7",167,168],
@@ -1070,11 +1082,11 @@ const sub=b=>PORT.includes(b)?'The harbour':quest(N[b])?what(N[b]):N[b][6]==='s'
 const row=(i,t)=>`<button data-i="${i}">${esc(N[i][0])}<small>${t}</small></button>`;
 // the next openings by road, past the crossings
 const next=i=>{const o=[],q=[[i,[]]],was=new Set([i]);for(const[a,l]of q)R.forEach((r,k)=>{const b=r[0]===a?r[1]:r[1]===a?r[0]:-1;if(b<0||was.has(b)||r[2]===2)return;was.add(b);const w=[...l,k];N[b][0]?o.push([b,w,r]):q.push([b,w])});return o};
-const WHAT={"Today's three":'The three puzzles of the day.','Rush':'As many puzzles as you can, one after another.','Random opponent':'Choose a speed and play somebody around your rating, with any openings at all.','Tournaments':'Several games for one flag: knockouts, round robins, arenas and more, drawn at random.','Repair shop':'Practise the mistakes from your games, openings and puzzles.','Fortune teller':'Opens the explorer: look through all openings and their moves.'};
+const WHAT={"Today's three":'The three puzzles of the day.','Rush':'As many puzzles as you can, one after another.','Easy puzzles':'Puzzles of every theme, a bit below your rating.','Easy opponent':'Choose a speed and play somebody a bit weaker than you, with any openings at all.','Medium puzzles':'Puzzles of every theme, around your rating.','Medium opponent':'Choose a speed and play somebody around your rating, with any openings at all.','Hard puzzles':'Puzzles of every theme, a bit above your rating.','Hard opponent':'Choose a speed and play somebody a bit stronger than you, with any openings at all.','Tournaments':'Several games for one flag: knockouts, round robins, arenas and more, drawn at random.','Repair shop':'Practise the mistakes from your games, openings and puzzles.','Fortune teller':'Opens the explorer: look through all openings and their moves.'};
 let me=-1;
 const show=i=>{me=i;s.classList.toggle('pick',i>=0);$('q').value=i<0?'':i;const x=i<0?null:pas[i],l=i<0?[]:next(i),on=new Set(l.flatMap(o=>o[1]));
  for(const p of s.querySelectorAll('.r'))p.classList.toggle('on',on.has(+p.dataset.i));for(const p of s.querySelectorAll('.p'))p.classList.toggle('on',X[p.dataset.i]===x);for(const g of s.querySelectorAll('.n'))g.classList.toggle('me',+g.dataset.i===i);
- if(i<0){$('i').innerHTML=`<h2>146 openings, 108 puzzle places, 108 places for games</h2><p>Circles are openings, roads join those that follow from each other. Small dots are crossings, dotted lines are ships.</p><p><b style="color:var(--puz)">Puzzle places</b> stand on long roads, in gaps between two openings and at some dead ends. </p><p><b style="color:var(--gam)">Games</b> stand on the roads too, in turn with the puzzles. Tap one to see which openings its players like. Popular lands have more of them.</p><p><b>Champions' Isle</b> has all special places: Today's three, Rush, a random opponent, tournaments, the repair shop and the fortune teller. Ships go there once you have passed 10 places.</p><p><b>Every place blocks the road,</b> as in Mario: what lies behind an opening, a puzzle place or a game appears once you pass it. After three tries it opens anyway.</p><p><b style="color:var(--tun)">Tunnels</b> join two places on one island that reach the same board by other moves.</p><p><b style="color:var(--mag)">Magic gates</b> do the same between islands.</p><p>Each has a spot of its own beside a place, like a warp pipe. Its side road appears once you pass that place.</p>`;return}
+ if(i<0){$('i').innerHTML=`<h2>146 openings, 108 puzzle places, 108 places for games</h2><p>Circles are openings, roads join those that follow from each other. Small dots are crossings, dotted lines are ships.</p><p><b style="color:var(--puz)">Puzzle places</b> stand on long roads, in gaps between two openings and at some dead ends. </p><p><b style="color:var(--gam)">Games</b> stand on the roads too, in turn with the puzzles. Tap one to see which openings its players like. Popular lands have more of them.</p><p><b>Champions' Isle</b> has all special places: Today's three, Rush, puzzles and opponents in easy, medium and hard, tournaments, the repair shop and the fortune teller. Ships go there once you have passed 10 places.</p><p><b>Every place blocks the road,</b> as in Mario: what lies behind an opening, a puzzle place or a game appears once you pass it. After three tries it opens anyway.</p><p><b style="color:var(--tun)">Tunnels</b> join two places on one island that reach the same board by other moves.</p><p><b style="color:var(--mag)">Magic gates</b> do the same between islands.</p><p>Each has a spot of its own beside a place, like a warp pipe. Its side road appears once you pass that place.</p>`;return}
  if(!N[i][0]){const t=N[i][6]==='t',e=x[5]===i?0:1;$('i').innerHTML=`<h2 style="color:var(--${t?'tun':'mag'})">${t?'Tunnel':'Magic gate'}</h2><p>Appears once this place is passed:</p>${row(x[e],esc(N[x[e]][1]))}<h3>Comes out beside</h3>${row(x[1-e],esc(N[x[1-e]][1]))}<p>Both reach the same board in ${num(x[3])} games, such as ${esc(x[4])}</p>`;return}
  if(quest(N[i])){const e=R.filter(r=>r[2]===3&&(r[0]===i||r[1]===i)&&N[r[1]][6]!=='g').length;$('i').innerHTML=`<h2 style="color:var(--${N[i][6]==='g'?'gam':'puz'})">${esc(N[i][0])}</h2><p>${esc(what(N[i]))} · ${esc(N[i][1])}</p>${N[i][6]==='g'?`<h3>Its players like</h3>${N[i][8].map(([o,u])=>row(o,u+'% of them')).join('')}`:''}<p>${e>1?'A way of its own: passing it opens the place on the other side.':e?'At the end of a road.':'On the way: pass it, and the road goes on.'}</p><h3>Roads to</h3>${l.map(([b,,q])=>row(b,sub(b))).join('')}`;return}
  if(N[i][6]==='s'&&i!==CHAMP){$('i').innerHTML=`<h2>${esc(N[i][0])}</h2><p>${esc(N[i][1])}</p><p>${WHAT[N[i][0]]}</p><p>There is only one of it. It blocks nothing and never has to be finished.</p>`;return}

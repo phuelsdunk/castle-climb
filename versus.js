@@ -18,7 +18,7 @@ import {person} from './human-style.js';
 import {life,lim} from './life.js';
 import {touch} from './sound.js';
 import {graph} from './graph.js';
-import {GAMES,REGIONS,spotName} from './land-data.js';
+import {GAMES,REGIONS,RIVAL,GAP,spotName} from './land-data.js';
 import {TRIES} from './map.js';
 import {EVENTS,TWOFOLD,half,guest,stand,sideOf,draw} from './events.js';
 import {pieces} from './pieces.js';
@@ -90,19 +90,20 @@ export function versus(x){let B=null,H=null,F=null,W={},iv=0,sure=0;const{$}=x,o
  function speeds(theirs,only=()=>1){const S=x.S(),lv=theirs||rated,all=Object.keys(SPEEDS).filter(k=>only(SPEEDS[k])),fav=all.slice().sort((a,b)=>(S.fs[b]||0)-(S.fs[a]||0)||FIRST.includes(b)-FIRST.includes(a)).slice(0,4).sort((a,b)=>all.indexOf(a)-all.indexOf(b));
   return fav.map(k=>{const s=SPEEDS[k],t=s.d?s.d+(s.d>1?' days':' day'):s.s;return`<button data-sp="${k}" aria-label="New game: ${s.n} ${s.l}, their rating about ${lv(s.k)}"><b${t.length>4?' class="sm"':''}>${t}</b><small>${s.n}</small><em>${lv(s.k)}</em></button>`}).join('')+'<button data-more aria-haspopup="dialog"><b>+</b><small>More</small><em>speeds</em></button>'}
  // the places for games on the map (GAMES in land-data.js). You choose only the speed, then somebody of about your rating comes who likes the openings of that place. One game at a time, and a win passes it (won()).
- // On Champions' Isle there are two more: at 'random' anybody comes, for as many games at once as you like, and your friends are there. At 'cup' there are tournaments (events.js), one at a time (pl: the place, ev: the event, n: the number of the game)
+ // On Champions' Isle there are more: at RIVAL (easy, medium, hard) anybody comes, for as many games at once as you like, and your friends are at the medium one. At 'cup' there are tournaments (events.js), one at a time (pl: the place, ev: the event, n: the number of the game)
  // seats: the tournament that waits there, seat: the one whose bubble is open, there: the place for the next game
  const seats={};let seat=null,there='';
  const draft=i=>seats[i]??={i,id:Math.random()*2**32>>>0,e:draw(),g:[]};
  // the rating of the others at a speed
- const rated=k=>Math.round(lim(level(k)+(seat?EVENTS[seat.e].d:0),400,2900));
+ const gap=i=>RIVAL[i]?GAP[RIVAL[i][1]]:0;
+ const rated=k=>Math.round(lim(level(k)+(seat?EVENTS[seat.e].d:gap(there)),400,2900));
  const event=i=>x.S().ev[i],comes=(ev,i)=>ev.b?foe({who:ev.b.who,elo:lives(x.S(),ev.b).now[SPEEDS[ev.sp]?.k||'no'],sp:ev.sp||'no',by:root(x.S(),ev.b)}):(g=>bot(g.who,g.elo,!!SPEEDS[ev.sp]?.t))(guest(ev,i));
  // who comes next in a tournament
  const next=i=>{const ev=event(i)||{...draft(i),l:rated('no'),me:level()};return comes(ev,stand(ev).next[0]?.[1]||1)},sits=i=>at(i)[0]&&foe(at(i)[0])?look(foe(at(i)[0]),x):event(i)?look(next(i),x):'';
  // the bubble of a place. ev: an event that has just ended
  function hall(i,ev=event(i)){const S=x.S();mate=null;seat=null;there=i;if(!ev){load();fish.start()}
   if(!ev&&i!=='cup'){const pals=i==='random'?Object.keys(S.fr).filter(k=>friend(S,k)).sort((a,b)=>S.fr[b].t-S.fr[a].t):[];
-   return bubble(`<div class="vs1"><i>${x.hero()}</i><h2 id="pgh">${i==='random'?spotName(i):'A game'}${S.mp.w[i]?`<small>${spotName(i)}</small>`:''}</h2></div><p class="soft">Somebody about as strong as you comes to play${i==='random'?', with any opening':''}.${i!=='random'&&!S.mp.w[i]?' Win, and the road goes on.':''}</p><h3>How fast?</h3><div id="gsp">${speeds()}</div>${pals.length?`<h3>Or play a friend</h3><div id="fl">${pals.map(k=>{const b=pal(k);return`<button data-fr="${k}" aria-label="${b.full}, rating ${b.elo}"><i>${look(b,x)}</i><b>${b.name}</b><small>${b.elo}</small></button>`}).join('')}</div>`:''}${at(i).length?`<h3>Your games here</h3>${cards(at(i))}`:''}`)}
+   return bubble(`<div class="vs1"><i>${x.hero()}</i><h2 id="pgh">${RIVAL[i]?spotName(i):'A game'}${S.mp.w[i]?`<small>${spotName(i)}</small>`:''}</h2></div><p class="soft">Somebody ${['a bit weaker than','about as strong as','a bit stronger than'][RIVAL[i]?.[1]??1]} you comes to play${RIVAL[i]?', with any opening':''}.${!RIVAL[i]&&!S.mp.w[i]?' Win, and the road goes on.':''}</p><h3>How fast?</h3><div id="gsp">${speeds()}</div>${pals.length?`<h3>Or play a friend</h3><div id="fl">${pals.map(k=>{const b=pal(k);return`<button data-fr="${k}" aria-label="${b.full}, rating ${b.elo}"><i>${look(b,x)}</i><b>${b.name}</b><small>${b.elo}</small></button>`}).join('')}</div>`:''}${at(i).length?`<h3>Your games here</h3>${cards(at(i))}`:''}`)}
   const d=ev||(seat=draft(i)),E=EVENTS[d.e],b=ev&&stand(ev).over?null:next(i),t=ev&&stand(ev,b?.name);
   bubble(`<div class="vs1"><i>${b?look(b,x):x.hero()}</i><h2 id="pgh">${E.n}<small>${spotName(i)}</small></h2></div><p class="soft">${ev?ev.say||t.say||E.rule('them'):E.rule(b.name)}</p>${t?.rows?`<table class="tb">${t.rows.map(r=>`<tr${r.i?'':' class="me"'}><td>${r.i?bot(r.who,r.elo,false).name:'You'}</td><td>${r.elo}</td><td>${half(r.p)}</td></tr>`).join('')}</table>`:''}${!ev?`<h3>How fast?</h3><div id="gsp">${speeds(0,E.only)}</div><p class="go"><button class="pill" data-other>Another tournament</button></p>`:t.over?'<p class="go"><button class="big" data-again>Play again</button></p>':`<p class="go"><button class="pill" data-leave>Leave</button><button class="big" data-go>${t.step}</button></p>`}`)}
  // an event begins, and the next game of one that is going on
@@ -129,7 +130,7 @@ export function versus(x){let B=null,H=null,F=null,W={},iv=0,sure=0;const{$}=x,o
  // mate: the friend the speed is for, if any
  let mate;
  function more(b){mate=b;if(b)seat=null;const l=Object.entries(SPEEDS).filter(([,p])=>!seat||!EVENTS[seat.e].only||EVENTS[seat.e].only(p));bubble(`<div class="hd"><button data-back aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg></button><h2 id="pgh">All speeds</h2></div><p class="soft">3+2 means 3 minutes, plus 2 seconds for every move.</p>`+groups.map(([k,t])=>{const m=l.filter(([,s])=>s.k===k&&(s.t||s.d));return!m.length?'':`<div class="gr"><p><b>${m[0][1].n}</b><span>${t}</span><em>${b?lives(x.S(),b).now[k]:rated(k)}</em></p><div>${m.map(([id,s])=>`<button data-sp="${id}" aria-label="${s.n} ${s.l}">${s.s}</button>`).join('')}</div></div>`}).join('')+(l.some(([k])=>k==='no')?'<div class="gr"><div><button data-sp="no">No clock</button></div></div>':''))}
- const pick=(k,b,d=0,pl)=>{const o=add(k,b,d,!pl||pl!=='random'&&(at(pl).length||event(pl))?{}:{pl});x.save();x.snd.start();open(o)};
+ const pick=(k,b,d=0,pl)=>{const o=add(k,b,d,!pl||!RIVAL[pl]&&(at(pl).length||event(pl))?{}:{pl});x.save();x.snd.start();open(o)};
  // b: somebody you know, {who, side}, with their rating of today. Otherwise somebody new. o.st: what they can really do today, which stays hidden: form and luck set it apart from the rating
  // more: what an event decides
  function add(sp,b,d,more){const S=x.S(),p=SPEEDS[sp],o={id:Math.max(Date.now(),...S.games.map(g=>g.id+1)),sp,mv:[],side:(S.gw+S.gl+S.gd+S.games.length)%2?'b':'w',elo:near(level(p.k)+d),who:Math.random()*2**32>>>0,...(d&&{gap:d})};if(b){o.who=b.who;o.by=root(S,b);o.side=b.side||o.side;o.elo=lives(S,b).now[p.k]}
@@ -221,7 +222,7 @@ export function versus(x){let B=null,H=null,F=null,W={},iv=0,sure=0;const{$}=x,o
   graph($('abt').querySelector('.rg'),{lines:l.line,mine,k,utc:1});openings(o,b,$('abt').querySelector('.fav'));
   if(!$('bot').open){$('bot').showModal();$('bot').focus();$('bot').scrollTop=0}}
  $('abt').onclick=e=>{const b=e.target.closest('[data-do]'),o=seen,S=x.S(),n=b&&foe(o).name,no=(t,l)=>{b.disabled=true;b.textContent=l;$('abt').querySelector('.no').textContent=t};if(!b)return;
-  ({ask(){if(!likes(S,o.who))return no(`${n}: “${shy(S,o.who)}”`,'Not yet');befriend(S,o);x.save();x.snd.good();page(o,going,`${n} is your friend now. You find them at the Random opponent, on ${REGIONS.at(-1).name}.`)},
+  ({ask(){if(!likes(S,o.who))return no(`${n}: “${shy(S,o.who)}”`,'Not yet');befriend(S,o);x.save();x.snd.good();page(o,going,`${n} is your friend now. You find them at ${spotName('random')}, on ${REGIONS.at(-1).name}.`)},
    leave(){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove';return}leave(S,o.who);x.save();page(o,going)},
    again(){rematch(o,t=>no(`${n}: “${t}”`,'No rematch'))},play(){invite(o.who)}})[b.dataset.do]()};
  $('bot').onclose=()=>{if($('pg').open&&$('gsp')&&there)hall(there)}; // a friend more or less. Not when all speeds have opened since
@@ -231,9 +232,9 @@ export function versus(x){let B=null,H=null,F=null,W={},iv=0,sure=0;const{$}=x,o
   $('frd').onclick=e=>{const d=e.target.closest('button')?.dataset;if(!d){if(e.target===$('frd'))$('frd').close();return}if('about'in d){$('frd').close();page({sp:AS[root(S,o)[3]],side:'b',...l,who})}else{shut();d.sp?pick(d.sp,o,0,there):more(o)}};$('frd').showModal();$('frd').focus()}
  $('bclose').onclick=()=>$('bot').close();
  $('pg').onclick=e=>{const d=e.target.closest('button')?.dataset,m=mate,q=seat;if(!d){if(e.target===$('pg'))$('pg').close();return}
-  if(d.sp){$('pg').close();q&&!m?begin(q,d.sp):pick(d.sp,m,0,there)}else if('go'in d){$('pg').close();round(there)}else if('again'in d)hall(there,undefined);else if('leave'in d){if(!d.sure){e.target.dataset.sure=1;e.target.textContent='Tap again to leave';return}delete x.S().ev[there];x.save();$('pg').close();redraw()}else if(d.id){$('pg').close();open(rec(+d.id))}else if(d.fr)invite(+d.fr);else if('more'in d)more();else if('other'in d){q.e=draw(q.e);q.id=Math.random()*2**32>>>0;hall(there)}else if(m){$('pg').close();invite(m.who,true)}else hall(there)};
+  if(d.sp){$('pg').close();q&&!m?begin(q,d.sp):pick(d.sp,m,gap(there),there)}else if('go'in d){$('pg').close();round(there)}else if('again'in d)hall(there,undefined);else if('leave'in d){if(!d.sure){e.target.dataset.sure=1;e.target.textContent='Tap again to leave';return}delete x.S().ev[there];x.save();$('pg').close();redraw()}else if(d.id){$('pg').close();open(rec(+d.id))}else if(d.fr)invite(+d.fr);else if('more'in d)more();else if('other'in d){q.e=draw(q.e);q.id=Math.random()*2**32>>>0;hall(there)}else if(m){$('pg').close();invite(m.who,true)}else hall(there)};
  $('ntm').onclick=()=>x.S().games.length>1?bubble(list(shown='')):open(x.S().games[0]);
  $('rows').addEventListener('click',e=>{const o=rec(+e.target.closest('button')?.dataset.id);if(o)open(o)});
  // what a place waits for, short
  const sign=i=>at(i)[0]?tells(at(i)[0]).replace(/^./,c=>c.toUpperCase()):event(i)?stand(event(i)).step:'';
- return{sits,meet:i=>i!=='random'&&at(i).length>1?bubble(list(shown=i)):i!=='random'&&at(i)[0]?open(at(i)[0]):hall(i),sign,study,fixes,waiting,cards:()=>x.S().games.length?`<h3 class="yg">Your games</h3>${cards(x.S().games)}`:'',badge:()=>{was=states();badge();if(timed().length){load();fish.start();run()}},level,again,page:async o=>{await load();page(o)},weights:async k=>{await load();return W[k]||W.no}}}
+ return{sits,meet:i=>!RIVAL[i]&&at(i).length>1?bubble(list(shown=i)):!RIVAL[i]&&at(i)[0]?open(at(i)[0]):hall(i),sign,study,fixes,waiting,cards:()=>x.S().games.length?`<h3 class="yg">Your games</h3>${cards(x.S().games)}`:'',badge:()=>{was=states();badge();if(timed().length){load();fish.start();run()}},level,again,page:async o=>{await load();page(o)},weights:async k=>{await load();return W[k]||W.no}}}

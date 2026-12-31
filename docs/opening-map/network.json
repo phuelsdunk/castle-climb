@@ -454,11 +454,16 @@
 {"id":"champ","kind":"harbour","name":"Champions' Harbour","land":"Champions' Isle","island":"Champions' Isle","harbour":true,"x":3855,"y":60},
 {"id":"fork","kind":"crossing","land":"Champions' Isle","island":"Champions' Isle","x":3855,"y":230},
 {"id":"daily","kind":"special","name":"Today's three","land":"Champions' Isle","island":"Champions' Isle","x":3695,"y":120},
-{"id":"rush","kind":"special","name":"Rush","land":"Champions' Isle","island":"Champions' Isle","x":3705,"y":310},
-{"id":"random","kind":"special","name":"Random opponent","land":"Champions' Isle","island":"Champions' Isle","x":3855,"y":390},
-{"id":"fix","kind":"special","name":"Repair shop","land":"Champions' Isle","island":"Champions' Isle","x":4005,"y":310},
+{"id":"rush","kind":"special","name":"Rush","land":"Champions' Isle","island":"Champions' Isle","x":3705,"y":300},
+{"id":"random","kind":"special","name":"Medium opponent","land":"Champions' Isle","island":"Champions' Isle","x":4005,"y":300},
+{"id":"fix","kind":"special","name":"Repair shop","land":"Champions' Isle","island":"Champions' Isle","x":3855,"y":390},
 {"id":"see","kind":"special","name":"Fortune teller","land":"Champions' Isle","island":"Champions' Isle","x":4015,"y":120},
-{"id":"cup","kind":"special","name":"Tournaments","land":"Champions' Isle","island":"Champions' Isle","x":3855,"y":550}
+{"id":"cup","kind":"special","name":"Tournaments","land":"Champions' Isle","island":"Champions' Isle","x":4010,"y":470},
+{"id":"p0","kind":"special","name":"Easy puzzles","land":"Champions' Isle","island":"Champions' Isle","x":3420,"y":260},
+{"id":"p1","kind":"special","name":"Medium puzzles","land":"Champions' Isle","island":"Champions' Isle","x":3560,"y":350},
+{"id":"p2","kind":"special","name":"Hard puzzles","land":"Champions' Isle","island":"Champions' Isle","x":3440,"y":480},
+{"id":"r0","kind":"special","name":"Easy opponent","land":"Champions' Isle","island":"Champions' Isle","x":4160,"y":230},
+{"id":"r2","kind":"special","name":"Hard opponent","land":"Champions' Isle","island":"Champions' Isle","x":4170,"y":400}
 ],
 "roads":[
 {"a":"cross3","b":"e2e4c7c5d2d4","kind":"main","crossings":3},
@@ -980,7 +985,12 @@
 {"a":"fork","b":"rush","kind":"free"},
 {"a":"fork","b":"random","kind":"free"},
 {"a":"fork","b":"fix","kind":"free"},
-{"a":"random","b":"cup","kind":"free"}
+{"a":"random","b":"cup","kind":"free"},
+{"a":"rush","b":"p1","kind":"free"},
+{"a":"p1","b":"p0","kind":"free"},
+{"a":"p1","b":"p2","kind":"free"},
+{"a":"random","b":"r0","kind":"free"},
+{"a":"random","b":"r2","kind":"free"}
 ],
 "ships":[
 {"a":"e2e4","b":"d2d4"},

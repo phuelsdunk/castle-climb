@@ -4,7 +4,7 @@
 // S.mp: at: the key of the place you are at, b: places you have been to, also the tunnels and gates you have used, s: places a chest showed you from far away, c: the colour of the first try, t: tries that didn't work, k: the puzzle places, r: the puzzles on the roads, v: the land they stand on, d: the day the last one came by itself. A place with a good climb counts as visited, so older saves open what they have.
 // Nothing here tells you which opening a place is: you find out by playing it. Its name stands on the map after your first good climb there.
 // Roads and crossings aren't saved: they follow from the levels that are finished.
-import {LANDS,REGIONS,PLACES,QUESTS,ISLE,GAMES,spotName,TRICKS,THEMES,LEVELS} from './land-data.js';
+import {LANDS,REGIONS,PLACES,QUESTS,ISLE,MIXED,GAMES,spotName,TRICKS,THEMES,LEVELS} from './land-data.js';
 import {DR,near,SPOT} from './land.js';
 import {esc} from './explain.js';
 const calm=globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches,wait=t=>new Promise(r=>setTimeout(r,t));
@@ -97,6 +97,8 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
  const ARROW='<svg viewBox="-20 -20 40 40"><path d="M-9 0H8M1-7l7 7-7 7" fill="none" stroke="currentColor" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/></svg>';
  const HINT={again:'<path d="M8-7a10 10 0 101 9M9-14v8H1" fill="none" stroke="#136a76" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',bored:'<path d="M-9-8H0L-9 4H0M4-14h6l-6 8h6" fill="none" stroke="#6b7f86" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/>',new:'<path d="M-3.500-14h7l-1.200 13h-4.600zM-3 2h6v5.500h-6z" fill="#ff5b3e"/>',think:'<path d="M-10-4h.1M0-4h.1M10-4h.1" stroke="#6b7f86" stroke-width="7" stroke-linecap="round"/>'};
  const bubble=k=>`<svg viewBox="-22 -22 44 48"><path d="M-19-19h38v30H4l-6 10-4-10h-13z" fill="#fff3dc"/>${HINT[k]}</svg>`;
+ // the button at the bottom, the same at every place: what a tap on it does, so does a tap on the place
+ const enter=(...l)=>$('mdo').replaceChildren(...l.map(([t,f],i)=>{const b=document.createElement('button');b.textContent=t;b.className=i?'blue':'';b.onclick=()=>busy||f();return b}));
  function draw(o=c){const w=o.w,me=o===c,ids=Object.keys(w.at).filter(i=>!node(i)&&known(i,o)),th=[],high=o.g.high;clearTimeout(o.later);for(const t of o.tags)t.e.remove();o.tags=[];o.spots=ids;fog();
   for(const i of ids){const[X,Y]=G(i,o),K=o.K(Y),k=size(i,o),z=high(X,Y),hub=i===o.hub,m=what(i);if(door(i)){th.push(['pad2',X,Y,K,{z}],[m,X,Y-36*K,k*1.6]);if(!been(i))th.push(['ring',X,Y,1,{z:z+2}]);continue}
    th.push([stall(i)?'pad2':both(i)?'pad3':hit(i)?'pad':'pad0',X,Y,K,{z}]);if(hit(i)||S().w[i])th.push([both(i)?'gold':'won',X+21,Y-1,1,{z}]);if(lvl(i)&&!hit(i))th.push(['ring',X,Y,1,{z:z+2}]);
@@ -107,18 +109,17 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
   for(const n of o.on){const e=w.ways[n],v=sits(e,o);if(!v)continue;const[X,Y]=e.pts[12],q=QUESTS[v.k]||QUESTS[0],K=o.K(Y);if(q[0])th.push([q[0],X,Y,K*.8]);else tag(o,x.piece('n','b',1),X,Y,{cls:'who big',k:1,near:1});
    tag(o,bubble(v.m?'again':Date.now()-v.t>(BORED-2)*DAY?'bored':'new'),X,Y,{cls:'say',k:1,y2:-58,near:1,t:q[1]+(v.m?', to solve again':''),go:()=>me?toward(e):port()})}
   for(const[X,Y,t]of w.names)tag(o,esc(t),X,Y,{cls:'lore',near:1});
-  if(me){const[mx,my]=stand();
-   if(meet){const v=sits(meet.e),[X,Y]=meet.e.pts[12];if(v)tag(o,`<button>${v.m?'Try again':'Solve'}</button>${v.m?'<button class="blue">Walk on</button>':''}`,X,Y,{cls:'ask',y2:34,near:1}).e.onclick=ev=>{const b=ev.target.closest('button');if(!b||busy)return;if(b.className)return past();const id=x.quest(v.i,q0(v)[1],q0(v)[2],!v.m);if(id){v.i=id;x.save()}}}
+  if(me){const[mx,my]=stand();enter();
+   if(meet){const v=sits(meet.e);if(v)enter([v.m?'Try again':'Solve',()=>{const id=x.quest(v.i,q0(v)[1],q0(v)[2],!v.m);if(id){v.i=id;x.save()}}],...(v.m?[['Walk on',past]]:[]))}
    else if(dock){tag(o,ARROW,mx,my-106,{cls:'go',to:[mx,my-QUAY],near:1,t:'Back to the harbour',go:()=>pier(false)});
     // where ships go from here, one below the other. Each arrow points to its island
     lanes().filter(l=>l.a===o.n||l.b===o.n).forEach((l,i)=>{const{name}=LANDS[l.a===o.n?l.b:l.a],p=l.a===o.n?l.pts.at(-1):l.pts[0],X=mx-90,Y=my+100+i*76,a=Math.atan2(p[1]-l.pts[l.a===o.n?0:60][1],p[0]-l.pts[l.a===o.n?0:60][0]);tag(o,`${ARROW}<b>${name}</b>`,X,Y,{cls:'go sail',z:0,to:[X+99*Math.cos(a),Y+99*Math.sin(a)],near:1,t:`Set sail to ${name}`,go:()=>sail(l)})})}
-   else{const todo=stall(here)||door(here)||lvl(here)&&!hit(here),put=todo?[[mx,my-(here===o.hub?85:150)]]:[]; // put: what an arrow must not cover: the sign above the place and the other arrows
+   else{const put=[],what=door(here)?'Go through':here==='champ'||node(here)?'':MIXED[here]||TRICKS[here]||here==='daily'||here==='fix'?'Solve':here==='see'?'Look':'Play'; // put: what an arrow must not cover: the other arrows
+    if(what)enter([what,play]);
     for(const a of exits(here)){let i=1;while(i<20&&(Math.hypot(a.l[i][0]-mx,a.l[i][1]-my)<76||put.some(([x,y])=>Math.hypot(a.l[i][0]-x,a.l[i][1]-y)<74)))i++;put.push(a.l[i]);const[X,Y]=a.l[i],to=a.l[i+1];
      const v=a.e.pts[12],z=v&&sits(a.e)&&Math.abs(X-v[0])<50&&Math.abs(Y-v[1])<70; // a puzzle stands right there: the arrow leads to it
      const e=tag(o,ARROW+(a.mv?`<b>${esc(a.mv)}</b>`:''),X,Y,{cls:'go'+(a.seen?' seen':''),to,left:X<mx,near:1,t:a.t,go:()=>z?toward(a.e):walk(on(a.e,here))}).e;if(X<mx)e.classList.add('left')}
-    if(here===o.hub)tag(o,ARROW,mx,my+QUAY-20,{cls:'go',to:[mx,my+QUAY+60],near:1,t:'To the landing stage',go:()=>pier(true)});
-    // an arrow above the place where you are, when there is something to do
-    if(todo)tag(o,'<svg viewBox="-20 -16 40 32"><path d="M-15-13H15L0 11z" fill="#ffce4a" stroke="#7c2417" stroke-width="4" stroke-linejoin="round"/></svg>',G(here)[0],G(here)[1]-(here===o.hub?0:42),{cls:'nod',k:1,y2:big(here)?-120:here===o.hub?-48:-88,near:1})}}
+    if(here===o.hub)tag(o,ARROW,mx,my+QUAY-20,{cls:'go',to:[mx,my+QUAY+60],near:1,t:'To the landing stage',go:()=>pier(true)});}}
   // a road that has just appeared grows out of the level that opened it
   const wait=new Set();if(o.grow.length&&!calm&&!E.none){const P=new Set(ids.filter(i=>lvl(i)&&free(i)&&!o.grow.every(n=>w.ways[n].a!==i&&w.ways[n].b!==i))),list=[];let l=[...o.grow],k=0;while(l.length){const now=l.filter(n=>P.has(w.ways[n].a)||P.has(w.ways[n].b)),go=now.length?now:l;for(const n of go){const e=w.ways[n];list.push([n,!P.has(e.a),k*.45]);P.add(e.a).add(e.b)}l=l.filter(n=>!go.includes(n));k++}
    for(const n of o.grow)wait.add(n);E.grow(o.g,list);o.later=setTimeout(()=>E.show(o.g,o.on,th),k*450+500)}
@@ -134,7 +135,7 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
  // every frame: everything over the picture goes to its spot. Of two names that would lie on top of each other the one nearer to you stays
  const css=(e,X,Y,k)=>e.style.transform=`translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`+(k===1?'':` scale(${k.toFixed(3)})`),W=()=>view.clientWidth,H=()=>view.clientHeight;
  let ticks=0;const frame=t=>{if(!c)return;const Z=E.eye.Z,close=Z>=WIDE,names=[],w=W(),h=H();if(++ticks%10===1){seen();$('mmore').disabled=Z>=E.most-.01;$('mless').disabled=Z<=E.least()*1.02;const n=$('mnorth');n.hidden=Math.abs(E.turn())<2;n.firstElementChild.style.transform=`rotate(${E.turn()}deg)`}
-  for(const o of[...L,{tags:far}])for(const q of o.tags){if(!(q.near?close:!close)||!E.clearAt(q.x,q.y)){q.e.style.visibility='hidden';continue}const[X,Y0]=E.on(q.x,q.y,q.z),k=q.k?Z*1.34:q.near&&q.cls!=='ask'?Math.min(1.15,.72+Z*.43):1,Y=Y0+q.y2*(q.wide?1:Z*1.34),out=X<-120||X>w+120||Y<-60||Y>h+100;q.e.style.visibility=out?'hidden':'';if(out)continue;
+  for(const o of[...L,{tags:far}])for(const q of o.tags){if(!(q.near?close:!close)||!E.clearAt(q.x,q.y)){q.e.style.visibility='hidden';continue}const[X,Y0]=E.on(q.x,q.y,q.z),k=q.k?Z*1.34:q.near?Math.min(1.15,.72+Z*.43):1,Y=Y0+q.y2*(q.wide?1:Z*1.34),out=X<-120||X>w+120||Y<-60||Y>h+100;q.e.style.visibility=out?'hidden':'';if(out)continue;
    if(q.cls.startsWith('name'))names.push([q,X,Y,k]);else css(q.e,X,Y,k);if(q.to){const[a,b]=E.on(q.to[0],q.to[1],q.z);q.e.firstElementChild.style.transform=`rotate(${(Math.atan2(b-Y0,a-X)*180/Math.PI).toFixed(0)}deg)`}}
   const put=[];for(const n of names.sort((a,b)=>b[2]-a[2])){const[q,X,Y,k]=n,l=q.len??=Math.min(13,q.e.textContent.length)*(q.wide?5.6:4.3);if(put.some(p=>Math.abs(p[1]-X)<p[0].len+l&&Math.abs(p[2]-Y)<(q.wide?34:26)))q.e.style.visibility='hidden';else{put.push(n);css(q.e,X,Y,k)}}
   const[X,Y]=E.on(...pos);E.foot(pos[0],pos[1],pos[2]);css(me,X,Y-(hop||(calm?0:Math.abs(Math.sin(t/520))*4))*Z*1.34,Math.max(.62,Z*1.34))};

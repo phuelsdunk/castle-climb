@@ -50,7 +50,7 @@ Check: `node tools/test.mjs` (every place can be reached, every place blocks wha
 | Tunnels and magic gates | 24 and 10, each with two mouths |
 | Islands | King's Continent, Queen's Continent, English Isle, and Champions' Isle for the special places |
 
-The three big islands have nothing but openings, puzzle places, places for games and the passages. Everything special is on Champions' Isle, once each: Today's three, Rush, Random opponent (choose a speed, play somebody around your rating with any openings), Tournaments (several games for one flag, drawn at random), the repair shop and the fortune teller (the explorer). There is no pigeon tower any more.
+The three big islands have nothing but openings, puzzle places, places for games and the passages. Everything special is on Champions' Isle, once each: Today's three, Rush, Easy, Medium and Hard puzzles (any theme), Easy, Medium and Hard opponent (choose a speed, play somebody with any openings), each 150 below, at or 150 above your own rating, Tournaments (several games for one flag, drawn at random), the repair shop and the fortune teller (the explorer). There is no pigeon tower any more.
 
 ## The rules
 
@@ -69,7 +69,7 @@ The three big islands have nothing but openings, puzzle places, places for games
 
 ## How to read `network.json`
 
-- `places`: `id` is what the game uses: the moves for an opening (the key of the piece, `-` for the start), `T..` for a puzzle place and `S..` or `G..` for a place for games (`land-data.js`). Ids never change, so the number in one can name another land than `land`: 20 of them moved. `players` lists the openings its opponents like, with their share. `champ`, `daily`, `rush`, `random`, `cup`, `fix` and `see` are the places on Champions' Isle. `cross..`, `tunnel..` and `gate..` are only names in this file. `level` counts openings from the harbour along the main roads.
+- `places`: `id` is what the game uses: the moves for an opening (the key of the piece, `-` for the start), `T..` for a puzzle place and `S..` or `G..` for a place for games (`land-data.js`). Ids never change, so the number in one can name another land than `land`: 20 of them moved. `players` lists the openings its opponents like, with their share. `champ`, `daily`, `rush`, `p0` to `p2` (puzzles), `r0`, `random`, `r2` (opponents), `cup`, `fix` and `see` are the places on Champions' Isle. `cross..`, `tunnel..` and `gate..` are only names in this file. `level` counts openings from the harbour along the main roads.
 - `roads`, by `kind`:
   - `main`: the way to an opening. It appears once the opening before it is passed. With `crossings` it lies behind that many further crossings, and one of the places before them has to be passed too.
   - `either`: over a puzzle place or a place for games, between two openings or at a dead end. It appears once the place at one of its ends is passed.

@@ -1,5 +1,5 @@
 import {SVGLoader,ShapeUtils} from './three.js';
-import {TRICKS} from './land-data.js';
+import {TRICKS,MIXED,RIVAL} from './land-data.js';
 import {THINGS,LOOK} from './signs.js';
 // The 3D models of the map, made by code from a few solid shapes, in the colours of the drawings in land.js. No state: world.js puts them on the land.
 // x to the right, y away from you, z up, one step is one step of the map. The foot of a model stands at 0, 0, 0 and its front looks towards you (-y)
@@ -58,7 +58,7 @@ const BUILT={
  barn:m=>{box(0,0,0,62,38,28,m[0]);gable(0,0,28,62,38,28,m[2],m[0]);box(-8,-19.300,0,26,1.500,19,NIGHT);beam([-20,-20.500,0],[4,-20.500,19],1.300,'#f0bb80');beam([4,-20.500,0],[-20,-20.500,19],1.300,'#f0bb80');around(62,38);return[78,19,-20.500,13]},
  gate:m=>{box(0,0,26,50,18,10,m[0],m[1]);for(const x of[-1,1]){box(x*20,0,0,14,18,28,m[0]);cyl(x*33,0,0,13,44,m[0],13,m[1])}teeth(50,18,36,m);arch(0,-9.500,0,13,26,NIGHT);return[66,-33,-14,24]},
  dock:m=>{cyl(0,0,-1,58,2.500,'#5fc3cf',56,'#8fe0dc',18);for(const x of[-34,34])for(const y of[-14,14])cyl(x,y,0,2.500,13,WO[3],2.500,0,6);box(0,0,12,82,38,4,WO[0],WO[4]);box(-6,2,16,46,26,20,m[0]);gable(-6,2,36,46,26,18,m[2],m[0]);arch(-14,-11,16,6,15,NIGHT);return[74,5,-12.500,26]}};
-const puzzle=i=>{const{r,t,lv}=TRICKS[i],[b,k]=LOOK(r,t),turned=/hut|inn|hall|barn|dock/.test(b);let z;spin(turned?ASKEW:0,()=>{const[top,x,y,h]=BUILT[b](WALLS[lv]);z=top;jigsaw(x,y,h,.8)});thing(k,z)};
+const signed=(b,k,lv,jig)=>{const turned=/hut|inn|hall|barn|dock/.test(b);let z;spin(turned?ASKEW:0,()=>{const[top,x,y,h]=BUILT[b](WALLS[lv]);z=top;if(jig)jigsaw(x,y,h,.8)});thing(k,z)};
 export const MODELS={
  palace:()=>castle(['#fff3dc','#d9bb8c','#d9576a','#6b2f45','#fffaf0']),gate:()=>castle(ST),low:()=>castle(ST,-1),keep:()=>move(0,0,0,()=>castle(BR),.84),
  fort:()=>{box(0,0,0,76,34,30,WO[0],WO[1]);teeth(76,34,30,WO);arch(0,-17,0,9,21,NIGHT,WO[3]);for(const x of[-38,38])for(const y of[-15,15]){cyl(x,y,0,12,42,WO[1]);cone(x,y,42,15.5,19,WO[2])}},
@@ -83,7 +83,6 @@ export const MODELS={
  cup:()=>{cyl(0,0,0,60,4,'#d9b36a',60,'#f1d494',22);tent(-30,16,25,54,'#fff3dc','#5fa9a6',0);flag(-30,16,53,GOLD);tent(31,16,25,54,'#fff3dc',RED,0);flag(31,16,53,GOLD);for(const x of[-42,1,44])cyl(x,-22,3,2.4,18,WO[3],2.4,0,6);for(let i=0;i<8;i++)box(-36.6+i*10.75,-22,9,10.75,2,8,i%2?'#fff3dc':i%4?RED:'#5fa9a6')},
  fix:()=>{cabin('#3f9d92');move(0,-15,46,()=>{roll(.8,()=>{beam([0,-4,-16],[0,-4,18],2.6,'#c98a4b');box(0,-4,16,17,8,9,'#9fb0b6')});roll(-.8,()=>{beam([0,-6,-16],[0,-6,-6],2.4,'#c98a4b');box(0,-6,-7,12,3,3,'#8f6a3a');box(0,-6,-4,5,2,24,'#d8e4e6')})})},
  see:()=>{tent(0,0,44,78,'#5f3f8f','#7a56ad',0);cyl(0,-38,0,7,7,'#c98a12',4);ball(0,-38,16,11,'#a5ecff');for(let i=0;i<9;i++){const a=-1.2+i*.48;ball(3+9*Math.cos(a+1.6),0,91+9*Math.sin(a+1.6),2.2+1.6*Math.sin(i/8*Math.PI),GOLD,2,2.2+1.6*Math.sin(i/8*Math.PI),6)}},
- random:()=>{cyl(0,0,0,25,56,ST[0]);cone(0,0,56,31,34,RED);for(const[x,z]of[[-9,16],[9,18],[-8,36],[9,37]])arch(x,-23.500,z,4.5,11,'#2a1712');for(const[x,y,z]of[[32,-8,62],[-30,-6,70]]){ball(x,y,z,7,'#ffffff',4.5,4.5);ball(x+6,y,z+4,3.2,'#ffffff');quad([x-2,y,z+2],[x+3,y,z+2],[x,y-12,z+11],[x-6,y-12,z+10],'#e8eef2');quad([x+3,y,z+2],[x-2,y,z+2],[x-6,y+12,z+10],[x,y+12,z+11],'#e8eef2')}},
  pn0:()=>pine(['#3fae8c','#69cda4']),pn1:()=>pine(['#2f9680','#53b797']),pn2:()=>pine(['#57bf90','#86dcae']),
  ok0:()=>oak('#58b98a','#8adcab'),ok1:()=>oak('#f0a04b','#ffcb7d'),ok2:()=>oak('#e8743f','#ffa56c'),
  mt0:()=>{peak(16,4,60,122,1.3);peak(-30,-6,46,90,4)},mt1:()=>{peak(4,4,68,126,2.6);peak(38,-8,36,64,.7)},
@@ -132,4 +131,4 @@ const pine=([a,b])=>{cyl(0,0,-3,4,16,'#7a4a22',3.5,0,7);cone(0,0,9,16.500,26,a,1
 const oak=(a,b)=>{cyl(0,0,-3,6,30,'#7a4a22',4,0,7);ball(-11,2,38,15,a,14,13);ball(11,1,38,15,a,14,13);ball(0,-4,48,16,b,15,14);ball(0,8,40,14,a,13,13)};
 const deck=m=>{const h=x=>9-9*(x/33)**2;for(let i=0;i<11;i++){const x=-30+i*6;box(x,0,h(x)-1,5.400,21,3,i%2?m[0]:m[4])}for(const y of[-10.500,10.500]){for(let i=0;i<6;i++){const a=-33+i*11,b=a+11;beam([a,y,h(a)+10],[b,y,h(b)+10],1.700,m[1],5)}for(const x of[-32,-16,0,16,32])cyl(x,y,h(x)-8,1.900,19,m[1],1.9,0,5)}};
 // the corners (three for each face) and colours of a model
-export const make=id=>{P=[];C=[];M=[];TRICKS[id]?puzzle(id):MODELS[id]();return{position:new Float32Array(P),color:new Float32Array(C)}};
+export const make=id=>{P=[];C=[];M=[];const t=TRICKS[id],a=MIXED[id],b=RIVAL[id];t?signed(...LOOK(t.r,t.t),t.lv,true):a?signed(a[0],'ask',a[1],true):b?signed(b[0],'rival',b[1]):MODELS[id]();return{position:new Float32Array(P),color:new Float32Array(C)}};
