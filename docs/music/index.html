@@ -22,7 +22,7 @@ button[aria-pressed=true]{background:#ffce4a;color:#2b1d00}button:disabled{opaci
 #side{display:grid;gap:14px;align-content:start}
 #name{font-size:24px;font-weight:600;line-height:1.15}#next{min-height:22px;color:#ffce4a;font-size:15px}
 #cv{display:block;width:100%;height:150px;margin-bottom:10px;border-radius:14px;background:#083f48}
-#band{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:13px}
+#band{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;text-align:center;font-size:13px}
 #band svg{display:block;width:min(100%,58px);margin:auto;transition:transform .12s}#band div{opacity:.28;transition:opacity .4s}#band .on{opacity:1}#band .hit svg{transform:translateY(-5px) scale(1.08)}
 #ph{display:grid;grid-template-columns:repeat(16,1fr);gap:3px;margin-bottom:6px}#ph i{height:14px;border-radius:4px;background:#2b8794}#ph .f{background:#ffce4a}#ph .n{outline:3px solid #fff}
 label{display:block}select{font:inherit;color:#fff;background:#136a76;border:0;border-radius:14px;width:100%;min-height:48px;padding:0 12px;margin-top:4px}input{display:block;width:100%;height:44px;margin:0;accent-color:#ffce4a}
@@ -59,8 +59,8 @@ import {conductor} from '../../engine.js';
 const band=what=>conductor(()=>board(what()));
 import {SH,GAMES,PUZZLES,ALL} from './demo.js';
 const $=i=>document.getElementById(i),STAGE=['Opening','Middlegame','Endgame'];
-const COL={harp:'#ffce4a',psaltery:'#ffa36b',oud:'#ff7a5c',flute:'#9be8c0',vielle:'#f3a6d0',horn:'#fff3d6',drum:'#8fd3ea'};
-const ICON={harp:['Harp','<path d="M12 41V9q14-6 22 6L13 41z" fill="none"/><path d="M17 11v24M22 11.500v18M27 13v10"stroke-width="1.300"/>'],psaltery:['Zither','<path d="M12 10h21l7 26H5z" fill="none"/><path d="M12 16h22M10.500 22h25M9 28h28" stroke-width="1.300"/>'],oud:['Oud','<path d="M20 20c10-6 20 2 17 11s-15 11-21 4-2-12 4-15z"/><path d="M20 21L9 10l-6 3"/><circle cx="28" cy="29" r="3.500" fill="#0c5560" stroke="none"/>'],flute:['Flute','<path d="M6 38L38 6" stroke-width="5"/><g fill="#0c5560" stroke="none"><circle cx="16" cy="28" r="1.500"/><circle cx="21" cy="23" r="1.500"/><circle cx="26" cy="18" r="1.500"/></g>'],vielle:['Fiddle','<path d="M12 24c5-4 6-2 8-5s7-1 6 3 0 5-3 7-1 6-6 8-11-1-11-6 2-4 6-7z"/><path d="M23 21L36 7M18 8l22 26" stroke-width="2"/>'],horn:['Horn','<path d="M6 12c2 14 12 22 27 18l3-9c4 5 5 13 1 18-18 4-33-8-34-27z"/>'],drum:['Drum','<circle cx="22" cy="22" r="16" fill="none"/><circle cx="22" cy="22" r="11"/>']};
+const COL={harp:'#ffce4a',psaltery:'#ffa36b',oud:'#ff7a5c',lute:'#d8b0ff',flute:'#9be8c0',vielle:'#f3a6d0',horn:'#fff3d6',drum:'#8fd3ea'};
+const ICON={harp:['Harp','<path d="M12 41V9q14-6 22 6L13 41z" fill="none"/><path d="M17 11v24M22 11.500v18M27 13v10"stroke-width="1.300"/>'],psaltery:['Zither','<path d="M12 10h21l7 26H5z" fill="none"/><path d="M12 16h22M10.500 22h25M9 28h28" stroke-width="1.300"/>'],oud:['Oud','<path d="M20 20c10-6 20 2 17 11s-15 11-21 4-2-12 4-15z"/><path d="M20 21L9 10l-6 3"/><circle cx="28" cy="29" r="3.500" fill="#0c5560" stroke="none"/>'],lute:['Lute','<path d="M22 18c10 0 13 8 12 14s-6 9-12 9-11-3-12-9 2-14 12-14z"/><path d="M22 18V6l6-3"/><circle cx="22" cy="29" r="3.500" fill="#0c5560" stroke="none"/>'],flute:['Flute','<path d="M6 38L38 6" stroke-width="5"/><g fill="#0c5560" stroke="none"><circle cx="16" cy="28" r="1.500"/><circle cx="21" cy="23" r="1.500"/><circle cx="26" cy="18" r="1.500"/></g>'],vielle:['Fiddle','<path d="M12 24c5-4 6-2 8-5s7-1 6 3 0 5-3 7-1 6-6 8-11-1-11-6 2-4 6-7z"/><path d="M23 21L36 7M18 8l22 26" stroke-width="2"/>'],horn:['Horn','<path d="M6 12c2 14 12 22 27 18l3-9c4 5 5 13 1 18-18 4-33-8-34-27z"/>'],drum:['Drum','<circle cx="22" cy="22" r="16" fill="none"/><circle cx="22" cy="22" r="11"/>']};
 const FAMILY={Fork:'Two at once',Pin:'On one line','Quick checkmate':'The hunt for the king','Hanging piece':'A piece to catch','Luring a defender away':'Lured away','Pawn promotion':'Promotion'};
 const s={mode:'game',g:0,i:4,p:'Fork',o:'e2e4 c7c5',st:0,left:null,diff:0,seed:Math.random()*2**32>>>0},NAME=Object.fromEntries(ALL.map(([n,m])=>[m,n]));
 /* ---- what is going on, and the band's next bar for it */
@@ -91,7 +91,7 @@ function paint(){const g=s.mode==='game',z=s.mode==='puzzle',q=now(),f=z&&PUZZLE
  for(const i of['games','jh','jump'])$(i).hidden=!g;$('clk').hidden=z;$('pick').hidden=$('stage').hidden=s.mode!=='all';$('elo').hidden=$('themes').hidden=!z;press($('mg'),g);press($('mp'),z);press($('ma'),s.mode==='all');[...$('stage').children].forEach((b,i)=>press(b,i===s.st));$('op').value=s.o;
  if(g&&listed!==key){listed=key;$('jump').replaceChildren(...jumps().map(([i,t])=>btn(t,()=>{s.i=i})))}
  if(g){const l=jumps(),at=l.findLastIndex(([i])=>i<=s.i);[...$('jump').children].forEach((b,i)=>press(b,i===at));[...$('games').children].forEach((b,i)=>press(b,i===s.g))}else if(z)for(const b of $('themes').querySelectorAll('button'))press(b,b.textContent===s.p);
- $('lt').textContent=`Time on the lower clock: ${s.left==null?'more than a minute':`${s.left} seconds`}. Speed ×${speed(s.left).toFixed(2)}`;
+ $('lt').textContent=`Time on the lower clock: ${s.left==null?'more than a minute':`${s.left} seconds`}. ${s.left<=20&&s.left!=null?`The tension grows: speed ×${speed(s.left).toFixed(2)} and slowly up to ×${speed(s.left,1).toFixed(2)}`:`Speed ×${speed(s.left).toFixed(2)}`}`;
  $('dt').textContent=s.diff?`The puzzle is ${Math.abs(s.diff)} points ${s.diff>0?'harder':'easier'} than you`:'The puzzle is right at your level';
  $('go').textContent=on?'Pause':'Play';$('back').disabled=!s.i;$('fwd').disabled=s.i>=story().length-1;if(!on)$('name').textContent=label(state())}
 // before the first Play: how it will look

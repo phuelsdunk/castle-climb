@@ -6,7 +6,7 @@ import {HOME,board} from './band.js';
 import {land,recordings,fit} from './music.js';
 const VOL=[0,.25,.6],LONG=3,LEAN=1.2; // LONG: a stroke of the drone in seconds, LEAN: how long two of them overlap
 /* the next bar, again and again: {sec, notes, m}. m: which bar of 16 at a board, 15 also for coming home, -1: the strings alone. ask(): the song that should be heard, ready(song): can it be played yet? */
-export function conductor(ask,ready=()=>true){let cur,k=0,run=0,unit=0,came=false,hand=0,rise=0,grow=0,sink=0,old,told,tone=HOME,hum=0;
+export function conductor(ask,ready=()=>true){let cur,k=0,run=0,unit=0,came=false,hand=0,rise=0,grow=0,heat=0,sung=1,told,tone=HOME,hum=0;
  // the drone lies below every bar, whoever plays it
  const drone=b=>{const l=[];if(b.quiet)hum=Math.max(hum,b.sec);for(;hum<b.sec;hum+=LONG)for(const[q,v]of[[-12,.2],[-5,.15]])l.push({t:hum,d:LONG+LEAN,p:HOME+q,v,i:'drone',a:LEAN,f:LEAN});hum-=b.sec;return{...b,notes:[...l,...b.notes]}};
  // at a board the speed goes over step by step
@@ -22,26 +22,28 @@ export function conductor(ask,ready=()=>true){let cur,k=0,run=0,unit=0,came=fals
   if(grow){for(const n of rest)n.v*=1-grow/5;grow--}
   if(rise){for(const n of hand?rest:b.notes)n.v*=1-rise*.15;rise--}
   if(hand){hand--;if(who&&told&&told!==who){b.notes.push(...mine.filter(n=>n.i===who).map(n=>({...n,p:fit(told,n.p),v:n.v*(hand?.75:.5),i:told})));for(const n of mine)n.v*=hand?.4:.8}}
-  if(sink){for(const n of old.s.bar(old.k++).notes)if(n.tune&&n.t<b.sec)b.notes.push({...n,v:n.v*sink*.3});sink--}
   if(who){if(!hand)told=who;tone=mine.at(-1).p}
   b.m=k%16;if(!s.still)k++;run++;return paced(b,s)};
- const next=()=>{const s=ask(),was=came;came=false;
+ // time runs out: from 20 seconds on the tension grows bar by bar, to four fifths in any case and to the full only near the end. The tune sinks away first and comes back on top. With more time (over 25 seconds, so that it doesn't flicker) all of it goes back step by step
+ const tense=s=>{const o=s.o,top=o?.left<=(heat?25:20)&&!o.still?.8+.2*Math.min(1,Math.max(0,20-o.left)/16):0;heat=top?Math.min(top,heat+.03):Math.max(0,heat-.08);
+  const to=top?Math.min(1,Math.max(0,heat-.45)*3):1;sung+=Math.max(-1/3,Math.min(1/3,to-sung));return o?board({...o,heat,sung}):s};
+ const next=()=>{const s=tense(ask()),was=came;came=false;
   if(!cur){cur=s;rise=4;return play(s)}
   if(was&&cur.beats)k=(k|3)+1; // after coming home it goes on with a new line
-  // in the last ten seconds the tune sinks away, so that one can think, and grows again when there is more time
-  if(s.late&&cur.beats&&!cur.late){sink=2;old={s:board({...cur.o,left:10.1}),k}}
   if(s.key===cur.key){ // the same goes on
-   if(was||cur.late&&!s.late)rise=4;return play(cur=s)}
-  const other=s.kin!==cur.kin,alone=cur.still||cur.late||!told,end=s.o?.stage===2; // alone: nobody sings who could hand over
+   if(was)rise=4;return play(cur=s)}
+  const other=s.kin!==cur.kin,alone=cur.still||!told,end=s.o?.stage===2; // alone: nobody sings who could hand over
   if(other&&!ready(s))return play(cur);
-  if((!s.late||!cur.beats)&&!alone){const before=cur.beats?board({...cur.o,left:s.o?s.o.left:cur.o.left}):cur;
+  const before=cur.beats?board({...cur.o,left:s.o?s.o.left:cur.o.left,heat,sung}):cur,rush=heat&&cur.beats&&s.beats;
+  if(rush){if(!alone&&k%4)return play(before)} // while the tension grows nothing slows down: a new tune waits only for the end of the line
+  else if(!alone){
    if(!cur.beats&&!s.beats&&run<8)return play(before); // whoever only walks through a land hears no change
    if(s.o?.diff!=null&&cur.o?.diff!=null&&(other?k<8:s.size!==cur.size&&k%8))return play(before); // puzzles in a row: a tune sings its verse
    if((other||end)&&!was&&run&&(!cur.beats||k%8))return ending(before); // at k%8 it has just come home by itself
    if(!other&&!end&&(s.o.stage!==cur.o.stage?k%4:k%16>8&&k%16<12))return play(before)} // a relative waits only while the middle of the tune is played
-  if(other){cur.leave?.();k=run=0;rise=4}else if(s.o.stage===1&&!cur.o.stage)grow=4;
-  if(!s.late)hand=alone?0:2;if(alone)rise=4;cur=s;
-  return other&&!s.late&&!alone&&!s.still?strings(s):play(s)};
+  if(other){cur.leave?.();k=run=0;if(!rush)rise=4}else if(s.o.stage===1&&!cur.o.stage&&!rush)grow=4;
+  hand=alone?0:2;if(alone)rise=4;cur=s;
+  return other&&!rush&&!alone&&!s.still?strings(s):play(s)};
  return()=>drone(next())}
 /* the player. level(): 0 off, 1 quiet, 2 loud. what(): what is going on at the board. play(r): from now on the land r, or without one the board; the engine does the rest. hush(): something else wants to be heard for a moment */
 export function music(level,what){let ac,out,mix,want,rec,go,timer=0,t0=0,wait=0,loud=0;const lands={};

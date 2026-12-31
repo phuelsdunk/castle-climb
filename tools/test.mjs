@@ -275,27 +275,28 @@ for(const q of[0,1,2,3]){const w=JSON.parse(read(`land/${q}.json`)),b=fs.readFil
  assert.deepEqual([...keys].sort(),[...LIST.flat().map(p=>p[1]||''),...THEMES.map(t=>t[0])].sort());
  for(const k of keys){const T=tuneOf(k),F=tuneOf(T.family),s=JSON.stringify(T.bars),h=JSON.stringify([T.a,T.b]);assert.equal(T.bars.length,16,k);T.bars.forEach((b,i)=>{assert.equal(b.reduce((a,q)=>a+q[1],0),T.beats,`${k}, bar ${i+1}`);for(const[d,l]of b)assert.ok(Number.isInteger(d)&&!(T.mode==='dark'&&(d+7)%7===5&&l>1),`${k}, bar ${i+1}`)});
   assert.ok(!seen.has(s),`${k} is ${seen.get(s)}`);seen.set(s,k);assert.equal(heads.get(h)??T.family,T.family,k);heads.set(h,T.family);assert.deepEqual([T.a,T.b,T.close],[F.a,F.b,F.close]);
-  for(const o of[{},{stage:1},{stage:2},{stage:1,left:30},{stage:1,left:5},{diff:0},{diff:300},{diff:-300}])for(let i=0;i<64;i++){const b=bar(i,{tune:k,seed:7,...o});for(const q of b.notes)assert.ok(q.t>=0&&q.t<b.sec&&q.d>0&&q.v>0&&q.v<1&&q.p>=36&&q.p<=96,k+JSON.stringify(q));
-   if(o.left===5)assert.ok(b.notes.every(q=>q.i==='drum'))}}
- assert.deepEqual([undefined,300,60].map(speed),[1,1,1]);assert.ok(speed(0)<1.34&&speed(30)>speed(50));
+  for(const o of[{},{stage:1},{stage:2},{stage:1,left:30},{stage:1,left:5,heat:1},{stage:2,left:15,heat:.3,sung:0},{diff:300,left:3,heat:.9},{diff:0},{diff:300},{diff:-300}])for(let i=0;i<64;i++){const b=bar(i,{tune:k,seed:7,...o});for(const q of b.notes)assert.ok(q.t>=0&&q.t<b.sec&&q.d>0&&q.v>0&&q.v<1&&q.p>=36&&q.p<=96,k+JSON.stringify(q));}}
+ assert.deepEqual([undefined,300,60].map(t=>speed(t)),[1,1,1]);assert.ok(speed(0)<1.34&&speed(30)>speed(50));
  assert.notDeepEqual(bar(20,{tune:'',stage:1,seed:1}),bar(20,{tune:'',stage:1,seed:2}));
  // a change is handed over: the old tune comes home, the new strings play a bar, then the old instrument begins the new tune. A relative goes on at the same place, but not in the middle bars
  {let now={tune:'',still:true};const next=band(()=>now),A={tune:'e2e4 c7c5'},ms=n=>Array.from({length:n},()=>next().m),mel=b=>new Set(b.notes.filter(n=>n.tune).map(n=>n.i));assert.ok(next().notes.every(q=>q.i==='drone'));
   now=A;assert.deepEqual(ms(2),[0,1]);now={tune:'e2e4 c7c5 b1c3'};assert.deepEqual(ms(7),[2,3,4,5,6,7,8]);now=A;assert.deepEqual(ms(4),[9,10,11,12]);
   now={tune:'e2e4 e7e6'};const home=next(),strings=next(),one=next();assert.deepEqual([home.m,strings.m,one.m],[15,-1,0]);assert.ok(strings.notes.some(n=>n.i==='harp')&&!mel(strings).size);assert.deepEqual([...mel(one)].sort(),['harp','oud']);next();assert.deepEqual([...mel(next())],['harp']);
   now={...now,stage:1};assert.deepEqual(ms(1),[3]);const soft=next(),drum=b=>Math.max(...b.notes.filter(n=>n.i==='drum').map(n=>n.v));next();next();next();assert.ok(drum(soft)<drum(next())/2);
-  now={tune:'d2d4',left:5};assert.equal(next().m,0,'at once in the last seconds')}
+  now={tune:'d2d4',left:5};const run=ms(5);assert.ok(run.includes(0)&&!run.includes(-1),'no pause while time runs out: '+run)}
  // back to a relative while the old tune comes home: it goes on with a new line, not inside one
  {let now={tune:'e2e4 c7c5'};const next=band(()=>now);for(let i=0;i<6;i++)next();now={tune:'e2e4 e7e6'};assert.equal(next().m,15);now={tune:'e2e4 c7c5',stage:1};assert.equal(next().m,8)}
  // puzzles in a row, however quick: every tune gets its verse, the same theme goes on, and a harder puzzle waits for the end of the verse too
  for(const len of[2,5,9]){let i=0,run=0;const T=THEMES.map(t=>t[0]),next=band(()=>({tune:T[(i/len|0)%12],diff:[0,300,-300][(i/len|0)%3]}));for(;i<400;i++){const b=next();if(b.m>=0&&b.m!==15)run++;else if(b.m<0){assert.ok(run>=7,len+': '+run);run=0}}}
  {let now={tune:'Fork',diff:0};const next=band(()=>now),low=b=>b.notes.filter(n=>n.i==='drum').length===1;for(let i=0;i<3;i++)next();now={tune:'Fork',diff:300};for(let i=3;i<8;i++){const b=next();assert.ok(b.m===i&&!low(b))}const b=next();assert.ok(b.m===8&&low(b))}
- // fades: out of silence the tune grows, in the last ten seconds it sinks away in two bars, and with more time it grows again
+ // fades: out of silence the tune grows. When time runs out it sinks away, low strings grow, everything gets faster, no bar is like another, and the tune comes back; with more time all of it goes back
  {let now={tune:'',still:true};const next=band(()=>now),v=()=>{const l=next().notes.filter(n=>n.tune).map(n=>n.v);return l.length?Math.max(...l):0},T={tune:'e2e4 c7c5'};next();now=T;const g=[v(),v(),v(),v(),v()];assert.ok(g[0]<g[4]*.6&&g[1]<g[3]);
-  now={...T,left:9};const d=[v(),v(),v()];assert.ok(d[0]>d[1]&&d[1]>0&&d[2]===0,d+'');now={...T,left:40};const u=[v(),v(),v(),v(),v()];assert.ok(u[0]>0&&u[0]<u[4]*.6)}
+  const tune=b=>Math.max(0,...b.notes.filter(n=>n.tune).map(n=>n.v)),low=b=>Math.max(0,...b.notes.filter(n=>n.i==='lute').map(n=>n.v));
+  now={...T,left:19};const r=Array.from({length:40},next),s=r.map(tune),l=r.map(low);assert.ok(s[0]>s[1]&&s[1]>0&&s[3]===0&&s[10]===0&&s[30]>.4,s+'');assert.ok(l[0]>0&&l[0]<.05&&l[30]>.35);l.slice(1,27).forEach((x,i)=>assert.ok(x>l[i]));assert.ok(r[30].sec<r[2].sec*.85);
+  assert.notDeepEqual(r[36].notes.filter(n=>n.tune),r[37].notes.filter(n=>n.tune));now={...T,left:24};assert.ok(low(next())>.35,'it does not flicker');now={...T,left:40};const u=Array.from({length:14},next);assert.equal(low(u[13]),0);assert.ok(u.every(b=>tune(b)>.3)&&u[13].sec>r[39].sec*1.2)}
  // from the map into a game with seconds left the tune comes home first, and another opening in that moment sinks away too
- {const {land}=await import('../music.js'),L=land(0);let now=L;const next=conductor(()=>now);for(let i=0;i<12;i++)next();now=board({tune:'e2e4 c7c5',left:8});assert.equal(next().m,15);assert.ok(next().notes.every(n=>n.i==='drone'||n.i==='drum'));
-  now=board({tune:'e2e4 c7c5',left:30});for(let i=0;i<5;i++)next();now=board({tune:'e2e4 e7e6',left:8});assert.ok(next().notes.some(n=>n.tune)&&next().notes.some(n=>n.tune)&&!next().notes.some(n=>n.tune))}
+ {const {land}=await import('../music.js'),L=land(0);let now=L;const next=conductor(()=>now);for(let i=0;i<12;i++)next();now=board({tune:'e2e4 c7c5',left:8});assert.equal(next().m,15);assert.ok(next().notes.every(n=>!n.tune));
+  now=board({tune:'e2e4 c7c5',left:30});for(let i=0;i<5;i++)next();now=board({tune:'e2e4 e7e6',left:8});const sinks=Array.from({length:6},()=>next().notes.some(n=>n.tune));assert.ok(sinks[0]&&!sinks[5])}
  // whatever happens and whenever: never a gap, never a jump in speed, and after a while always the right tune
  {let seed=5,now={tune:''};const rnd=n=>(seed=Math.imul(seed^seed>>>15,0x2c1b3c6d)+0x9e3779b9|0,(seed>>>0)%n),next=band(()=>now);let at=0,hums=0;
   for(let i=0;i<4000;i++){if(i%40<20&&!rnd(3))now={tune:keys[rnd(keys.length)],stage:rnd(3),seed:3,still:!rnd(9),...rnd(4)?{}:{left:rnd(90)}};const b=next();assert.ok(b.sec>.7&&b.sec<4,JSON.stringify([now,b.sec]));for(const n of b.notes)if(n.i==='drone'){assert.ok(!hums||at+n.t<=hums+1e-6);hums=at+n.t+n.d-n.a}at+=b.sec;assert.ok(hums>=at-1e-6,'the drone stops');for(const n of b.notes)assert.ok(n.t>=0&&n.t<b.sec&&n.d>0&&n.v>0&&n.v<1);
