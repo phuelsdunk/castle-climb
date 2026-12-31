@@ -268,6 +268,9 @@ for(const q of[0,1,2]){const w=JSON.parse(read(`land/${q}.json`)),r=new Int8Arra
   now={tune:'e2e4 e7e6'};const home=next(),strings=next(),one=next();assert.deepEqual([home.m,strings.m,one.m],[15,-1,0]);assert.ok(strings.notes.some(n=>n.i==='harp')&&!mel(strings).size);assert.deepEqual([...mel(one)].sort(),['harp','oud']);next();assert.deepEqual([...mel(next())],['harp']);
   now={...now,stage:1};assert.deepEqual(ms(1),[3]);const soft=next(),drum=b=>Math.max(...b.notes.filter(n=>n.i==='drum').map(n=>n.v));next();next();next();assert.ok(drum(soft)<drum(next())/2);
   now={tune:'d2d4',left:5};assert.equal(next().m,0,'at once in the last seconds')}
+ // puzzles in a row, however quick: every tune gets its verse, the same theme goes on, and a harder puzzle waits for the end of the verse too
+ for(const len of[2,5,9]){let i=0,run=0;const T=THEMES.map(t=>t[0]),next=band(()=>({tune:T[(i/len|0)%12],diff:[0,300,-300][(i/len|0)%3]}));for(;i<400;i++){const b=next();if(b.m>=0&&b.m!==15)run++;else if(b.m<0){assert.ok(run>=7,len+': '+run);run=0}}}
+ {let now={tune:'Fork',diff:0};const next=band(()=>now),low=b=>b.notes.filter(n=>n.i==='drum').length===1;for(let i=0;i<3;i++)next();now={tune:'Fork',diff:300};for(let i=3;i<8;i++){const b=next();assert.ok(b.m===i&&!low(b))}const b=next();assert.ok(b.m===8&&low(b))}
  // whatever happens and whenever: never a gap, never a jump in speed, and after a while always the right tune
  {let seed=5,now={tune:''};const rnd=n=>(seed=Math.imul(seed^seed>>>15,0x2c1b3c6d)+0x9e3779b9|0,(seed>>>0)%n),next=band(()=>now);let last;
   for(let i=0;i<4000;i++){if(i%40<20&&!rnd(3))now={tune:keys[rnd(keys.length)],stage:rnd(3),seed:3,still:!rnd(9),...rnd(4)?{}:{left:rnd(90)}};const b=next(),d=b.notes.filter(n=>n.i==='drone');assert.ok(b.sec>.7&&b.sec<4&&d.length===2&&d.every(n=>n.t===0&&n.d>b.sec+.3&&n.d<4.6),JSON.stringify([now,b.sec]));for(const n of b.notes)assert.ok(n.t>=0&&n.t<b.sec&&n.d>0&&n.v>0&&n.v<1);

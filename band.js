@@ -16,6 +16,8 @@ export function tuneOf(k){if(made[k])return made[k];const o=TUNES[k],head=Array.
  const{a,b,open,close,rest:[c,...mid]}=t;return made[k]={...t,bars:[a,b,c,open,a,b,c,close,...mid,a,b,c,close]}}
 // how fast, from the seconds on the lower clock (none: no clock): calm down to a minute, a third faster at ten seconds
 export const speed=left=>left==null?1:1+Math.min(1,Math.max(0,(60-left)/50))/3;
+// a puzzle much harder than the player's rating is a giant (1), a much easier one something light (-1)
+const size=diff=>diff>150?1:diff<-150?-1:0;
 // chances that are always the same for the same numbers
 const dice=(a,b)=>{let h=Math.imul(a^b*0x9e3779b1,0x2c1b3c6d);h=Math.imul(h^h>>>15,0x297a2d39);return((h^h>>>13)>>>0)/2**32};
 // how much higher or lower an instrument tells the tune, and how the strings go along: [beat, half tones above the low home note]
@@ -23,7 +25,7 @@ const up=i=>i==='flute'?12:i==='horn'?-12:0,STRUM={6:[[0,0],[2,7],[3,12],[5,7]],
 /* k: which bar. tune: a key of TUNES, stage: 0 opening, 1 middlegame, 2 endgame, left: seconds on the lower clock, diff: only for a puzzle, its rating minus the player's, still: nothing has been played yet, only the drone,
  seed: the small turns, others in every game. Returns {sec: how long it takes, notes: [{t, d: seconds, p: pitch, v: loudness, i: instrument, f: seconds to fade, tune: is it the melody}]} */
 export function bar(k,{tune,stage=0,left,diff,still,seed=0}){
- const S=tuneOf(tune),B=S.beats,[pluck,solo,grand]=WAY[S.way],scale=MODE[S.mode],m=k%16,round=(k>>4)%4,half=m>>2,late=left!=null&&left<=10,puzzle=diff!=null,big=!puzzle?0:diff>150?1:diff<-150?-1:0;
+ const S=tuneOf(tune),B=S.beats,[pluck,solo,grand]=WAY[S.way],scale=MODE[S.mode],m=k%16,round=(k>>4)%4,half=m>>2,late=left!=null&&left<=10,puzzle=diff!=null,big=size(diff);
  const unit=60/(S.bpm*speed(left)*(stage===2?.8:big>0?.86:1)),notes=[],put=(t,d,p,v,i,tune)=>notes.push({t:t*unit,d:d*unit,p,v,i,...tune&&{tune}});
  for(const[q,v]of[[-12,.2],[-5,.15]])notes.push({t:0,d:B*unit+.6,p:HOME+q,v,i:'drone',f:.6}); // it leans into the next bar, so there is never a hole
  const out={sec:B*unit,notes};if(still)return out;
@@ -53,7 +55,8 @@ export function bar(k,{tune,stage=0,left,diff,still,seed=0}){
  return out}
 /* the next bar, again and again. what(): what is going on (the second thing bar() gets). A change never cuts into a melody; it is handed over (the player chose this from four ways):
  a tune from elsewhere: the old one comes home, slowing down a little, the new strings play a bar alone, the old instrument begins the new tune and passes it on, and the speed goes over step by step.
- A relative waits only while the middle of the tune is played, goes on at the same place, and the middlegame joins in at the end of a line, little by little. In the last ten seconds there is no tune, so everything changes at once */
+ A relative waits only while the middle of the tune is played, goes on at the same place, and the middlegame joins in at the end of a line, little by little. Puzzles in a row: a tune first sings its verse of 8 bars, and whoever is quicker than that skips a theme.
+ In the last ten seconds there is no tune, so everything changes at once */
 export function band(what){let k=0,cur,unit=0,home=false,hand=0,grow=0,told;
  const paced=b=>{const own=b.sec/tuneOf(cur.tune).beats;unit=unit?(unit+own)/2:own;const f=unit/own;return{sec:b.sec*f,notes:b.notes.map(n=>({...n,t:n.t*f,d:n.d*f}))}};
  const ending=o=>{const b=paced(bar(k|15,o)),w=t=>t*(1+.15*t/b.sec);home=true;return{sec:w(b.sec),m:15,notes:b.notes.map(n=>({...n,t:w(n.t),d:w(n.t+n.d)-w(n.t)}))}};
@@ -63,9 +66,10 @@ export function band(what){let k=0,cur,unit=0,home=false,hand=0,grow=0,told;
   if(hand){hand--;if(who&&told&&told!==who){b.notes.push(...mine.map(n=>({...n,p:n.p-up(who)+up(told),v:n.v*(hand?.75:.5),i:told})));for(const n of mine)n.v*=hand?.4:.8}}
   if(!hand&&who)told=who;b.m=k%16;if(!o.still)k++;return{...paced(b),m:b.m}};
  return()=>{const o=what(),was=home;home=false;cur??=o;
-  if(o.tune===cur.tune&&o.stage===cur.stage&&!o.still===!cur.still){if(was)k=(k|3)+1;return play(cur=o)}
+  if(o.tune===cur.tune&&o.stage===cur.stage&&!o.still===!cur.still&&size(o.diff)===size(cur.diff)){if(was)k=(k|3)+1;return play(cur=o)}
   const old={...cur,left:o.left},other=tuneOf(o.tune).family!==tuneOf(cur.tune).family||!o.still!==!cur.still,late=o.left<=10,m=k%16;
   if(!late&&!cur.still&&k){
+   if(o.diff!=null&&cur.diff!=null&&(other?k<8:size(o.diff)!==size(cur.diff)&&k%8))return play(old);
    if((other||o.stage===2)&&!was&&k%8)return ending(old);          // at k%8 it has just come home by itself
    if(!other&&o.stage!==2&&(o.stage!==cur.stage?k%4:m>8&&m<12))return play(old)}
   const first=cur.still||!k;if(o.stage===1&&!cur.stage&&!other)grow=4;hand=late||first?0:2;cur=o;
