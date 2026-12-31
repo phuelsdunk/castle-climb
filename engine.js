@@ -22,17 +22,19 @@ export function conductor(ask,ready=()=>true){let cur,k=0,run=0,unit=0,came=fals
   if(grow){for(const n of rest)n.v*=1-grow/5;grow--}
   if(rise){for(const n of hand?rest:b.notes)n.v*=1-rise*.15;rise--}
   if(hand){hand--;if(who&&told&&told!==who){b.notes.push(...mine.filter(n=>n.i===who).map(n=>({...n,p:fit(told,n.p),v:n.v*(hand?.75:.5),i:told})));for(const n of mine)n.v*=hand?.4:.8}}
-  if(sink){for(const n of old.bar(k).notes)if(n.tune)b.notes.push({...n,v:n.v*sink*.3});sink--}
+  if(sink){for(const n of old.s.bar(old.k++).notes)if(n.tune&&n.t<b.sec)b.notes.push({...n,v:n.v*sink*.3});sink--}
   if(who){if(!hand)told=who;tone=mine.at(-1).p}
   b.m=k%16;if(!s.still)k++;run++;return paced(b,s)};
  const next=()=>{const s=ask(),was=came;came=false;
   if(!cur){cur=s;rise=4;return play(s)}
   if(was&&cur.beats)k=(k|3)+1; // after coming home it goes on with a new line
-  if(s.key===cur.key){ // the same goes on. In the last ten seconds the tune sinks away, so that one can think, and grows again when there is more time
-   if(s.late&&!cur.late){sink=2;old=board({...cur.o,left:10.1})}else if(was||cur.late&&!s.late)rise=4;return play(cur=s)}
+  // in the last ten seconds the tune sinks away, so that one can think, and grows again when there is more time
+  if(s.late&&cur.beats&&!cur.late){sink=2;old={s:board({...cur.o,left:10.1}),k}}
+  if(s.key===cur.key){ // the same goes on
+   if(was||cur.late&&!s.late)rise=4;return play(cur=s)}
   const other=s.kin!==cur.kin,alone=cur.still||cur.late||!told,end=s.o?.stage===2; // alone: nobody sings who could hand over
   if(other&&!ready(s))return play(cur);
-  if(!s.late&&!alone){const before=cur.beats?board({...cur.o,left:s.o?s.o.left:cur.o.left}):cur;
+  if((!s.late||!cur.beats)&&!alone){const before=cur.beats?board({...cur.o,left:s.o?s.o.left:cur.o.left}):cur;
    if(!cur.beats&&!s.beats&&run<8)return play(before); // whoever only walks through a land hears no change
    if(s.o?.diff!=null&&cur.o?.diff!=null&&(other?k<8:s.size!==cur.size&&k%8))return play(before); // puzzles in a row: a tune sings its verse
    if((other||end)&&!was&&run&&(!cur.beats||k%8))return ending(before); // at k%8 it has just come home by itself

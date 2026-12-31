@@ -289,6 +289,9 @@ for(const q of[0,1,2]){const w=JSON.parse(read(`land/${q}.json`)),r=new Int8Arra
  // fades: out of silence the tune grows, in the last ten seconds it sinks away in two bars, and with more time it grows again
  {let now={tune:'',still:true};const next=band(()=>now),v=()=>{const l=next().notes.filter(n=>n.tune).map(n=>n.v);return l.length?Math.max(...l):0},T={tune:'e2e4 c7c5'};next();now=T;const g=[v(),v(),v(),v(),v()];assert.ok(g[0]<g[4]*.6&&g[1]<g[3]);
   now={...T,left:9};const d=[v(),v(),v()];assert.ok(d[0]>d[1]&&d[1]>0&&d[2]===0,d+'');now={...T,left:40};const u=[v(),v(),v(),v(),v()];assert.ok(u[0]>0&&u[0]<u[4]*.6)}
+ // from the map into a game with seconds left the tune comes home first, and another opening in that moment sinks away too
+ {const {land}=await import('../music.js'),L=land(0);let now=L;const next=conductor(()=>now);for(let i=0;i<12;i++)next();now=board({tune:'e2e4 c7c5',left:8});assert.equal(next().m,15);assert.ok(next().notes.every(n=>n.i==='drone'||n.i==='drum'));
+  now=board({tune:'e2e4 c7c5',left:30});for(let i=0;i<5;i++)next();now=board({tune:'e2e4 e7e6',left:8});assert.ok(next().notes.some(n=>n.tune)&&next().notes.some(n=>n.tune)&&!next().notes.some(n=>n.tune))}
  // whatever happens and whenever: never a gap, never a jump in speed, and after a while always the right tune
  {let seed=5,now={tune:''};const rnd=n=>(seed=Math.imul(seed^seed>>>15,0x2c1b3c6d)+0x9e3779b9|0,(seed>>>0)%n),next=band(()=>now);let at=0,hums=0;
   for(let i=0;i<4000;i++){if(i%40<20&&!rnd(3))now={tune:keys[rnd(keys.length)],stage:rnd(3),seed:3,still:!rnd(9),...rnd(4)?{}:{left:rnd(90)}};const b=next();assert.ok(b.sec>.7&&b.sec<4,JSON.stringify([now,b.sec]));for(const n of b.notes)if(n.i==='drone'){assert.ok(!hums||at+n.t<=hums+1e-6);hums=at+n.t+n.d-n.a}at+=b.sec;assert.ok(hums>=at-1e-6,'the drone stops');for(const n of b.notes)assert.ok(n.t>=0&&n.t<b.sec&&n.d>0&&n.v>0&&n.v<1);
