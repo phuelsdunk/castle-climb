@@ -17,7 +17,7 @@ export const LIST=[
   ['Queen\'s Gambit Declined','d2d4 d7d5 c2c4 e7e6'],
   ['King\'s Indian setups','d2d4 g8f6 c2c4 g7g6']],
  [ // Brick
-  ['Any Indian game','d2d4 g8f6'],
+  ['Indian Games','d2d4 g8f6'],
   ['Queen\'s Indian setups','d2d4 g8f6 c2c4 e7e6 g1f3'],
   ['Sicilian: Closed','e2e4 c7c5 b1c3'],
   ['Slav Defense','d2d4 d7d5 c2c4 c7c6'],
@@ -31,7 +31,7 @@ export const LIST=[
   ['London with Nf6','d2d4 g8f6 c1f4'],
   ['d4 e6 (Horwitz)','d2d4 e7e6']],
  [ // Stone
-  ['Any open game','e2e4 e7e5'],
+  ['Open Games','e2e4 e7e5'],
   ['Italian Game: Giuoco Piano','e2e4 e7e5 g1f3 b8c6 f1c4 f8c5'],
   ['Nimzo-Indian Defense','d2d4 g8f6 c2c4 e7e6 b1c3 f8b4'],
   ['Caro-Kann: Advance','e2e4 c7c6 d2d4 d7d5 e4e5'],
@@ -48,8 +48,8 @@ export const LIST=[
   ['Nimzo-Larsen Attack','b2b3'],
   ['Queen\'s Gambit Declined with Nc3','d2d4 g8f6 c2c4 e7e6 b1c3 d7d5']],
  [ // Iron
-  ['Any game',''],
-  ["Any queen's pawn game",'d2d4'],
+  ['English Harbour',''],
+  ["Queen's Harbour",'d2d4'],
   ['Italian Game: Two Knights Defense','e2e4 e7e5 g1f3 b8c6 f1c4 g8f6'],
   ['Queen\'s Gambit Declined: Three Knights','d2d4 d7d5 c2c4 e7e6 g1f3 g8f6 b1c3'],
   ['Caro-Kann: Exchange','e2e4 c7c6 d2d4 d7d5 e4d5'],
@@ -65,7 +65,7 @@ export const LIST=[
   ['Alekhine Defense','e2e4 g8f6'],
   ['d4 g6 (Modern)','d2d4 g7g6']],
  [ // Bronze
-  ["Any king's pawn game",'e2e4'],
+  ["King's Harbour",'e2e4'],
   ['Sicilian: Najdorf','e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6'],
   ['King\'s Indian with e4','d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4'],
   ['Queen\'s Gambit Declined: Exchange','d2d4 g8f6 c2c4 e7e6 b1c3 d7d5 c4d5'],
