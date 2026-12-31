@@ -86,7 +86,8 @@ How a tale is told (our own idea):
 - The first version was a loop of half a minute, and the player found it too simple and annoying: no ups and downs and no story. So a tune is told in about two to four minutes (`PLOT`, `TALE`): a quiet beginning, somebody answers, it gets dark and slow, the beginning climbs step by step, the height with everybody, and a soft way home.
 - Then it is quiet for half a minute to a minute. Music that never stops tires.
 - Which tune comes first, how high and fast it goes and its small turns belong to the land and stay the same. The next tale (`n`) takes the other tune of the land and another plot.
-- Whoever leaves a land and comes back hears its music go on where it was. Otherwise one would hear only beginnings.
+- Whoever leaves a land and comes back hears its music go on with the verse where it was. Otherwise one would hear only beginnings.
+- From land to land (since 12.9) the old tune sings its verse to the end and comes home on a chord of its strings, then it is quiet for a moment, and the new land begins with a verse. Before, it faded out inside a melody while the next one began in another key. Whoever turns back before the end of the verse hears no change. Going into a game or a puzzle still fades, because there something new begins.
 - All lands are about equally loud, and well below the pieces on Quiet. It is off for whoever had the sounds off.
 
 ## The music at a board
