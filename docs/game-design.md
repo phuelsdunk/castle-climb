@@ -80,7 +80,7 @@ All of this is our own idea, not a finding from a study. How it is made and play
 | The music belongs to your game | It follows the opening, the middlegame and the endgame |
 | A change should feel like a story that goes on, never like a cut (since 12.10, the player's wish) | One engine does every change, on the map and at a board: the old tune comes home, the new strings begin, the old instrument passes the new tune on, and out of silence everything grows. The price: a new tune needs a few seconds to arrive |
 | The end of a game or puzzle is heard clearly | The music steps back while the tune for solved, won or lost plays |
-| Little time feels exciting, not stressful | At most a third faster, and in the last ten seconds the tune sinks away until only a soft drum and the drone are left, so that you can think |
+| Little time feels exciting | From 20 seconds on the music gets faster and the tension grows slowly out of the quiet. Until 12.11 only a drum was left in the last ten seconds, the same bar again and again: the player found it weird and repetitive, and chose this from three ways |
 | A hard puzzle feels like an adventure | Low and grand with a horn, never faster, because hard puzzles need time |
 | It takes you along on the way of chess | Old kinds of instruments from India to Europe |
 
