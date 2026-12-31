@@ -487,7 +487,14 @@ const N=[
 ["The Knight's Farewell","English Isle",-1,"",3836,2622,"p","Sacrifice","Hard"],
 ["The Brooch House","English Isle",-1,"",3011,3066,"p","Pin","Medium"],
 ["Lady of the Lake","English Isle",-1,"",3539,2817,"p","Luring into a trap","Hard"],
-["Clover Lists","English Isle",-1,"",3455,2935,"g","Single game",[[1,30],[38,70]]]];
+["Clover Lists","English Isle",-1,"",3455,2935,"g","Single game",[[1,30],[38,70]]],
+["Champions' Harbour","Champions' Isle",-1,"",3855,60,"s"],
+["","Champions' Isle",-1,"",3855,230,"x"],
+["Today's three","Champions' Isle",-1,"",3695,120,"s"],
+["Rush","Champions' Isle",-1,"",3705,310,"s"],
+["Random opponent","Champions' Isle",-1,"",3855,390,"s"],
+["Repair shop","Champions' Isle",-1,"",4005,310,"s"],
+["Fortune teller","Champions' Isle",-1,"",4015,120,"s"]];
 // roads: from, to, then 0 and how many crossings it lies behind, or 1 for a loop and the moves that join its ends, 2 for the side road to a passage, or 3 for a road over a puzzle place that opens from either side
 const R=[
 [148,72,0,3],
@@ -1002,7 +1009,13 @@ const R=[
 [38,449,3],
 [449,114,3],
 [18,450,3],
-[450,114,3]];
+[450,114,3],
+[451,452,0,-1],
+[451,453,0,-1],
+[451,457,0,-1],
+[452,454,0,-1],
+[452,455,0,-1],
+[452,456,0,-1]];
 // hidden passages: a, b, t: tunnel or m: magic gate, games, the moves that join them, the two mouths
 const X=[
 [20,93,"m",3204,"1.d4 Nf6 2.Nf3 d5 3.g3 g6 4.Bg2 Bg7",167,168],
@@ -1040,43 +1053,45 @@ const X=[
 [49,94,"t",130,"1.e4 e6 2.d4 d5 3.e5 c5 4.c3 Bd7 5.Nf3 a6",231,232],
 [32,47,"t",1701,"1.e4 c5 2.Nf3 Nc6 3.Bb5 d6",233,234]];
 const quest=n=>n[6]==='p'||n[6]==='g',what=n=>n[6]==='g'?n[7]:`${n[7]} puzzles, ${n[8].toLowerCase()}`;
-const PORT=[58,43,42],$=i=>document.getElementById(i),esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;'),W=Math.max(...N.map(n=>n[4]))+100,H=Math.max(...N.map(n=>n[5]))+70,num=n=>n.toLocaleString('en');
+const HOME=[58,43,42],CHAMP=N.findIndex(n=>n[0]==="Champions' Harbour"),OPEN=10 /* so many places passed open the special island */,PORT=[...HOME,CHAMP],SEA=[[58,43],[58,42],[43,42],[58,CHAMP],[43,CHAMP],[42,CHAMP]],$=i=>document.getElementById(i),esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;'),W=Math.max(...N.map(n=>n[4]))+100,H=Math.max(...N.map(n=>n[5]))+70,num=n=>n.toLocaleString('en');
 const wrap=s=>{const o=[''];for(const w of s.split(' '))(o.at(-1)+' '+w).length>17&&o.at(-1)?o.push(w):o[o.length-1]=(o.at(-1)+' '+w).trim();return o};
 const short=s=>s.replace(/^(Sicilian|French|Caro-Kann|Italian Game|Slav|Queen's Gambit Declined|English Opening|Scandinavian): (?=.)/,'').replace('Anglo-Indian Defense, ','');
 // roads bend a little, passages bow out
 const way=(a,b,k)=>{const[,,,,x,y]=N[a],[,,,,u,v]=N[b];return`M${x} ${y}Q${(x+u)/2+(v-y)*k} ${(y+v)/2-(u-x)*k} ${u} ${v}`};
 const bend=(r,i)=>(i%2?1:-1)*.05,mouth={t:'M-9 6V-3a9 9 0 0 1 18 0V6z',m:'M0-12 3-3 12 0 3 3 0 12-3 3-12 0-3-3z'},pas=N.map(()=>null);X.forEach(x=>{for(const k of[0,1,5,6])pas[x[k]]=x});
-const lands=[...new Set(N.map(n=>n[1]))],mid=l=>{const p=N.filter(n=>n[1]===l&&n[6]==='o');const X=p.map(n=>n[4]),Y=p.map(n=>n[5]);return[X.reduce((a,b)=>a+b)/p.length,Y.reduce((a,b)=>a+b)/p.length]};
-$('v').innerHTML=`<svg id="s" viewBox="0 0 ${W} ${H}">${[[58,43],[58,42],[43,42]].map(([a,b])=>`<path class="s" d="${way(a,b,a===43?.12:0)}"/>`).join('')}${R.map((r,i)=>`<path class="e${r[2]===2?' q':''}" data-i="${i}" d="${way(r[0],r[1],bend(r,i))}"/>`).join('')}${R.map((r,i)=>`<path class="r${r[2]===2?' q':''}" data-i="${i}" d="${way(r[0],r[1],bend(r,i))}"/>`).join('')}${X.map((x,i)=>`<path class="p ${x[2]}" data-i="${i}" d="${way(x[5],x[6],.16)}"/>`).join('')}
+const lands=[...new Set(N.map(n=>n[1]))],mid=l=>{const p=N.filter(n=>n[1]===l&&(n[6]==='o'||n[6]==='s'));const X=p.map(n=>n[4]),Y=p.map(n=>n[5]);return[X.reduce((a,b)=>a+b)/p.length,Y.reduce((a,b)=>a+b)/p.length]};
+$('v').innerHTML=`<svg id="s" viewBox="0 0 ${W} ${H}">${SEA.map(([a,b])=>`<path class="s${b===CHAMP?' far':''}" d="${way(a,b,a===43?.12:0)}"/>`).join('')}${R.map((r,i)=>`<path class="e${r[2]===2?' q':''}" data-i="${i}" d="${way(r[0],r[1],bend(r,i))}"/>`).join('')}${R.map((r,i)=>`<path class="r${r[2]===2?' q':''}" data-i="${i}" d="${way(r[0],r[1],bend(r,i))}"/>`).join('')}${X.map((x,i)=>`<path class="p ${x[2]}" data-i="${i}" d="${way(x[5],x[6],.16)}"/>`).join('')}
 ${N.map((n,i)=>quest(n)?`<g class="n z${n[6]==='g'?' g':''}" data-i="${i}" transform="translate(${n[4]} ${n[5]})"><circle r="22"/>${n[6]==='g'?'<rect x="-10" y="-9" width="20" height="18" rx="3"/>':'<rect x="-9" y="-9" width="18" height="18" transform="rotate(45)"/>'}${wrap(n[7]).map((w,k)=>`<text y="${27+k*14}">${esc(w)}</text>`).join('')}</g>`:n[0]?`<g class="n${PORT.includes(i)?' h':''}" data-i="${i}" transform="translate(${n[4]} ${n[5]})"><circle r="${PORT.includes(i)?14:10}"/>${wrap(short(n[0])).map((w,k)=>`<text y="${26+k*14}">${esc(w)}</text>`).join('')}</g>`:n[6]==='x'?`<circle class="x" data-i="${i}" r="5" cx="${n[4]}" cy="${n[5]}"/>`:`<g class="n q ${n[6]}" data-i="${i}" transform="translate(${n[4]} ${n[5]})"><circle class="hit" r="22"/><path transform="scale(1.7)" d="${mouth[n[6]]}"/></g>`).join('')}
 <g id="big">${lands.map(l=>{const[x,y]=mid(l);return`<text class="b" x="${x}" y="${y}">${esc(l)}</text>`}).join('')}</g></svg>`;
 const v=$('v'),s=$('s');let Z=1;
 const size=(z,x=(v.scrollLeft+v.clientWidth/2)/Z,y=(v.scrollTop+v.clientHeight/2)/Z)=>{Z=Math.max(Math.min(v.clientWidth/W,v.clientHeight/H),Math.min(2,z));s.setAttribute('width',W*Z);s.setAttribute('height',H*Z);s.classList.toggle('nop',Z<.6);$('big').style.display=Z<.6?'':'none';s.style.setProperty('--b',Math.min(60,15/Z)+'px');v.scrollLeft=x*Z-v.clientWidth/2;v.scrollTop=y*Z-v.clientHeight/2};
 $('q').innerHTML='<option value="">Pick a place</option>'+lands.map(l=>`<optgroup label="${esc(l)}">${N.map((n,i)=>n[0]&&n[1]===l?`<option value="${i}">${esc(quest(n)?n[6]==='g'?`Games: ${n[0]}, ${n[7]}`:`Puzzles: ${n[7]}, ${n[8].toLowerCase()}`:n[0])}</option>`:'').join('')}</optgroup>`).join('');
-const sub=b=>PORT.includes(b)?'The harbour':quest(N[b])?what(N[b]):'Level '+N[b][2];
+const sub=b=>PORT.includes(b)?'The harbour':quest(N[b])?what(N[b]):N[b][6]==='s'?'Special place':'Level '+N[b][2];
 const row=(i,t)=>`<button data-i="${i}">${esc(N[i][0])}<small>${t}</small></button>`;
 // the next openings by road, past the crossings
 const next=i=>{const o=[],q=[[i,[]]],was=new Set([i]);for(const[a,l]of q)R.forEach((r,k)=>{const b=r[0]===a?r[1]:r[1]===a?r[0]:-1;if(b<0||was.has(b)||r[2]===2)return;was.add(b);const w=[...l,k];N[b][0]?o.push([b,w,r]):q.push([b,w])});return o};
+const WHAT={"Today's three":'The three puzzles of the day.','Rush':'As many puzzles as you can, one after another.','Random opponent':'Choose a speed and play somebody around your rating, with any openings at all.','Repair shop':'Practise the mistakes from your games, openings and puzzles.','Fortune teller':'Opens the explorer: look through all openings and their moves.'};
 let me=-1;
 const show=i=>{me=i;s.classList.toggle('pick',i>=0);$('q').value=i<0?'':i;const x=i<0?null:pas[i],l=i<0?[]:next(i),on=new Set(l.flatMap(o=>o[1]));
  for(const p of s.querySelectorAll('.r'))p.classList.toggle('on',on.has(+p.dataset.i));for(const p of s.querySelectorAll('.p'))p.classList.toggle('on',X[p.dataset.i]===x);for(const g of s.querySelectorAll('.n'))g.classList.toggle('me',+g.dataset.i===i);
- if(i<0){$('i').innerHTML=`<h2>146 openings, 108 puzzle places, 108 places for games</h2><p>Circles are openings, roads join those that follow from each other. Small dots are crossings, dotted lines are ships.</p><p><b style="color:var(--puz)">Puzzle places</b> stand on long roads, in gaps between two openings and at some dead ends. </p><p><b style="color:var(--gam)">Games</b> stand on the roads too, in turn with the puzzles. Tap one to see which openings its players like. Popular lands have more of them.</p><p><b>Every place blocks the road,</b> as in Mario: what lies behind an opening, a puzzle place or a game appears once you pass it.</p><p><b style="color:var(--tun)">Tunnels</b> join two places on one island that reach the same board by other moves.</p><p><b style="color:var(--mag)">Magic gates</b> do the same between islands.</p><p>Each has a spot of its own beside a place, like a warp pipe. Its side road appears once you pass that place.</p>`;return}
+ if(i<0){$('i').innerHTML=`<h2>146 openings, 108 puzzle places, 108 places for games</h2><p>Circles are openings, roads join those that follow from each other. Small dots are crossings, dotted lines are ships.</p><p><b style="color:var(--puz)">Puzzle places</b> stand on long roads, in gaps between two openings and at some dead ends. </p><p><b style="color:var(--gam)">Games</b> stand on the roads too, in turn with the puzzles. Tap one to see which openings its players like. Popular lands have more of them.</p><p><b>Champions' Isle</b> has all special places: Today's three, Rush, a random opponent, the repair shop and the fortune teller. Ships go there once you have passed 10 places.</p><p><b>Every place blocks the road,</b> as in Mario: what lies behind an opening, a puzzle place or a game appears once you pass it.</p><p><b style="color:var(--tun)">Tunnels</b> join two places on one island that reach the same board by other moves.</p><p><b style="color:var(--mag)">Magic gates</b> do the same between islands.</p><p>Each has a spot of its own beside a place, like a warp pipe. Its side road appears once you pass that place.</p>`;return}
  if(!N[i][0]){const t=N[i][6]==='t',e=x[5]===i?0:1;$('i').innerHTML=`<h2 style="color:var(--${t?'tun':'mag'})">${t?'Tunnel':'Magic gate'}</h2><p>Appears once this place is passed:</p>${row(x[e],esc(N[x[e]][1]))}<h3>Comes out beside</h3>${row(x[1-e],esc(N[x[1-e]][1]))}<p>Both reach the same board in ${num(x[3])} games, such as ${esc(x[4])}</p>`;return}
  if(quest(N[i])){const e=R.filter(r=>r[2]===3&&(r[0]===i||r[1]===i)&&N[r[1]][6]!=='g').length;$('i').innerHTML=`<h2 style="color:var(--${N[i][6]==='g'?'gam':'puz'})">${esc(N[i][0])}</h2><p>${esc(what(N[i]))} · ${esc(N[i][1])}</p>${N[i][6]==='g'?`<h3>Its players like</h3>${N[i][8].map(([o,u])=>row(o,u+'% of them')).join('')}`:''}<p>${e>1?'A way of its own: passing it opens the place on the other side.':e?'At the end of a road.':'On the way: pass it, and the road goes on.'}</p><h3>Roads to</h3>${l.map(([b,,q])=>row(b,sub(b))).join('')}`;return}
- const n=N[i],port=PORT.includes(i);$('i').innerHTML=`<h2>${esc(n[0])}</h2><p>${esc(n[1])}${n[3]?' · '+esc(n[3]):''}</p><p>${port?'Start of the island':`Level ${n[2]} from the harbour`}</p>${x&&$('a').checked?`<h3 style="color:var(--${x[2]==='t'?'tun':'mag'})">Secret exit: ${x[2]==='t'?'tunnel':'magic gate'} to</h3>${row(x[0]===i?x[1]:x[0],`${num(x[3])} games, such as ${esc(x[4])}`)}`:''}<h3>Roads to</h3>${l.map(([b,,r])=>row(b,sub(b)+(r[2]===1?', loop: '+esc(r[3]):''))).join('')}${port?`<h3>Ships to</h3>${PORT.filter(p=>p!==i).map(p=>row(p,'Harbour')).join('')}`:''}`;$('i').scrollTop=0};
+ if(N[i][6]==='s'&&i!==CHAMP){$('i').innerHTML=`<h2>${esc(N[i][0])}</h2><p>${esc(N[i][1])}</p><p>${WHAT[N[i][0]]}</p><p>There is only one of it. It blocks nothing and never has to be finished.</p>`;return}
+ const n=N[i],port=PORT.includes(i);$('i').innerHTML=`<h2>${esc(n[0])}</h2><p>${esc(n[1])}${n[3]?' · '+esc(n[3]):''}</p><p>${i===CHAMP?`The special island. Ships go there once you have passed ${OPEN} places.`:port?'Start of the island':`Level ${n[2]} from the harbour`}</p>${x&&$('a').checked?`<h3 style="color:var(--${x[2]==='t'?'tun':'mag'})">Secret exit: ${x[2]==='t'?'tunnel':'magic gate'} to</h3>${row(x[0]===i?x[1]:x[0],`${num(x[3])} games, such as ${esc(x[4])}`)}`:''}<h3>Roads to</h3>${l.map(([b,,r])=>row(b,sub(b)+(r[2]===1?', loop: '+esc(r[3]):''))).join('')}${port?`<h3>Ships to</h3>${PORT.filter(p=>p!==i).map(p=>row(p,'Harbour')).join('')}`:''}`;$('i').scrollTop=0};
 // playing: done holds the places passed, thru the passages used. A road appears when the place before it is passed; behind a second crossing also one of the places before that crossing
 let play=false,done,thru,seen,last='';
 const par=[],from=[];R.forEach((r,k)=>{if(r[2]===0||r[2]===2){par[r[1]]=r[0];from[r[1]]=k}});
 const mid2=i=>'xpg'.includes(N[i][6]),owner=i=>{let a=par[i];while(mid2(a))a=par[a];return a},free=i=>{for(let a=par[i];mid2(a);a=par[a])if(N[a][6]!=='x'&&!done.has(a))return false;return true},side=R.map(r=>r[2]===0?r[3]>0?R.filter(q=>q[2]===0&&q[3]<r[3]&&N[q[1]][6]==='o'&&owner(q[1])===owner(r[1])).map(q=>q[1]):[]:null);
-const open=()=>{const E=new Set,P=new Set([...done]);for(const i of done)for(let a=i;par[a]!==undefined;){E.add(from[a]);a=par[a];P.add(a);if(N[a][6]==='o')break}
- R.forEach((r,k)=>{if(r[2]===1?done.has(r[0])&&done.has(r[1]):r[2]===3?done.has(r[0])||done.has(r[1]):r[2]===2?done.has(r[0])||X.some((x,j)=>thru.has(j)&&x.includes(r[1],5)):done.has(owner(r[1]))&&free(r[1])&&(!side[k].length||side[k].some(i=>done.has(i)))){E.add(k);P.add(r[0]);P.add(r[1])}});return{E,P}};
-const draw=()=>{const{E,P}=open(),o=[...P].filter(i=>N[i][0]&&!done.has(i));for(const e of s.querySelectorAll('.e,.r'))e.classList.toggle('see',E.has(+e.dataset.i));for(const e of s.querySelectorAll('.p'))e.classList.toggle('see',thru.has(+e.dataset.i));
- for(const e of s.querySelectorAll('.n,.x')){const i=+e.dataset.i;e.classList.toggle('see',P.has(i));e.classList.toggle('done',done.has(i)&&!PORT.includes(i));e.classList.toggle('new',P.has(i)&&(N[i][0]?!done.has(i):N[i][6]!=='x'&&!thru.has(X.indexOf(pas[i]))));e.classList.remove('me')}
+const open=()=>{const E=new Set,P=new Set([...done]);if(done.size-3>=OPEN)R.forEach((r,k)=>{if(N[r[0]][1]==="Champions' Isle"){E.add(k);P.add(r[0]);P.add(r[1])}});for(const i of done)for(let a=i;par[a]!==undefined;){E.add(from[a]);a=par[a];P.add(a);if(N[a][6]==='o')break}
+ R.forEach((r,k)=>{if(N[r[0]][1]==="Champions' Isle")return;if(r[2]===1?done.has(r[0])&&done.has(r[1]):r[2]===3?done.has(r[0])||done.has(r[1]):r[2]===2?done.has(r[0])||X.some((x,j)=>thru.has(j)&&x.includes(r[1],5)):done.has(owner(r[1]))&&free(r[1])&&(!side[k].length||side[k].some(i=>done.has(i)))){E.add(k);P.add(r[0]);P.add(r[1])}});return{E,P}};
+const draw=()=>{const{E,P}=open(),o=[...P].filter(i=>N[i][0]&&N[i][6]!=='s'&&!done.has(i));for(const e of s.querySelectorAll('.e,.r'))e.classList.toggle('see',E.has(+e.dataset.i));for(const e of s.querySelectorAll('.p'))e.classList.toggle('see',thru.has(+e.dataset.i));
+ for(const e of s.querySelectorAll('.n,.x')){const i=+e.dataset.i;e.classList.toggle('see',P.has(i));e.classList.toggle('done',done.has(i)&&!PORT.includes(i));e.classList.toggle('new',P.has(i)&&N[i][6]!=='s'&&(N[i][0]?!done.has(i):N[i][6]!=='x'&&!thru.has(X.indexOf(pas[i]))));e.classList.remove('me')}
  $('i').innerHTML=`<h2>${done.size-3} of 359 places passed</h2><p>${last||'Tap a yellow place to pass it. Watch for side roads: they lead to tunnels and magic gates.'}</p><p>${thru.size} of ${X.length} passages found</p>${o.length?`<h3>Open now</h3>${o.map(i=>row(i,esc(N[i][1])+(quest(N[i])?': '+what(N[i]):''))).join('')}`:''}`;$('i').scrollTop=0;return P};
-const step=i=>{if(!seen.has(i))return;const was=seen;if(N[i][0]){if(done.has(i))return;done.add(i);const x=pas[i];last=`You passed <b>${esc(N[i][0])}</b>.${x&&!was.has(x[x[0]===i?5:6])?` A secret exit appears: a ${x[2]==='t'?'tunnel':'magic gate'}!`:''}`}
+const step=i=>{if(!seen.has(i)||N[i][6]==='s')return;const was=seen;if(N[i][0]){if(done.has(i))return;done.add(i);const x=pas[i];last=`You passed <b>${esc(N[i][0])}</b>.${done.size-3===OPEN?" Ships now sail to Champions' Isle!":''}${x&&!was.has(x[x[0]===i?5:6])?` A secret exit appears: a ${x[2]==='t'?'tunnel':'magic gate'}!`:''}`}
  else{const x=pas[i],o=x[5]===i?6:5;thru.add(X.indexOf(x));last=`You come out beside <b>${esc(N[x[o-5]][0])}</b> in ${esc(N[x[o-5]][1])}.`;seen=draw();size(Math.max(Z,.7),N[x[o]][4],N[x[o]][5]);return}
  seen=draw()};
-$('g').onclick=()=>{play=!play;$('g').setAttribute('aria-pressed',play);$('g').textContent=play?'Show the whole map':'Play from the start';$('a').disabled=$('q').disabled=play;show(-1);s.classList.toggle('play',play);if(play){done=new Set(PORT);thru=new Set;last='';seen=draw();size(.8,N[58][4],N[58][5]-150)}else size(0)};
+$('g').onclick=()=>{play=!play;$('g').setAttribute('aria-pressed',play);$('g').textContent=play?'Show the whole map':'Play from the start';$('a').disabled=$('q').disabled=play;show(-1);s.classList.toggle('play',play);if(play){done=new Set(HOME);thru=new Set;last='';seen=draw();size(.8,N[58][4],N[58][5]-150)}else size(0)};
 const pick=(i,go)=>{if(play){if(i>=0){step(i);if(go)size(Z,N[i][4],N[i][5])}return}show(i);if(go&&i>=0)size(Math.max(Z,.85),N[i][4],N[i][5])};
 $('q').onchange=e=>pick(e.target.value===''?-1:+e.target.value,1);$('a').onchange=e=>{s.classList.toggle('off',!e.target.checked);show(me)};
 $('i').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i,1)};$('in').onclick=()=>size(Z*1.4);$('out').onclick=()=>size(Z/1.4);

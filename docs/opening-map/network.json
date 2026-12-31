@@ -450,7 +450,14 @@
 {"id":"T89","kind":"puzzle","name":"The Knight's Farewell","land":"English Isle","island":"English Isle","type":"Sacrifice","difficulty":"Hard","x":3836,"y":2622},
 {"id":"T84","kind":"puzzle","name":"The Brooch House","land":"English Isle","island":"English Isle","type":"Pin","difficulty":"Medium","x":3011,"y":3066},
 {"id":"T8b","kind":"puzzle","name":"Lady of the Lake","land":"English Isle","island":"English Isle","type":"Luring into a trap","difficulty":"Hard","x":3539,"y":2817},
-{"id":"G80","kind":"game","name":"Clover Lists","land":"English Isle","island":"English Isle","type":"Single game","players":[["g1f3",0.3],["g1f3c7c5",0.7]],"x":3455,"y":2935}
+{"id":"G80","kind":"game","name":"Clover Lists","land":"English Isle","island":"English Isle","type":"Single game","players":[["g1f3",0.3],["g1f3c7c5",0.7]],"x":3455,"y":2935},
+{"id":"champ","kind":"harbour","name":"Champions' Harbour","land":"Champions' Isle","island":"Champions' Isle","harbour":true,"x":3855,"y":60},
+{"id":"fork","kind":"crossing","land":"Champions' Isle","island":"Champions' Isle","x":3855,"y":230},
+{"id":"daily","kind":"special","name":"Today's three","land":"Champions' Isle","island":"Champions' Isle","x":3695,"y":120},
+{"id":"rush","kind":"special","name":"Rush","land":"Champions' Isle","island":"Champions' Isle","x":3705,"y":310},
+{"id":"random","kind":"special","name":"Random opponent","land":"Champions' Isle","island":"Champions' Isle","x":3855,"y":390},
+{"id":"fix","kind":"special","name":"Repair shop","land":"Champions' Isle","island":"Champions' Isle","x":4005,"y":310},
+{"id":"see","kind":"special","name":"Fortune teller","land":"Champions' Isle","island":"Champions' Isle","x":4015,"y":120}
 ],
 "roads":[
 {"a":"cross3","b":"e2e4c7c5d2d4","kind":"main","crossings":3},
@@ -965,12 +972,21 @@
 {"a":"g1f3c7c5","b":"T8b","kind":"either"},
 {"a":"T8b","b":"g1f3g8f6g2g3d7d5f1g2e7e6","kind":"either"},
 {"a":"c2c4e7e5","b":"G80","kind":"either"},
-{"a":"G80","b":"g1f3g8f6g2g3d7d5f1g2e7e6","kind":"either"}
+{"a":"G80","b":"g1f3g8f6g2g3d7d5f1g2e7e6","kind":"either"},
+{"a":"champ","b":"fork","kind":"free"},
+{"a":"champ","b":"daily","kind":"free"},
+{"a":"champ","b":"see","kind":"free"},
+{"a":"fork","b":"rush","kind":"free"},
+{"a":"fork","b":"random","kind":"free"},
+{"a":"fork","b":"fix","kind":"free"}
 ],
 "ships":[
 {"a":"e2e4","b":"d2d4"},
 {"a":"e2e4","b":"-"},
-{"a":"d2d4","b":"-"}
+{"a":"d2d4","b":"-"},
+{"a":"e2e4","b":"champ"},
+{"a":"d2d4","b":"champ"},
+{"a":"-","b":"champ"}
 ],
 "passages":[
 {"kind":"gate","a":"g1f3d7d5g2g3","b":"d2d4g8f6g1f3d7d5g2g3","mouths":["gate1","gate2"],"games":3204,"moves":"1.d4 Nf6 2.Nf3 d5 3.g3 g6 4.Bg2 Bg7"},
