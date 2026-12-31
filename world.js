@@ -153,12 +153,11 @@ for(const t of['gesturestart','gesturechange'])box.addEventListener(t,e=>e.preve
 let making=0;const sharpen=async q=>{q.busy=true;making++;try{const t=await paper(q.paint.slice(q.at,q.at+q.n,'image/webp'));q.mat=q.ground(t);q.mat.uniforms.part.value.set(...q.part);q.land.material=q.mat;stir(50)}catch{q.dead=true}finally{q.busy=false;making--}},dull=q=>{q.land.material=q.plain;q.mat.uniforms.map.value.dispose();q.mat.dispose();q.mat=null};
 const clear=()=>{const l=[at(0,0),at(vw,0),at(0,vh),at(vw,vh)],xs=l.map(q=>q[0]),ys=l.map(q=>q[1]),[a,b,e,f]=[Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)],t=performance.now();let want=null,far=1e9;for(const o of lands)for(const q of o.squares){const S=q.side,m=S*.4;if(eye.Z>=SHARP&&q.x+S>a-m&&q.x<b+m&&q.y+S>e-m&&q.y<f+m){q.seen=t;if(!q.mat&&!q.busy&&!q.dead){const s=Math.hypot(q.x+S/2-eye.x,q.y+S/2-eye.y);if(s<far){far=s;want=q}}}else if(q.mat&&t-q.seen>4000)dull(q)}if(want&&making<2)sharpen(want)};
 
-/* the mist over everything you haven't reached. want: how clear every spot of the world should be, seen: how clear it is already, because it lifts slowly. Without reveal() there is no mist */
+/* the mist over everything you haven't reached. want: how clear every spot of the world should be, seen: how clear it is already, because it lifts slowly. It never drifts, and its pattern is the same at every zoom. Without reveal() there is no mist */
 const FS=32,FX=Math.ceil(WW/FS),FY=Math.ceil(WH/FS),want=new Uint8Array(FX*FY),seen=new Uint8Array(FX*FY),veil=new T.DataTexture(seen,FX,FY,T.RedFormat);veil.unpackAlignment=1;veil.magFilter=veil.minFilter=T.LinearFilter;
-const mist=add(new T.Mesh(new T.PlaneGeometry(WW*9,WH*9),new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,blending:5,blendSrc:204,blendDst:205,blendSrcAlpha:200,blendDstAlpha:205,uniforms:{...GRID,ft:time,d:{value:veil},boat:{value:V(-1e5,0,0)}},vertexShader:SPOT+'varying vec2 p;void main(){vec4 q=modelMatrix*vec4(position,1.);p=q.xy;gl_Position=spot(q.xyz);gl_Position.z=0.;}',fragmentShader:`precision highp float;varying vec2 p;uniform sampler2D d;uniform vec3 boat;${NOISE}
-float cl(vec2 q){q+=ft*.02;return fn(q)*.55+fn(q*2.1+7.)*.3+fn(q*4.3+3.)*.15;}
-void main(){vec2 u=vec2(p.x,-p.y)/vec2(${FX*FS}.,${FY*FS}.);float s=u.x<0.||u.y<0.||u.x>1.||u.y>1.?0.:texture2D(d,u).r;s=max(s,1.-smoothstep(250.,700.,distance(p,boat.xy)));float w=fwidth(p.x);if(s>.95){gl_FragColor=vec4(0.);return;} // most of the screen: no work for a phone
-float n=mix(cl(p/190.),cl(p/1400.),smoothstep(3.,9.,w));gl_FragColor=vec4(mix(vec3(.8,.89,.93),vec3(.95,.97,.97),n),(1.-smoothstep(.25,.62,s+(n-.5)*.5*(1.-s)))*(.68+.2*n));}`})));mist.position.set(WW/2,-WH/2,MID);mist.renderOrder=99;mist.visible=false;
+const mist=add(new T.Mesh(new T.PlaneGeometry(WW*9,WH*9),new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,blending:5,blendSrc:204,blendDst:205,blendSrcAlpha:200,blendDstAlpha:205,uniforms:{...GRID,d:{value:veil},boat:{value:V(-1e5,0,0)}},vertexShader:SPOT+'varying vec2 p;void main(){vec4 q=modelMatrix*vec4(position,1.);p=q.xy;gl_Position=spot(q.xyz);gl_Position.z=0.;}',fragmentShader:`precision highp float;varying vec2 p;uniform sampler2D d;uniform vec3 boat;${NOISE}
+void main(){vec2 u=vec2(p.x,-p.y)/vec2(${FX*FS}.,${FY*FS}.);float s=u.x<0.||u.y<0.||u.x>1.||u.y>1.?0.:texture2D(d,u).r;s=max(s,1.-smoothstep(250.,700.,distance(p,boat.xy)));if(s>.95){gl_FragColor=vec4(0.);return;} // most of the screen: no work for a phone
+vec2 q=p/500.;float n=fn(q)*.55+fn(q*2.1+7.)*.3+fn(q*4.3+3.)*.15;gl_FragColor=vec4(mix(vec3(.8,.89,.93),vec3(.95,.97,.97),n),(1.-smoothstep(.25,.62,s+(n-.5)*.5*(1.-s)))*(.68+.2*n));}`})));mist.position.set(WW/2,-WH/2,MID);mist.renderOrder=99;mist.visible=false;
 // l: [x, y, how far it is clear around there]
 let lifting=false;const reveal=l=>{want.fill(0);for(const[x,y,r]of l){const k=Math.ceil(r/FS),a=x/FS|0,b=y/FS|0;for(let Y=Math.max(0,b-k);Y<=Math.min(FY-1,b+k);Y++)for(let X=Math.max(0,a-k);X<=Math.min(FX-1,a+k);X++){const v=Math.min(255,(1-Math.hypot(X-a,Y-b)*FS/r)*434);if(v>want[Y*FX+X])want[Y*FX+X]=v}}
  if(calm||!mist.visible){seen.set(want);veil.needsUpdate=mist.visible=true}else lifting=true;stir()};
@@ -172,16 +171,18 @@ const page=new T.Scene(),sheet=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderM
 vec2 w;float brush(vec2 e){float k=lie.z;return(mix(fn(w*e),fn(w*e*2.),k)-.5)/sqrt(k*k+(1.-k)*(1.-k))+.5;}float brush(float d){return brush(vec2(1./d));}
 float far(ivec2 p){return texelFetch(d,p,0).r*80000.;}
 float bend(ivec2 p,ivec2 e,float m){return abs(far(p+e)+far(p-e)-2.*m);}
+// the big patches of watercolour are part of the land: always the same ones, whatever the zoom
+float wash(float d){return fn(w*exp2(lie.z)*${NEAR}/cam.z/d);}
 ivec2 G;vec2 R;
 vec4 dotAt(vec2 e){vec2 a=R+e,i=floor(a),f=a-i;ivec2 b=G+ivec2(i);return mix(mix(texelFetch(c,b,0),texelFetch(c,b+ivec2(1,0),0),f.x),mix(texelFetch(c,b+ivec2(0,1),0),texelFetch(c,b+ivec2(1),0),f.x),f.y);}
 float mark(vec2 e){return step(.96,texelFetch(c,G+ivec2(floor(R+e+.5)),0).a);}
 void main(){G=ivec2(gl_FragCoord.xy)+ivec2(${PAD});w=(vec2(G)-o.xy)/s.z;w=mat2(lie.x,lie.y,-lie.y,lie.x)*vec2(w.x,w.y/${Math.cos(TILT).toFixed(4)})*exp2(-lie.z);R=(vec2(brush(7.),brush(vec2(-1./7.)))-.5)*(cut>0.?1.3:2.6)*s.z;vec4 t=dotAt(vec2(0));vec3 q=t.rgb;
 ivec2 P=G+ivec2(floor(R+.5));int e=max(1,int(.7*s.z+.5)),z7=max(1,int(float(e)*.7+.5));float m=far(P),l=max(max(bend(P,ivec2(e,0),m),bend(P,ivec2(0,e),m)),max(bend(P,ivec2(z7,z7),m),bend(P,ivec2(z7,-z7),m)))*cam.z;
 float rim=smoothstep(5.,10.,l),fold=smoothstep(1.5,3.,l),a=smoothstep(.45,.95,t.a/.8);
-vec3 g=abs(dotAt(vec2(2.5,0)*s.z).rgb-q)+abs(dotAt(vec2(0,2.5)*s.z).rgb-q);float n=brush(70.)*.6+brush(23.)*.4;
+vec3 g=abs(dotAt(vec2(2.5,0)*s.z).rgb-q)+abs(dotAt(vec2(0,2.5)*s.z).rgb-q);float n=wash(110.)*.6+wash(45.)*.4;
 q=1.-(1.-q)*(.46+.4*n+.1*(brush(2.5)-.5));q*=1.-.16*smoothstep(.12,.5,g.r+g.g+g.b);q=mix(q,vec3(.24,.21,.34),a*max(rim*.8,fold*.35)*(.45+.55*brush(11.)));q=mix(q,vec3(.985,.97,.94),.1);q-=.035*brush(1.3);
 float b=smoothstep(.94,.99,t.a),n1=0.,n2=0.;for(int i=0;i<12;i++){float h=float(i)*.5236;vec2 z=vec2(cos(h),sin(h))*s.z;n1=max(n1,mark(z*1.3));n2+=mark(z*5.)+mark(z*3.5);}
-vec3 u=t.rgb;u=mix(vec3(dot(u,vec3(.3,.59,.11))),u,1.14);u=u*(.95+.09*brush(30.));u=mix(u,vec3(.2,.13,.22),max(rim*.85,fold*.5));
+vec3 u=t.rgb;u=mix(vec3(dot(u,vec3(.3,.59,.11))),u,1.14);u=u*(.95+.09*wash(45.));u=mix(u,vec3(.2,.13,.22),max(rim*.85,fold*.5));
 q=mix(q,vec3(1.,.985,.94),(1.-b)*a*min(1.,n2/12.)*.38);q=mix(q,vec3(.2,.13,.22),(1.-b)*n1*(cut>0.?1.:a*.75));q=mix(q,u,b);
 gl_FragColor=vec4(q,cut>0.?max(b,n1):1.);}`}));sheet.frustumCulled=false;page.add(sheet);
 const paint=()=>{const W=cv.width+2*PAD,H=cv.height+2*PAD;if(pic.width!==W||pic.height!==H)pic.setSize(W,H);U.s.value.set(W,H,DPR);U.cam.value.set(0,0,eye.Z);U.o.value.copy(GRID.go.value);{const k=Math.log2(eye.Z/NEAR),b=turn*Math.PI/180;U.lie.value.set(Math.cos(b),Math.sin(b),k-Math.floor(k))}
