@@ -164,23 +164,25 @@ const thin=()=>{lifting=false;for(let i=0;i<want.length;i++)if(seen[i]!==want[i]
 
 /* The look of a painting: the map is drawn into a picture first, with how far away every dot is. From that a second pass lays paper, watercolour and thin pencil lines over it, where the depth has an edge.
    Alpha is only a mark: 1 for what you can play (places and their signs), which gets fuller colours, a darker outline and a little light around it, .8 for everything else */
-const pic=new T.WebGLRenderTarget(1,1,{minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthTexture:new T.DepthTexture(1,1,T.FloatType)}),U={c:{value:pic.texture},d:{value:pic.depthTexture},s:{value:V(1,1,1)},cam:{value:V(1,2,1)},o:{value:V(0,0,0)}};
-const page=new T.Scene(),sheet=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:U,vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`precision highp float;precision highp sampler2D;uniform sampler2D c,d;uniform vec3 s,cam,o;${NOISE.replace('uniform float ft;','')}
+const pic=new T.WebGLRenderTarget(1,1,{minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthTexture:new T.DepthTexture(1,1,T.FloatType)}),U={lie:{value:V(1,0,0)},c:{value:pic.texture},d:{value:pic.depthTexture},s:{value:V(1,1,1)},cam:{value:V(1,2,1)},o:{value:V(0,0,0)}};
+const page=new T.Scene(),sheet=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:U,vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`precision highp float;precision highp sampler2D;uniform sampler2D c,d;uniform vec3 s,cam,o,lie;${NOISE.replace('uniform float ft;','')}
+// paint and paper lie on the land and grow with it, or they would race over it while you zoom or turn. Two sizes, one twice as fine, take turns, so that the strokes stay about as big on the screen. lie: how the map is turned, and how far it is on the way to the finer one
+vec2 w;float brush(vec2 e){float k=lie.z;return(mix(fn(w*e),fn(w*e*2.+9.),k)-.5)/sqrt(k*k+(1.-k)*(1.-k))+.5;}float brush(float d){return brush(vec2(1./d));}
 float far(ivec2 p){return texelFetch(d,p,0).r*80000.;}
 float bend(ivec2 p,ivec2 e,float m){return abs(far(p+e)+far(p-e)-2.*m);}
 ivec2 G;vec2 R;
 vec4 dotAt(vec2 e){vec2 a=R+e,i=floor(a),f=a-i;ivec2 b=G+ivec2(i);return mix(mix(texelFetch(c,b,0),texelFetch(c,b+ivec2(1,0),0),f.x),mix(texelFetch(c,b+ivec2(0,1),0),texelFetch(c,b+ivec2(1),0),f.x),f.y);}
 float mark(vec2 e){return step(.96,texelFetch(c,G+ivec2(floor(R+e+.5)),0).a);}
-void main(){G=ivec2(gl_FragCoord.xy)+ivec2(${PAD});vec2 w=(vec2(G)-o.xy)/s.z;R=(vec2(fn(w/7.),fn(w/7.+40.))-.5)*2.6*s.z;vec4 t=dotAt(vec2(0));vec3 q=t.rgb;
+void main(){G=ivec2(gl_FragCoord.xy)+ivec2(${PAD});w=(vec2(G)-o.xy)/s.z;w=mat2(lie.x,lie.y,-lie.y,lie.x)*vec2(w.x,w.y/${Math.cos(TILT).toFixed(4)})*exp2(-lie.z);R=(vec2(brush(7.),brush(vec2(-1./7.)))-.5)*2.6*s.z;vec4 t=dotAt(vec2(0));vec3 q=t.rgb;
 ivec2 P=G+ivec2(floor(R+.5));int e=max(1,int(.7*s.z+.5)),z7=max(1,int(float(e)*.7+.5));float m=far(P),l=max(max(bend(P,ivec2(e,0),m),bend(P,ivec2(0,e),m)),max(bend(P,ivec2(z7,z7),m),bend(P,ivec2(z7,-z7),m)))*cam.z;
 float rim=smoothstep(5.,10.,l),fold=smoothstep(1.5,3.,l),a=smoothstep(.45,.95,t.a/.8);
-vec3 g=abs(dotAt(vec2(2.5,0)*s.z).rgb-q)+abs(dotAt(vec2(0,2.5)*s.z).rgb-q);float n=fn(w/70.)*.6+fn(w/23.)*.4;
-q=1.-(1.-q)*(.46+.4*n+.1*(fn(w/2.5)-.5));q*=1.-.16*smoothstep(.12,.5,g.r+g.g+g.b);q=mix(q,vec3(.24,.21,.34),a*max(rim*.8,fold*.35)*(.45+.55*fn(w/11.)));q=mix(q,vec3(.985,.97,.94),.1);q-=.035*fn(w/1.3);
+vec3 g=abs(dotAt(vec2(2.5,0)*s.z).rgb-q)+abs(dotAt(vec2(0,2.5)*s.z).rgb-q);float n=brush(70.)*.6+brush(23.)*.4;
+q=1.-(1.-q)*(.46+.4*n+.1*(brush(2.5)-.5));q*=1.-.16*smoothstep(.12,.5,g.r+g.g+g.b);q=mix(q,vec3(.24,.21,.34),a*max(rim*.8,fold*.35)*(.45+.55*brush(11.)));q=mix(q,vec3(.985,.97,.94),.1);q-=.035*brush(1.3);
 float b=smoothstep(.94,.99,t.a),n1=0.,n2=0.;for(int i=0;i<12;i++){float h=float(i)*.5236;vec2 z=vec2(cos(h),sin(h))*s.z;n1=max(n1,mark(z*1.3));n2+=mark(z*5.)+mark(z*3.5);}
-vec3 u=t.rgb;u=mix(vec3(dot(u,vec3(.3,.59,.11))),u,1.14);u=u*(.95+.09*fn(w/30.));u=mix(u,vec3(.2,.13,.22),max(rim*.85,fold*.5));
+vec3 u=t.rgb;u=mix(vec3(dot(u,vec3(.3,.59,.11))),u,1.14);u=u*(.95+.09*brush(30.));u=mix(u,vec3(.2,.13,.22),max(rim*.85,fold*.5));
 q=mix(q,vec3(1.,.985,.94),(1.-b)*a*min(1.,n2/12.)*.38);q=mix(q,vec3(.2,.13,.22),(1.-b)*a*n1*.75);q=mix(q,u,b);
 gl_FragColor=vec4(q,1.);}`}));sheet.frustumCulled=false;page.add(sheet);
-const paint=()=>{const W=cv.width+2*PAD,H=cv.height+2*PAD;if(pic.width!==W||pic.height!==H)pic.setSize(W,H);U.s.value.set(W,H,DPR);U.cam.value.set(0,0,eye.Z);U.o.value.copy(GRID.go.value);
+const paint=()=>{const W=cv.width+2*PAD,H=cv.height+2*PAD;if(pic.width!==W||pic.height!==H)pic.setSize(W,H);U.s.value.set(W,H,DPR);U.cam.value.set(0,0,eye.Z);U.o.value.copy(GRID.go.value);{const k=Math.log2(eye.Z/NEAR),b=turn*Math.PI/180;U.lie.value.set(Math.cos(b),Math.sin(b),k-Math.floor(k))}
  gl.setRenderTarget(pic);gl.render(scene,cam);gl.setRenderTarget(null);gl.render(page,cam)};
 
 /* every frame */
@@ -192,9 +194,9 @@ const frame=t=>{if(!x.live()){on9=false;return}requestAnimationFrame(frame);cons
  place();x.frame(t);gather();for(const o of lands)for(const s of o.mills)s.rotation.y=calm?0:t/2600;
  for(let i=grown.length;i--;){const g=grown[i],k=(t-g.at)/500;if(k>1.02){lift(g.m);grown.splice(i,1)}else for(const[j,q]of g.m.entries())q.geometry.setDrawRange(0,Math.max(0,Math.floor(g.n*Math.min(1,k)/18)*18))}
  {const v=(eye.Z-.3)/.35,a=.55*(1-Math.max(0,Math.min(1,v)));air.uniforms.alpha.value=a;for(const q of clouds){q.m.visible=a>.01;q.m.position.set((q.x+time.value*q.v)%(WW+2000)-1000,-q.y,q.z)}}
- if(lifting)thin();clear();paint();
- // a phone that can't keep up gets fewer dots
- if(!moving)told=0;else if(!told){told=t;n9=0}else{n9++;if(t-told>1000){slow=n9*1000/(t-told)<40?slow+1:0;told=0;if(slow>2&&DPR>1){DPR=Math.max(1,DPR-.5);slow=0;gl.setPixelRatio(DPR);fit()}}}};
+ // a phone that can't keep up gets fewer dots, before the picture is drawn: a new size empties the canvas
+ if(!moving)told=0;else if(!told){told=t;n9=0}else{n9++;if(t-told>1000){slow=n9*1000/(t-told)<40?slow+1:0;told=0;if(slow>2&&DPR>1){DPR=Math.max(1,DPR-.5);slow=0;gl.setPixelRatio(DPR);fit()}}}
+ if(lifting)thin();clear();paint()};
 const run=()=>{size();if(!on9){on9=true;was=0;requestAnimationFrame(frame)}};
 return{reveal,clearAt:(x,y)=>want[(y/FS|0)*FX+(x/FS|0)]>120,gl,eye,land,show,grow,run,fly,step,on,at,stir,least,lands,most:MOST,turn:()=>turn,north:(d=0)=>{turn=d;place();stir()},
  // roads and ship lanes: dots on the water
