@@ -118,6 +118,8 @@ export const MODELS={
  magic:()=>{for(let i=0;i<8;i++){const p=a=>[15.500*Math.cos(a),0,26+15.500*Math.sin(a)];beam(p(i/8*Math.PI),p((i+1)/8*Math.PI),5,ST[0],6)}for(const x of[-15.500,15.500])cyl(x,0,0,5.500,27,ST[0],5,0,8);arch(0,1,0,11,37,GOLD);arch(0,0,0,5,30,'#fff6d0');for(const[x,z]of[[-25,40],[26,48],[1,56]])ball(x,-3,z,2.6,'#ffffff')},
  post:()=>{cyl(0,0,0,2.8,46,WO[0],2.8,0,6);box(8,-1,36,28,3,13,'#f0bb80');box(-9,-1,19,26,3,12,WO[0])},
  bridge:()=>deck(WO),
+ quay:()=>{for(let i=0;i<9;i++)box(0,-24+i*7,7,104,6,3,i%2?WO[0]:WO[4]);for(const x of[-48,-16,16,48])for(const y of[-24,30])cyl(x,y,-26,3,36,WO[3],3,0,6);for(const x of[-48,48])cyl(x,-24,8,2.4,34,WO[3],2,0,6);for(const x of[-48,48])ball(x,-24,46,5.5,GOLD);
+  box(33,18,10,30,22,20,'#fff3dc');box(33,18,29,36,28,4,'#c8453a');box(33,18,33,24,18,5,'#e2574a');box(26,6,10,9,1.5,13,WO[3]);cyl(-34,14,10,6,11,WO[1],6,0,8);cyl(-24,20,10,5,9,WO[0],5,0,8);cyl(-48,30,8,1.8,64,WO[3],1.8,0,6);box(-38,30,60,20,1.5,12,'#fff3dc');box(-38,29.5,64,20,1.5,4,'#ff8a5c')},
  pier:()=>{for(let i=0;i<17;i++)box(0,-4-i*8,7+(i%2)*.6,30,7,2.500,i%2?WO[0]:WO[4]);for(const y of[-30,-70,-110,-138])for(const x of[-13,13])cyl(x,y,-26,2.4,40,WO[3],2.4,0,6)},
  pad:()=>{cyl(0,0,-4,16.500,7,'#a8362a',15,'#ff6a4d',20)},pad0:()=>{cyl(0,0,-4,16.500,7,'#8f8a5c',15,'#f7f2d4',20)},pad3:()=>{cyl(0,0,-4,16.500,7,'#c98a12',15,'#ffce4a',20)},
  // around a level that isn't finished yet, and one dot of a ship lane

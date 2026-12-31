@@ -35,7 +35,7 @@ const [WW,WH]=WORLD,time={value:0},lands=[];let DPR=Math.min(2,devicePixelRatio|
 T.ColorManagement.enabled=false; // the colours go through as they are
 const gl=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});gl.outputColorSpace=T.LinearSRGBColorSpace;gl.setPixelRatio(DPR);gl.setClearColor(0x176f7c); // the sea goes on behind its edge
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(FOV,1,1,1e5),add=o=>{scene.add(o);return o};
-const solid=drawn(),shade=drawn({alpha:.36}),air=drawn({alpha:.6,solid:true}),shapes={},shape=id=>shapes[id]??=geo(make(id)),LIES=/^(pier|bridge|spray|magic|dot|ring|pool|pad.*|won|gold)$/;
+const solid=drawn(),shade=drawn({alpha:.36}),air=drawn({alpha:.6,solid:true}),shapes={},shape=id=>shapes[id]??=geo(make(id)),LIES=/^(pier|quay|bridge|spray|magic|dot|ring|pool|pad.*|won|gold)$/;
 
 /* the sea: the same bands around the coast as on the painted land, with foam on the shore and small waves. shore: how far it is to the coast, 100 at most, for the whole world */
 const SX=Math.ceil(WW/C),SY=Math.ceil(WH/C),shore=new Uint8Array(SX*SY).fill(255),deep=new T.DataTexture(shore,SX,SY,T.RedFormat);deep.unpackAlignment=1;deep.magFilter=deep.minFilter=T.LinearFilter;deep.needsUpdate=true;
@@ -149,21 +149,32 @@ for(const t of['gesturestart','gesturechange'])box.addEventListener(t,e=>e.preve
 let making=0;const sharpen=async q=>{q.busy=true;making++;try{const t=await paper(q.paint.slice(q.at,q.at+q.n,'image/webp'));q.mat=earth(t);q.mat.uniforms.part.value.set(...q.part);q.land.material=q.mat;stir(50)}catch{q.dead=true}finally{q.busy=false;making--}},dull=q=>{q.land.material=q.plain;q.mat.uniforms.map.value.dispose();q.mat.dispose();q.mat=null};
 const clear=()=>{const l=[at(0,0),at(vw,0),at(0,vh),at(vw,vh)],xs=l.map(q=>q[0]),ys=l.map(q=>q[1]),[a,b,e,f]=[Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)],t=performance.now();let want=null,far=1e9;for(const o of lands)for(const q of o.squares){const S=q.side,m=S*.4;if(eye.Z>=SHARP&&q.x+S>a-m&&q.x<b+m&&q.y+S>e-m&&q.y<f+m){q.seen=t;if(!q.mat&&!q.busy&&!q.dead){const s=Math.hypot(q.x+S/2-eye.x,q.y+S/2-eye.y);if(s<far){far=s;want=q}}}else if(q.mat&&t-q.seen>4000)dull(q)}if(want&&making<2)sharpen(want)};
 
+/* the mist over everything you haven't reached. want: how clear every spot of the world should be, seen: how clear it is already, because it lifts slowly. Without reveal() there is no mist */
+const FS=32,FX=Math.ceil(WW/FS),FY=Math.ceil(WH/FS),want=new Uint8Array(FX*FY),seen=new Uint8Array(FX*FY),veil=new T.DataTexture(seen,FX,FY,T.RedFormat);veil.unpackAlignment=1;veil.magFilter=veil.minFilter=T.LinearFilter;
+const mist=add(new T.Mesh(new T.PlaneGeometry(WW*9,WH*9),new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:{ft:time,d:{value:veil},boat:{value:V(-1e5,0,0)}},vertexShader:'varying vec2 p;void main(){vec4 q=modelMatrix*vec4(position,1.);p=q.xy;gl_Position=projectionMatrix*viewMatrix*q;}',fragmentShader:`precision highp float;varying vec2 p;uniform sampler2D d;uniform vec3 boat;${NOISE}
+float cl(vec2 q){q+=ft*.02;return fn(q)*.55+fn(q*2.1+7.)*.3+fn(q*4.3+3.)*.15;}
+void main(){vec2 u=vec2(p.x,-p.y)/vec2(${FX*FS}.,${FY*FS}.);float s=u.x<0.||u.y<0.||u.x>1.||u.y>1.?0.:texture2D(d,u).r;s=max(s,1.-smoothstep(250.,700.,distance(p,boat.xy)));float w=fwidth(p.x);if(s>.95){gl_FragColor=vec4(0.);return;} // most of the screen: no work for a phone
+float n=mix(cl(p/190.),cl(p/1400.),smoothstep(3.,9.,w));gl_FragColor=vec4(mix(vec3(.8,.89,.93),vec3(.95,.97,.97),n),(1.-smoothstep(.25,.62,s+(n-.5)*.5*(1.-s)))*(.68+.2*n));}`})));mist.position.set(WW/2,-WH/2,MID);mist.renderOrder=99;mist.visible=false;
+// l: [x, y, how far it is clear around there]
+let lifting=false;const reveal=l=>{want.fill(0);for(const[x,y,r]of l){const k=Math.ceil(r/FS),a=x/FS|0,b=y/FS|0;for(let Y=Math.max(0,b-k);Y<=Math.min(FY-1,b+k);Y++)for(let X=Math.max(0,a-k);X<=Math.min(FX-1,a+k);X++){const v=Math.min(255,(1-Math.hypot(X-a,Y-b)*FS/r)*434);if(v>want[Y*FX+X])want[Y*FX+X]=v}}
+ if(calm||!mist.visible){seen.set(want);veil.needsUpdate=mist.visible=true}else lifting=true;stir()};
+const thin=()=>{lifting=false;for(let i=0;i<want.length;i++)if(seen[i]!==want[i]){seen[i]=seen[i]<want[i]?Math.min(want[i],seen[i]+7):want[i];lifting=true}veil.needsUpdate=true};
+
 /* every frame */
 let was=0,drew=0,on9=false,told=0,n9=0,slow=0;
-const frame=t=>{if(!x.live()){on9=false;return}requestAnimationFrame(frame);const dt=Math.min(.05,(t-was)/1000||0);was=t;const moving=t<busy||hands.size||aim||goal||glide||grown.length||ship.visible;if(!moving&&t-drew<40){told=0;return}drew=t;time.value=calm?0:t/1000;
+const frame=t=>{if(!x.live()){on9=false;return}requestAnimationFrame(frame);const dt=Math.min(.05,(t-was)/1000||0);was=t;const moving=t<busy||lifting||hands.size||aim||goal||glide||grown.length||ship.visible;if(!moving&&t-drew<40){told=0;return}drew=t;time.value=calm?0:t/1000;
  if(aim){const k=Math.log(aim.Z/eye.Z);if(calm||Math.abs(k)<.002){zoom(aim.Z,aim.X,aim.Y);aim=null}else zoom(eye.Z*Math.exp(k*(1-Math.exp(-dt*9))),aim.X,aim.Y)}
  if(goal){const s=1-Math.exp(-dt*4.5);eye.x+=(goal.x-eye.x)*s;eye.y+=(goal.y-eye.y)*s;eye.Z*=(goal.Z/eye.Z)**s;if(Math.hypot(goal.x-eye.x,goal.y-eye.y)<1&&Math.abs(goal.Z/eye.Z-1)<.004)goal=null}
  if(glide&&!hands.size){eye.x+=glide[0]*dt*1000;eye.y+=glide[1]*dt*1000;const k=Math.exp(-dt*3.5);glide=[glide[0]*k,glide[1]*k];if(Math.hypot(...glide)*eye.Z<.01)glide=null}
  place();x.frame(t);gather();flow.offset.y=time.value*.9%1;for(const o of lands)for(const s of o.mills)s.rotation.y=calm?0:t/2600;
  for(let i=grown.length;i--;){const g=grown[i],k=(t-g.at)/500;if(k>1.02){lift(g.m);grown.splice(i,1)}else for(const[j,q]of g.m.entries())q.geometry.setDrawRange(0,Math.max(0,Math.floor(g.n*Math.min(1,k)/18)*18))}
  {const v=(eye.Z-.3)/.35,a=.55*(1-Math.max(0,Math.min(1,v)));air.uniforms.alpha.value=a;for(const q of clouds){q.m.visible=a>.01;q.m.position.set((q.x+time.value*q.v)%(WW+2000)-1000,-q.y,q.z)}}
- clear();gl.render(scene,cam);
+ if(lifting)thin();clear();gl.render(scene,cam);
  // a phone that can't keep up gets fewer dots
  if(!moving)told=0;else if(!told){told=t;n9=0}else{n9++;if(t-told>1000){slow=n9*1000/(t-told)<40?slow+1:0;told=0;if(slow>2&&DPR>1){DPR=Math.max(1,DPR-.5);slow=0;gl.setPixelRatio(DPR);gl.setSize(vw,vh,false)}}}};
 const run=()=>{size();if(!on9){on9=true;was=0;requestAnimationFrame(frame)}};
-return{gl,eye,land,show,grow,run,fly,step,on,at,stir,least,lands,most:MOST,turn:()=>turn,north:(d=0)=>{turn=d;place();stir()},
+return{reveal,clearAt:(x,y)=>want[(y/FS|0)*FX+(x/FS|0)]>120,gl,eye,land,show,grow,run,fly,step,on,at,stir,least,lands,most:MOST,turn:()=>turn,north:(d=0)=>{turn=d;place();stir()},
  // roads and ship lanes: dots on the water
  lanes:l=>{const S={};S.dot=l.flatMap(p=>fine(p,31).map(([x,y])=>({x,y,z:2,k:1,a:0,dot:1})));lane=hand(S);got=null},
  // the soft shadow below your piece, and the ship you sail with
- foot:(x,y,z)=>{kid.visible=true;kid.position.set(x,-y,z+.8)},ship:(x,y,a,t)=>{ship.visible=x!==undefined;if(ship.visible){ship.position.set(x,-y,Math.sin(t/400)*2);ship.rotation.set(Math.sin(t/700)*.06,0,a);kid.visible=false}}}}
+ foot:(x,y,z)=>{kid.visible=true;kid.position.set(x,-y,z+.8)},ship:(x,y,a,t)=>{ship.visible=x!==undefined;mist.material.uniforms.boat.value.set(x??-1e5,-(y??0),0);if(ship.visible){ship.position.set(x,-y,Math.sin(t/400)*2);ship.rotation.set(Math.sin(t/700)*.06,0,a);kid.visible=false}}}}
