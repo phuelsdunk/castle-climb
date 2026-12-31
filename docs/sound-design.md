@@ -56,7 +56,7 @@ Never: how good the move is. That would be a hint.
 
 The tunes are one recording with a clear note in it, played at different speeds, like a wooden bar.
 
-## The music
+## The music on the map
 
 Code arranges and plays it (`music.js`): no recordings, so it weighs almost nothing and works offline. The tunes are real ones from the 12th to the 14th century (`music-tunes.js`), only their notes:
 
@@ -85,16 +85,33 @@ What we learned from them, and how the app uses it:
 How a tale is told (our own idea):
 - The first version was a loop of half a minute, and the player found it too simple and annoying: no ups and downs and no story. So a tune is told in about two to four minutes (`PLOT`, `TALE`): a quiet beginning, somebody answers, it gets dark and slow, the beginning climbs step by step, the height with everybody, and a soft way home.
 - Then it is quiet for half a minute to a minute. Music that never stops tires.
-- Which tune comes first, how high and fast it goes and its small turns belong to the place and stay the same. The next tale (`n`) takes the other tune of the land and another plot.
-- Whoever leaves a place and comes back hears its music go on where it was. Otherwise one would hear only beginnings.
-- At a board the drum is softer than on the map.
+- Which tune comes first, how high and fast it goes and its small turns belong to the land and stay the same. The next tale (`n`) takes the other tune of the land and another plot.
+- Whoever leaves a land and comes back hears its music go on where it was. Otherwise one would hear only beginnings.
 - The strings are worked out like real ones (Karplus and Strong, Digital Synthesis of Plucked-String and Drum Timbres, 1983). The blown and bowed ones are overtones with a little breath.
 - All lands are about equally loud, and well below the pieces on Quiet. It is off for whoever had the sounds off.
+
+## The music at a board
+
+`band.js` plays one of the 158 melodies in `tunes.js` and follows the game (since 12.4, the player's idea):
+
+| What happens | What changes |
+|---|---|
+| The opening, or the theme of a puzzle | the melody |
+| Opening, middlegame, endgame | who plays: few, everybody with a drum, one alone and slower |
+| The lower clock | the speed, from a minute down to ten seconds up to a third faster. In the last ten seconds only the drum and the drone stay, so that one can think |
+| A puzzle much harder or easier than your rating | low, with a horn and a slow drum, or light |
+
+- **No end and no gap:** there is only the next bar. The drone of home and fifth leans over every bar line, and all melodies rest on the same note, so it goes on from one to the next.
+- **Relatives sound alike:** 32 families. A child keeps the first two bars and both endings of the opening it comes from and has a middle of its own.
+- **Never the same twice:** small turns, a word from another instrument while a last note rings, and who tells the tune first are drawn anew for every game (`seed`).
+- **The way of chess** decides the instruments: from India (about the 6th century) through Persia and the Arab world to Spain and Sicily, and by about 1000 through much of Europe ([history of chess](https://en.wikipedia.org/wiki/History_of_chess)). Harp and flute for India, whose [old veena](https://en.wikipedia.org/wiki/Ancient_veena) had open strings, zither, flute and [oud](https://en.wikipedia.org/wiki/Barbat_(lute)) for Persia, oud, bowed strings and horn for Sicily, harp, bowed strings and horn for Europe, and a frame drum everywhere. Which one stands for which opening is our choice, not history.
+- **The melodies are new.** We found no dance tunes from that way and time to use, and those on the map are from the 12th to the 14th century. So ours are made from old means: few leaps (77 % are steps or repeats), an open and a closed ending, and a second voice in fifths as in [Musica enchiriadis](https://en.wikipedia.org/wiki/Musica_enchiriadis) (9th century).
+- The plucked strings lose the bright scratch at their start (`soft()`): gut and silk are softer than metal.
 
 ## When you change something
 
 - Measure what a phone plays: only what is above about 500 Hz counts. A sound that is fine on headphones can be gone on a phone.
 - The loudest case is a firm queen takes queen with check, without a clock. It must stay below 1.0, or it distorts (it was 0.89 at most).
 - Every sound comes once the piece has landed, never on top of it.
-- `tools/test.mjs` checks that every recording lies inside the file and that every kind of move has its sound. Whether it sounds right, only ears can tell.
+- `tools/test.mjs` checks that every recording lies inside the file, that every kind of move has its sound, and that every melody has whole bars, no twin and no long note that rubs against the drone. Whether it sounds right, only ears can tell.
 - A new `sounds.wav` needs its new mark in `sw.js` (`DATA`), and the table `TAKES` that `make.py` prints.

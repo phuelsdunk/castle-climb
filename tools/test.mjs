@@ -239,15 +239,29 @@ for(const q of[0,1,2]){const w=JSON.parse(read(`land/${q}.json`)),r=new Int8Arra
  // the painted squares are all there, one behind the other
  {let at=0;for(const[,,a,n]of JSON.parse(read('land/ground.json')).lands[q]){assert.equal(a,at);at+=n}assert.equal(at,fs.statSync(new URL(`../land/${q}.ground`,import.meta.url)).size)}
  for(let c=0;c<r.length;c+=6)for(let k=1;k<4;k++)assert.ok(!(r[c+k]>0)||r[c+k-1]>0);for(const v of w.rivers)assert.ok(v.p.every((p,i)=>!i||h(p)<1||h(p)<=h(v.p[i-1])),'a river climbs');const l=w.ways;assert.ok(l.reduce((s,e)=>s+ups(e.pts)+ups([...e.pts].reverse()),0)<l.length*.75,`land ${q} goes up and down too much`)}
-// the music: every place has its own tale, always the same one, from a real tune whose bars are all there, without a gap or a note that is too long, and every instrument is in range
-{const {compose,tone}=await import('../music.js'),{PLACES,TRICKS}=await import('../land-data.js'),all=new Set(),w=[0,1,2].map(i=>JSON.parse(read(`land/${i}.json`)).in),ids=[...Object.keys(PLACES).filter(i=>i!=='champ').map(i=>[i,TRICKS[i]?.r??w.find(o=>i in o)[i]]),...Array.from({length:9},(_,r)=>['land',r])];
- for(const[id,r]of ids){const tale=n=>compose(id,r,n),k=JSON.stringify(tale(0));assert.equal(k,JSON.stringify(tale(0)));all.add(k);assert.notEqual(k,JSON.stringify(tale(3)));
-  for(const t of[0,1,2].map(tale)){const s=t.len*t.beat,end=Math.max(...t.notes.map(o=>o.t+o.d))*t.beat;assert.ok(s>90&&s<320&&s>end+20,id+' '+s);let on=0;
-   for(const o of t.notes){assert.ok(o.t>=0&&o.p>=30&&o.p<=90&&o.v>0&&o.v<=1,id+' '+JSON.stringify(o));assert.ok(o.t*t.beat<on+1,'a gap in '+id);on=Math.max(on,(o.t+o.d)*t.beat)}
+// the music of the lands: always the same tale, from a real tune whose bars are all there, without a gap or a note that is too long, and every instrument is in range
+{const {compose,tone}=await import('../music.js'),all=new Set();
+ for(let r=0;r<9;r++){const tale=n=>compose(r,n),k=JSON.stringify(tale(0));assert.equal(k,JSON.stringify(tale(0)));all.add(k);assert.notEqual(k,JSON.stringify(tale(3)));
+  for(const t of[0,1,2].map(tale)){const s=t.len*t.beat,end=Math.max(...t.notes.map(o=>o.t+o.d))*t.beat;assert.ok(s>90&&s<320&&s>end+20,r+' '+s);let on=0;
+   for(const o of t.notes){assert.ok(o.t>=0&&o.p>=30&&o.p<=90&&o.v>0&&o.v<=1,r+' '+JSON.stringify(o));assert.ok(o.t*t.beat<on+1,'a gap in '+r);on=Math.max(on,(o.t+o.d)*t.beat)}
    // it rises to a height after the middle and ends softly
-   const parts=Array(10).fill(0),stop=t.notes.at(-1).t+1;for(const o of t.notes)parts[o.t/stop*10|0]+=o.v*o.v*o.d;const top=parts.indexOf(Math.max(...parts));assert.ok(top>=5&&parts[9]<parts[top]*.75,id+' '+parts.map(x=>x|0))}}
- assert.equal(all.size,ids.length);for(const i of['lute','vielle','drum'])assert.ok(tone(i,50).every(v=>Math.abs(v)<4));
+   const parts=Array(10).fill(0),stop=t.notes.at(-1).t+1;for(const o of t.notes)parts[o.t/stop*10|0]+=o.v*o.v*o.d;const top=parts.indexOf(Math.max(...parts));assert.ok(top>=5&&parts[9]<parts[top]*.75,r+' '+parts.map(x=>x|0))}}
+ assert.equal(all.size,9);for(const i of['lute','vielle','drum'])assert.ok(tone(i,50).every(v=>Math.abs(v)<4));
  assert.equal(adopt({...FRESH(),mu:undefined,snd:false}).mu,0);assert.equal(adopt({...FRESH(),mu:7}).mu,1);assert.equal(adopt({...FRESH(),mu:2}).mu,2)}
+// the melodies at the board: one for every opening and every theme, whole bars, no two alike, relatives share their beginning and strangers don't, and nothing long rubs against the drone
+{const {TUNES}=await import('../tunes.js'),{tuneOf,bar,band,speed}=await import('../band.js'),{THEMES}=await import('../land-data.js'),{LIST}=await import('../pieces-data.js'),{opening}=await import('../pieces.js'),keys=Object.keys(TUNES),seen=new Map(),heads=new Map();
+ assert.deepEqual([...keys].sort(),[...LIST.flat().map(p=>p[1]||''),...THEMES.map(t=>t[0])].sort());
+ for(const k of keys){const T=tuneOf(k),F=tuneOf(T.family),s=JSON.stringify(T.bars),h=JSON.stringify([T.a,T.b]);assert.equal(T.bars.length,16,k);T.bars.forEach((b,i)=>{assert.equal(b.reduce((a,q)=>a+q[1],0),T.beats,`${k}, bar ${i+1}`);for(const[d,l]of b)assert.ok(Number.isInteger(d)&&!(T.mode==='dark'&&(d+7)%7===5&&l>1),`${k}, bar ${i+1}`)});
+  assert.ok(!seen.has(s),`${k} is ${seen.get(s)}`);seen.set(s,k);assert.equal(heads.get(h)??T.family,T.family,k);heads.set(h,T.family);assert.deepEqual([T.a,T.b,T.close],[F.a,F.b,F.close]);
+  for(const o of[{},{stage:1},{stage:2},{stage:1,left:30},{stage:1,left:5},{diff:0},{diff:300},{diff:-300}])for(let i=0;i<64;i++){const b=bar(i,{tune:k,seed:7,...o}),n=b.notes.filter(q=>q.i==='drone');
+   assert.ok(n.length===2&&n.every(q=>q.t===0&&q.d>b.sec+.5&&q.d<3.95),k+': the drone stops');for(const q of b.notes)assert.ok(q.t>=0&&q.t<b.sec&&q.d>0&&q.v>0&&q.v<1&&q.p>=36&&q.p<=96,k+JSON.stringify(q));
+   if(o.left===5)assert.ok(b.notes.every(q=>q.i==='drone'||q.i==='drum'))}}
+ assert.deepEqual([undefined,300,60].map(speed),[1,1,1]);assert.ok(speed(0)<1.34&&speed(30)>speed(50));
+ assert.notDeepEqual(bar(20,{tune:'',stage:1,seed:1}),bar(20,{tune:'',stage:1,seed:2}));
+ // inside a family the tune goes on, another one begins at its beginning, and the first moves have only the drone
+ let now={tune:'',still:true};const next=band(()=>now);assert.ok(next().notes.every(q=>q.i==='drone'));now={tune:'e2e4 c7c5'};const one=next();assert.ok(one.ahead.some(q=>q.i==='drum'),'the middlegame is prepared');assert.deepEqual([one.m,next().m],[0,1]);now={tune:'e2e4 c7c5 b1c3'};assert.equal(next().m,2);now={tune:'e2e4 e7e6'};assert.equal(next().m,0);
+ // the opening is found by its board, whatever the order of the moves
+ const at=s=>opening(s.split(' '));for(const[,s]of LIST.flat())if(s)assert.deepEqual(at(s),{key:s,left:false});assert.equal(at('g1f3 c7c5 e2e4 d7d6').key,'e2e4 c7c5 g1f3 d7d6');assert.deepEqual(at('e2e4 e7e6 d2d4 d7d5 e4e5 a7a5 a2a3 a5a4 h2h4 h7h5 a1a2'),{key:'e2e4 e7e6 d2d4 d7d5 e4e5',left:true})}
 // the puzzle files: the index knows each one, every day has its 30, and no puzzle is there twice
 const sha=t=>createHash('sha256').update(t).digest('hex').slice(0,8);
 {const ix=JSON.parse(read('puzzles/index.json')),ids=[];assert.deepEqual(Object.keys(ix).sort(),['puzzles.json',...fs.readdirSync(new URL('puzzles/',root)).filter(f=>f!=='index.json').map(f=>'puzzles/'+f)].sort());
