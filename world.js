@@ -187,7 +187,8 @@ float b=smoothstep(.94,.99,t.a),n1=0.,n2=0.;for(int i=0;i<12;i++){float h=float(
 vec3 u=t.rgb;u=mix(vec3(dot(u,vec3(.3,.59,.11))),u,1.14);u=u*(.95+.09*(cut>0.?brush(30.):wash(45.)));u=mix(u,vec3(.2,.13,.22),max(rim*.85,fold*.5));
 q=mix(q,vec3(1.,.985,.94),(1.-b)*a*min(1.,n2/12.)*.38);q=mix(q,vec3(.2,.13,.22),(1.-b)*n1*(cut>0.?1.:a*.75));q=mix(q,u,b);
 gl_FragColor=vec4(q,cut>0.?max(b,n1):1.);}`}));sheet.frustumCulled=false;page.add(sheet);
-const paint=()=>{const W=cv.width+2*PAD,H=cv.height+2*PAD;if(pic.width!==W||pic.height!==H)pic.setSize(W,H);U.s.value.set(W,H,DPR);U.cam.value.set(0,0,eye.Z);U.o.value.copy(GRID.go.value);{const k=Math.log2(eye.Z/NEAR),b=turn*Math.PI/180;U.lie.value.set(Math.cos(b),Math.sin(b),k-Math.floor(k))}
+// U.o: where the middle of the world is in the picture, counted from its corner. Without the half picture (gs) the paint slides over the land while you zoom
+const paint=()=>{const W=cv.width+2*PAD,H=cv.height+2*PAD;if(pic.width!==W||pic.height!==H)pic.setSize(W,H);U.s.value.set(W,H,DPR);U.cam.value.set(0,0,eye.Z);U.o.value.addVectors(GRID.go.value,GRID.gs.value);{const k=Math.log2(eye.Z/NEAR),b=turn*Math.PI/180;U.lie.value.set(Math.cos(b),Math.sin(b),k-Math.floor(k))}
  gl.setRenderTarget(pic);gl.render(scene,cam);gl.setRenderTarget(null);gl.render(page,cam)};
 
 /* Pictures of the pieces people play as (figure.js) for games, lists and the round button, with nothing around them: the paint, the ink and the three shades of the houses. Drawn twice as big as needed, so that every edge is soft */
