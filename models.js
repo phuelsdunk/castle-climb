@@ -59,6 +59,7 @@ const BUILT={
  gate:m=>{box(0,0,26,50,18,10,m[0],m[1]);for(const x of[-1,1]){box(x*20,0,0,14,18,28,m[0]);cyl(x*33,0,0,13,44,m[0],13,m[1])}teeth(50,18,36,m);arch(0,-9.500,0,13,26,NIGHT);return[66,-33,-14,24]},
  dock:m=>{cyl(0,0,-1,58,2.500,'#5fc3cf',56,'#8fe0dc',18);for(const x of[-34,34])for(const y of[-14,14])cyl(x,y,0,2.500,13,WO[3],2.500,0,6);box(0,0,12,82,38,4,WO[0],WO[4]);box(-6,2,16,46,26,20,m[0]);gable(-6,2,36,46,26,18,m[2],m[0]);arch(-14,-11,16,6,15,NIGHT);return[74,5,-12.500,26]}};
 const signed=(b,k,lv,jig)=>{const turned=/hut|inn|hall|barn|dock/.test(b);let z;spin(turned?ASKEW:0,()=>{const[top,x,y,h]=BUILT[b](WALLS[lv]);z=top;if(jig)jigsaw(x,y,h,.8)});thing(k,z)};
+const plate=(side,top)=>()=>{cyl(0,0,0,27,6,'#b9a77a',26,'#fff6dc',24);cyl(0,0,6,21,2.5,side,20,top,24)};
 export const MODELS={
  palace:()=>castle(['#fff3dc','#d9bb8c','#d9576a','#6b2f45','#fffaf0']),gate:()=>castle(ST),low:()=>castle(ST,-1),keep:()=>move(0,0,0,()=>castle(BR),.84),
  fort:()=>{box(0,0,0,76,34,30,WO[0],WO[1]);teeth(76,34,30,WO);arch(0,-17,0,9,21,NIGHT,WO[3]);for(const x of[-38,38])for(const y of[-15,15]){cyl(x,y,0,12,42,WO[1]);cone(x,y,42,15.5,19,WO[2])}},
@@ -119,11 +120,11 @@ export const MODELS={
  quay:()=>{for(let i=0;i<9;i++)box(0,-24+i*7,7,104,6,3,i%2?WO[0]:WO[4]);for(const x of[-48,-16,16,48])for(const y of[-24,30])cyl(x,y,-26,3,36,WO[3],3,0,6);for(const x of[-48,48])cyl(x,-24,8,2.4,34,WO[3],2,0,6);for(const x of[-48,48])ball(x,-24,46,5.5,GOLD);
   box(33,18,10,30,22,20,'#fff3dc');box(33,18,29,36,28,4,'#c8453a');box(33,18,33,24,18,5,'#e2574a');box(26,6,10,9,1.5,13,WO[3]);cyl(-34,14,10,6,11,WO[1],6,0,8);cyl(-24,20,10,5,9,WO[0],5,0,8);cyl(-48,30,8,1.8,64,WO[3],1.8,0,6);box(-38,30,60,20,1.5,12,'#fff3dc');box(-38,29.5,64,20,1.5,4,'#ff8a5c')},
  pier:()=>{for(let i=0;i<17;i++)box(0,-4-i*8,7+(i%2)*.6,30,7,2.500,i%2?WO[0]:WO[4]);for(const y of[-30,-70,-110,-138])for(const x of[-13,13])cyl(x,y,-26,2.4,40,WO[3],2.4,0,6)},
- pad:()=>{cyl(0,0,-4,16.500,7,'#a8362a',15,'#ff6a4d',20)},pad0:()=>{cyl(0,0,-4,16.500,7,'#8f8a5c',15,'#f7f2d4',20)},pad3:()=>{cyl(0,0,-4,16.500,7,'#c98a12',15,'#ffce4a',20)},
+ // under every place: green is done, cream still to do, gold has the gold flag, purple is no level
+ pad:plate('#1c7f45','#35c46b'),pad0:plate('#b9b08a','#e9e0bd'),pad3:plate('#c98a12','#ffce4a'),pad2:plate('#5f3f8f','#c4a6f0'),
  // around a level that isn't finished yet, and one dot of a ship lane
- ring:()=>{for(const[q,w]of[[24,4],[32,2.500]]){const n=28,p=(i,r)=>[r*Math.cos(i/n*2*Math.PI),r*Math.sin(i/n*2*Math.PI),0];for(let i=0;i<n;i++)quad(p(i,q),p(i,q+w),p(i+1,q+w),p(i+1,q),GOLD)}},dot:()=>{const p=i=>[5*Math.cos(i/8*2*Math.PI),5*Math.sin(i/8*2*Math.PI),0];for(let i=0;i<8;i++)tri([0,0,0],p(i),p(i+1),'#c9f3ee')},
+ ring:()=>{for(const[q,w]of[[33,4],[41,2.500]]){const n=28,p=(i,r)=>[r*Math.cos(i/n*2*Math.PI),r*Math.sin(i/n*2*Math.PI),0];for(let i=0;i<n;i++)quad(p(i,q),p(i,q+w),p(i+1,q+w),p(i+1,q),GOLD)}},dot:()=>{const p=i=>[5*Math.cos(i/8*2*Math.PI),5*Math.sin(i/8*2*Math.PI),0];for(let i=0;i<8;i++)tri([0,0,0],p(i),p(i+1),'#c9f3ee')},
  chest:()=>{box(0,0,0,52,32,22,'#a9653a');for(let i=0;i<5;i++){const a=i/5*Math.PI,b=(i+1)/5*Math.PI,p=t=>[16*Math.cos(t),22+13*Math.sin(t)];quad([-26,...p(a)],[26,...p(a)],[26,...p(b)],[-26,...p(b)],i%2?'#bd7646':'#a9653a')}for(const x of[-26,26]){const l=Array.from({length:6},(_,i)=>[x,16*Math.cos(i/5*Math.PI),22+13*Math.sin(i/5*Math.PI)]);for(let i=2;i<6;i++)tri(l[0],l[i-1],l[i],'#8a4f28')}for(const x of[-17,17])box(x,0,0,5,33,23,GOLD);box(0,-16.500,14,11,3,13,GOLD)},
-pad2:()=>{cyl(0,0,-4,16.500,7,'#5f3f8f',15,'#c4a6f0',20)},
  pool:()=>{const n=20,p=i=>[Math.cos(i/n*2*Math.PI),Math.sin(i/n*2*Math.PI),0];for(let i=0;i<n;i++)tri([0,0,0],p(i),p(i+1),'#0b3f3c')},won:()=>move(0,0,0,()=>flag(0,0,0),1.9),gold:()=>move(0,0,0,()=>flag(0,0,0,GOLD),1.9),
  pawn:()=>{const w='#fffaf0';lathe(0,0,0,[[17,0],[17.500,5],[15,8],[10,10],[7,20],[5,30]],w,18);cyl(0,0,29,9,3.500,w,8.5,0,18);ball(0,0,40,9.500,w,9.5,9.5,16);for(const x of[-3.600,3.600])ball(x,-8.800,42,1.700,'#210a18');for(let i=0;i<4;i++){const f=a=>[a*3.6,-9.2+Math.abs(a)*.5,37.300+a*a*1.5-.6];beam(f(-1+i*.5),f(-.5+i*.5),.75,'#210a18',4)}},
  puff:()=>{for(const[x,y,z,r]of[[0,0,0,60],[62,8,-10,44],[-62,-4,-12,42],[28,34,6,40],[-26,-30,-4,40],[104,2,-22,24]])ball(x,y,z,r,'#ffffff',r*.85,r*.6,12)}};
