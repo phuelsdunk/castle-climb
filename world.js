@@ -168,8 +168,8 @@ const thin=()=>{lifting=false;for(let i=0;i<want.length;i++)if(seen[i]!==want[i]
    Alpha is only a mark: 1 for what you can play (places and their signs), which gets fuller colours, a darker outline and a little light around it, .8 for everything else */
 const pic=new T.WebGLRenderTarget(1,1,{minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthTexture:new T.DepthTexture(1,1,T.FloatType)}),U={cut:{value:0},lie:{value:V(1,0,0)},c:{value:pic.texture},d:{value:pic.depthTexture},s:{value:V(1,1,1)},cam:{value:V(1,2,1)},o:{value:V(0,0,0)}};
 const page=new T.Scene(),sheet=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:U,vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`precision highp float;precision highp sampler2D;uniform sampler2D c,d;uniform vec3 s,cam,o,lie;uniform float cut;${NOISE.replace('uniform float ft;','')}
-// paint and paper lie on the land and grow with it, or they would race over it while you zoom or turn. Two sizes, one twice as fine, take turns, so that the strokes stay about as big on the screen. lie: how the map is turned, and how far it is on the way to the finer one
-vec2 w;float brush(vec2 e){float k=lie.z;return(mix(fn(w*e),fn(w*e*2.+9.),k)-.5)/sqrt(k*k+(1.-k)*(1.-k))+.5;}float brush(float d){return brush(vec2(1./d));}
+// paint and paper lie on the land and grow with it, or they would race over it while you zoom or turn. Two sizes, one twice as fine, take turns, so that the strokes stay about as big on the screen. lie: how the map is turned, and how far it is on the way to the finer one. Both start from the same spot: the finer one becomes the coarser one of the next size, and any shift between them makes the paint jump there
+vec2 w;float brush(vec2 e){float k=lie.z;return(mix(fn(w*e),fn(w*e*2.),k)-.5)/sqrt(k*k+(1.-k)*(1.-k))+.5;}float brush(float d){return brush(vec2(1./d));}
 float far(ivec2 p){return texelFetch(d,p,0).r*80000.;}
 float bend(ivec2 p,ivec2 e,float m){return abs(far(p+e)+far(p-e)-2.*m);}
 ivec2 G;vec2 R;
