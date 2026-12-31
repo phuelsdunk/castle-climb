@@ -72,8 +72,19 @@ function daily(){
  return S.daily}
 
 /* ---------- sound ---------- */
-// the music of the land you are in, and the tune of the place where you play (music.js). S.mu: 0 off, 1 quiet, 2 loud
-const mus=music(()=>S.mu),tune=(id,r)=>{const w=CB.where();view==='play'?mus.play(id||w.id,(id?r:w.r)%9):mus.play('land',w.r%9)}; // the special island sounds like the first land
+// the music (music.js): on the map the land you are in, at a board the band, which asks for every bar what is going on (band.js). S.mu: 0 off, 1 quiet, 2 loud
+// a puzzle plays its theme, or the main opening of the land if it has none of the twelve
+const HOMES=['e2e4 e7e5','e2e4 c7c5','e2e4 e7e6','e2e4 c7c6','e2e4','d2d4','d2d4 g8f6 c2c4 g7g6','d2d4 d7d5 c2c4','c2c4'],land=()=>CB.where().r%9; // the special island sounds like the first land
+const themeTune=p=>(p.s?THEMES[TRICKS[p.s].t]:p.t.map(t=>THEMES.find(T=>T[2].split(' ').includes(t))).find(Boolean))?.[0]||(p.t.some(t=>/^mate/.test(t))?'Quick checkmate':HOMES[land()]);
+const STILL={tune:'',still:true};let names,heard=STILL;
+const what=()=>{const g=G;if(!g)return STILL; // the board is only just being set up
+ const m=g.mu??={seed:Math.random()*2**32>>>0};
+ if(g.p?.mv){m.tune??=themeTune(g.p);m.diff??=g.p.r-(S.r||900);return heard={...m,left:R?Math.max(0,R.end-Date.now())/1000:undefined}}
+ if(g.an&&!g.an.book)return{...heard,left:undefined}; // a puzzle in the explorer
+ names??=import('./pieces.js').then(m=>names=m,()=>names={});if(!names.opening)return heard=STILL;const f=g.ch.fen();
+ if(m.fen!==f){const l=g.ch.history({verbose:true}).map(m=>m.from+m.to),o=names.opening(l);Object.assign(m,{fen:f,tune:o.key,still:!l.length,stage:g.ch.board().flat().filter(p=>p&&!'pk'.includes(p.type)).length<5?2:+o.left})}
+ return heard={...m,left:VS.left(g)}};
+const mus=music(()=>S.mu,what),tune=()=>mus.play(view==='play'?undefined:land());
 const notes=()=>{for(const i of['mmus','pmus']){const b=$(i);b.dataset.l=S.mu;b.setAttribute('aria-label',`Music: ${LEVEL[S.mu].toLowerCase()}`)}};
 const snd=sounds(()=>({on:S.snd,board:BOARDS[S.sb]?S.sb:'soft'}));
 
@@ -221,7 +232,7 @@ function found(clean){const T=G.T,k=S.mp.k[T]??={n:0},n=NEED,{t,name}=TRICKS[T],
  k.d=today();G.secret=false;return[`You found the ${th}!`,what+(road?' A new road appears on the map.':'')]}
 const OP=openings({analyse:o=>AN.open(o),$,S:()=>S,G:()=>G,save,say,acts,sync,last,mark,clr,snd,gain,tick,show,toast,draw,begin});
 const CB=castles({$,tune:()=>tune(),S:()=>S,G:()=>G,begin,sync,last,mark,clr,draw,snd,say,acts,show,piece,save,gain,tick,confetti,pop,toast,quest,trick,spots,hero,bare,analyse:o=>AN.open(o)});
-const VS=versus({fix:OP.games,$,S:()=>S,G:()=>G,begin,sync,last,slot:BD.slot,snd,say,acts,save,gain,tick,confetti,analyse:o=>AN.open(o),piece,toast,rank:e=>rankOf(e)[1],hero,show,rows,map:()=>CB.redraw(),leads:i=>CB.leads(i),tune,gear:t=>later(1500,()=>{snd.up();confetti();pop(hero(),'New gear!',t,'Put it on')}),view:()=>view,stop:()=>$('play').classList.add('fin')});
+const VS=versus({fix:OP.games,$,S:()=>S,G:()=>G,begin,sync,last,slot:BD.slot,snd,say,acts,save,gain,tick,confetti,analyse:o=>AN.open(o),piece,toast,rank:e=>rankOf(e)[1],hero,show,rows,map:()=>CB.redraw(),leads:i=>CB.leads(i),gear:t=>later(1500,()=>{snd.up();confetti();pop(hero(),'New gear!',t,'Put it on')}),view:()=>view,stop:()=>$('play').classList.add('fin')});
 const MY=mystyle({$,S:()=>S,view:()=>view,save,level:k=>VS.level(k),weights:k=>VS.weights(k)});
 const DI=diary({$,past:()=>stored.keep(S).then(stored.all),again:o=>VS.again(o),page:o=>VS.page(o),rank:e=>rankOf(e)[1],S:()=>S,view:()=>view,piece,puzzles:()=>BY,theme:p=>themeOf(p)?.[0]||'Puzzle',analyse:o=>AN.open(o),puzzle:(p,tries)=>AN.open({fen:p.fen,main:p.mv,at:1,me:other(p.fen.split(' ')[1]),back:'puzzle',tree:marked({p,tries}),tries})});
 

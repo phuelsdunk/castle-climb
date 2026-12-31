@@ -31,6 +31,8 @@ export const pieces=k=>memo(CUT,k,()=>LIST[k].map(([name,s])=>{const path=s?s.sp
 let ROOTS=null;
 // the board of the piece that a position belongs to
 export const home=id=>{ROOTS??=new Set(LIST.flatMap((_,k)=>pieces(k).map(p=>p.id)));while(!ROOTS.has(id))id=B.parent(id);return id};
+// which opening these moves are, for the music: the moves of its piece, and whether they have left the book. Another order of moves is fine
+let KEYS;export const opening=l=>{KEYS??=new Map(LIST.flatMap((_,k)=>pieces(k).map(p=>[p.id,p.path.join(' ')])));let id=0,at=0;for(const m of l){id=step(id,m);if(id<0)break;at=id}return{key:KEYS.get(home(at)),left:id<0}};
 const stays=(p,d,l)=>p.rest&&d<2?l.filter(e=>home(e.to)===p.id):l; // d: how many moves after the piece's board
 export const leaves=(p,d,e)=>!stays(p,d,[e]).length;
 // your moves and the opponent's in a position of a climb

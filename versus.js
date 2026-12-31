@@ -139,7 +139,7 @@ export function versus(x){let B=null,H=null,F=null,W={},iv=0,sure=0;const{$}=x,o
  async function open(o){const p=SPEEDS[o.sp],id=o.id;delete jobs[id];
   const f=foe(o),who=f&&person(o.who,o.st||o.elo,GAMES[o.by?o.by[4]:o.pl]?.likes),g=x.begin(new Chess(),o.side,{vs:true,oid:id,ev:o.ev,sp:o.sp,tc:p.t||0,me0:o.side,elo:o.elo,st:o.st||o.elo,seed:o.who,by:o.by,who,mv:[],id:-1,name:''},{onMove:move,slot:p.t?'clock':'turn',players:{
    them:f?{face:look(f,x),name:f.full+' ›',onTap:()=>page({who:g.seed,id,elo:g.elo,sp:g.sp,side:g.me0,by:g.by},!g.done)}:{face:x.piece('b',other(o.side),1),name:'Stockfish'},you:{face:x.hero(),name:'You',onTap:()=>x.show('badges')}}});let m=null;
-  if(o.pl)x.tune(o.pl,GAMES[o.pl]?.r??0);$('pt').textContent=event(o.pl)?.id===o.ev&&o.ev?EVENTS[event(o.pl).e].n:p.t?`${p.n} ${p.l}`:p.n;$('pr').textContent=`Rated ${o.elo}`;$('hud').hidden=true;buttons();if(p.t)paint(g,clock(o));
+  $('pt').textContent=event(o.pl)?.id===o.ev&&o.ev?EVENTS[event(o.pl).e].n:p.t?`${p.n} ${p.l}`:p.n;$('pr').textContent=`Rated ${o.elo}`;$('hud').hidden=true;buttons();if(p.t)paint(g,clock(o));
   for(const u of o.mv){try{m=push(g,u)}catch{break}}x.sync();if(m)x.last(m);
   await load();if(p.t&&!o.mv.length)await fish.start();if(!on(g)||!rec(id))return;
   if(p.t&&!o.at&&!o.mv.length&&o.side==='w'){o.at=Date.now();x.save()}
@@ -237,4 +237,4 @@ export function versus(x){let B=null,H=null,F=null,W={},iv=0,sure=0;const{$}=x,o
  $('rows').addEventListener('click',e=>{const o=rec(+e.target.closest('button')?.dataset.id);if(o)open(o)});
  // what a place waits for, short
  const sign=i=>at(i)[0]?tells(at(i)[0]).replace(/^./,c=>c.toUpperCase()):event(i)?stand(event(i)).step:'';
- return{sits,meet:i=>!RIVAL[i]&&at(i).length>1?bubble(list(shown=i)):!RIVAL[i]&&at(i)[0]?open(at(i)[0]):hall(i),sign,study,fixes,waiting,cards:()=>x.S().games.length?`<h3 class="yg">Your games</h3>${cards(x.S().games)}`:'',badge:()=>{was=states();badge();if(timed().length){load();fish.start();run()}},level,again,page:async o=>{await load();page(o)},weights:async k=>{await load();return W[k]||W.no}}}
+ return{sits,meet:i=>!RIVAL[i]&&at(i).length>1?bubble(list(shown=i)):!RIVAL[i]&&at(i)[0]?open(at(i)[0]):hall(i),sign,study,fixes,waiting,cards:()=>x.S().games.length?`<h3 class="yg">Your games</h3>${cards(x.S().games)}`:'',badge:()=>{was=states();badge();if(timed().length){load();fish.start();run()}},level,again,left:g=>{const o=g.tc&&!g.done&&rec(g.oid);if(!o)return;const c=clock(o);return Math.max(0,Math.min(c.me,c.op))/1000},page:async o=>{await load();page(o)},weights:async k=>{await load();return W[k]||W.no}}}
