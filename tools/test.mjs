@@ -73,7 +73,7 @@ const odd=adopt({...old,gc:{[a]:5,[b]:[1,0]},up:{0:null,1:[]}});assert.deepEqual
 
 // sw.js: every file of the app is stored, and the marks of the big ones are right
 const sw=read('sw.js').toString(),FILES=JSON.parse(/FILES=(\[.*?\])/.exec(sw)[1].replaceAll("'",'"')),DATA=JSON.parse(/DATA=(\{.*?\})/.exec(sw)[1].replaceAll("'",'"'));
-const app=fs.readdirSync(root).filter(f=>/\.(js|json|html|wasm|woff2|wav|png|webmanifest)$/.test(f)&&!['sw.js','puzzles.json'].includes(f)).concat(fs.readdirSync(new URL('land',root)).map(f=>'land/'+f));
+const app=fs.readdirSync(root).filter(f=>/\.(js|json|html|wasm|woff2|wav|png|webmanifest)$/.test(f)&&!['sw.js','puzzles.json'].includes(f)).concat(['land','band'].flatMap(d=>fs.readdirSync(new URL(d,root)).map(f=>d+'/'+f)));
 assert.deepEqual([...FILES.filter(f=>f!=='./'),...Object.keys(DATA)].sort(),app.sort(),'FILES and DATA in sw.js');
 for(const f in DATA)assert.equal(DATA[f],createHash('sha256').update(read(f)).digest('hex').slice(0,8),`the mark of ${f} in sw.js`);
 // weak book moves: known ones are fine, rare ones without a name go to Stockfish
@@ -241,13 +241,16 @@ for(const q of[0,1,2]){const w=JSON.parse(read(`land/${q}.json`)),r=new Int8Arra
  {let at=0;for(const[,,a,n]of JSON.parse(read('land/ground.json')).lands[q]){assert.equal(a,at);at+=n}assert.equal(at,fs.statSync(new URL(`../land/${q}.ground`,import.meta.url)).size)}
  for(let c=0;c<r.length;c+=6)for(let k=1;k<4;k++)assert.ok(!(r[c+k]>0)||r[c+k-1]>0);for(const v of w.rivers)assert.ok(v.p.every((p,i)=>!i||h(p)<1||h(p)<=h(v.p[i-1])),'a river climbs');const l=w.ways;assert.ok(l.reduce((s,e)=>s+ups(e.pts)+ups([...e.pts].reverse()),0)<l.length*.75,`land ${q} goes up and down too much`)}
 // the music of the lands: always the same tale, from a real tune whose bars are all there, without a gap or a note that is too long, and every instrument is in range
-{const {compose,tone}=await import('../music.js'),all=new Set();
+{const {compose,NOTES}=await import('../music.js'),all=new Set();
  for(let r=0;r<9;r++){const tale=n=>compose(r,n),k=JSON.stringify(tale(0));assert.equal(k,JSON.stringify(tale(0)));all.add(k);assert.notEqual(k,JSON.stringify(tale(3)));
   for(const t of[0,1,2].map(tale)){const s=t.len*t.beat,end=Math.max(...t.notes.map(o=>o.t+o.d))*t.beat;assert.ok(s>90&&s<320&&s>end+20,r+' '+s);let on=0;
    for(const o of t.notes){assert.ok(o.t>=0&&o.p>=30&&o.p<=90&&o.v>0&&o.v<=1,r+' '+JSON.stringify(o));assert.ok(o.t*t.beat<on+1,'a gap in '+r);on=Math.max(on,(o.t+o.d)*t.beat)}
    // it rises to a height after the middle and ends softly
    const parts=Array(10).fill(0),stop=t.notes.at(-1).t+1;for(const o of t.notes)parts[o.t/stop*10|0]+=o.v*o.v*o.d;const top=parts.indexOf(Math.max(...parts));assert.ok(top>=5&&parts[9]<parts[top]*.75,r+' '+parts.map(x=>x|0))}}
- assert.equal(all.size,9);for(const i of['lute','vielle','drum'])assert.ok(tone(i,50).every(v=>Math.abs(v)<4));
+ assert.equal(all.size,9);
+ // the recordings: 64 kbit a second, so the size says how long a file is, and every note lies inside
+ for(const i in NOTES){const l=NOTES[i],end=read(`band/${i}.mp3`).length/8000;l.forEach(([p,at,d],k)=>assert.ok(d>.3&&at>.1&&(!k||l[k-1][0]<p&&l[k-1][1]+l[k-1][2]<at),i+p));assert.ok(l.at(-1)[1]+l.at(-1)[2]<end+.05,i)}
+ const plays=new Set([0,1,2,3,4,5,6,7,8].flatMap(r=>[0,1,2].flatMap(n=>compose(r,n).notes.map(o=>o.i))));plays.delete('oud');assert.ok([...plays].every(i=>NOTES[i]));
  assert.equal(adopt({...FRESH(),mu:undefined,snd:false}).mu,0);assert.equal(adopt({...FRESH(),mu:7}).mu,1);assert.equal(adopt({...FRESH(),mu:2}).mu,2)}
 // the melodies at the board: one for every opening and every theme, whole bars, no two alike, relatives share their beginning and strangers don't, and nothing long rubs against the drone
 {const {TUNES}=await import('../tunes.js'),{tuneOf,bar,band,speed}=await import('../band.js'),{THEMES}=await import('../land-data.js'),{LIST}=await import('../pieces-data.js'),{opening}=await import('../pieces.js'),keys=Object.keys(TUNES),seen=new Map(),heads=new Map();
@@ -259,8 +262,16 @@ for(const q of[0,1,2]){const w=JSON.parse(read(`land/${q}.json`)),r=new Int8Arra
    if(o.left===5)assert.ok(b.notes.every(q=>q.i==='drone'||q.i==='drum'))}}
  assert.deepEqual([undefined,300,60].map(speed),[1,1,1]);assert.ok(speed(0)<1.34&&speed(30)>speed(50));
  assert.notDeepEqual(bar(20,{tune:'',stage:1,seed:1}),bar(20,{tune:'',stage:1,seed:2}));
- // inside a family the tune goes on, another one begins at its beginning, and the first moves have only the drone
- let now={tune:'',still:true};const next=band(()=>now);assert.ok(next().notes.every(q=>q.i==='drone'));now={tune:'e2e4 c7c5'};const one=next();assert.ok(one.ahead.some(q=>q.i==='drum'),'the middlegame is prepared');assert.deepEqual([one.m,next().m],[0,1]);now={tune:'e2e4 c7c5 b1c3'};assert.equal(next().m,2);now={tune:'e2e4 e7e6'};assert.equal(next().m,0);
+ // a change is handed over: the old tune comes home, the new strings play a bar, then the old instrument begins the new tune. A relative goes on at the same place, but not in the middle bars
+ {let now={tune:'',still:true};const next=band(()=>now),A={tune:'e2e4 c7c5'},ms=n=>Array.from({length:n},()=>next().m),mel=b=>new Set(b.notes.filter(n=>n.tune).map(n=>n.i));assert.ok(next().notes.every(q=>q.i==='drone'));
+  now=A;assert.deepEqual(ms(2),[0,1]);now={tune:'e2e4 c7c5 b1c3'};assert.deepEqual(ms(7),[2,3,4,5,6,7,8]);now=A;assert.deepEqual(ms(4),[9,10,11,12]);
+  now={tune:'e2e4 e7e6'};const home=next(),strings=next(),one=next();assert.deepEqual([home.m,strings.m,one.m],[15,-1,0]);assert.ok(strings.notes.some(n=>n.i==='harp')&&!mel(strings).size);assert.deepEqual([...mel(one)].sort(),['harp','oud']);next();assert.deepEqual([...mel(next())],['harp']);
+  now={...now,stage:1};assert.deepEqual(ms(1),[3]);const soft=next(),drum=b=>Math.max(...b.notes.filter(n=>n.i==='drum').map(n=>n.v));next();next();next();assert.ok(drum(soft)<drum(next())/2);
+  now={tune:'d2d4',left:5};assert.equal(next().m,0,'at once in the last seconds')}
+ // whatever happens and whenever: never a gap, never a jump in speed, and after a while always the right tune
+ {let seed=5,now={tune:''};const rnd=n=>(seed=Math.imul(seed^seed>>>15,0x2c1b3c6d)+0x9e3779b9|0,(seed>>>0)%n),next=band(()=>now);let last;
+  for(let i=0;i<4000;i++){if(i%40<20&&!rnd(3))now={tune:keys[rnd(keys.length)],stage:rnd(3),seed:3,still:!rnd(9),...rnd(4)?{}:{left:rnd(90)}};const b=next(),d=b.notes.filter(n=>n.i==='drone');assert.ok(b.sec>.7&&b.sec<4&&d.length===2&&d.every(n=>n.t===0&&n.d>b.sec+.3&&n.d<4.6),JSON.stringify([now,b.sec]));for(const n of b.notes)assert.ok(n.t>=0&&n.t<b.sec&&n.d>0&&n.v>0&&n.v<1);
+   if(i%40>36&&!now.still&&!(now.left<=10))assert.equal(b.notes.find(n=>n.tune).p%12,bar(b.m,{tune:now.tune}).notes.find(n=>n.tune).p%12)}}
  // the opening is found by its board, whatever the order of the moves
  const at=s=>opening(s.split(' '));for(const[,s]of LIST.flat())if(s)assert.deepEqual(at(s),{key:s,left:false});assert.equal(at('g1f3 c7c5 e2e4 d7d6').key,'e2e4 c7c5 g1f3 d7d6');assert.deepEqual(at('e2e4 e7e6 d2d4 d7d5 e4e5 a7a5 a2a3 a5a4 h2h4 h7h5 a1a2'),{key:'e2e4 e7e6 d2d4 d7d5 e4e5',left:true})}
 // the puzzle files: the index knows each one, every day has its 30, and no puzzle is there twice

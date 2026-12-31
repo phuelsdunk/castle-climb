@@ -58,7 +58,7 @@ The tunes are one recording with a clear note in it, played at different speeds,
 
 ## The music on the map
 
-Code arranges and plays it (`music.js`): no recordings, so it weighs almost nothing and works offline. The tunes are real ones from the 12th to the 14th century (`music-tunes.js`), only their notes:
+Code arranges and plays it (`music.js`) with recordings of single notes (see The instruments). The tunes are real ones from the 12th to the 14th century (`music-tunes.js`), only their notes:
 
 | Land | Tunes | Tells, answers, joins at the height |
 |---|---|---|
@@ -87,7 +87,6 @@ How a tale is told (our own idea):
 - Then it is quiet for half a minute to a minute. Music that never stops tires.
 - Which tune comes first, how high and fast it goes and its small turns belong to the land and stay the same. The next tale (`n`) takes the other tune of the land and another plot.
 - Whoever leaves a land and comes back hears its music go on where it was. Otherwise one would hear only beginnings.
-- The strings are worked out like real ones (Karplus and Strong, Digital Synthesis of Plucked-String and Drum Timbres, 1983). The blown and bowed ones are overtones with a little breath.
 - All lands are about equally loud, and well below the pieces on Quiet. It is off for whoever had the sounds off.
 
 ## The music at a board
@@ -106,7 +105,27 @@ How a tale is told (our own idea):
 - **Never the same twice:** small turns, a word from another instrument while a last note rings, and who tells the tune first are drawn anew for every game (`seed`).
 - **The way of chess** decides the instruments: from India (about the 6th century) through Persia and the Arab world to Spain and Sicily, and by about 1000 through much of Europe ([history of chess](https://en.wikipedia.org/wiki/History_of_chess)). Harp and flute for India, whose [old veena](https://en.wikipedia.org/wiki/Ancient_veena) had open strings, zither, flute and [oud](https://en.wikipedia.org/wiki/Barbat_(lute)) for Persia, oud, bowed strings and horn for Sicily, harp, bowed strings and horn for Europe, and a frame drum everywhere. Which one stands for which opening is our choice, not history.
 - **The melodies are new.** We found no dance tunes from that way and time to use, and those on the map are from the 12th to the 14th century. So ours are made from old means: few leaps (77 % are steps or repeats), an open and a closed ending, and a second voice in fifths as in [Musica enchiriadis](https://en.wikipedia.org/wiki/Musica_enchiriadis) (9th century).
-- The plucked strings lose the bright scratch at their start (`soft()`): gut and silk are softer than metal.
+- **A change is handed over** (since 12.8; the player chose it from four ways): cutting in at the next bar was abrupt, because melody, speed and instruments changed together. Now the old tune comes home and slows down a little, the new strings play one bar alone, the old instrument begins the new tune and passes it on, and the speed goes over step by step. Relatives wait only while the middle bars are played. The middlegame joins in at the end of a line, little by little. In the last ten seconds everything still changes at once.
+- **The drone stays** (the player's wish). Held notes are old: bagpipes and hurdy-gurdies have them built in, and Musica enchiriadis describes a voice that stays on one note. How often dances had one isn't known.
+
+## The instruments
+
+Until 12.7 the notes were worked out by code (Karplus and Strong for strings, overtones for the rest). Since 12.8 they are recordings of real instruments, one note for about every four half tones (`band/`, made by `tools/music`, which lists the sources). Not every old instrument has a free recording, so some are played by their nearest relative:
+
+| In the band | Recorded |
+|---|---|
+| Harp | a folk harp |
+| Psaltery | a small psaltery, plucked, an octave lower; its lowest strings are the harp |
+| Lute | a guitar with nylon strings |
+| Oud | the same, darker: higher notes played slower |
+| Citole | a strumstick |
+| Recorder | recorders of baroque build |
+| Flute, horn | those of an orchestra |
+| Fiddle (vielle) | a violin, so with vibrato, which the old one may not have had |
+| Shawm | an oboe, its grandchild |
+| Hurdy-gurdy | a bowed psaltery, an octave lower |
+| Drone | an organ of Renaissance build |
+| Drums | frame drums and a tambourine |
 
 ## When you change something
 

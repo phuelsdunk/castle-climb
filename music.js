@@ -1,7 +1,7 @@
 // The music. On the map every land has its own instruments (LAND) and its own real tunes of the Middle Ages (music-tunes.js): compose() arranges one, always in the same way. At a board the band plays (band.js, tunes.js).
-// Nothing is recorded: the player below plucks, blows and strikes every note. A string is a real string worked out step by step (Karplus and Strong, 1983), not an electronic tone.
+// The notes are written, the instruments are real: recordings of single notes (NOTES), which the player below puts together.
 import {TUNES} from './music-tunes.js';
-import {band,soft} from './band.js';
+import {band,BAND} from './band.js';
 export const LEVEL=['Off','Quiet','Loud'];
 const VOL=[0,.25,.6];
 // pluck, solo, grand: who tells, who answers and who joins at the height, with the octaves up or down for each
@@ -57,36 +57,31 @@ export function compose(r,n=0){const own=dice('land/'+r),rnd=dice('land/'+r+'/'+
    at+=end/T.pace;
    if(last){for(const q of[0,7,12])put(q/12,2*B,ground+q+(q?0:12),.5,L.pluck[0],T.pace);for(const q of[0,7])put(0,1.6*B,ground+q,.12,'drone',T.pace);at+=2*B/T.pace}})}
  const beat=60/(S.bpm*quick);return{beat,len:at+(25+rnd()*30)/beat,notes:notes.sort((a,b)=>a.t-b.t)}}
-/* ---- the instruments: one recording for every few half tones, worked out when it is first needed */
-const RATE=32000,STR={lute:[2.2,.55,.18,.994],citole:[1.4,.8,.12,.992],harp:[3,.3,.35,.997],psaltery:[2.6,.95,.1,.9965],oud:[1.8,.4,.14,.993]}; // seconds, how bright, where it is plucked, how long it rings
-const string=(f,[sec,bright,at,ring],rnd)=>{const n=RATE*sec|0,out=new Float32Array(n),N=RATE/f,m=Math.floor(N-.5),frac=N-.5-m,line=new Float32Array(m+2);let low=0,sum=0;
- for(let i=0;i<m;i++){low+=bright*(rnd()*2-1-low);line[i]=low}for(const v of line)sum+=v/m;const src=line.map((v,i)=>v-sum-(line[(i-Math.max(1,at*m|0)+m)%m]-sum)*.8);
- const buf=new Float32Array(n+m+2);buf.set(src.subarray(0,m));const keep=ring**(220/f*.7+.3);
- for(let i=m+1;i<n+m;i++){const a=buf[i-m],b=buf[i-m-1],q=i-m-2>=0?buf[i-m-2]:0,x=a*(1-frac)+b*frac,y=b*(1-frac)+q*frac;buf[i]=(i<m?buf[i]:0)+keep*.5*(x+y)}
- for(let i=0;i<n;i++)out[i]=buf[i]*Math.min(1,(n-i)/(RATE*.2));return out};
-// blown and bowed: a few overtones, a slow start, a little breath and a gentle wave in the pitch. [overtones, seconds to start, breath, wave]
-const AIR={flute:[[1,.32,.12,.04],.07,.05,.004],recorder:[[1,.12,.22,.03,.05],.04,.035,.002],vielle:[[1,.7,.5,.42,.3,.2,.17,.12,.08],.09,.02,.004],shawm:[[.5,.8,1,.7,.55,.35,.2,.12],.03,.012,.003],horn:[[1,.75,.4,.2,.1,.05],.09,.01,.001],gurdy:[[1,.6,.8,.35,.5,.25,.3,.15,.12],.05,.02,.002],drone:[[1,.55,.4,.2,.18,.08],.5,.012,.001]};
-const air=(f,[over,rise,breath,wave],rnd)=>{const n=RATE*4,out=new Float32Array(n),one=Float32Array.from({length:2048},(_,i)=>over.reduce((a,v,k)=>f*(k+1)<RATE*.45?a+v*Math.sin(2*Math.PI*i*(k+1)/2048):a,0));let ph=0,w=0;for(let i=0;i<n;i++){const t=i/RATE;ph+=f/RATE*(1+wave*Math.min(1,t*1.5)*Math.sin(t*32));w+=.12*(rnd()*2-1-w);out[i]=(w*breath*6+one[ph*2048&2047])*Math.min(1,t/rise)}return out};
-const drum=(f,rnd)=>{if(f>600){let q=0;return Float32Array.from({length:RATE*.25|0},(_,i)=>{const x=rnd()*2-1,y=x-q;q=x;return y*Math.exp(-i/RATE*22)})} // the jingles of a tambourine
- const n=RATE*.5|0,out=new Float32Array(n);let ph=0,w=0;for(let i=0;i<n;i++){const t=i/RATE;ph+=f*(1+1.2*Math.exp(-t*40))/RATE;w+=.2*(rnd()*2-1-w);out[i]=Math.sin(2*Math.PI*ph)*Math.exp(-t*11)+w*1.2*Math.exp(-t*50)}return out};
-const hz=p=>440*2**((p-69)/12);
-// a tone of an instrument, as loud as every other one
-export const tone=(i,p)=>{const rnd=dice(i+p),f=hz(p),d=i==='drum'?drum(f,rnd):STR[i]?string(f,STR[i],rnd):air(f,AIR[i],rnd);let s=0;const m=Math.min(d.length,RATE*.6);for(let k=0;k<m;k++)s+=d[k]*d[k];const g=.16/Math.sqrt(s/m);for(let k=0;k<d.length;k++)d[k]=.6*Math.tanh(d[k]*g/.6);return d}; // rounded, so that a pluck doesn't stick out
+/* ---- the instruments: recordings of real ones, band/<instrument>.mp3, made by tools/music. [note, where it starts, how long it is (seconds)]; in between the nearest one is played a little faster or slower */
+export const NOTES={harp:[[46,.151,3],[50,3.201,3],[54,6.251,3],[58,9.301,3],[62,12.351,3],[66,15.401,3],[70,18.451,3],[74,21.501,3],[78,24.551,2.93],[82,27.533,1.92],[86,29.505,2.61]],psaltery:[[46,.151,2.6],[50,2.801,2.6],[54,5.451,2.6],[58,8.101,2.6],[62,10.751,2.6],[66,13.401,2.6],[70,16.051,2.6],[74,18.701,2.6],[78,21.351,2.6]],lute:[[40,.151,2.6],[44,2.801,2.6],[47,5.451,2.6],[52,8.101,2.6],[57,10.751,2.6],[59,13.401,2.6],[64,16.051,2.6],[68,18.701,1.56],[71,20.313,2.6],[76,22.963,1.43],[80,24.448,1.56],[82,26.061,1.55]],citole:[[50,.151,2.4],[54,2.601,2.4],[57,5.051,2.4],[62,7.501,2.4],[66,9.951,2.4],[69,12.401,2.4],[74,14.851,2.4],[78,17.301,2.4],[81,19.751,1.28]],recorder:[[60,.151,2],[65,2.201,2],[68,4.251,2],[72,6.301,2],[76,8.351,2],[80,10.401,2],[84,12.451,2]],flute:[[60,.151,2],[64,2.201,2],[69,4.251,2],[72,6.301,2],[76,8.351,2],[81,10.401,2],[84,12.451,2],[88,14.501,2],[93,16.551,2]],vielle:[[55,.151,2.3],[60,2.501,2.3],[64,4.851,2.3],[67,7.201,2.3],[72,9.551,2.3],[76,11.901,2.3],[79,14.251,2.3]],shawm:[[58,.151,1.8],[65,2.001,1.8],[70,3.851,1.8],[74,5.701,1.8],[77,7.551,1.8]],horn:[[46,.151,1.8],[53,2.001,1.8],[57,3.851,1.8],[60,5.701,1.8]],gurdy:[[58,.151,2.1],[62,2.301,2.1],[66,4.451,2.1],[70,6.601,2.1],[74,8.751,2.1]],drone:[[42,.151,5],[48,5.201,5],[52,10.251,5],[56,15.301,5],[60,20.351,5]],drum:[[38,.151,.6],[50,.801,.6],[80,1.451,.6]]};
+const LIKE={oud:['lute',4]},BLOWN=['flute','recorder','vielle','shawm','horn','gurdy','drone']; // the oud is a lute with longer strings: the recording of a higher note, played slower
+export function recordings(ac,at='band/'){const got={},busy={};
+ // a click says where a file begins, because some browsers put a short silence before an MP3
+ const load=i=>{i=LIKE[i]?.[0]??i;return busy[i]??=fetch(at+i+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((y,n)=>ac.decodeAudioData(b,y,n))).then(b=>{got[i]=[b,b.getChannelData(0).findIndex(v=>Math.abs(v)>.3)/b.sampleRate]},()=>{setTimeout(()=>delete busy[i],1e4)})};
+ // plays a note of the band at a time, s: seconds in a beat. Nothing while its recording isn't there
+ const strike=(o,t,to,s=1)=>{const[i,h]=LIKE[o.i]??[o.i,0],f=got[i];if(!f){load(i);return}
+  const[p,from,len]=NOTES[i].reduce((a,b)=>Math.abs(b[0]-o.p-h)<Math.abs(a[0]-o.p-h)?b:a),r=2**((o.p-p)/12),n=ac.createBufferSource(),g=ac.createGain(),blown=BLOWN.includes(i),end=t+Math.min(len/r-.02,o.d*s+(blown?0:1.2)),v=o.v*(.92+Math.random()*.16);n.buffer=f[0];n.playbackRate.value=r;
+  g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(v,Math.max(t,end-(o.f??(blown?.12:.3))));g.gain.linearRampToValueAtTime(0,end);n.connect(g).connect(to);n.start(t,f[1]+from);n.stop(end+.02)};
+ return{load,strike,has:i=>!!got[LIKE[i]?.[0]??i]}}
 /* the player. level(): 0 off, 1 quiet, 2 loud. what(): what is going on at the board (band.js). play(r): the tune of a land, or without one the band. Whoever comes back to a land hears its tune go on where it was, and not the beginning again */
-export function music(level,what){let ac,out,hall,want,now,timer=0;const tones={},past={};
- const sample=(i,p,s)=>{const q=i==='drum'?p:Math.round(p/3)*3,k=i+q+(s?'~':''),fresh=!tones[k];if(fresh){const d=s?soft(i,tone(i,q)):tone(i,q),b=ac.createBuffer(1,d.length,RATE);b.copyToChannel(d,0);tones[k]=b}return[tones[k],2**((p-q)/12),fresh]};
- const open=()=>{ac=new(window.AudioContext||webkitAudioContext)();out=ac.createGain();out.gain.value=0;out.connect(ac.destination);
+export function music(level,what){let ac,out,hall,want,now,rec,timer=0;const past={};
+ const open=()=>{ac=new(window.AudioContext||webkitAudioContext)();out=ac.createGain();out.gain.value=0;out.connect(ac.destination);rec=recordings(ac);
   // the hall: a short echo from everywhere, which makes one room of all instruments
   const n=ac.sampleRate*1.7|0,b=ac.createBuffer(2,n,ac.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);let w=0;for(let i=0;i<n;i++){w+=.35*(Math.random()*2-1-w);d[i]=w*Math.exp(-i/n*6)}}
   hall=ac.createConvolver();hall.buffer=b;const g=ac.createGain();g.gain.value=.5;hall.connect(g).connect(out)};
- const strike=(o,at,s,to)=>{const[b,r]=sample(o.i,o.p,!!now.next),n=ac.createBufferSource(),g=ac.createGain(),blown=!!AIR[o.i],end=at+(blown?Math.min(b.duration/r-.05,o.d*s):Math.min(b.duration/r,o.d*s+1.2)),v=o.v*(.92+Math.random()*.16);n.buffer=b;n.playbackRate.value=r;
-  g.gain.setValueAtTime(v,at);g.gain.setValueAtTime(v,Math.max(at,end-(o.f??(blown?.12:.3))));g.gain.linearRampToValueAtTime(0,end);n.connect(g).connect(to);n.start(at);n.stop(end+.02)};
  // a little ahead, because a timer isn't exact
- const step=()=>{if(!now)return;if(now.next){while(now.t0<ac.currentTime+.5){now.t0=Math.max(now.t0,ac.currentTime+.05);const b=now.next();for(const o of b.notes)strike(o,now.t0+o.t,1,now.g);now.t0+=b.sec;now.ahead=b.ahead}
-   for(let o;o=now.ahead.pop();)if(sample(o.i,o.p,true)[2])break;return} // one new tone each time, so that nothing stutters when the middlegame begins
-  for(;;){const s=now.tune.beat;const o=now.tune.notes[now.i];if(!o){const t=now.t0+now.tune.len*s;if(t>ac.currentTime+.7)return;now.t0=t;now.i=0;now.tune=compose(now.of,++now.n);continue}const at=now.t0+o.t*s;if(at>ac.currentTime+.7)return;now.i++;if(at>ac.currentTime-.05)strike(o,Math.max(at,ac.currentTime),s,now.g)}};
+ const step=()=>{if(!now)return;
+  if(now.need){if(now.need.every(rec.has)||ac.currentTime>now.wait)now.need=null;else{const d=ac.currentTime+.2-now.from;if(d>0){now.from+=d;now.t0+=d}return}} // it begins when the recordings are there
+  if(now.next){while(now.t0<ac.currentTime+.5){now.t0=Math.max(now.t0,ac.currentTime+.05);const b=now.next();for(const o of b.notes)rec.strike(o,now.t0+o.t,now.g);now.t0+=b.sec}return}
+  for(;;){const s=now.tune.beat;const o=now.tune.notes[now.i];if(!o){const t=now.t0+now.tune.len*s;if(t>ac.currentTime+.7)return;now.t0=t;now.i=0;now.tune=compose(now.of,++now.n);continue}const at=now.t0+o.t*s;if(at>ac.currentTime+.7)return;now.i++;if(at>ac.currentTime-.05)rec.strike(o,Math.max(at,ac.currentTime),now.g,s)}};
+ const ready=l=>{l.forEach(rec.load);Object.assign(now,{need:l,from:ac.currentTime+.2,wait:ac.currentTime+5})};
  const begin=()=>{const t=ac.currentTime;if(now){const g=now.g;if(!now.next)past[now.of]={n:now.n,i:now.i,at:now.t0-t};g.gain.setValueAtTime(1,t);g.gain.linearRampToValueAtTime(0,t+.9);setTimeout(()=>g.disconnect(),1200)}
-  const g=ac.createGain();g.connect(out);g.connect(hall);const t0=t+(now?1:.3);if(want==='board'){now={of:want,g,t0:t0-.2,next:band(what),ahead:[]};return}const o=past[want],n=o?.n??0;now={of:want,g,n,i:o?.i??0,t0:t0+(o?.at??0),tune:compose(want,n)}};
+  const g=ac.createGain();g.connect(out);g.connect(hall);const t0=t+(now?1:.3);if(want==='board'){now={of:want,g,t0:t0-.2,next:band(what)};ready(BAND);return}const o=past[want],n=o?.n??0;now={of:want,g,n,i:o?.i??0,t0:t0+(o?.at??0),tune:compose(want,n)};ready([...new Set(now.tune.notes.map(q=>q.i))])};
  const sync=()=>{const l=document.hidden?0:level();if(!l||want==null){clearInterval(timer);timer=0;if(ac?.state==='running'){out.gain.setTargetAtTime(0,ac.currentTime,.1);setTimeout(()=>{if(!timer)ac.suspend()?.catch(()=>{})},500)}return}
   if(!ac)return;if(ac.state!=='running')ac.resume()?.catch(()=>{});out.gain.setTargetAtTime(VOL[l],ac.currentTime,.25);if(now?.of!==want)begin();if(!timer){timer=setInterval(step,200);step()}};
  // phones allow sound only after a real touch

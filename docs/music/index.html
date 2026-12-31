@@ -52,11 +52,11 @@ label{display:block}select{font:inherit;color:#fff;background:#136a76;border:0;b
 </main>
 <div id="dock"><div><button id="back" aria-label="Move back">Back</button><button id="go">Play</button><button id="fwd" aria-label="Next move">Next</button></div></div>
 <script type="module">
-import {tone} from '../../music.js';
+import {recordings} from '../../music.js';
 import {TUNES} from '../../tunes.js';
-import {bar,tuneOf,soft,speed} from '../../band.js';
+import {band,BAND,tuneOf,speed} from '../../band.js';
 import {SH,GAMES,PUZZLES,ALL} from './demo.js';
-const $=i=>document.getElementById(i),RATE=32000,BLOWN=['flute','vielle','horn','drone'],STAGE=['Opening','Middlegame','Endgame'];
+const $=i=>document.getElementById(i),STAGE=['Opening','Middlegame','Endgame'];
 const COL={harp:'#ffce4a',psaltery:'#ffa36b',oud:'#ff7a5c',flute:'#9be8c0',vielle:'#f3a6d0',horn:'#fff3d6',drum:'#8fd3ea'};
 const ICON={harp:['Harp','<path d="M12 41V9q14-6 22 6L13 41z" fill="none"/><path d="M17 11v24M22 11.500v18M27 13v10"stroke-width="1.300"/>'],psaltery:['Zither','<path d="M12 10h21l7 26H5z" fill="none"/><path d="M12 16h22M10.500 22h25M9 28h28" stroke-width="1.300"/>'],oud:['Oud','<path d="M20 20c10-6 20 2 17 11s-15 11-21 4-2-12 4-15z"/><path d="M20 21L9 10l-6 3"/><circle cx="28" cy="29" r="3.500" fill="#0c5560" stroke="none"/>'],flute:['Flute','<path d="M6 38L38 6" stroke-width="5"/><g fill="#0c5560" stroke="none"><circle cx="16" cy="28" r="1.500"/><circle cx="21" cy="23" r="1.500"/><circle cx="26" cy="18" r="1.500"/></g>'],vielle:['Fiddle','<path d="M12 24c5-4 6-2 8-5s7-1 6 3 0 5-3 7-1 6-6 8-11-1-11-6 2-4 6-7z"/><path d="M23 21L36 7M18 8l22 26" stroke-width="2"/>'],horn:['Horn','<path d="M6 12c2 14 12 22 27 18l3-9c4 5 5 13 1 18-18 4-33-8-34-27z"/>'],drum:['Drum','<circle cx="22" cy="22" r="16" fill="none"/><circle cx="22" cy="22" r="11"/>']};
 const FAMILY={Fork:'Two at once',Pin:'On one line','Quick checkmate':'The hunt for the king','Hanging piece':'A piece to catch','Luring a defender away':'Lured away','Pawn promotion':'Promotion'};
@@ -65,25 +65,21 @@ const s={mode:'game',g:0,i:4,p:'Fork',o:'e2e4 c7c5',st:0,left:null,diff:0,seed:M
 const story=()=>s.mode==='game'?GAMES[s.g].steps:s.mode==='all'?[{b:ALL.find(o=>o[1]===s.o)[2],t:s.o,s:s.st}]:PUZZLES[s.p].steps,now=()=>story()[s.i];
 const state=()=>{const q=now();return s.mode==='puzzle'?{tune:s.p,diff:s.diff,seed:s.seed}:{tune:q.t??'',stage:q.s,left:s.left??undefined,still:q.t==null,seed:s.seed}};
 const label=o=>o.still?'Before the first move':s.mode==='puzzle'?o.tune:NAME[o.tune]+(o.stage?`, ${STAGE[o.stage].toLowerCase()}`:'');
-let ac,out,k=0,next=0,timer=0,on=false,bars=[],was='',tuneWas=null,last='',count=0;const have={};
-const sample=(i,p)=>{const q=i==='drum'?p:Math.round(p/3)*3,n=i+q;if(!have[n]){const d=soft(i,tone(i,q)),b=ac.createBuffer(1,d.length,RATE);b.copyToChannel(d,0);have[n]=b}return[have[n],2**((p-q)/12)]};
-function strike(o,at){const[b,r]=sample(o.i,o.p),n=ac.createBufferSource(),g=ac.createGain(),blown=BLOWN.includes(o.i),end=at+Math.min(b.duration/r-.01,blown?o.d:o.d+1.2),fade=o.f??(blown?.12:.3);n.buffer=b;n.playbackRate.value=r;g.gain.setValueAtTime(o.v,at);g.gain.setValueAtTime(o.v,Math.max(at,end-fade));g.gain.linearRampToValueAtTime(0,end);n.connect(g).connect(out);n.start(at);n.stop(end+.02)}
-// one bar. Inside a family the tune goes on at the same place, a tune from elsewhere begins at its beginning
-function make(at){const o=state();if(o.tune!==tuneWas){if(tuneWas==null||tuneOf(o.tune).family!==tuneOf(tuneWas).family)k=0;tuneWas=o.tune}const b=bar(k,o),t=label(o);if(!o.still)k++;
- const x={at,sec:b.sec,notes:b.notes,t,sw:t!==was,short:o.stage&&o.tune===last?STAGE[o.stage]:t,m:(o.still?-1:(k-1)%16),tune:o.tune};was=t;last=o.tune;bars.push(x);if(bars.length>40)bars.shift();return x}
+let ac,out,rec,next=0,timer=0,on=false,bars=[],was='',last='',count=0,play=band(()=>state());
+// one bar. While a tune is handed over, the old name stays until the new tune begins
+function make(at){const o=state(),b=play(),t=b.m<0||b.m===15&&label(o)!==was&&was?was:label(o);
+ const x={at,sec:b.sec,notes:b.notes,t,sw:t!==was,short:o.stage&&o.tune===last?STAGE[o.stage]:t,m:o.still?-1:b.m,tune:o.tune};was=t;last=o.tune;bars.push(x);if(bars.length>40)bars.shift();return x}
 function step(){while(next<ac.currentTime+.35){if(next<ac.currentTime)next=ac.currentTime+.05;
   if(++count%2===0&&s.i<story().length-1){s.i++;paint()}else if(count%2===0&&s.mode==='puzzle'&&count%16===0){s.i=0;paint()} // a move every second bar
-  const b=make(next);for(const o of b.notes)strike(o,next+o.t);next+=b.sec}}
-function start(){try{if(!ac){ac=new(window.AudioContext||webkitAudioContext)();const hall=ac.createConvolver(),w=ac.createGain(),lim=ac.createDynamicsCompressor(),n=ac.sampleRate*1.6|0,b=ac.createBuffer(2,n,ac.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);let q=0;for(let i=0;i<n;i++){q+=.35*(Math.random()*2-1-q);d[i]=q*Math.exp(-i/n*6)}}
-   hall.buffer=b;out=ac.createGain();w.gain.value=.45;out.connect(lim);out.connect(hall).connect(w).connect(lim);lim.connect(ac.destination);bars=[];k=0;was='',tuneWas=null}
-  warm();ac.resume();next=Math.max(next,ac.currentTime+.1);on=true;timer=setInterval(step,60);step()}catch{$('next').textContent='This browser can\'t play the music.'}paint()}
-// the tones a tune can need are worked out before it plays, so that nothing stutters
-function warm(){if(ac)for(let q=0;q<64;q++)for(const stage of s.mode==='puzzle'?[0]:[0,1,2])for(const o of bar(q,{...state(),stage}).notes)sample(o.i,o.p)}
+  const b=make(next);for(const o of b.notes)rec.strike(o,next+o.t,out);next+=b.sec}}
+async function start(){try{if(!ac){ac=new(window.AudioContext||webkitAudioContext)();const hall=ac.createConvolver(),w=ac.createGain(),lim=ac.createDynamicsCompressor(),n=ac.sampleRate*1.6|0,b=ac.createBuffer(2,n,ac.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);let q=0;for(let i=0;i<n;i++){q+=.35*(Math.random()*2-1-q);d[i]=q*Math.exp(-i/n*6)}}
+   hall.buffer=b;out=ac.createGain();w.gain.value=.45;out.connect(lim);out.connect(hall).connect(w).connect(lim);lim.connect(ac.destination);bars=[];was='';play=band(()=>state());rec=recordings(ac,'../../band/')}
+  ac.resume();BAND.forEach(rec.load);$('go').textContent='Loading';for(let i=0;i<100&&!BAND.every(rec.has);i++)await new Promise(r=>setTimeout(r,50));if(on)return;next=Math.max(next,ac.currentTime+.1);on=true;timer=setInterval(step,60);step()}catch{$('next').textContent='This browser can\'t play the music.'}paint()}
 function stop(){clearInterval(timer);timer=0;on=false;ac.suspend();paint()}
 document.addEventListener('visibilitychange',()=>{if(on)document.hidden?ac.suspend():ac.resume()}); // a sleeping page has slow timers: it waits and goes on where it was
 /* ---- the page */
 const piece=p=>{if(p==='.')return'';const w=p<'a',t=p.toLowerCase(),[f,l]=w?['#fffaf0','#3a2430']:['#4a2238','#210a18'];return`<svg viewBox="0 0 45 45"><g fill="${f}" stroke="${l}" stroke-width="1.700" stroke-linejoin="round" stroke-linecap="round">${SH[t]}<rect x="9.500" y="35.500" width="26" height="6" rx="3"/>${w?'':'<path d="M13 38.500h19" stroke="#8d5273" stroke-width="1.500"/>'}${t==='n'?`<circle cx="17.800" cy="14" r="1.500" fill="${w?l:'#ffd9b0'}" stroke="none"/>`:''}</g></svg>`};
-const press=(b,v)=>b.setAttribute('aria-pressed',v),btn=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{f();count=0;paint();if(!on)ghost();else warm()};return b};
+const press=(b,v)=>b.setAttribute('aria-pressed',v),btn=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{f();count=0;paint();if(!on)ghost()};return b};
 const jumps=()=>story().reduce((l,q,i)=>{const p=story()[i-1];if(!i||q.t!==p.t||q.s!==p.s)l.push([i,!i?'Start':q.s?STAGE[q.s]:NAME[q.t]]);return l},[]);
 let listed='';
 function paint(){const g=s.mode==='game',z=s.mode==='puzzle',q=now(),f=z&&PUZZLES[s.p].flip,key=s.mode+s.g;
@@ -97,7 +93,7 @@ function paint(){const g=s.mode==='game',z=s.mode==='puzzle',q=now(),f=z&&PUZZLE
  $('dt').textContent=s.diff?`The puzzle is ${Math.abs(s.diff)} points ${s.diff>0?'harder':'easier'} than you`:'The puzzle is right at your level';
  $('go').textContent=on?'Pause':'Play';$('back').disabled=!s.i;$('fwd').disabled=s.i>=story().length-1;if(!on)$('name').textContent=label(state())}
 // before the first Play: how it will look
-function ghost(){if(ac)return;bars=[];k=0;was='',tuneWas=null;let t=-9;while(t<.3){const b=make(t);t+=b.sec}}
+function ghost(){if(ac)return;bars=[];was='';play=band(()=>state());let t=-9;while(t<.3){const b=make(t);t+=b.sec}}
 const cv=$('cv'),cx=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)'),kids={};
 $('band').innerHTML=Object.entries(ICON).map(([i,[n,d]])=>`<div data-i="${i}"><svg viewBox="0 0 44 44" fill="${COL[i]}" stroke="${COL[i]}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>${n}</div>`).join('');for(const e of $('band').children)kids[e.dataset.i]=e;
 $('ph').innerHTML='<i></i>'.repeat(16);let shown='',cell='';
@@ -112,14 +108,14 @@ function draw(){requestAnimationFrame(draw);const w=cv.clientWidth,h=cv.clientHe
  cx.fillStyle='#fff';cx.fillRect(X(head),30,2,h-30);
  for(const i in kids){const n=cur?.notes.filter(o=>o.i===i)??[];kids[i].classList.toggle('on',!!n.length);kids[i].classList.toggle('hit',on&&n.some(o=>cur.at+o.t<=t&&t<cur.at+o.t+.14))}
  if(cur){const c=cur.tune+cur.m;if(c!==cell){cell=c;const R=tuneOf(tuneOf(cur.tune).family),kin=Object.keys(TUNES).map(tuneOf).filter(o=>o.family===R.family);[...$('ph').children].forEach((e,i)=>{e.className=(kin.length>1&&kin.every(o=>JSON.stringify(o.bars[i])===JSON.stringify(R.bars[i]))?'f':'')+(i===cur.m?' n':'')})}
-  if(on){const n=label(state()),v=cur.t+'|'+n;if(v!==shown){shown=v;$('name').textContent=cur.t;$('next').textContent=n===cur.t?'':`At the next bar: ${n}`}}else if(shown){shown='';$('next').textContent=''}}}
+  if(on){const n=label(state()),v=cur.t+'|'+n;if(v!==shown){shown=v;$('name').textContent=cur.t;$('next').textContent=n===cur.t?'':`Next: ${n}`}}else if(shown){shown='';$('next').textContent=''}}}
 $('games').append(...GAMES.map((g,i)=>btn(g.name,()=>{s.g=i;s.i=0})));
 for(const f in FAMILY){const d=document.createElement('div'),h=document.createElement('h2'),r=document.createElement('div');h.textContent=FAMILY[f];r.className='row';r.append(...Object.keys(PUZZLES).filter(n=>tuneOf(n).family===f).map(n=>btn(n,()=>{s.p=n;s.i=0})));d.append(h,r);$('themes').append(d)}
-const turn=(m,i)=>()=>{if(s.mode===m)return;s.mode=m;s.i=i;count=0;paint();on?warm():ghost()};$('mg').onclick=turn('game',4);$('ma').onclick=turn('all',0);
+const turn=(m,i)=>()=>{if(s.mode===m)return;s.mode=m;s.i=i;count=0;paint();if(!on)ghost()};$('mg').onclick=turn('game',4);$('ma').onclick=turn('all',0);
 $('stage').append(...STAGE.map((t,i)=>btn(t,()=>{s.st=i})));
 {const of={};for(const[n,m]of ALL)(of[tuneOf(m).family]??=[]).push([n,m]);$('op').innerHTML=Object.entries(of).map(([f,l])=>`<optgroup label="${NAME[f]}">${l.map(([n,m])=>`<option value="${m}">${n}</option>`).join('')}</optgroup>`).join('')}
-$('op').onchange=e=>{s.o=e.target.value;paint();on?warm():ghost()};$('mp').onclick=turn('puzzle',0);
-$('left').oninput=e=>{const v=+e.target.value;s.left=v>60?null:v;paint();if(!on)ghost()};$('diff').oninput=e=>{s.diff=+e.target.value;paint();on?warm():ghost()};
+$('op').onchange=e=>{s.o=e.target.value;paint();if(!on)ghost()};$('mp').onclick=turn('puzzle',0);
+$('left').oninput=e=>{const v=+e.target.value;s.left=v>60?null:v;paint();if(!on)ghost()};$('diff').oninput=e=>{s.diff=+e.target.value;paint();if(!on)ghost()};
 $('back').onclick=()=>{s.i--;count=0;paint();if(!on)ghost()};$('fwd').onclick=()=>{s.i++;count=0;paint();if(!on)ghost()};$('go').onclick=()=>on?stop():start();
 const hot=window.claude?.hot;hot?.snapshot?.(()=>s);const boot=d=>{if(d?.mode&&(d.mode==='all'||(d.mode==='game'?GAMES[d.g]?.steps:PUZZLES[d.p]?.steps)?.[d.i]))Object.assign(s,d);$('left').value=s.left??65;$('diff').value=s.diff;paint();ghost();draw()};hot?.ready?hot.ready(boot):boot(hot?.data);
 </script>
