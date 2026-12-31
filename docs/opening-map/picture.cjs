@@ -1,29 +1,26 @@
-// Paints land/N.json (terrain.mjs) into land/N.webp and writes land.html, the network on its land. With the flat drawings the app had in version 9 (land.js of 9332dcb). Needs Playwright
+// Paints land/N.json (terrain.mjs) into land/flat-N.webp and writes land.html, the network on its land. With the flat drawings the app had in version 9 (land.js of 9332dcb). Needs Playwright
 const{chromium}=require('playwright'),{execFileSync}=require('child_process'),fs=require('fs'),path=require('path'),R=path.join(__dirname,'../..'),SCALE=.5;
 (async()=>{const t=R+'/.land.tmp.mjs';fs.writeFileSync(t,execFileSync('git',['show','9332dcb:land.js'],{cwd:R,maxBuffer:1e8}));let old;try{old=await import(t)}finally{fs.unlinkSync(t)}
- const D=await import(R+'/land-data.js'),net=JSON.parse(fs.readFileSync(__dirname+'/network.json')),isle=["King's Continent","Queen's Continent",'English Isle'],b=await chromium.launch(),box=[];
+ const D=await import(__dirname+'/plan.js'),{AT,SIZE,LANES}=await import(__dirname+'/land/sea.js'),net=JSON.parse(fs.readFileSync(__dirname+'/network.json')),isle=["King's Continent","Queen's Continent",'English Isle'],b=await chromium.launch(),box=[];
  await Promise.all([0,1,2].map(async n=>{const w=JSON.parse(fs.readFileSync(`${__dirname}/land/${n}.json`)),me=D.LANDS[n],K=old.near(w),climbs=w.steps;w.steps=[];const g=old.ground(n,w,me,D.REGIONS),inn=s=>s.replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,''),h=w.at[me.hub];
   const house=(p,i)=>p.harbour?old.DR.fort():p.kind==='opening'?`<g transform="scale(${{volcano:.62,city:.75}[D.PLACES[i][0]]||.95})">${old.DR[D.PLACES[i][0]]()}</g>`:p.kind==='puzzle'?`<g transform="scale(.85)">${old.DR[p.id]()}</g>`:p.kind==='game'?`<g transform="scale(.85)">${old.SPOT[3+['Easy','Medium','Hard'].indexOf(p.difficulty)]()}</g>`:p.kind==='tunnel'?old.cave(0,0):p.kind==='gate'?old.magic(0,0):'';
   const homes=net.places.map((p,i)=>[p,i]).filter(([p])=>p.island===isle[n]&&p.kind!=='crossing').map(([p,i])=>{const[x,y]=w.at[p.kind==='opening'?i:p.id];return[y,`<g transform="translate(${x} ${y})">${house(p,i)}</g>`]}).sort((a,b)=>a[0]-b[0]).map(o=>o[1]).join('');
   const stairs=climbs.map(([x,y,a,k])=>{const l=Math.sin(a*Math.PI/180)>.3?w.levels[k-1][1]:18;return`<g transform="translate(${x} ${y}) rotate(${a})">${Array.from({length:Math.ceil(l/8)+1},(_,i)=>`<path d="M${i*8-4}-11h5v22h-5z" fill="#fffbe0"/><path d="M${i*8+1}-11h3v22h-3z" fill="#8f8a5c"/>`).join('')}</g>`}).join('');
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w.w*SCALE}" height="${w.h*SCALE}" viewBox="0 0 ${w.w} ${w.h}">${[g.under(),g.flat(),g.roads.replace(/<text[^]*?<\/text>/g,''),stairs,g.full()].map(inn).join('')}${homes}<g transform="translate(${h[0]+4} ${h[1]+232})">${old.DR.ship()}</g></svg>`;
   const p=await b.newPage();const out=await p.evaluate(async s=>{const i=new Image();i.src=URL.createObjectURL(new Blob([s],{type:'image/svg+xml'}));await i.decode();const c=document.createElement('canvas');c.width=i.width;c.height=i.height;c.getContext('2d').drawImage(i,0,0);
-   return c.toDataURL('image/webp',.86).split(',')[1]},svg);fs.writeFileSync(`${__dirname}/land/${n}.webp`,Buffer.from(out,'base64'));box[n]=w;console.log(n,out.length*.75/1024|0,'KB')}));
+   return c.toDataURL('image/webp',.86).split(',')[1]},svg);fs.writeFileSync(`${__dirname}/land/flat-${n}.webp`,Buffer.from(out,'base64'));box[n]=w;console.log(n,out.length*.75/1024|0,'KB')}));
 await b.close();
  // the page: index.html with the places and roads where the land has them
  let h=fs.readFileSync(__dirname+'/index.html','utf8');const put=(a,b)=>{if(h.split(a).length!==2)throw Error('index.html has changed: '+a);h=h.replace(a,()=>b)};
  // where each picture lies, in steps of the page (one is K steps of the land)
- const K=box[0].off[2],size=w=>[w.w/K,w.h/K],[a,c,e]=box.map(size),gap=-260,at=[[0,(c[1]+gap+e[1]-a[1])/2],[a[0]+gap,0],[a[0]+gap+(c[0]-e[0])/2,c[1]+gap]];
+ const K=2,size=w=>[w.w/K,w.h/K],at=AT.map(p=>p.map(v=>v/K));
  const spot=net.places.map((p,i)=>{const n=isle.indexOf(p.island),q=box[n].at[p.kind==='opening'?i:p.kind==='crossing'?'J'+i:p.id];return[Math.round(at[n][0]+q[0]/K),Math.round(at[n][1]+q[1]/K)]}),lines=net.roads.map(()=>'');
  box.forEach((w,n)=>{const mine=[...net.roads.keys()].filter(i=>net.places.find(p=>p.id===net.roads[i].a).island===isle[n]);w.ways.forEach((e,j)=>{const l=e.pts.map(q=>q.map((v,z)=>+(at[n][z]+v/K).toFixed(1)));lines[mine[j]]='M'+l.map(q=>q.join(' ')).join('L')})});
- // ships: the shortest way over water that keeps off the coasts
- const U=32,NX=275,NY=215,dry=Array(NX*NY).fill(99),q=[];box.forEach((w,n)=>w.dry.forEach(p=>{const c=((at[n][1]+p[1]/K)/U|0)*NX+((at[n][0]+p[0]/K)/U|0);if(dry[c]){dry[c]=0;q.push(c)}}));const round=c=>[1,-1,NX,-NX,NX+1,NX-1,1-NX,-1-NX].map(o=>c+o).filter(n=>n>=0&&n<NX*NY&&Math.abs(n%NX-c%NX)<2);for(const c of q)for(const n of round(c))if(dry[n]>dry[c]+1){dry[n]=dry[c]+1;q.push(n)}
- const lane=([a,b])=>{const [s,t]=[a,b].map(i=>{const[x,y]=spot[i];return[x,y+165]}),of=p=>(p[1]/U|0)*NX+(p[0]/U|0),d=new Map([[of(s),0]]),from=new Map,open=new Set([of(s)]);while(open.size){let c=null;for(const o of open)if(c===null||d.get(o)<d.get(c))c=o;open.delete(c);if(c===of(t))break;for(const n of round(c)){if(!dry[n])continue;const w=d.get(c)+(Math.abs(n-c)===1||Math.abs(n-c)===NX?1:1.414)*(1+Math.max(0,4-dry[n])*.8);if(!(d.get(n)<=w)){d.set(n,w);from.set(n,c);open.add(n)}}}
-  if(!from.has(of(t)))throw Error('no way over the sea');const l=[];for(let c=from.get(of(t));c!==of(s);c=from.get(c))l.unshift([(c%NX+.5)*U,((c/NX|0)+.5)*U]);const m=[s,...l.filter((_,i)=>i%4===2),t];return'M'+s.join(' ')+m.slice(1,-1).map((p,i)=>`Q${p.join(' ')} ${(p[0]+m[i+2][0])/2} ${(p[1]+m[i+2][1])/2}`).join('')+'L'+t.join(' ')},ships=[[58,43],[58,42],[43,42]].map(lane);
+ const ships=LANES.map(l=>'M'+l.map(p=>p.map(v=>v/K).join(' ')).join('L'));
  put('<title>Opening roads</title>','<title>Opening map on land</title>');put('<h1>Opening roads</h1>','<h1>Opening map on land</h1>');
  put('const PORT=',`const SPOT=${JSON.stringify(spot)},LINE=${JSON.stringify(lines)},SHIPS=${JSON.stringify(ships)},LAND=${JSON.stringify(at.map((p,n)=>[...p.map(Math.round),...size(box[n])]))};N.forEach((n,i)=>{[n[4],n[5]]=SPOT[i]});\nconst PORT=`);
- put('W=Math.max(...N.map(n=>n[4]))+100,H=Math.max(...N.map(n=>n[5]))+70','W=Math.max(...LAND.map(l=>l[0]+l[2])),H=Math.max(...LAND.map(l=>l[1]+l[3]))');
- put('viewBox="0 0 ${W} ${H}">','viewBox="0 0 ${W} ${H}">${LAND.map((l,i)=>`<image href="land/${i}.webp" x="${l[0]}" y="${l[1]}" width="${l[2]}" height="${l[3]}"/>`).join(\'\')}');
+ put('W=Math.max(...N.map(n=>n[4]))+100,H=Math.max(...N.map(n=>n[5]))+70',`W=${SIZE[0]/K},H=${SIZE[1]/K}`);
+ put('viewBox="0 0 ${W} ${H}">','viewBox="0 0 ${W} ${H}">${LAND.map((l,i)=>`<image href="land/flat-${i}.webp" x="${l[0]}" y="${l[1]}" width="${l[2]}" height="${l[3]}"/>`).join(\'\')}');
  put('d="${way(a,b,a===43?.12:0)}"','d="${SHIPS[i]}"');put('[43,42]].map(([a,b])=>`<path','[43,42]].map((_,i)=>`<path');
  h=h.replaceAll('d="${way(r[0],r[1],bend(r,i))}"','d="${LINE[i]}"');
  put('</style>',`/* on land the picture shows the places and roads, the drawing only names, passages and what is picked */

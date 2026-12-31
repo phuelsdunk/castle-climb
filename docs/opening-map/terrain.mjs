@@ -1,4 +1,4 @@
-// Lays network.json onto land: node terrain.mjs, then node picture.cjs. The plan before the 3D map, not part of the app.
+// Lays network.json onto land: node terrain.mjs, then node picture.cjs. Step 2 of README.md, not part of the app.
 // It borrows the generator of the app (tools/map/world.mjs): its noise, cliffs, rivers, borders and scenery. What is turned round: there
 // the land comes first and the places settle on it, here the places and roads stand and the land grows around them.
 // shortcut: takes the generator apart by its text and stops when that has changed, build the network into world.mjs once the plan is agreed
@@ -6,7 +6,7 @@ import fs from 'fs';import{execFile}from'child_process';import{promisify}from'ut
 const SEED=[19,4,2]; // one number for each island: another one makes other coasts, heights and rivers
 const here=new URL('.',import.meta.url),root=new URL('../../',here),src=fs.readFileSync(new URL('tools/map/world.mjs',root),'utf8');
 const cut=(a,b)=>{const i=src.indexOf(a),j=src.indexOf(b,i);if(i<0||j<0)throw Error('world.mjs has changed: '+a);return src.slice(i,j)},swap=(s,a,b)=>{if(!s.includes(a))throw Error('world.mjs has changed: '+a);return s.replace(a,()=>b)};
-{const t=new URL('.terrain.tmp.mjs',root);fs.writeFileSync(t,build());try{for(const o of await Promise.all(SEED.map((s,i)=>promisify(execFile)('node',[t.pathname,i,s]))))process.stdout.write(o.stdout)}finally{fs.unlinkSync(t)}}
+{const t=new URL('.terrain.tmp.mjs',root);fs.writeFileSync(t,build());try{for(const o of await Promise.all(SEED.map((s,i)=>promisify(execFile)('node',[t.pathname,i,s]))))process.stdout.write(o.stdout)}finally{fs.unlinkSync(t)}await import('./sea.mjs')}
 function build(){
  let furnish=cut('const furnish=w=>','// a new player finds');
  furnish=swap(furnish,furnish.slice(furnish.indexOf(' const pass=w.passes'),furnish.indexOf(' const free=')),' const pass=[];\n');
@@ -21,5 +21,5 @@ const pos0=Object.fromEntries(ALL.map(p=>[name[p.id],[p.x,p.y]])),PL=ALL.filter(
 ${cut('const heap=','const world=')}
 ${fs.readFileSync(new URL('around.js',here),'utf8').replace('/*land*/',()=>swap(cut('const world=',' const sites='),'Math.round(3*Q*Q)','Math.round(1.2*Q*Q)'))}
 ${cut('const share=','const furnish=')}${furnish}
-const w=world(+process.argv[3]);if(w.bad){console.log(RG,process.argv[3],99,w.bad);process.exit(process.argv[4]?0:1)}const o=furnish(w);if(process.argv[4]){console.log(RG,w.seed,w.told['up and down on one road'],w.told.climbs,JSON.stringify(w.told));process.exit()}o.steps=w.steps;o.dry=[...w.L.keys()].filter(c=>w.L[c]>0&&X(c)%4===0&&Y(c)%4===0).map(c=>[X(c)*C,Y(c)*C]);o.falls=w.falls;o.off=[0,0,K];delete o.rise;delete o.links;delete o.key;fs.mkdirSync('${new URL('land/',here).pathname}',{recursive:true});fs.writeFileSync('${new URL('land/',here).pathname}'+RG+'.json',JSON.stringify(o));console.log(isle,W+'x'+H,JSON.stringify({...w.told,neighbours:o.told}));
+const w=world(+process.argv[3]);if(w.bad){console.log(RG,process.argv[3],99,w.bad);process.exit(process.argv[4]?0:1)}const o=furnish(w),{rise,told:neighbours}=o;if(process.argv[4]){console.log(RG,w.seed,w.told['up and down on one road'],w.told.climbs,JSON.stringify(w.told));process.exit()}o.steps=w.steps;o.dry=[...w.L.keys()].filter(c=>w.L[c]>0&&X(c)%4===0&&Y(c)%4===0).map(c=>[X(c)*C,Y(c)*C]);o.falls=w.falls;delete o.told;${cut('const relief=','fs.writeFileSync(new URL(RG').replace('b.L,...b.F','w.L,...w.F')}fs.writeFileSync('${new URL('land/',here).pathname}'+RG+'.relief',relief);delete o.rise;delete o.links;delete o.key;fs.mkdirSync('${new URL('land/',here).pathname}',{recursive:true});fs.writeFileSync('${new URL('land/',here).pathname}'+RG+'.json',JSON.stringify(o));console.log(isle,W+'x'+H,JSON.stringify({...w.told,neighbours}));
 `}

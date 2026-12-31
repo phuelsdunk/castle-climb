@@ -1,27 +1,43 @@
-# The opening map as a network
+# The opening map
 
-A plan, not in the game yet. It says which places there are, how they are joined and in which order they open. The land in 3D comes later.
+A plan, not in the game yet: which places there are, how they are joined, in which order they open, and the land they stand on. It is made in three steps. Each step has a page to look at, and the next one starts only when the player likes it, because a change in an early step changes everything after it.
 
-- `network.json`: the network.
-- `index.html`: the same network to look at. Open it in a browser, and press Play from the start to try the order.
+| Step | Decides | Made by | Look at |
+|---|---|---|---|
+| 1 Network | which places there are, who is joined to whom, what opens when | by hand and with scripts, see below | `index.html` (Play from the start tries the order) |
+| 2 Land | coasts, heights, rivers, where every place stands, how the roads and ships run | `node terrain.mjs`, then `node picture.cjs` | `land.html`, flat drawings |
+| 3 3D | nothing new: it shows step 2 with the 3D map of the app | `node ../../tools/map/bake.cjs docs/opening-map` | `3d.html` |
 
-- `land.html`: the network on its land, the step before the 3D map. It needs the pictures in `land/`.
+The pages need a web server (or the website: `docs/opening-map/3d.html`), only `index.html` opens by itself. `picture.cjs` and `bake.cjs` need Playwright (`NODE_PATH=$(npm root -g)`).
 
-## On land
+## Step 1: the network
 
-The network only says who is joined to whom. Its even grid was there to show that everything has room; on land the places and roads lie freely.
+`network.json` is all there is. Its even grid only shows that everything has room; on land the places lie freely. How it was made: every book move that leads from one opening into another is a possible road. Each opening gets the road by its own moves, the most played first, and places are spread out evenly. Roads that stay too long get a puzzle place, then gaps and dead ends do, and games go on side branches. Puzzle places then trade spots within their land until most are close to the opening their theme fits. The scripts for this were not kept.
 
-- `node terrain.mjs` makes the land (`land/0.json` to `land/2.json`), always the same for the same numbers in `SEED`. `around.js` is the part that is new; noise, cliffs, valleys, borders and scenery are the generator's own (`tools/map/world.mjs`).
-- `node picture.cjs` paints it and writes `land.html`. Needs Playwright. It uses the flat drawings the app had before the 3D map.
+Check: every place can be reached, all openings without a single puzzle, game or passage, no road crosses another, four ways at most.
 
-How the land is made:
-1. The app's own generator makes the land first, without knowing the network: coasts, cliffs, valleys and rivers. It is far bigger than the places need (`PAD`), so whole regions stay empty: room for later, and something to look at.
+## Step 2: the land
+
+`terrain.mjs` always makes the same land for the same numbers in `SEED`. It borrows the generator of the app (`tools/map/world.mjs`); `around.js` is what is new.
+
+1. The generator makes the land first, without knowing the network: coasts, cliffs, valleys and rivers. It is far bigger than the places need (`PAD`), so whole regions stay empty: room for later, and something to look at.
 2. The network looks for its home. Every harbour with open sea to its south and a way out for ships is tried, with the plan turned, mirrored and stretched. The best is where most of it already stands on good ground.
 3. Every place then looks for a good spot of its own: level, dry, not too close to others, near those it is joined to. Some regions are friendlier than others, so there are crowded corners and lonely roads.
 4. Only where a road would still cross a narrow bay does the land reach across. The way of the ships stays free.
 5. Every road looks for the cheapest way over the ground, but only through the strip that is nearer to it than to any other road. So roads wind and never cross. Where water cuts that strip off, it goes round.
+6. `sea.mjs` puts the islands into one sea: apart from each other, with the three harbours looking onto the same water, on a map that is neither long nor wide. Then it draws the ship lanes over open water, clear of the coasts and of each other.
 
 It stops when roads cross, a place stands in a river or on a slope, a road finds no way or a harbour is shut in: then take another number. About one number in ten works for the big continent.
+
+`land/N.json` is the land in the format of the app, `land/N.relief` its heights, `land/sea.js` the places of the islands and the lanes, `land/flat-N.webp` the flat pictures. `plan.js` is `land-data.js` with these islands and a new colour for Caro-Kann: its blue looked like a lake from far away.
+
+## Step 3: the 3D map
+
+`bake.cjs` paints the ground (`land/N.ground`, `land/N.webp`, `land/ground.json`). `3d.html` then draws it with the app's own `world.js` and `models.js`; an import map hands them `plan.js` in place of `land-data.js`. So a change to the look of the app's map shows here too, and nothing here is in the app. Everything is open on this page: it is for looking, not for playing.
+
+Check: all places and roads are there, names can be read from near, ships don't touch land, and it works on a phone.
+
+What is left for the game itself: the order in which places open, the places for games that are new, old saves, and the size of the download.
 
 ## What is on it
 
@@ -41,7 +57,8 @@ Not placed yet: Today's three, Rush, the repair shops, the fortune tellers and t
 - **Four ways at most** from every place, ships not counted. Where an opening has more variations, they share a crossing. No two roads cross.
 - **Evenly spread.** All roads are about equally long. A road that stays too long gets a puzzle place in the middle, a gap gets one that joins two openings, and some dead ends get one too.
 - **Nobody needs puzzles, games or passages** to reach an opening. A puzzle place on the way to an opening can be walked past.
-- **Harder further out:** easy puzzles and games near the harbour, hard ones far away. Themes stand near the opening they fit (`tools/map/data/tricks.json`) where the spacing allows it.
+- **Themes stand near the opening they fit** (`tools/map/data/tricks.json`): 62 of the 108 puzzle places are 1 or 2 steps from it, none more than 5. Among those, easy ones tend to be nearer to the harbour.
+- **Games get harder further out.**
 - **Games are side branches.** They can take long, so each stands at the end of a short road that leads nowhere else: beside an opening, a puzzle place or a crossing, one at most to each. Every land has each of the 12 kinds (`EVENTS` in `events.js`) once, and every kind is easy, medium and hard in three lands each. Every land has an easy, a medium and a hard tournament. The 36 places the app has already keep their name, kind and difficulty.
 - **Secret exits, as in Mario.** A tunnel or gate is a place of its own beside an opening. Its side road appears once that opening is passed. You come out at the other mouth, and the opening beside it is open, even if no road has reached it yet. Tunnels stay on an island, gates lead to another one. Both ends reach the same board by other moves, in at least 100 games of the book. One to an opening at most.
 - **In the plan the harbour lies in a bay,** so that the lands fan out around it. At the edge they were squeezed and the first roads got too long.

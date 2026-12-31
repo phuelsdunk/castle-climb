@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Opening map in 3D</title>
+<!-- Step 3 of README.md. The app's own 3D map (world.js, models.js) with the lands of the plan: the import map hands it plan.js in place of land-data.js -->
+<script type="importmap">{"imports":{"../../land-data.js":"./plan.js"}}</script>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{display:flex;flex-direction:column;font:16px/1.4 Inter,system-ui,sans-serif;color:#17201f;background:#fff}
+header{display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap;padding:10px 16px}
+h1{font-size:20px}
+select,button{font:inherit;color:inherit;background:#fff;border:1px solid #ccd5d4;border-radius:8px;min-height:44px}
+select{flex:1;min-width:0;max-width:420px;padding:0 12px}
+button{width:44px;font-size:20px;cursor:pointer}
+:focus-visible{outline:3px solid #0c7d86;outline-offset:2px}
+#v{flex:1;position:relative;overflow:hidden;background:#176f7c;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+#t{position:absolute;inset:0;pointer-events:none}
+#t span{position:absolute;left:0;top:0;width:max-content;max-width:130px;text-align:center;font-size:12px;font-weight:600;line-height:1.15;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
+#t .puzzle{color:#a8380a}#t .game{color:#1c3fc4}#t .land{font-size:16px;font-weight:700}
+#b{position:absolute;right:12px;top:12px;display:grid;gap:8px}
+#i{position:absolute;left:12px;right:12px;bottom:12px;max-width:380px;padding:12px 16px;border-radius:12px;background:#fff}
+#i b{display:block}#i:empty{display:none}
+#w{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:600;text-align:center;padding:24px}
+#w[hidden]{display:none}
+@media(max-width:600px){#t .land{font-size:11px}}
+</style>
+</head>
+<body>
+<header><h1>Opening map in 3D</h1><select id="q" aria-label="Go to a place"></select></header>
+<main id="v"><canvas id="c" aria-label="The opening map. The list above leads to every place"></canvas><div id="t" aria-hidden="true"></div>
+<div id="b"><button id="in" aria-label="Closer">+</button><button id="out" aria-label="Further away">−</button><button id="n" aria-label="Turn north up">N</button></div>
+<div id="i" role="status"></div><div id="w" role="status">Loading the islands</div></main>
+<script type="module">
+import {world,NEAR,WIDE} from '../../world.js';
+import {near} from '../../land.js';
+import {LANDS,PLACES,WORLD} from './plan.js';
+import {LANES} from './land/sea.js';
+const $=i=>document.getElementById(i),json=f=>fetch(f).then(r=>{if(!r.ok)throw Error(f);return r.json()}),ISLES=LANDS.map(l=>l.name);
+let E;const tags=[],spots=[];
+const about=p=>p.kind==='opening'?p.harbour?'Harbour, the start of the island':`Opening, level ${p.level} from the harbour`:p.kind==='puzzle'?`${p.type} puzzles, ${p.difficulty.toLowerCase()}`:p.kind==='game'?`${p.type}, ${p.difficulty.toLowerCase()}`:'';
+const tell=s=>{$('i').replaceChildren();if(!s)return;const b=document.createElement('b');b.textContent=s.p.name;$('i').append(b,`${s.p.land} · ${about(s.p)}`)};
+// the names lie over the picture as text: the lands from far away, the places from near
+const frame=()=>{const W=$('v').clientWidth,H=$('v').clientHeight,close=E.eye.Z>=WIDE;for(const t of tags){let on=t.land?!close:close;if(on){const[x,y]=E.on(t.x,t.y,t.z);on=x>-80&&y>-40&&x<W+80&&y<H+40;if(on)t.e.style.transform=`translate(${x}px,${y}px) translate(-50%,${t.land?'-50%':'0'})`}if(on!==t.on){t.on=on;t.e.hidden=!on}}};
+const tag=(text,kind,x,y,z)=>{const e=document.createElement('span');e.textContent=text;e.className=kind;e.hidden=true;$('t').append(e);tags.push({e,x,y,z,land:kind==='land',on:false})};
+try{
+ const net=await json('network.json');
+ E=world($('v'),$('c'),{live:()=>!document.hidden,frame,tap:(X,Y)=>{const[x,y]=E.at(X,Y);let b=null,m=110;for(const s of spots){const d=Math.hypot(s.x-x,s.y-25-y);if(d<m){m=d;b=s}}tell(b)}});
+ E.gl.setClearColor(0x176f7c); // behind the edge of the sea
+ E.fly(WORLD[0]/2,WORLD[1]/2,0,true);E.run();document.addEventListener('visibilitychange',()=>document.hidden||E.run());
+ for(const n of[0,1,2]){
+  const w=await json(`land/${n}.json`),o=await E.land(n,w),K=near(w),things=[],hub=w.at[LANDS[n].hub];
+  const mid={};net.places.forEach((p,i)=>{if(p.island!==ISLES[n])return;const[x,y]=w.at[p.kind==='opening'?i:p.kind==='crossing'?'J'+i:p.id],z=o.high(x,y);
+   if(p.kind==='crossing')return;const mouth=p.kind==='tunnel'||p.kind==='gate',m=mouth?p.kind==='tunnel'?'cave':'magic':p.kind==='opening'?PLACES[i][0]:p.kind==='puzzle'?p.id:'S'+(3+['Easy','Medium','Hard'].indexOf(p.difficulty)),k=K(y)*(m==='volcano'?1:.88);
+   if(mouth)return void things.push([m,x,y-10,k]);
+   things.push(['pad',x,y,K(y),{z}]);if(p.harbour)things.push(['ship',x-130,y+176,k,{z:0}],['pier',x,y,1,{z:z-9}]);else things.push([m,x,y-(m==='volcano'?120:m==='city'?52:42)*K(y),k]);
+   const s={p,x:x+o.x,y:y+o.y,z};spots.push(s);tag(p.kind==='opening'?p.name:p.type,p.kind,s.x,s.y+24,z);(mid[p.land]??=[]).push(s)});
+  E.show(o,new Set(w.ways.keys()),things);
+  for(const l in mid){const c=mid[l],a=[0,1].map(z=>c.reduce((s,q)=>s+(z?q.y:q.x),0)/c.length);tag(l,'land',...a,60)}
+ }
+ E.lanes(LANES);
+ for(const l of[...new Set(spots.map(s=>s.p.land))]){const g=document.createElement('optgroup');g.label=l;for(const s of spots.filter(s=>s.p.land===l).sort((a,b)=>a.p.kind.localeCompare(b.p.kind)*-1||a.p.name.localeCompare(b.p.name)))g.append(new Option(s.p.name,spots.indexOf(s)));$('q').append(g)}
+ $('q').prepend(new Option('Go to a place',''));$('q').value='';
+ $('q').onchange=()=>{const s=spots[$('q').value];if(s){E.fly(s.x,s.y-20,NEAR);tell(s)}};
+ $('in').onclick=()=>E.step(1);$('out').onclick=()=>E.step(-1);$('n').onclick=()=>E.north();
+ $('w').hidden=true;globalThis.map={E,spots,tags,net};
+}catch(e){console.error(e);$('w').textContent='The map could not be drawn. It needs WebGL and an internet connection.'}
+</script>
+</body>
+</html>
