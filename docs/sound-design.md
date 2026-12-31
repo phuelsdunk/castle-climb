@@ -87,7 +87,12 @@ How a tale is told (our own idea):
 - Then it is quiet for half a minute to a minute. Music that never stops tires.
 - Which tune comes first, how high and fast it goes and its small turns belong to the land and stay the same. The next tale (`n`) takes the other tune of the land and another plot.
 - Whoever leaves a land and comes back hears its music go on with the verse where it was. Otherwise one would hear only beginnings.
-- From land to land (since 12.9) the old tune sings its verse to the end and comes home on a chord of its strings, then it is quiet for a moment, and the new land begins with a verse. Before, it faded out inside a melody while the next one began in another key. Whoever turns back before the end of the verse hears no change. Going into a game or a puzzle still fades, because there something new begins.
+- **One engine for every change** (`engine.js`, since 12.10, the player's wish). Before, the board had its rules, the map others, and some places none. Now all of them follow the same: the old tune comes home, softer and slower, the new strings play a bar and swell, the old instrument begins the new tune and passes it on, and the others join in little by little. Every land rests on the note of the board, so one drone lies below everything and never stops, only in the quiet between two tales.
+  - A land sings at least 8 bars before it hands over to another, so whoever only walks through hears no change. A game or a puzzle begins to change at the next bar.
+  - The first move, a tale after the quiet and coming home again: the tune grows over four bars.
+  - The last ten seconds: the tune sinks away in two bars and grows again when there is more time.
+  - Solved, won and lost: the music steps back for two seconds, because these tunes have a key of their own.
+  - The music button, leaving the app and coming back: half a second to two seconds.
 - All lands are about equally loud, and well below the pieces on Quiet. It is off for whoever had the sounds off.
 
 ## The music at a board

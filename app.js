@@ -8,7 +8,8 @@ import * as stored from './history.js';
 import {FRESH,adopt,merge} from './save.js';
 import {versus} from './versus.js';
 import {board} from './board.js';
-import {music,LEVEL} from './music.js';
+import {LEVEL} from './music.js';
+import {music} from './engine.js';
 import {sounds,touch,BOARDS} from './sound.js';
 import {dress,item,goal,metal} from './gear.js';
 import {diary,dayOf} from './diary.js';
@@ -72,12 +73,12 @@ function daily(){
  return S.daily}
 
 /* ---------- sound ---------- */
-// the music (music.js): on the map the land you are in, at a board the band, which asks for every bar what is going on (band.js). S.mu: 0 off, 1 quiet, 2 loud
+// the music (engine.js): on the map the land you are in, at a board the band. The engine asks for every bar what is going on and does every change. S.mu: 0 off, 1 quiet, 2 loud
 // a puzzle plays its theme, or the main opening of the land if it has none of the twelve
 const HOMES=['e2e4 e7e5','e2e4 c7c5','e2e4 e7e6','e2e4 c7c6','e2e4','d2d4','d2d4 g8f6 c2c4 g7g6','d2d4 d7d5 c2c4','c2c4'],land=()=>CB.where().r%9; // the special island sounds like the first land
 const themeTune=p=>(p.s?THEMES[TRICKS[p.s].t]:p.t.map(t=>THEMES.find(T=>T[2].split(' ').includes(t))).find(Boolean))?.[0]||(p.t.some(t=>/^mate/.test(t))?'Quick checkmate':HOMES[land()]);
 const STILL={tune:'',still:true};let names,heard=STILL;
-const what=()=>{const g=G;if(!g)return STILL; // the board is only just being set up
+const what=()=>{const g=G;if(!g)return heard; // the board is only just being set up: what was there goes on
  const m=g.mu??={seed:Math.random()*2**32>>>0};
  if(g.p?.mv){m.tune??=themeTune(g.p);m.diff??=g.p.r-(S.r||900);return heard={...m,left:R?Math.max(0,R.end-Date.now())/1000:undefined}}
  if(g.an&&!g.an.book)return{...heard,left:undefined}; // a puzzle in the explorer
@@ -87,6 +88,7 @@ const what=()=>{const g=G;if(!g)return STILL; // the board is only just being se
 const mus=music(()=>S.mu,what),tune=()=>mus.play(view==='play'?undefined:land());
 const notes=()=>{for(const i of['mmus','pmus']){const b=$(i);b.dataset.l=S.mu;b.setAttribute('aria-label',`Music: ${LEVEL[S.mu].toLowerCase()}`)}};
 const snd=sounds(()=>({on:S.snd,board:BOARDS[S.sb]?S.sb:'soft'}));
+for(const k of['good','up','fall']){const f=snd[k];snd[k]=()=>{if(S.snd)mus.hush();f()}} // the music steps back for these
 
 /* ---------- toasts, pop-ups ---------- */
 let tq=[],tb=0;

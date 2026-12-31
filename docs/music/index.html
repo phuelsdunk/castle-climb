@@ -54,7 +54,9 @@ label{display:block}select{font:inherit;color:#fff;background:#136a76;border:0;b
 <script type="module">
 import {recordings} from '../../music.js';
 import {TUNES} from '../../tunes.js';
-import {band,BAND,tuneOf,speed} from '../../band.js';
+import {board,BAND,tuneOf,speed} from '../../band.js';
+import {conductor} from '../../engine.js';
+const band=what=>conductor(()=>board(what()));
 import {SH,GAMES,PUZZLES,ALL} from './demo.js';
 const $=i=>document.getElementById(i),STAGE=['Opening','Middlegame','Endgame'];
 const COL={harp:'#ffce4a',psaltery:'#ffa36b',oud:'#ff7a5c',flute:'#9be8c0',vielle:'#f3a6d0',horn:'#fff3d6',drum:'#8fd3ea'};
@@ -100,7 +102,7 @@ $('ph').innerHTML='<i></i>'.repeat(16);let shown='',cell='';
 function draw(){requestAnimationFrame(draw);const w=cv.clientWidth,h=cv.clientHeight,r=Math.min(2,devicePixelRatio||1);if(cv.width!==(w*r|0)||cv.height!==(h*r|0)){cv.width=w*r;cv.height=h*r}
  const t=ac?ac.currentTime:0,cur=bars.findLast(b=>b.at<=t)??bars[0],head=calm.matches&&cur?cur.at+cur.sec:t,px=w/8,X=u=>w*.9+(u-head)*px;cx.setTransform(r,0,0,r,0,0);cx.clearRect(0,0,w,h);cx.font='600 14px Fredoka,sans-serif';
   for(const b of bars){const x=X(b.at);if(x+b.sec*px<0)continue;if(b.sw){cx.fillStyle='#ffce4a';cx.fillRect(x-1.500,0,3,h)}else{cx.fillStyle='#ffffff1f';cx.fillRect(x,30,1,h)}
-  for(const o of b.notes){const a=X(b.at+o.t);if(o.i==='drone'){cx.fillStyle='#2b8794';cx.fillRect(a,h-(o.p<55?9:17),b.sec*px+1,5);continue}
+  for(const o of b.notes){const a=X(b.at+o.t);if(o.i==='drone'){cx.fillStyle='#2b8794';cx.fillRect(a,h-(o.p<55?9:17),(o.d-o.a)*px+1,5);continue}
    const live=o.t+b.at<=t&&t<o.t+b.at+o.d,y=o.i==='drum'?h-30:h-40-(o.p-48)*(h-80)/46;cx.globalAlpha=o.t+b.at>t?.35:live?1:.75;cx.fillStyle=COL[o.i];if(o.i==='drum'){cx.beginPath();cx.arc(a+4,y,2+o.v*8,0,7);cx.fill()}else{cx.beginPath();cx.roundRect(a+1,y-3,Math.max(4,o.d*px-3),live?8:6,3);cx.fill()}cx.globalAlpha=1}}
  // the names of the switches, each up to the next one
  const l=bars.filter(b=>b.sw&&b.at<=t+.35).map(b=>({n:b.short,x:X(b.at)+8}));l.forEach((o,i)=>{o.x=i===l.length-1?Math.max(8,Math.min(o.x,w-8-cx.measureText(o.n).width)):Math.max(8,o.x)});
