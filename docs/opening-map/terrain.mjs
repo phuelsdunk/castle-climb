@@ -3,7 +3,7 @@
 // the land comes first and the places settle on it, here the places and roads stand and the land grows around them.
 // shortcut: takes the generator apart by its text and stops when that has changed, join both files when the land needs more than new numbers
 import fs from 'fs';import{execFile}from'child_process';import{promisify}from'util';
-const SEED=[19,4,2]; // one number for each island: another one makes other coasts, heights and rivers
+const SEED=[4,16,5]; // one number for each island: another one makes other coasts, heights and rivers
 const here=new URL('.',import.meta.url),root=new URL('../../',here),src=fs.readFileSync(new URL('tools/map/world.mjs',root),'utf8');
 const cut=(a,b)=>{const i=src.indexOf(a),j=src.indexOf(b,i);if(i<0||j<0)throw Error('world.mjs has changed: '+a);return src.slice(i,j)},swap=(s,a,b)=>{if(!s.includes(a))throw Error('world.mjs has changed: '+a);return s.replace(a,()=>b)};
 // Today's three, Rush and the repair shop of every land, and once on every island the fortune teller and the pigeon tower: each at the end of a short road of its own, beside a place with a free side, rather an opening, some further out than others. Today's three stands as near to the harbour as there is room
