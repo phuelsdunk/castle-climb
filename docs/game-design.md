@@ -68,3 +68,20 @@ No study about chess sounds was found. These are about short sounds in general.
 Our own ideas: winning is a short rising tune and losing two calm knocks before the king falls, all played with real pieces. The hand, the weight of the piece, the clock and the opponent's touch change the sound a little. It never depends on how good a move is during play, because that would be a hint.
 
 Measured by us: how sharp a normal move is (an estimate, lower is softer) was 1.0 for a set of heavy pieces, 1.2 for the recordings of Soft, 1.4 for Wood and 2.1 for Clear. The heavy set lost because most of its sound is below 400 Hz, which small phone speakers hardly play. So check every new sound above 500 Hz too: the first knock for mistakes was about 11 dB weaker there than a normal move, and was replaced.
+
+## Music
+
+All of this is our own idea, not a finding from a study. How it is made and played is in [sound-design.md](sound-design.md), and `docs/music` has a page to hear it.
+
+| What we want | What we do |
+|---|---|
+| You get to know the openings by ear | Every opening has a melody of its own, and relatives begin and end alike: the Najdorf grows out of the Sicilian, as on the board. It plays before you know the name, which stays a secret |
+| The music belongs to your game | It follows the opening, the middlegame and the endgame, and changes at the next bar without a gap |
+| Little time feels exciting, not stressful | At most a third faster, and in the last ten seconds only a soft drum and the drone, so that you can think |
+| A hard puzzle feels like an adventure | Low and grand with a horn, never faster, because hard puzzles need time |
+| It takes you along on the way of chess | Old kinds of instruments from India to Europe |
+
+- **What it may tell:** only what everybody can see: the opening, the stage, the clocks and the rating of a puzzle. That the book ends is no verdict, because many good moves aren't in it. Never who is winning or how good a move was.
+- **The one exception:** a puzzle plays the melody of its theme from the start, which is a hint for whoever knows it. The player chose that over hearing it only as a reward at the end.
+- **The map is calmer:** each land has real medieval tunes with a silence after each.
+- **Still open:** a melody lasts about half a minute and comes back with other instruments and small turns, without a pause. An early loop of that length was annoying, so ask after long games whether it tires. No one has judged the 158 melodies one by one yet: the tests find mistakes, only ears can tell whether a tune is beautiful.
