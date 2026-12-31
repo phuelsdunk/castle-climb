@@ -25,6 +25,9 @@ globalThis.Worker=class{postMessage(c){const say=(t,ms)=>later(()=>this.onmessag
  if(c==='uci')say('uciok',1);if(c==='stop')say('bestmove a2a3',10);if(c.startsWith('go')&&n++){say('info depth 14 multipv 1 score cp 250 pv d2d4',20);say('bestmove d2d4',25)}}};
 const fish=await import('../fish.js'),[one,two]=await Promise.all([fish.ask('A',600),fish.ask('B',600)]);
 assert.equal(one.best,'a2a3');assert.equal(two.best,'d2d4');assert.equal(two.cp,250);
+// it comes late: until then there is no answer, but it isn't given up for good
+{let slow;const W=globalThis.Worker;globalThis.setTimeout=(f,ms)=>later(f,ms===25000?5:ms);globalThis.Worker=class{constructor(){slow=this}postMessage(){}};
+ const f=await import('../fish.js?late');assert.equal(await f.start(),false);slow.onmessage({data:'uciok'});assert.equal(await f.start(),true);globalThis.Worker=W}
 globalThis.setTimeout=later;
 
 // saves
@@ -76,6 +79,9 @@ const sw=read('sw.js').toString(),FILES=JSON.parse(/FILES=(\[.*?\])/.exec(sw)[1]
 const app=fs.readdirSync(root).filter(f=>/\.(js|json|html|wasm|woff2|wav|png|webmanifest)$/.test(f)&&!['sw.js','puzzles.json'].includes(f)).concat(['land','band'].flatMap(d=>fs.readdirSync(new URL(d,root)).map(f=>d+'/'+f)));
 assert.deepEqual([...FILES.filter(f=>f!=='./'),...Object.keys(DATA)].sort(),app.sort(),'FILES and DATA in sw.js');
 for(const f in DATA)assert.equal(DATA[f],createHash('sha256').update(read(f)).digest('hex').slice(0,8),`the mark of ${f} in sw.js`);
+// a big file that is still the old one is not kept, and then nothing is installed
+for(const old of[false,true]){const on={},kept=[];new Function('self','caches','fetch','Request',sw)({addEventListener:(n,f)=>on[n]=f,skipWaiting(){}},{open:async()=>({addAll:async()=>{},match:async()=>{},put:async k=>{kept.push(k)}})},async f=>new Response(old&&f.startsWith('sounds.wav')?'old':read(f.split('?')[0])),function(f){return new String(f)});
+ let done;on.install({waitUntil:p=>done=p});if(old)await assert.rejects(done,/sounds\.wav/);else await done;assert.equal(kept.some(k=>k.startsWith('sounds.wav')),!old)}
 // weak book moves: known ones are fine, rare ones without a name go to Stockfish
 const {shaky,trap}=await import('../pieces.js'),book=s=>{const l=ids(s);return[l.at(-2),B.kids(l.at(-2)).find(e=>e.to===l.at(-1))]};
 for(const s of['f2f4','e2e4 c7c5 d2d4 c5d4 c2c3'])assert.ok(!shaky(...book(s))&&!trap(...book(s)),s);

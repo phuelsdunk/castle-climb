@@ -3,7 +3,7 @@ import {TRICKS,MIXED,RIVAL} from './land-data.js';
 import {THINGS,LOOK} from './signs.js';
 // The 3D models of the map, made by code from a few solid shapes, in the colours of the drawings in land.js. No state: world.js puts them on the land.
 // x to the right, y away from you, z up, one step is one step of the map. The foot of a model stands at 0, 0, 0 and its front looks towards you (-y)
-const BR=['#f58c66','#bf5238','#a8323e','#5a1a24','#ffb08c'],ST=['#ddd4c4','#a0957f','#4d6f9c','#4a4236','#f5efe2'],WO=['#d99a58','#96602c','#8a4a24','#4a2a12','#f0bb80'],IR=['#8b9bb2','#4b5a70','#33405a','#1c2433','#b9c6d8'],CM=['#fff3dc','#d3b68c','#d6533c','#5a1a24','#ffffff'],DK=['#7a659c','#4b3c63','#8f78ad','#2c2040','#8f78ad'],LI=['#e9d3a0','#c2a066','#8a5fbf','#3a2500','#fffaf0'];
+const BR=['#f58c66','#bf5238','#a8323e','#5a1a24','#ffb08c'],ST=['#ddd4c4','#a0957f','#4d6f9c','#4a4236','#f5efe2'],WO=['#d99a58','#96602c','#8a4a24','#4a2a12','#f0bb80'],IR=['#8b9bb2','#4b5a70','#33405a','#1c2433','#b9c6d8'],CM=['#fff3dc','#d3b68c','#d6533c','#5a1a24','#ffffff'],LI=['#e9d3a0','#c2a066','#8a5fbf','#3a2500','#fffaf0'];
 const NIGHT='#24110f',GOLD='#ffce4a',RED='#ff5b3e';
 let P,C,M; // the corners and colours of the model that is being made, and where the shapes go now
 const at=([x,y,z])=>{for(const f of M)[x,y,z]=f(x,y,z);return[x,y,z]};

@@ -1,5 +1,6 @@
 // Turns Stockfish's answer to a wrong puzzle move into plain words, and a puzzle's solution into hints.
 // facts() works out what happens and claims only what it can see on the board; words() picks a sentence for it.
+import {chance} from './fish.js';
 export const NAME={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'},COLOR={w:'White',b:'Black'};
 export const other=c=>c==='w'?'b':'w',cap=s=>s[0].toUpperCase()+s.slice(1);
 export const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'); // text that is safe to put on the page
@@ -39,7 +40,7 @@ export function facts(Chess,fen,u,r,{sol=[],themes=[],first=false}={}){
  const gone=Math.max(...bal.slice(i+1))<0;f.pawn=settled&&gone&&f.net===-1;
  // trades on the square of their answer. swap: they take there, and you take back. again: you took there, and they take back. sum: what all the captures there bring you
  f.swap=!!(a.captured&&line[1]?.captured&&line[1].to===a.to);f.again=!!(a.captured&&m.captured&&a.to===m.to);f.sum=f.again?VAL[m.captured]:0;for(const x of line){if(!x.captured||x.to!==a.to)break;f.sum+=(x.color===me?1:-1)*VAL[x.captured]}
- const part=line.slice(0,i+1),lost=part.map((x,j)=>({x,j})).filter(({x,j})=>x.color===opp&&x.captured&&!(j&&part[j-1].captured&&part[j-1].to===x.to&&VAL[part[j-1].captured]>=VAL[x.captured])),got=part.filter(x=>x.color===me&&x.captured);
+ const part=line.slice(0,i+1),lost=part.map((x,j)=>({x,j})).filter(({x,j})=>x.color===opp&&x.captured&&!(j&&part[j-1].captured&&part[j-1].to===x.to&&VAL[part[j-1].captured]>=VAL[x.captured]));
  if(settled&&f.net<=-2){
   const pr=part.findIndex(x=>x.color===opp&&x.promotion);if(pr>=0&&bal[pr]>-2){f.show=pr;f.pawnTo=part[pr].to;f.becomes=NAME[part[pr].promotion];return{...f,tag:'promotes'}}
   if(lost.length>1&&lost.every(o=>o.x.captured==='p')){f.show=lost[lost.length-1].j;f.count=lost.length;return{...f,tag:'pawns fall'}}
@@ -172,7 +173,6 @@ export const spoken=m=>m.san.startsWith('O-O')?'castling':`${NAME[m.piece]} ${m.
 const HARM=/^(stalemate|draw|back rank|back rank soon|mated|mated soon|promotes|bad trade|check taken|moved into it|opened line|left guard|still hanging|forked|line|pawns fall)$/;
 const SHAKY=/^(line|forked|bad trade|pawns fall)$/; // read from the line: if the score hardly drops, it all comes back later
 const atHome=(g,c)=>all(g,c).filter(q=>(q.type==='n'&&'bg'.includes(q.square[0])||q.type==='b'&&'cf'.includes(q.square[0]))&&q.square[1]===(c==='w'?'1':'8')).length;
-const chance=cp=>100/(1+Math.exp(-.00368208*cp));
 export function explain(Chess,fen,u,before,after,{mine=true,past=[],seed=0,bad=null,threat=null,next:soon=null,good=null}={}){
  const g=new Chess(fen),m=play(g,u),name=spoken(m);
  if(g.isCheckmate())return{verdict:'Checkmate',text:`${cap(name)} ends the game.`};
@@ -360,7 +360,7 @@ function falls(was,P,B){const me=P[0].color,p=sums(P,me),b=sums(B,me),rest=l=>{f
  return p[i]===0&&b[j]===1&&w>=0&&!P.slice(0,i).some(x=>x.color===me&&x.captured==='p'&&x.to===B[w].to)?`You could have won their pawn on ${B[w].to}${w?` with your ${NAME[B[w].piece]}`:''}.`:''}
 /* habits that cost time. Each was counted on 941 mistakes without a reason: it fits the move played far more often than the better move.
    P, B: the moves after the move played and after the better one */
-function* habit(Chess,fen,P,B){const was=new Chess(fen),m=P[0],me=m.color,at=(l,n)=>ahead(Chess,fen,l,n),p=NAME[m.piece];
+function* habit(Chess,fen,P,B){const was=new Chess(fen),m=P[0],me=m.color,at=(l,n)=>ahead(Chess,fen,l,n);
  const again=moves(P)[0];
  const home=atHome(was,me);if(m.piece==='q'&&!m.captured&&home>1){if(again)yield'Your queen comes out early and soon has to move again.';if(home>2)yield`Your queen comes out early, while ${home===3?'three':'four'} of your knights and bishops are still at home.`}
  const now=at(P,1),end=at(P,8),other=at(B,8),shut=all(now,me).find(q=>q.type==='b'&&q.square[1]===(me==='w'?'1':'8')&&!reach(now,q.square)&&was.get(q.square)?.type==='b'&&reach(was,q.square)&&end.get(q.square)?.type==='b'&&other.get(q.square)?.type!=='b');
@@ -391,7 +391,7 @@ const rank=(l,harm)=>{const t=l[0]||'',pawn=l.find(x=>PAWN.test(x));if(pawn&&[EM
 // nothing falls, yet the move costs something: the usual reasons, each checked on the board
 function* quiet(Chess,fen,f,past,big,stood=0,best=null,later=()=>'',good=null,sound=[]){const was=new Chess(fen),m=f.move,a=f.reply,me=f.me,g=new Chess(fen);play(g,m.from+m.to+(m.promotion||''));play(g,a.from+a.to+(a.promotion||''));
  const nr=+fen.split(' ')[5],r=me==='w'?['1','2','3']:['8','7','6'],rights=fen.split(' ')[2],early=nr<=12,home=atHome(g,me),castles=m.san.startsWith('O-O');
- const B=steps(Chess,fen,good),P=[m,...f.line].slice(0,14),swap=f.swap||f.again,calm=B.length&&Math.abs(stood)<250,late=ahead(Chess,fen,P,9);
+ const B=steps(Chess,fen,good),P=[m,...f.line].slice(0,14),calm=B.length&&Math.abs(stood)<250,late=ahead(Chess,fen,P,9);
  if(B[0]?.captured&&B[0].captured!=='p'&&!m.captured&&material(was,me)<=-2&&material(late,me)<=-2)yield`You don\'t take their ${NAME[B[0].captured]} on ${B[0].to}, so you stay behind in pieces.`;
  const hits=targets(g,a.to,me).filter(q=>q.type!=='k');if(hits.length>1&&a.piece!=='k'&&!g.attackers(a.to,me).some(s=>g.get(s).type!=='k'&&VAL[g.get(s).type]<=VAL[a.piece]))yield`Their ${f.by} ${a.captured?'takes':'goes to'} ${a.captured?`your ${f.hit} on ${f.at}`:f.at} and attacks your ${names(hits.map(q=>NAME[q.type]))} at once.${g.attackers(a.to,me).some(s=>g.get(s).type==='k')?' If your king takes it, it gets pulled out into the open.':''}`;
  const left=calm&&untaken(Chess,fen,past,m,B[0],P);if(left)yield left;
