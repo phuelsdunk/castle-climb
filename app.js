@@ -139,7 +139,7 @@ function load(p,mode){const ch=new Chess(p.fen),g=begin(ch,other(ch.turn()),{p,m
  later(mode==='rush'?280:600,()=>{if(g===G){step();G.on=true}})}
 const base=()=>acts(...(G.wrong?[['Why not?',why]]:[]),...(G.hs>2?[]:[[['Hint','More help','Show the move'][G.hs||0],hint,0,G.hs===1&&!G.help&&!G.miss&&rated()?'counts as a miss':'']]),G.mode==='quest'?['Run away',flee,0,G.first&&!G.miss&&!G.help?'counts as a miss':'']:['Show answer',reveal]);
 // from a puzzle on the road: back to the map, and the puzzle stays
-function flee(){if(!G.miss)fail();const{d}=G;CB.quest('fled');show('openings');toast(d?`It waits for you on the road. Rating ${S.r} (${d})`:'It waits for you on the road.')}
+function flee(){if(!G.miss)fail();const{d,q}=G;show('openings');toast(d?`${q} Rating ${S.r} (${d})`:q)}
 function step(){G.hs=0;const u=G.p.mv[G.i++],m=put1(G.ch,u);G.lm=m;sync(m);last(m);snd.move(m,{f:touch()})}
 function attempt(u){const f=u.slice(0,2),t=u.slice(2,4),g=G,m=put1(G.ch,u);sync(m);G.on=false;snd.move(m);
  if(u===G.p.mv[G.i]||G.ch.isCheckmate()){last(m);mark('good',t);G.i++;
@@ -155,7 +155,7 @@ function rate(win){const was=rank(),old=S.r,t=today();if(S.last&&S.last<t)S.rd=r
 const rated=()=>G.mode==='daily'||G.mode==='mixed'||(G.mode==='trick'||G.mode==='quest')&&G.first||G.mode==='rush'&&S.n<PLACE-1; // Rush only helps to find the level. A puzzle without a clock has the last word
 // note the puzzle for the diary, with the wrong tries
 function jot(){const i=G.p.id,w=(G.tries||[]).map(t=>[t.i,t.u]),old=S.pp.find(o=>o.i===i);S.pp=[...S.pp.filter(o=>o!==old),{i,t:Date.now(),...((w.length||old?.w)&&{w:w.length?w:old.w})}].slice(-1500);}
-function fail(){jot();if(G.miss){save();return}G.miss=true;if(G.mode==='quest')CB.quest('missed');if(G.mode==='trick'){const k=S.mp.k[G.T]??={n:0};k.m=(k.m||0)+1}if(G.mode==='trick'&&G.secret){const t=S.mp.t;t[G.T]=(t[G.T]||0)+1;if(t[G.T]===TRIES&&CB.leads(G.T))toast('Three good tries. A road appeared on the map.')}S.run=0;S.seen[G.p.id]=1;if(!S.miss.includes(G.p.id))S.miss.push(G.p.id);
+function fail(){jot();if(G.miss){save();return}G.miss=true;if(G.mode==='quest')G.q=CB.quest('missed');if(G.mode==='trick'){const k=S.mp.k[G.T]??={n:0};k.m=(k.m||0)+1}if(G.mode==='trick'&&G.secret){const t=S.mp.t;t[G.T]=(t[G.T]||0)+1;if(t[G.T]===TRIES&&CB.leads(G.T))toast('Three good tries. A road appeared on the map.')}S.run=0;S.seen[G.p.id]=1;if(!S.miss.includes(G.p.id))S.miss.push(G.p.id);
  if(!G.help&&rated())G.d=rate(false);if(G.mode==='rush'){R.lives--;hud()}save()}
 // flying west can put the date back a day: that is no new day. A day further ahead was a wrong clock
 function tick(){const y=today();if(S.day<y||S.day>today(1)){S.days=S.day===today(-1)?S.days+1:1;S.day=y;S.bestDay=Math.max(S.bestDay,S.days);if(S.days>1)toast(`${S.days}-day streak!`)}}
