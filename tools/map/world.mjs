@@ -61,7 +61,6 @@ const world=(seed,again=ME.roads||0)=>{let r0=seed*7919+13+RG*104729;const rnd=(
  const sites= // here docs/opening-map/around.js goes on: the network finds its place
 const share=w=>{const f=MINE.map(()=>new Float32Array(N)),g=PL.map(i=>[...w.at[i],MINE.indexOf(land(i))]);for(let c=0;c<N;c++){const x=X(c)*C+90*w.fbm(X(c)*C,Y(c)*C,260,110),y=Y(c)*C+90*w.fbm(X(c)*C,Y(c)*C,260,120),d=MINE.map(()=>1e9);for(const[a,b,r]of g){const e=Math.hypot(a-x,(b-y)*1.1);if(e<d[r])d[r]=e}MINE.forEach((_,r)=>{f[r][c]=MINE.length<2?1:Math.max(-3,Math.min(3,(Math.min(...d.filter((_,q)=>q!==r))-d[r])/40))})}return f};
 // mid: the spot of each land that is furthest from any border
-const LONG=Math.max(...SPOTS.map(s=>s[1]?.length||13)); // the kinds change places at the end, so every spot has room for the longest name
 const furnish=w=>{let lost=0;const F=share(w),edge=c=>MINE.length>1&&Math.max(...F.map(f=>f[c]))<1.6,mid=MINE.map((_,r)=>{const inn=c=>w.main(c)&&F[r][c]>0,d=spread(Array.from({length:N},(_,c)=>c).filter(c=>!inn(c)));let b=0;for(let c=0;c<N;c++)if(d[c]>d[b])b=c;return[X(b)*C,Y(b)*C]});const{T,flat,rnd,fbm,tier,coast,L,ways,rivers}=w,G=w.at,rp=ways.flatMap(e=>e.pts),RP=rivers.flatMap(r=>r.pts),PLS=PL.map(i=>[...G[i],i]),J=Object.keys(G).filter(n=>n[0]==='J').map(n=>G[n]);
  const Ky=y=>.8+.24*(y-400)/(H-658),wideOf=i=>kind(i)==='volcano'?150:kind(i)==='city'?104:66,gates=[];
  const clear=(x,y,w,h,d)=>rp.every(p=>Math.abs(p[0]-x)>w+13||p[1]<y-h-10||p[1]>y+d+12)&&RP.every(p=>Math.abs(p[0]-x)>w+24||p[1]<y-h*.3-20||p[1]>y+d+22);

@@ -12,16 +12,19 @@ function gamma(a,r){const up=a<1?Math.log(1-r())/a:0,d=(a<1?a+1:a)-1/3,c=1/Math.
 // how much more than others of that rating somebody does something: 0 is average, 1 a usual difference. y: their 10 numbers, g: the mix of them that is only strength
 const habit=(f,y,g)=>{const l=STYLE.L[STYLE.F.indexOf(f)];return dot(l,y)/Math.sqrt(dot(l,l)-dot(l,g)**2/dot(g,g))};
 const strongAt=b=>STYLE.strong.map(l=>dot(l,b)),sizeAt=b=>Math.max(.1,dot(STYLE.size,b)),clip=(x,i)=>Math.max(-4*STYLE.sd[i],Math.min(4*STYLE.sd[i],x[AT[i]]));
-export function person(seed,elo){const r=dice(seed),b=basis(elo),z=STYLE.L[0].map(()=>bell(r)),own=bell(r)*STYLE.own;
+// likes: the openings of the place they live at, with their share (GAMES in land-data.js): one of them is theirs
+const HOME=.9; // how often they go for it, as long as the other side lets them
+export function person(seed,elo,likes){const r=dice(seed),b=basis(elo),z=STYLE.L[0].map(()=>bell(r)),own=bell(r)*STYLE.own;
  // which mix of the 10 numbers makes someone stronger: taken out, because how strong they are is up to the rating
  const g=strongAt(b),k=dot(z,g)/dot(g,g),size=sizeAt(b),y=z.map((x,i)=>(x-k*g[i])*size),w=STYLE.L.map(l=>dot(l,y));
+ let t=likes?dice(seed,'home')():0;const path=likes?(likes.find(l=>(t-=l[1])<0)||likes[0])[0].match(/[a-h]\d[a-h]\d/g)||[]:[];
  return{elo:elo+dot(STYLE.fix,b),pace:Math.exp(bell(r)*.13),
   // a feature by its name, or 'pace'
   habit(f){return f==='pace'?-Math.log(this.pace)/.13:habit(f,y,g)/size},
   // what they add to the score of a move, from its features
   lean:x=>w.reduce((s,v,i)=>s+v*clip(x,i),0),
-  // their own openings: the counted games of a position shared out again, the same way every time. A favourite is a move at that point of the game, so a setup they like comes back whatever you answer. Usual moves are likely favourites, and the more loyal they are, the more one move gets. Now and then (odd) they play like everyone else
-  taste(h,ply){const l=Object.entries(h),n=l.reduce((s,[,c])=>s+c,0);if(!n)return h;const a=Math.exp(dot(STYLE.loyal[ply<2?ply:ply<6?2:3],b)+own),s=l.map(([u,c])=>c?gamma(a*c/n,dice(seed,ply+u)):-Infinity),t=Math.max(...s),e=s.map(x=>Math.exp(x-t)),q=e.reduce((s,x)=>s+x,0);return Object.fromEntries(l.map(([u],i)=>[u,(1-STYLE.odd)*n*e[i]/q+STYLE.odd*h[u]]))}}}
+  // their own openings: the counted games of a position shared out again, the same way every time. A favourite is a move at that point of the game, so a setup they like comes back whatever you answer. Usual moves are likely favourites, and the more loyal they are, the more one move gets. Now and then (odd) they play like everyone else. mv: the moves so far
+  taste(h,ply,mv=[]){const l=Object.entries(h),n=l.reduce((s,[,c])=>s+c,0);if(!n)return h;const at=path[ply] in h&&path.slice(0,ply).every((m,i)=>m===mv[i]?.slice(0,4))?HOME:0;const a=Math.exp(dot(STYLE.loyal[ply<2?ply:ply<6?2:3],b)+own),s=l.map(([u,c])=>c?gamma(a*c/n,dice(seed,ply+u)):-Infinity),t=Math.max(...s),e=s.map(x=>Math.exp(x-t)),q=e.reduce((s,x)=>s+x,0);return Object.fromEntries(l.map(([u],i)=>[u,(1-at)*((1-STYLE.odd)*n*e[i]/q+STYLE.odd*h[u])+(u===path[ply]?at*n:0)]))}}}
 
 // The other way round: which 10 numbers fit somebody's real moves? q adds up what their moves say: G, how far their choices lie from those of the average player, and H, how much that tells (upper half)
 export const blank=()=>({G:Array(10).fill(0),H:Array(55).fill(0)});

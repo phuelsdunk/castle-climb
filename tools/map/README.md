@@ -1,6 +1,6 @@
 # The opening map
 
-Three islands with nine lands, made by code from fixed numbers. `land/0.json` to `land/2.json` (one island each) and `land/all.json` (where each place is, the ship lanes, where every tunnel and magic gate comes out) are the result; never edit them by hand.
+Three islands with nine lands and a small one for the special places, made by code from fixed numbers. `land/0.json` to `land/3.json` (one island each) and `land/all.json` (where each place is, the ship lanes, where every tunnel and magic gate comes out) are the result; never edit them by hand.
 
 **How the map is planned and made, step by step, is in `docs/opening-map/README.md`.** Here are the generator, the painting and the tools for looking at it.
 
@@ -20,7 +20,7 @@ Three islands with nine lands, made by code from fixed numbers. `land/0.json` to
 | The puzzle places: which building and thing | `signs.js` |
 | Walking, puzzles on the roads, places for puzzles and games | `map.js` |
 
-A new land moves the places, never the progress: the save knows places by their moves (`S.mp`). After a change run `node tools/test.mjs`: it checks that every piece and puzzle place has one place, the openings can be reached without a puzzle, every stop can be reached by road, none has more than four ways and the moves on the roads are right.
+A new land moves the places, never the progress: the save knows places by their moves (`S.mp`). After a change run `node tools/test.mjs`: it checks that every piece, puzzle place and place for games has one place, every place blocks what lies behind it, every stop can be reached by road, none has more than four ways and the moves on the roads are right.
 
 ## The map in 3D (`world.js`)
 - **Land:** `land/N.relief` holds the heights: for every spot (16 steps wide) how far inside the coast and each of the three cliffs it lies, as four signed bytes, and then how much the ground rises towards the next step, as two more. The steps are wide and without narrow bits, rivers lie in valleys and never climb, and roads hardly climb: linked places prefer the same height, a road crosses a step head-on, and going up and soon down again costs a lot. The run prints how often that still happens, and how many ramps are too short.

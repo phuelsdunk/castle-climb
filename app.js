@@ -10,11 +10,11 @@ import {versus} from './versus.js';
 import {board} from './board.js';
 import {music,LEVEL} from './music.js';
 import {sounds,touch,BOARDS} from './sound.js';
-import {dress,worn,item,goal,metal} from './gear.js';
+import {dress,item,goal,metal} from './gear.js';
 import {diary,dayOf} from './diary.js';
 import {mystyle} from './mystyle.js';
 import * as fish from './fish.js';
-import {TRICKS,THEMES,LEVELS} from './land-data.js';
+import {TRICKS,THEMES,hosts} from './land-data.js';
 import {TRIES} from './map.js';
 import {analysis,treeOf} from './analysis.js';
 import {other,facts,words,hints,play as put1} from './explain.js';
@@ -73,7 +73,7 @@ function daily(){
 
 /* ---------- sound ---------- */
 // the music of the land you are in, and the tune of the place where you play (music.js). S.mu: 0 off, 1 quiet, 2 loud
-const mus=music(()=>S.mu),tune=(id,r)=>{const w=CB.where();view==='play'?mus.play(id||w.id,id?r:w.r):mus.play('land',w.r)};
+const mus=music(()=>S.mu),tune=(id,r)=>{const w=CB.where();view==='play'?mus.play(id||w.id,(id?r:w.r)%9):mus.play('land',w.r%9)}; // the special island sounds like the first land
 const notes=()=>{for(const i of['mmus','pmus']){const b=$(i);b.dataset.l=S.mu;b.setAttribute('aria-label',`Music: ${LEVEL[S.mu].toLowerCase()}`)}};
 const snd=sounds(()=>({on:S.snd,board:BOARDS[S.sb]?S.sb:'soft'}));
 
@@ -99,9 +99,9 @@ const bare=()=>piece(rank()[1],'w',1).replace(/^<svg[^>]*>|<\/svg>$/g,'');
 // on Me: the games that aren't finished, and the diary
 function rows(){$('rows').innerHTML=VS.cards()+row('diary',svg('diary'),'Diary',DI.today(),'›')}
 const row=(g,i,b,s,e)=>`<button class="row" data-g="${g}">${i}<span><b>${b}</b><span class="soft">${s}</span></span><em>${e}</em></button>`;
-// what happens at the places for puzzles and games on the map (SPOTS in land-data.js). left: how much waits there, who: the opponent who stands there, sign: what the game waits for that is going on there
-const spots={left:k=>!P.length?0:k==='daily'?3-daily().done.length:k==='fix'?VS.waiting()+S.om.length+missed().length:0,who:(k,i)=>k==='game'?VS.sits(i):'',sign:i=>VS.sign(i),
- go(k,i){if(k==='game')return VS.meet(i);if(k==='see')return OP.see();if(k==='post')return CB.just();if(!P.length)return toast('The puzzles are still loading. One moment.');if(k==='rush')return rush();if(k==='daily')return next(k);
+// what happens at the places for games and on Champions' Isle (GAMES and ISLE in land-data.js). left: how much waits there, who: the opponent who stands there, sign: what the game waits for that is going on there
+const spots={left:k=>!P.length?0:k==='daily'?3-daily().done.length:k==='fix'?VS.waiting()+S.om.length+missed().length:0,who:i=>hosts(i)?VS.sits(i):'',sign:i=>VS.sign(i),
+ go(k){if(hosts(k))return VS.meet(k);if(k==='see')return OP.see();if(!P.length)return toast('The puzzles are still loading. One moment.');if(k==='rush')return rush();if(k==='daily')return next(k);
   // the repair shop: moments from your games first, then openings, then puzzles
   VS.waiting()?VS.fixes():S.om.length?OP.fix():missed().length?next('review'):toast('Nothing to repair. Well done!')}};
 // all five ratings: puzzles, and one for each group of games
@@ -220,7 +220,7 @@ function found(clean){const T=G.T,k=S.mp.k[T]??={n:0},n=NEED,{t,name}=TRICKS[T],
  k.d=today();G.secret=false;return[`You found the ${th}!`,what+(road?' A new road appears on the map.':'')]}
 const OP=openings({analyse:o=>AN.open(o),$,S:()=>S,G:()=>G,save,say,acts,sync,last,mark,clr,snd,gain,tick,show,toast,draw,begin});
 const CB=castles({$,tune:()=>tune(),S:()=>S,G:()=>G,begin,sync,last,mark,clr,draw,snd,say,acts,show,piece,save,gain,tick,confetti,pop,toast,quest,trick,spots,hero,bare,analyse:o=>AN.open(o)});
-const VS=versus({fix:OP.games,$,S:()=>S,G:()=>G,begin,sync,last,slot:BD.slot,snd,say,acts,save,gain,tick,confetti,analyse:o=>AN.open(o),piece,toast,rank:e=>rankOf(e)[1],hero,show,rows,map:()=>CB.redraw(),tune,gear:t=>later(1500,()=>{snd.up();confetti();pop(hero(),'New gear!',t,'Put it on')}),view:()=>view,stop:()=>$('play').classList.add('fin')});
+const VS=versus({fix:OP.games,$,S:()=>S,G:()=>G,begin,sync,last,slot:BD.slot,snd,say,acts,save,gain,tick,confetti,analyse:o=>AN.open(o),piece,toast,rank:e=>rankOf(e)[1],hero,show,rows,map:()=>CB.redraw(),leads:i=>CB.leads(i),tune,gear:t=>later(1500,()=>{snd.up();confetti();pop(hero(),'New gear!',t,'Put it on')}),view:()=>view,stop:()=>$('play').classList.add('fin')});
 const MY=mystyle({$,S:()=>S,view:()=>view,save,level:k=>VS.level(k),weights:k=>VS.weights(k)});
 const DI=diary({$,past:()=>stored.keep(S).then(stored.all),again:o=>VS.again(o),page:o=>VS.page(o),rank:e=>rankOf(e)[1],S:()=>S,view:()=>view,piece,puzzles:()=>BY,theme:p=>themeOf(p)?.[0]||'Puzzle',analyse:o=>AN.open(o),puzzle:(p,tries)=>AN.open({fen:p.fen,main:p.mv,at:1,me:other(p.fen.split(' ')[1]),back:'puzzle',tree:marked({p,tries}),tries})});
 

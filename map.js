@@ -1,15 +1,15 @@
-// The opening map: three continents with nine lands, every place is a piece (pieces.js), and you walk your piece from one to the next. The land comes from land/ (made by docs/opening-map and tools/map), names and texts from land-data.js. world.js draws all of it in 3D; this file knows the rules, says what stands where, and lays names, buttons and your piece over the picture.
+// The opening map: three islands with nine lands, and Champions' Isle for what isn't a level (ISLE in land-data.js). You walk your piece from one to the next. The land comes from land/ (made by docs/opening-map and tools/map), names and texts from land-data.js. world.js draws all of it in 3D; this file knows the rules, says what stands where, and lays names, buttons and your piece over the picture.
 // Every continent is loaded when it comes near the screen.
-// Every place is a level: an opening or a puzzle place (TRICKS in land-data.js, played in app.js). One good climb finishes it, and the roads to its next levels appear (order()), also the side road to a tunnel or magic gate: a stop of its own that brings you to another place, also one you haven't reached yet.
+// Every place is a level: an opening, a puzzle place (TRICKS in land-data.js, played in app.js) or a place for games (GAMES, versus.js). Passing it is the only way on, as in Mario. One good climb finishes an opening, one win a place for games, and the roads to its next levels appear (order()), also the side road to a tunnel or magic gate: a stop of its own that brings you to another place, also one you haven't reached yet.
 // S.mp: at: the key of the place you are at, b: places you have been to, also the tunnels and gates you have used, s: places a chest showed you from far away, c: the colour of the first try, t: tries that didn't work, k: the puzzle places, r: the puzzles on the roads, v: the land they stand on, d: the day the last one came by itself. A place with a good climb counts as visited, so older saves open what they have.
 // Nothing here tells you which opening a place is: you find out by playing it. Its name stands on the map after your first good climb there.
 // Roads and crossings aren't saved: they follow from the levels that are finished.
-import {LANDS,REGIONS,PLACES,QUESTS,SPOTS,GAMES,spotName,TRICKS,THEMES,LEVELS} from './land-data.js';
+import {LANDS,REGIONS,PLACES,QUESTS,ISLE,GAMES,spotName,TRICKS,THEMES,LEVELS} from './land-data.js';
 import {DR,near,SPOT} from './land.js';
 import {esc} from './explain.js';
 const calm=globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches,wait=t=>new Promise(r=>setTimeout(r,t));
 const json=async f=>{const r=await fetch('land/'+f+'.json');if(!r.ok)throw Error(f);return r.json()};
-const node=i=>i[0]==='J',stall=i=>'SG'.includes(i[0]),door=i=>'tg'.includes(i[0]),lvl=i=>!node(i)&&!stall(i)&&!door(i),job=i=>GAMES[i]?'game':SPOTS[i[2]][0],other=(e,i)=>e.a===i?e.b:e.a,back=l=>[...l].reverse(),NM=i=>PLACES[i][1];
+const node=i=>i[0]==='J',stall=i=>i in ISLE,door=i=>'tg'.includes(i[0]),lvl=i=>!node(i)&&!stall(i)&&!door(i),other=(e,i)=>e.a===i?e.b:e.a,back=l=>[...l].reverse(),NM=i=>PLACES[i][1];
 const same=l=>{let n=0;while(l.length&&l[0][n]!==undefined&&l.every(w=>w[n]===l[0][n]))n++;return n};
 const wind=l=>['east','south-east','south','south-west','west','north-west','north','north-east'][(Math.round(Math.atan2(l[24][1]-l[0][1],l[24][0]-l[0][0])/Math.PI*4)+8)%8];
 /* Puzzles wait on the roads. r: 'continent:road' to {t: since when, k: which of QUESTS, i: its puzzle once you have looked, p: you sneaked past, m: you missed it}.
@@ -17,18 +17,17 @@ const wind=l=>['east','south-east','south','south-west','west','north-west','nor
 export const BORED=7,BACK=3,MOST=6,DAY=864e5;
 export const tidy=(r,miss,now)=>{for(const k in r)if(r[k].m?!miss.includes(r[k].i):now-r[k].t>BORED*DAY)delete r[k];return MOST-Object.values(r).filter(v=>!v.m).length};
 // the last level on the way to a place that you can get to (can) and haven't finished. It is finished before anything behind it appears
-export const blocker=(trails,to,can)=>{const l=new Set([to]);for(const i of l){if(can(i))return i;for(const t of trails)if(t.b===i&&(t.tree||t.or))for(const j of[...t.p||[],t.a,...t.x||[]])l.add(j)}};
-export const TRIES=3; // after that many the road appears without a win, so that nobody is stuck
-/* which level opens which, from what the roads of the plan say (docs/opening-map): c: it lies behind that many further crossings, l: a round trip, e: it opens from both ends, s: a side road, 1 to a building, 2 to a tunnel or magic gate.
- Returns the trails: the roads w from a to b, tree: finishing a opens b, with x one of these has to be finished too, and with p all of these: the puzzle places on the way. or: so does this one: past a puzzle place that stands between two openings. The others join two levels that are both finished, so that you can walk in circles.
+export const blocker=(trails,to,can)=>{const l=new Set([to]);for(const i of l){if(can(i))return i;for(const t of trails)if(t.b===i&&(t.tree||t.or))for(const j of[t.a,...t.x||[]])l.add(j)}};
+export const TRIES=3,OPEN=10; // TRIES: after that many the road appears without a win, so that nobody is stuck. OPEN: how many places you pass before ships sail to the special island
+/* which level opens which, from what the roads of the plan say (docs/opening-map): c: it lies behind that many further crossings, l: a round trip, e: it opens from both ends, s: a side road to a tunnel or magic gate, f: always open.
+ Returns the trails: the roads w from a to b, tree: finishing a opens b, with x one of these openings, before the crossing, has to be finished too. or: so does this one, from either end: past a place that stands between two openings. The others join two levels that are both finished, so that you can walk in circles.
  home: the road that leads to a stop from the harbour's side */
 export function order(w){const home={},level=i=>i in w.in,trails=[];
  for(const side of[0,1])w.ways.forEach((e,i)=>{if(!e.l&&!!(e.e||e.s)===!!side&&!(e.b in home))home[e.b]=i});
  w.ways.forEach((e,i)=>{if(e.l)trails.push({a:e.a,b:e.b,w:[i]});else if(e.e)trails.push({a:e.a,b:e.b,w:[i],or:true},{a:e.b,b:e.a,w:[i],or:true});
-  // past the crossings, and past a puzzle place, back to the opening before it
-  else if(!e.s&&level(e.b)){const l=[i];let a=e.a;while(!level(a)||a in TRICKS){l.unshift(home[a]);a=w.ways[home[a]].a}trails.push({a,b:e.b,w:l,tree:true,c:e.c||0})}});
- for(const t of trails)if(t.c)t.x=trails.filter(q=>q.tree&&q.a===t.a&&q.c<t.c&&!(q.b in TRICKS)).map(q=>q.b);
- for(const t of trails)if(t.tree)t.p=t.w.map(i=>w.ways[i].a).filter(i=>i in TRICKS);
+  else if(!e.s&&!e.f&&level(e.b)){const l=[i];let a=e.a;while(!level(a)){l.unshift(home[a]);a=w.ways[home[a]].a}trails.push({a,b:e.b,w:l,tree:true,c:e.c||0})}});
+ const from=t=>{let a=t.a;while(a in TRICKS||a in GAMES)a=trails.find(q=>q.tree&&q.b===a).a;return a}; // the opening a road comes from, past puzzles and games
+ for(const t of trails)if(t.c){const l=trails.filter(q=>q.tree&&+q.b>=0&&q.c<t.c&&from(q)===from(t)).map(q=>q.b);if(l.length)t.x=l}
  return{trails,home}}
 const NEAR=.645,WIDE=.42,STOP=8,QUAY=176; // sizes on the screen as in world.js. STOP: where on a road (0 to 24) you stand in front of its puzzle, which is at 12. QUAY: how far the landing stage is from its harbour
 // the drawings for the list of places: each is made once and kept as a picture
@@ -40,23 +39,24 @@ const art=(k,f)=>{if(!kept[k]){const b=box(f()),v=[Math.floor(b.x)-5,Math.floor(
 // x: what app.js lends. pieces(): all pieces in the order of LIST with their state, climb(i)
 export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
  let E=null,all=null,c=null,ps=[],here='',last='',busy=false,meet=null,dock=false; // E: the 3D world, c: the continent you are on, dock: you stand on the landing stage of its harbour, where the ships leave, meet: the puzzle you stand at (e: its road, rest: the way after it)
- const L=LANDS.map((l,n)=>({n,at:l.at,hub:String(l.hub),on:null,grow:[],tags:[]}));
+ const L=LANDS.map((l,n)=>({n,at:l.at,hub:String(l.hub),on:null,grow:[],tags:[]})),FAR=L[3],LAST=REGIONS.length-1; // the special island and its land
+ let isle;const lanes=()=>all.lanes.filter(l=>isle||l.b!==3); // isle: is it open? Until then nothing shows that it is there
  const G=(i,o=c)=>o.w.at[i],of=i=>c.w.ways.filter(e=>e.a===i||e.b===i),key=i=>ps[i].key;
  // hit: finished once, both: with both colours, free: its roads are there. The harbours are where you begin, so theirs always are. on: the roads that are there, grow: those that have just appeared
- const been=i=>lvl(i)?!!(S().b[key(i)]||ps[i].got):stall(i)?!!(S().w[i]||x.S().ev[i]):!!S().b[i],hit=i=>lvl(i)&&(ps[i].got>0||ps[i].built),both=i=>lvl(i)&&(ps[i].built||ps[i].by.every(n=>n>0)),free=i=>hit(i)||LANDS.some(l=>l.hub===+i)||S().t[key(i)]>=TRIES;
- const ready=(t,f=free)=>t.tree?f(t.a)&&(!t.x||t.x.some(f))&&t.p.every(f):f(t.a)&&(t.or||f(t.b));
- // until 11.1 one could walk past a puzzle place: whoever has roads behind one keeps them
- const older=async()=>{const m=S();if(m.v===3)return;if(m.v||Object.values(ps).some(p=>p.got))for(const l of L)for(const t of order(l.w||await json(l.n)).trails)if(t.p&&ready({...t,p:[]}))for(const i of t.p)if(!free(i))m.t[i]=TRIES;if(m.v<2)m.r={};m.v=3};
+ const been=i=>lvl(i)?!!(S().b[key(i)]||ps[i].got||x.S().ev[i]):!!S().b[i],hit=i=>lvl(i)&&(ps[i].got>0||ps[i].built),both=i=>lvl(i)&&(ps[i].built||ps[i].by.every(n=>n>0)),passed=i=>hit(i)||S().t[key(i)]>=TRIES,free=i=>passed(i)||L.some(o=>o.hub===String(i));
+ const ready=(t,f=free)=>t.tree?f(t.a)&&(!t.x||t.x.some(f)):f(t.a)&&(t.or||f(t.b));
+ // version 12 has other roads: the puzzles that waited on the old ones leave (missed ones are in the repair shop), and whoever played before finds the special island open
+ const older=()=>{const m=S(),a=x.S();if(m.v===4)return;m.r={};if(a.n||a.xp||ps.some(p=>p.got))m.b.champ=1;m.v=4};
  const links=o=>{const was=o.on,{ways}=o.w;o.on=new Set();o.shown=new Set();for(const t of o.trails)if(ready(t)){for(const i of t.w)o.on.add(i);if(t.tree||t.or)o.shown.add(t.b)}
   // wherever you have been there is a way back to the harbour, or from a tunnel or gate to the place beside it
   for(const i in o.w.at)if(been(i))for(let j=i;j in o.home;){const n=o.home[j];o.on.add(n);j=ways[n].a;if(door(i))break}
   const ends=()=>{for(const i of o.on)o.shown.add(ways[i].a).add(ways[i].b)};ends();
-  // a side road appears when the opening it starts from is finished. Beside a puzzle place or a crossing it is there as soon as you can get to it
-  ways.forEach((e,i)=>{if(e.s&&(+e.a>=0?free(e.a):o.shown.has(e.a)))o.on.add(i)});ends();o.grow=was?[...o.on].filter(i=>!was.has(i)):[]};
+  // the road to a tunnel or gate appears when the opening beside it is finished
+  ways.forEach((e,i)=>{if(e.f||e.s&&free(e.a))o.on.add(i)});ends();o.grow=was?[...o.on].filter(i=>!was.has(i)):[]};
  const known=(i,o=c)=>been(i)||o.shown.has(i)||lvl(i)&&!!S().s[key(i)],open=(e,o=c)=>o.on.has(o.w.ways.indexOf(e));
  const load=o=>o.p??=json(o.n).then(async w=>{await E.land(o.n,w).then(l=>o.g=l);o.w=w;o.K=near(w);Object.assign(o,order(w))}).catch(e=>{o.p=null;throw e});
  // a continent is loaded when it comes near the screen
- const seen=()=>{for(const o of L)if(!o.p&&!(o.off>Date.now())){const s=all.lands[o.n],r=Math.hypot(view.clientWidth,view.clientHeight)/2/E.eye.Z+300;if(E.eye.x>o.at[0]-r&&E.eye.x<o.at[0]+s.w+r&&E.eye.y>o.at[1]-r&&E.eye.y<o.at[1]+s.h+r)load(o).then(()=>{links(o);draw(o)},()=>o.off=Date.now()+5000)}};
+ const seen=()=>{for(const o of L)if(!o.p&&(o!==FAR||isle)&&!(o.off>Date.now())){const s=all.lands[o.n],r=Math.hypot(view.clientWidth,view.clientHeight)/2/E.eye.Z+300;if(E.eye.x>o.at[0]-r&&E.eye.x<o.at[0]+s.w+r&&E.eye.y>o.at[1]-r&&E.eye.y<o.at[1]+s.h+r)load(o).then(()=>{links(o);draw(o)},()=>o.off=Date.now()+5000)}};
  const at=i=>{here=i;dock=false;const m=S();m.p=lvl(i)?'':c.n+':'+i;if(lvl(i)){last=i;m.at=key(i);m.b[key(i)]=1}x.tune()};
  const where=k=>all.lands.findIndex(a=>k in a.in);
 
@@ -66,15 +66,15 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
   try{E=(await import('./world.js')).world(view,$('mcv'),{tap,frame,live:()=>!$('openings').hidden});view.classList.add('on');globalThis.MAP=E} // MAP: for tools/map/shot.cjs
   // without 3D graphics the list of places still works: choosing the place where you are starts it
   catch(e){console.error(e);E=new Proxy({none:true,eye:{x:0,y:0,Z:NEAR},land:async()=>({high:()=>0})},{get:(t,k)=>t[k]??(()=>{})});x.toast('This browser can\'t draw the map. The list of places at the top still works.')}
-  E.lanes(l.lanes.map(l=>l.pts));all=l};
- async function arrive(){if(busy)return;ps=pieces();for(const i in TRICKS){const k=S().k[i],by=[+!!k?.d,+!!k?.g];ps[i]={key:i,by,got:by[0]+by[1],built:!!k?.g}}
+  all=l};
+ async function arrive(){if(busy)return;ps=pieces();for(const i in TRICKS){const k=S().k[i],by=[+!!k?.d,+!!k?.g];ps[i]={key:i,by,got:by[0]+by[1],built:!!k?.g}}for(const i in GAMES)ps[i]={key:i,by:[0,0],got:+!!S().w[i]};ps.champ={key:'champ',by:[0,0],got:1}
   await(made??=make().catch(e=>{made=null;throw e}));if($('openings').hidden||busy)return;
-  let i=S().at in TRICKS?S().at:ps.findIndex(p=>p.key===S().at);if(i<0){i=ps.reduce((b,p,i)=>p.got>(ps[b]?.got||0)?i:b,-1);if(i<0)i=LANDS[0].hub;last=''}
-  const o=L[where(ps[i].key)];await load(o);await older();if($('openings').hidden)return;c=o;const spot=S().p?.split(':');if(last!==String(i)){meet=null;if(door(spot?.[1]||'-'))here=last=String(i);else at(String(i))}for(const o of L)if(o.w)links(o);if(!lvl(here)&&!reach(c).has(here))at(last);if(spot?.[0]===String(c.n)&&reach(c).has(spot[1]))at(spot[1]);strew();if(meet&&!meet.pass&&!sits(meet.e))meet=null;portrait();rest();E.run();look(true,NEAR);drawAll();if(meet?.pass)past()}
+  let i=ps[S().at]?.key===S().at?S().at:ps.findIndex(p=>p.key===S().at);if(i<0){i=ps.reduce((b,p,i)=>p.got>(ps[b]?.got||0)?i:b,-1);if(i<0)i=LANDS[0].hub;last=''}
+  const o=L[where(ps[i].key)];await load(o);if($('openings').hidden)return;older();c=o;const was=isle;isle=!!S().b.champ||Object.keys(ps).filter(i=>i!=='champ'&&passed(i)).length>=OPEN;if(isle!==was)E.lanes(lanes().map(l=>l.pts));if(isle&&was===false)x.toast(`Ships now sail to ${LANDS[3].name}!`);const spot=S().p?.split(':');if(last!==String(i)){meet=null;if(door(spot?.[1]||'-'))here=last=String(i);else at(String(i))}for(const o of L)if(o.w)links(o);if(!lvl(here)&&!reach(c).has(here))at(last);if(spot?.[0]===String(c.n)&&reach(c).has(spot[1]))at(spot[1]);strew();if(meet&&!meet.pass&&!sits(meet.e))meet=null;portrait();rest();E.run();look(true,NEAR);drawAll();if(meet?.pass)past()}
  const sits=(e,o=c)=>S().r[o.n+':'+o.w.ways.indexOf(e)];
  // new puzzles on the roads, first of all on one that has just appeared
  const strew=()=>{const m=S(),now=Date.now(),day=new Date().toLocaleDateString('sv'),gone=m.d?Math.round((Date.parse(day)-Date.parse(m.d))/DAY):1;let room=tidy(m.r,x.S().miss,now);
-  const drop=l=>{l=l.filter(n=>{const e=c.w.ways[n];return!e.s&&!sits(e)&&e!==meet?.e&&Math.hypot(e.pts[0][0]-e.pts[24][0],e.pts[0][1]-e.pts[24][1])>150});if(room<1||!l.length)return;room--;m.r[c.n+':'+l[Math.random()*l.length|0]]={t:now,k:Math.random()*QUESTS.length|0}};
+  const drop=l=>{l=l.filter(n=>{const e=c.w.ways[n];return!e.s&&!e.f&&!sits(e)&&e!==meet?.e&&Math.hypot(e.pts[0][0]-e.pts[24][0],e.pts[0][1]-e.pts[24][1])>150});if(room<1||!l.length)return;room--;m.r[c.n+':'+l[Math.random()*l.length|0]]={t:now,k:Math.random()*QUESTS.length|0}};
   if(c.grow.length&&Math.random()<.7)drop(c.grow);if(gone>0||gone<-1){m.d=day;for(let n=Math.max(1,Math.min(BACK,gone));n--;)drop([...c.on])}x.save()};
  const portrait=()=>{const b=$('tome');b.innerHTML=x.hero();
   // only the piece counts, not what it wears. It is always equally tall and in the middle, and the ring cuts off gear that sticks out
@@ -90,8 +90,8 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
   mv=n?m[0].slice(Math.min(k,n-1),n).at(-1):'';return{e,j,l,mv,t:mv||`Road to the ${wind(l)}`,seen:!fresher(j,i)}}).map((o,i,l)=>o.mv&&l.some(q=>q!==o&&q.mv===o.mv)?{...o,mv:'',t:`Road to the ${wind(o.l)}`}:o)};
 
  /* what stands on the land: models for world.js, and letters and buttons that lie over the picture (tags) */
- const big=i=>PLACES[i]?.[0]==='volcano',what=i=>door(i)?i[0]==='t'?'cave':'magic':GAMES[i]?'S'+(3+GAMES[i].lv):stall(i)?'S'+i[2]:PLACES[i][0],size=(i,o)=>o.K(G(i,o)[1])*(big(i)?1:.88);
- const said=i=>door(i)?`${i[0]==='t'?'A tunnel':'A magic gate'}${been(i)?` to ${REGIONS[all.doors[all.doors[i].to].r].name}`:', nobody knows where to'}`:stall(i)?spotName(i)+(GAMES[i]?`, ${LEVELS[GAMES[i].lv].toLowerCase()} opponents`:''):hit(i)?NM(i)+(TRICKS[i]?`, ${THEMES[TRICKS[i].t][0]}`:''):TRICKS[i]?LEVELS[TRICKS[i].lv]+' puzzles':'A level you haven\'t finished yet';
+ const big=i=>PLACES[i]?.[0]==='volcano',what=i=>door(i)?i[0]==='t'?'cave':'magic':stall(i)?i:PLACES[i][0],size=(i,o)=>o.K(G(i,o)[1])*(big(i)?1:.88);
+ const said=i=>door(i)?`${i[0]==='t'?'A tunnel':'A magic gate'}${been(i)?` to ${REGIONS[all.doors[all.doors[i].to].r].name}`:', nobody knows where to'}`:stall(i)?spotName(i):hit(i)?NM(i)+(TRICKS[i]?`, ${THEMES[TRICKS[i].t][0]}`:''):TRICKS[i]?LEVELS[TRICKS[i].lv]+' puzzles':GAMES[i]?'A place for a game':'A level you haven\'t finished yet';
  // a tag stays at x, y, z of its continent. y2: how far it lies below that spot on the screen, k: does it grow with the map? to: a spot it points at, wide: it stays when the map is far away
  const tag=(o,html,x,y,q={})=>{const e=document.createElement(q.go?'button':'div');e.className='tag '+(q.cls||'');e.innerHTML=html;if(q.go){e.setAttribute('aria-label',q.t);e.onclick=()=>busy||q.go()}$('mtags').append(e);const t={e,x:x+o.at[0],y:y+o.at[1],z:o.g.high(x,y),y2:0,...q};if(q.to)t.to=[q.to[0]+o.at[0],q.to[1]+o.at[1]];o.tags.push(t);return t};
  const ARROW='<svg viewBox="-20 -20 40 40"><path d="M-9 0H8M1-7l7 7-7 7" fill="none" stroke="currentColor" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -101,17 +101,17 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
   for(const i of ids){const[X,Y]=G(i,o),K=o.K(Y),k=size(i,o),z=high(X,Y),hub=i===o.hub,m=what(i);if(door(i)){th.push(['pad2',X,Y,K,{z}],[m,X,Y-36*K,k*1.6]);if(!been(i))th.push(['ring',X,Y,1,{z:z+2}]);continue}
    th.push([stall(i)?'pad2':both(i)?'pad3':hit(i)?'pad':'pad0',X,Y,K,{z}]);if(hit(i)||S().w[i])th.push([both(i)?'gold':'won',X+21,Y-1,1,{z}]);if(lvl(i)&&!hit(i))th.push(['ring',X,Y,1,{z:z+2}]);
    if(hub)th.push(['ship',X-92,Y+196,k,{z:0}],['pier',X,Y,1,{z:z-9}],['quay',X,Y+QUAY-8,1,{z:z-9}]);else th.push([m,X,Y-(m==='volcano'?120:m==='city'?52:42)*K,k]);
-   if(stall(i)){const kd=job(i),n=x.spots.left(kd),who=x.spots.who(kd,i),say=x.spots.sign(i),l=X-44*K;tag(o,`${esc(spotName(i))}${say?`<i>${esc(say)}</i>`:''}`,X,Y,{cls:'name',y2:20,near:1});
+   if(stall(i)||GAMES[i]){const n=x.spots.left(i),who=x.spots.who(i),say=x.spots.sign(i),l=X-44*K,name=stall(i)||hit(i)?esc(spotName(i)):'';if(name||say)tag(o,`${name}${say?`<i>${esc(say)}</i>`:''}`,X,Y,{cls:'name',y2:20,near:1});
     if(who)tag(o,who,X-36,Y+2,{cls:'who',k:1,near:1});if(say)tag(o,bubble(say==='Thinking…'?'think':'new'),l,Y,{cls:'say',k:1,y2:-62,near:1});if(n)tag(o,String(n),X+36,Y,{cls:'left',k:1,y2:-92,near:1})}
-   else if(hit(i))tag(o,esc(NM(i)),hub?X-92:X,hub?Y+196:Y,{cls:'name',y2:20,near:1,...hub&&{z:0}})}
+   else if(hit(i)&&!(hub&&me&&dock))tag(o,esc(NM(i)),hub?X-92:X,hub?Y+196:Y,{cls:'name',y2:20,near:1,...hub&&{z:0}})}
   for(const n of o.on){const e=w.ways[n],v=sits(e,o);if(!v)continue;const[X,Y]=e.pts[12],q=QUESTS[v.k]||QUESTS[0],K=o.K(Y);if(q[0])th.push([q[0],X,Y,K*.8]);else tag(o,x.piece('n','b',1),X,Y,{cls:'who big',k:1,near:1});
    tag(o,bubble(v.m?'again':Date.now()-v.t>(BORED-2)*DAY?'bored':'new'),X,Y,{cls:'say',k:1,y2:-58,near:1,t:q[1]+(v.m?', to solve again':''),go:()=>me?toward(e):port()})}
   for(const[X,Y,t]of w.names)tag(o,esc(t),X,Y,{cls:'lore',near:1});
   if(me){const[mx,my]=stand();
    if(meet){const v=sits(meet.e),[X,Y]=meet.e.pts[12];if(v)tag(o,`<button>${v.m?'Try again':'Solve'}</button><button class="blue">${v.m?'Walk on':'Sneak past'}</button>`,X,Y,{cls:'ask',y2:34,near:1}).e.onclick=ev=>{const b=ev.target.closest('button');if(!b||busy)return;if(b.className){if(!v.m)v.p=1;return past()}const id=x.quest(v.i,q0(v)[1],q0(v)[2],!v.m);if(id){v.i=id;x.save()}}}
    else if(dock){tag(o,ARROW,mx,my-106,{cls:'go',to:[mx,my-QUAY],near:1,t:'Back to the harbour',go:()=>pier(false)});
-    // the lanes lead out to sea
-    all.lanes.forEach((l,i)=>{if(l.a!==o.n&&l.b!==o.n)return;const p=l.a===o.n?l.pts:back(l.pts),q=p.slice(0,12).find(q=>Math.hypot(q[0]-p[0][0],q[1]-p[0][1])>150&&all.lanes.every(m=>m===l||m.pts.every(t=>Math.hypot(q[0]-t[0],q[1]-t[1])>80)))||p[5+i*3],n=p[p.indexOf(q)+1];tag(o,ARROW,q[0]-o.at[0],q[1]-o.at[1],{cls:'go sail',z:0,to:[n[0]-o.at[0],n[1]-o.at[1]],near:1,t:`Set sail to ${LANDS[l.a===o.n?l.b:l.a].name}`,go:()=>sail(l)})})}
+    // where ships go from here, one below the other. Each arrow points to its island
+    lanes().filter(l=>l.a===o.n||l.b===o.n).forEach((l,i)=>{const{name}=LANDS[l.a===o.n?l.b:l.a],p=l.a===o.n?l.pts.at(-1):l.pts[0],X=mx-90,Y=my+100+i*76,a=Math.atan2(p[1]-l.pts[l.a===o.n?0:60][1],p[0]-l.pts[l.a===o.n?0:60][0]);tag(o,`${ARROW}<b>${name}</b>`,X,Y,{cls:'go sail',z:0,to:[X+99*Math.cos(a),Y+99*Math.sin(a)],near:1,t:`Set sail to ${name}`,go:()=>sail(l)})})}
    else{for(const a of exits(here)){let i=1;while(i<16&&Math.hypot(a.l[i][0]-mx,a.l[i][1]-my)<76)i++;const[X,Y]=a.l[i],to=a.l[i+1];
      const v=a.e.pts[12],z=v&&sits(a.e)&&Math.abs(X-v[0])<50&&Math.abs(Y-v[1])<70; // a puzzle stands right there: the arrow leads to it
      const e=tag(o,ARROW+(a.mv?`<b>${esc(a.mv)}</b>`:''),X,Y,{cls:'go'+(a.seen?' seen':''),to,left:X<mx,near:1,t:a.t,go:()=>z?toward(a.e):walk(on(a.e,here))}).e;if(X<mx)e.classList.add('left')}
@@ -126,10 +126,10 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
  // the mist lifts around every place and road you know, on the continents you have been to, and over the water in front of their harbours
  const fog=()=>E.reveal(L.filter(o=>o.spots&&(o===c||o.spots.some(been))).flatMap(o=>[...o.spots.map(i=>[G(i,o),330]),...[...o.on].flatMap(n=>o.w.ways[n].pts.filter((_,i)=>i%4===0).map(p=>[p,240])),[[G(o.hub,o)[0],G(o.hub,o)[1]+330],800]].map(([[a,b],r])=>[a+o.at[0],b+o.at[1],r])));
  // zoomed out: the lands you have been to, each name in the middle of the places you know there
- let far=[];const lands=()=>{for(const t of far)t.e.remove();far=[];const f={at:[0,0],g:{high:()=>30},tags:far};for(const o of L)if(o.w)for(const r of new Set(Object.values(o.w.in))){const l=Object.keys(o.w.in).filter(i=>o.w.in[i]===r),b=l.filter(been),mid=k=>b.reduce((s,i)=>s+G(i,o)[k],0)/b.length+o.at[k];if(b.length)tag(f,`${esc(REGIONS[r].name)}<i>${b.length} of ${l.length}</i>`,mid(0),mid(1),{cls:'name land',wide:1})}};
+ let far=[];const lands=()=>{for(const t of far)t.e.remove();far=[];const f={at:[0,0],g:{high:()=>30},tags:far};for(const o of L)if(o.w)for(const r of new Set(Object.values(o.w.in))){const l=Object.keys(o.w.in).filter(i=>o.w.in[i]===r),b=l.filter(been),mid=k=>b.reduce((s,i)=>s+G(i,o)[k],0)/b.length+o.at[k];if(b.length)tag(f,esc(REGIONS[r].name)+(l.length>1?`<i>${b.length} of ${l.length}</i>`:''),mid(0),mid(1),{cls:'name land',wide:1})}};
  const drawAll=()=>{for(const o of L)if(o.w&&o!==c)draw(o);draw()};
  // your piece. pos: where it is in the world, hop: how far it is in the air
- let pos=[0,0,0],hop=0;const me=$('mme'),hero=()=>{me.innerHTML=x.hero();me.setAttribute('aria-label',dock?'The landing stage':here?said(here)+(node(here)?'':door(here)?'. Go through':'. Play it'):'You')},rest=()=>{const[a,b]=stand();pos=[a+c.at[0],b+c.at[1],c.g.high(...dock?G(here):[a,b])+2]};
+ let pos=[0,0,0],hop=0;const me=$('mme'),hero=()=>{me.innerHTML=x.hero();me.setAttribute('aria-label',dock?'The landing stage':here?said(here)+(node(here)||here==='champ'?'':door(here)?'. Go through':'. Play it'):'You')},rest=()=>{const[a,b]=stand();pos=[a+c.at[0],b+c.at[1],c.g.high(...dock?G(here):[a,b])+2]};
  // every frame: everything over the picture goes to its spot. Of two names that would lie on top of each other the one nearer to you stays
  const css=(e,X,Y,k)=>e.style.transform=`translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`+(k===1?'':` scale(${k.toFixed(3)})`),W=()=>view.clientWidth,H=()=>view.clientHeight;
  let ticks=0;const frame=t=>{if(!c)return;const Z=E.eye.Z,close=Z>=WIDE,names=[],w=W(),h=H();if(++ticks%10===1){seen();$('mmore').disabled=Z>=E.most-.01;$('mless').disabled=Z<=E.least()*1.02;const n=$('mnorth');n.hidden=Math.abs(E.turn())<2;n.firstElementChild.style.transform=`rotate(${E.turn()}deg)`}
@@ -154,13 +154,13 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
  const past=()=>{const{e,rest}=meet;walk([e,...rest],null,true)};
  // where the roads lead that are there
  const reach=o=>{const l=new Set([o.hub,...Object.keys(all.doors).filter(i=>i in o.w.at&&been(i))]);for(const i of l)for(const e of o.w.ways)if((e.a===i||e.b===i)&&open(e,o))l.add(other(e,i));return l};
- const play=()=>door(here)?through():stall(here)?x.spots.go(job(here),here):TRICKS[here]?x.trick(here):lvl(here)&&climb(+here);
+ const play=()=>door(here)?through():here==='champ'?pier(true):stall(here)||GAMES[here]?x.spots.go(here):TRICKS[here]?x.trick(here):lvl(here)&&climb(+here);
  me.onclick=()=>busy||(meet||dock?look():play());
  // fast travel: every place you can get to, in all the lands you have been to. First the puzzles and games of a land, then its levels
  const places=async()=>{if(busy||!c)return;busy=true;const mine=o=>o===c||Object.keys(all.lands[o.n].in).some(k=>S().b[k]);
   try{for(const o of L.filter(mine)){const nu=!o.w;await load(o);if(nu){links(o);draw(o)}}}catch{return x.toast('The map didn\'t load. Reopen the game to try again.')}finally{busy=false}
-  $('trl').innerHTML=[c,...L.filter(o=>o!==c&&mine(o))].map(o=>{const l=[...reach(o)].filter(i=>!node(i)&&!door(i)),of=i=>stall(i)?+i[1]:o.w.in[i];
-   return[...new Set([...(o===c&&(lvl(here)||stall(here))?[of(here)]:[]),...l.map(of)])].map(r=>`<h3>${esc(REGIONS[r].name)}</h3><div class="trg">${l.filter(i=>of(i)===r).sort((a,b)=>!!x.spots.sign(b)-!!x.spots.sign(a)||stall(b)-stall(a)||(stall(a)?a>b?1:-1:hit(b)-hit(a))).map(i=>{const n=stall(i)?spotName(i)+(x.spots.sign(i)?', '+x.spots.sign(i):''):TRICKS[i]?hit(i)?THEMES[TRICKS[i].t][0]+': '+NM(i):LEVELS[TRICKS[i].lv]+' puzzles':hit(i)?NM(i):'New level',k=what(i);return`<button data-o="${o.n}" data-i="${i}"${o===c&&i===here?' aria-current="true"':''}><svg viewBox="-64 -112 128 134" aria-hidden="true">${stall(i)?art(k,SPOT[k[1]]):`<g transform="scale(${big(i)?.55:.8})">${art(PLACES[i][0],DR[PLACES[i][0]])}</g>`}</svg>${esc(n)}</button>`}).join('')}</div>`).join('')}).join('');
+  $('trl').innerHTML=[c,...L.filter(o=>o!==c&&mine(o))].map(o=>{const l=[...reach(o)].filter(i=>!node(i)&&!door(i)),of=i=>o.w.in[i]??LAST;
+   return[...new Set([...(o===c&&(lvl(here)||stall(here))?[of(here)]:[]),...l.map(of)])].map(r=>`<h3>${esc(REGIONS[r].name)}</h3><div class="trg">${l.filter(i=>of(i)===r).sort((a,b)=>!!x.spots.sign(b)-!!x.spots.sign(a)||stall(b)-stall(a)||(stall(a)?a>b?1:-1:hit(b)-hit(a))).map(i=>{const say=x.spots.sign(i),n=stall(i)||GAMES[i]?(stall(i)||hit(i)?spotName(i):'A game')+(say?', '+say:''):TRICKS[i]?hit(i)?THEMES[TRICKS[i].t][0]+': '+NM(i):LEVELS[TRICKS[i].lv]+' puzzles':hit(i)?NM(i):'New level',k=what(i);return`<button data-o="${o.n}" data-i="${i}"${o===c&&i===here?' aria-current="true"':''}><svg viewBox="-64 -112 128 134" aria-hidden="true">${SPOT[k]?art(k,SPOT[k]):`<g transform="scale(${big(i)?.55:.8})">${art(PLACES[i][0],DR[PLACES[i][0]])}</g>`}</svg>${esc(n)}</button>`}).join('')}</div>`).join('')}).join('');
   $('trv').showModal();$('trv').scrollTop=0};
  $('mtrav').onclick=places;$('trv').onclick=e=>{const b=e.target.closest('button');if(!b&&e.target!==$('trv'))return;$('trv').close();if(!b?.dataset.i||busy)return;const o=L[b.dataset.o],i=b.dataset.i,from=c;if(o===c&&i===here&&!meet&&!dock)return E.none?play():look();
   meet=null;c=o;const was=!lvl(i)||been(i);if(!lvl(i)&&o!==from)at(o.hub);at(i);links(o);rest();if(from!==o)draw(from);draw();x.save();look(true,NEAR);if(E.none)x.toast('You are there. Choose it once more to play.')};
@@ -188,9 +188,9 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
  const quest=how=>{const v=meet&&sits(meet.e);if(!v)return'';if(how==='fled'){meet=null;return''}if(how==='missed'){v.m=1;return''}meet.pass=true;if(how!=='won')return'It stays on the road until you solve it without help.';
   delete S().r[c.n+':'+c.w.ways.indexOf(meet.e)];if(QUESTS[v.k]?.[0]!=='chest')return'The road is free.';const l=Object.keys(c.w.in).filter(i=>!known(i));if(!l.length)return'The chest is open.';const i=l[Math.random()*l.length|0];S().s[key(i)]=1;return`In the chest is a map. It shows a place far away in ${REGIONS[c.w.in[i]].name}.`};
  // does finishing this level open a road?
- const leads=k=>{if(!c||k===key(c.hub))return false;const i=Object.keys(c.w.in).find(i=>key(i)===k),fin=j=>j===i||free(j);return c.trails.some(t=>(t.tree||t.or)&&[t.a,...t.x||[],...t.p||[]].includes(i)&&ready(t,fin)&&!c.shown.has(t.b))||c.w.ways.some(e=>e.s&&e.a===i&&!c.shown.has(e.b))};
+ const leads=k=>{if(!c||k===key(c.hub))return false;const i=Object.keys(c.w.in).find(i=>key(i)===k),fin=j=>j===i||free(j);return c.trails.some(t=>(t.tree||t.or)&&[t.a,...t.x||[]].includes(i)&&ready(t,fin)&&!c.shown.has(t.b))||c.w.ways.some(e=>e.s&&e.a===i&&!c.shown.has(e.b))};
  // when a game on the map changes while you look at it. A walk draws everything itself
  const redraw=()=>{if(c&&!busy)drawAll()};
  // the place you are at and its land
- let land=4;const spotted=()=>{if(c)land=door(here)?all.doors[here].r:stall(here)?+here[1]:c.w.in[here]??land;return{id:door(here||'-')?'land':here||'land',r:land}};
+ let land=4;const spotted=()=>{if(c)land=door(here)?all.doors[here].r:stall(here)?LAST:c.w.in[here]??land;return{id:door(here||'-')?'land':here||'land',r:land}};
  return{page,quest,leads,redraw,where:spotted}}

@@ -1,6 +1,6 @@
 # The opening map
 
-The map of the game since version 11: which places there are, how they are joined, in which order they open, and the land they stand on. It is made in three steps. Each step has a page to look at, and the next one starts only when the player likes it, because a change in an early step changes everything after it.
+The map of the game, in this form since version 12: which places there are, how they are joined, in which order they open, and the land they stand on. It is made in three steps. Each step has a page to look at, and the next one starts only when the player likes it, because a change in an early step changes everything after it.
 
 | Step | Decides | Made by | Look at |
 |---|---|---|---|
@@ -9,8 +9,6 @@ The map of the game since version 11: which places there are, how they are joine
 | 3 3D | nothing new: it paints the ground for the game | `node ../../tools/map/bake.cjs` | the game, or `3d.html` for the whole map at once |
 
 The pages need a web server (or the website: `docs/opening-map/3d.html`), only `index.html` opens by itself. `picture.cjs` and `bake.cjs` need Playwright (`NODE_PATH=$(npm root -g)`).
-
-**Where it stands:** steps 1 and 2 are new (games stand on the roads, every place blocks), step 3 is still to do. Until then the game (11.2) has the map before, and `terrain.mjs` has to run again before `bake.cjs`.
 
 ## Step 1: the network
 
@@ -27,7 +25,7 @@ Check: every place can be reached without a passage, no road crosses another, fo
 3. Every place then looks for a good spot of its own: level, dry, not too close to others, near those it is joined to. Some regions are friendlier than others, so there are crowded corners and lonely roads.
 4. Only where a road would still cross a narrow bay does the land reach across. The way of the ships stays free.
 5. Every road looks for the cheapest way over the ground, but only through the strip that is nearer to it than to any other road. So roads wind and never cross. Where water cuts that strip off, it goes round.
-6. `sea.mjs` puts the islands into one sea: apart from each other, with the three harbours looking onto the same water, on a map that is neither long nor wide. Then it draws the ship lanes over open water, clear of the coasts: always the shortest way. The special island comes last, near to all three harbours.
+6. `sea.mjs` puts the islands into one sea: apart from each other, with the three harbours looking onto the same water, on a map that is neither long nor wide. Then it draws the ship lanes over open water, clear of the coasts: always the shortest way. The special island comes last, far out: at least 2,500 steps (`FAR`) from every other lane, while a ship lifts the mist only 700 steps around it. So nobody sails past it before it opens.
 
 It stops when roads cross, a place stands in a river or on a slope, a road finds no way or a harbour is shut in: then take another number. About every third number works for the big continent.
 
@@ -39,7 +37,7 @@ It stops when roads cross, a place stands in a river or on a slope, a road finds
 
 `bake.cjs` paints the ground (`land/N.ground`, `land/N.webp`, `land/ground.json`) and writes the marks of the big files into `sw.js`. The game then draws it (`world.js`, `models.js`) and opens place after place (`order()` and `links()` in `map.js`). `3d.html` shows everything at once with all names: it is for looking, not for playing.
 
-Check: `node tools/test.mjs` (every place can be reached, no opening before the puzzle places on its way, and there is always a way back to the harbour), names can be read from near, ships don't touch land, and it works on a phone.
+Check: `node tools/test.mjs` (every place can be reached, every place blocks what lies behind it, nobody sails past Champions' Isle before it opens, and there is always a way back to the harbour), names can be read from near, ships don't touch land, and it works on a phone.
 
 ## What is on it
 
@@ -51,7 +49,7 @@ Check: `node tools/test.mjs` (every place can be reached, no opening before the 
 | Tunnels and magic gates | 24 and 10, each with two mouths |
 | Islands | King's Continent, Queen's Continent, English Isle, and Champions' Isle for the special places |
 
-The three big islands have nothing but openings, puzzle places, places for games and the passages. Everything special is on Champions' Isle, once each: Today's three, Rush, Random opponent (choose a speed, play somebody around your rating with any openings), the repair shop and the fortune teller (the explorer). There is no pigeon tower any more.
+The three big islands have nothing but openings, puzzle places, places for games and the passages. Everything special is on Champions' Isle, once each: Today's three, Rush, Random opponent (choose a speed, play somebody around your rating with any openings), Tournaments (several games for one flag, drawn at random), the repair shop and the fortune teller (the explorer). There is no pigeon tower any more.
 
 ## The rules
 
@@ -59,17 +57,17 @@ The three big islands have nothing but openings, puzzle places, places for games
 - **Four ways at most** from every place, ships not counted. Where an opening has more variations, they share a crossing. No two roads cross.
 - **Evenly spread.** All roads are about equally long. A road that stays too long gets a puzzle place or a place for games in the middle, a gap gets one that joins two openings, and some dead ends get one too.
 - **Every place has to be passed before the road goes on, as in Mario,** no matter if it is an opening, a puzzle place or a place for games (the player's wish). What lies behind it isn't there before: no road, only mist. On the way to an opening there are 3 to 4 puzzle places and games on average, 7 at most. Only tunnels and gates are extra.
-- **Nobody gets stuck.** An opening or a puzzle place lets you pass after three tries that didn't work. A game should do the same (still to be decided).
-- **Always at your own level.** Every difficulty is the player's own rating plus or minus a number, for puzzles and for games. A puzzle place has a fixed level: easy, medium or hard. At a place for games you choose only the speed, then a random opponent comes, drawn around your rating at that speed.
-- **Champions' Isle opens after some progress:** ships go there from every harbour once 10 places are passed (the number is a suggestion). It is where advanced players come back to every day. Nothing blocks there and nothing has to be finished. Whoever played before this map has it open at once.
-- **Themes stand near the opening they fit** (`tools/map/data/tricks.json`): 70 of the 108 puzzle places are 1 or 2 steps from it, none more than 7. Among those, easy ones tend to be nearer to the harbour.
+- **Nobody gets stuck.** A game is passed with a win, an opening with one good climb. After three tries that didn't work any place lets you pass. A game given up in the first moves is no try.
+- **Always at your own level.** Every difficulty is the player's own rating plus or minus a number, for puzzles and for games. A puzzle place has a fixed level: easy, medium or hard. At a place for games you choose only the speed, then a random opponent comes, drawn around your rating at that speed. It is one single game: a whole tournament on the road could stop you for an hour.
+- **Champions' Isle opens after some progress:** ships go there from every harbour once 10 places are passed (`OPEN` in `map.js`). Before that nothing shows that it exists. It is where advanced players come back to every day. Nothing blocks there and nothing has to be finished. Whoever played before this map has it open at once.
+- **Themes stand near the opening they fit** (`tools/map/data/tricks.json`): 70 of the 108 puzzle places are 1 or 2 steps from it, none more than 7. Among those, easy ones tend to be nearer to the harbour, and a puzzle place right beside a harbour is always an easy one.
 - **A place for games is home to an opening style.** Its opponents like the openings in `players`; everything else about them (style, pace, how loyal they are to their openings) is random. The openings of a land, in the order of their moves, are cut into equal shares of all games in the book, one for each place. So whoever visits places at random meets the same mix of players as in real life, up to 1.5%. That is why popular lands have more places. A bot chooses only its own moves: against another first move it plays like anybody else.
 - **Secret exits, as in Mario.** A tunnel or gate is a place of its own beside an opening. Its side road appears once that opening is passed. You come out at the other mouth, and the opening beside it is open, even if no road has reached it yet. Tunnels stay on an island, gates lead to another one. Both ends reach the same board by other moves, in at least 100 games of the book. One to an opening at most.
 - **In the plan the harbour lies in a bay,** so that the lands fan out around it. At the edge they were squeezed and the first roads got too long.
 
 ## How to read `network.json`
 
-- `places`: `id` is what the game uses: the moves for an opening (the key of the piece, `-` for the start), `T..` for a puzzle place and `S..` or `G..` for a place for games (`land-data.js`). Ids never change, so the number in one can name another land than `land`: 20 of them moved. `players` lists the openings its opponents like, with their share. `champ`, `daily`, `rush`, `random`, `fix` and `see` are the places on Champions' Isle. `cross..`, `tunnel..` and `gate..` are only names in this file. `level` counts openings from the harbour along the main roads.
+- `places`: `id` is what the game uses: the moves for an opening (the key of the piece, `-` for the start), `T..` for a puzzle place and `S..` or `G..` for a place for games (`land-data.js`). Ids never change, so the number in one can name another land than `land`: 20 of them moved. `players` lists the openings its opponents like, with their share. `champ`, `daily`, `rush`, `random`, `cup`, `fix` and `see` are the places on Champions' Isle. `cross..`, `tunnel..` and `gate..` are only names in this file. `level` counts openings from the harbour along the main roads.
 - `roads`, by `kind`:
   - `main`: the way to an opening. It appears once the opening before it is passed. With `crossings` it lies behind that many further crossings, and one of the places before them has to be passed too.
   - `either`: over a puzzle place or a place for games, between two openings or at a dead end. It appears once the place at one of its ends is passed.
