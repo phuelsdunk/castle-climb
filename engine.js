@@ -4,7 +4,7 @@
 // 4. The drone belongs to the engine and never stops. 5. Out of silence everything grows. 6. Volume never jumps.
 import {HOME,board} from './band.js';
 import {land,recordings,fit} from './music.js';
-const VOL=[0,.25,.6],LONG=3,LEAN=1.2; // LONG: a stroke of the drone in seconds, LEAN: how long two of them overlap
+const VOL={board:[0,.1,.22],map:[0,.18,.4]},LONG=3,LEAN=1.2; // VOL: off, quiet, loud; at a board it stays behind the pieces. LONG: a stroke of the drone in seconds, LEAN: how long two of them overlap
 /* the next bar, again and again: {sec, notes, m}. m: which bar of 16 at a board, 15 also for coming home, -1: the strings alone. ask(): the song that should be heard, ready(song): can it be played yet? */
 export function conductor(ask,ready=()=>true){let cur,k=0,run=0,unit=0,came=false,hand=0,rise=0,grow=0,heat=0,sung=1,told,tone=HOME,hum=0;
  // the drone lies below every bar, whoever plays it
@@ -46,7 +46,7 @@ export function conductor(ask,ready=()=>true){let cur,k=0,run=0,unit=0,came=fals
   return other&&!rush&&!alone&&!s.still?strings(s):play(s)};
  return()=>drone(next())}
 /* the player. level(): 0 off, 1 quiet, 2 loud. what(): what is going on at the board. play(r): from now on the land r, or without one the board; the engine does the rest. hush(): something else wants to be heard for a moment */
-export function music(level,what){let ac,out,mix,want,rec,go,timer=0,t0=0,wait=0,loud=0;const lands={};
+export function music(level,what){let ac,out,mix,want,rec,go,timer=0,t0=0,wait=0,vol=0;const lands={};
  const song=()=>want==='board'?board(what()):lands[want]??=land(want);
  // are the recordings there? After 5 seconds it goes on without them
  const ready=s=>{s.who.forEach(rec.load);return s.who.every(rec.has)||ac.currentTime>(wait||=ac.currentTime+5)};
@@ -58,11 +58,11 @@ export function music(level,what){let ac,out,mix,want,rec,go,timer=0,t0=0,wait=0
  // a little ahead, because a timer isn't exact
  const step=()=>{if(!go){if(!ready(song()))return;go=conductor(song,ready);t0=ac.currentTime+.2}
   while(t0<ac.currentTime+.5){t0=Math.max(t0,ac.currentTime+.05);const b=go();for(const o of b.notes)rec.strike(o,t0+o.t,mix);t0+=b.sec}};
- const sync=()=>{const l=document.hidden||want==null?0:level();if(!ac)return;
-  if(l!==loud){fade(VOL[l],l?loud?.8:2:.5);loud=l}
+ const sync=()=>{const l=document.hidden||want==null?0:level(),v=VOL[want==='board'?want:'map'][l];if(!ac)return;
+  if(v!==vol){fade(v,v?vol?.8:2:.5);vol=v}
   if(!l){clearInterval(timer);timer=0;setTimeout(()=>{if(!timer)ac.suspend()?.catch(()=>{})},900);return}
   if(ac.state!=='running')ac.resume()?.catch(()=>{});if(!timer){timer=setInterval(step,200);step()}};
  // phones allow sound only after a real touch
  const wake=()=>{if(!level())return;try{if(!ac)open();if(ac.state!=='running'||!timer)sync()}catch{}};for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,wake,{passive:true});
  document.addEventListener('visibilitychange',sync);
- return{play(r='board'){if(want===r)return;want=r;wait=0;sync()},sync(){try{if(level()&&!ac)open();sync()}catch{}},hush(){if(timer){fade(VOL[loud]*.3,.4);out.gain.setTargetAtTime(VOL[loud],ac.currentTime+2,.6)}}}}
+ return{play(r='board'){if(want===r)return;want=r;wait=0;sync()},sync(){try{if(level()&&!ac)open();sync()}catch{}},hush(){if(timer){fade(vol*.3,.4);out.gain.setTargetAtTime(vol,ac.currentTime+2,.6)}}}}

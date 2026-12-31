@@ -93,7 +93,8 @@ How a tale is told (our own idea):
   - Time runs out: see the lower clock below. While the tension grows nothing comes home or slows down; another opening waits only for the end of the line.
   - Solved, won and lost: the music steps back for two seconds, because these tunes have a key of their own.
   - The music button, leaving the app and coming back: half a second to two seconds.
-- All lands are about equally loud, and well below the pieces on Quiet. It is off for whoever had the sounds off.
+- All lands are about equally loud. It is off for whoever had the sounds off.
+- **Music is the background** (since 12.17, the player's wish): at a board it is about 5 dB softer than on the map (`VOL` in `engine.js`). Measured before: on Loud the music at a board was on average as loud as the loudest moment of a pawn landing, or up to 4 dB louder. Now it is 5 to 9 dB below it on Loud, and 12 to 16 dB on Quiet.
 
 ## The music at a board
 
