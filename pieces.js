@@ -23,20 +23,16 @@ const memo=(m,k,f)=>{if(!m.has(k))m.set(k,f());return m.get(k)},KIDS=new Map(),k
 export const yours=id=>kids(id).filter(e=>!trap(id,e));
 
 /* ---------- the pieces ---------- */
-const REST=new Set(['','e2e4','e2e4 e7e5','d2d4','d2d4 g8f6']); // they hold what no other piece holds, so their first move from each side has to stay in the piece
+const REST=new Set(['','e2e4','e2e4 e7e5','d2d4','d2d4 g8f6']); // the early boards. Any game that goes on from there counts. They own what no other piece holds
 export const step=(id,m)=>kids(id).find(e=>e.m===m)?.to??-1;
 const CUT=new Map();
-// key, name, path: the moves to its board, id: its board, rest: does it collect the rest
+// key, name, path: the moves to its board, id: its board, rest: is it one of the early boards
 export const pieces=k=>memo(CUT,k,()=>LIST[k].map(([name,s])=>{const path=s?s.split(' '):[];return{key:path.join('')||'-',name,path,id:path.reduce(step,0),rest:REST.has(s)}}));
 let ROOTS=null;
 // the board of the piece that a position belongs to
 export const home=id=>{ROOTS??=new Set(LIST.flatMap((_,k)=>pieces(k).map(p=>p.id)));while(!ROOTS.has(id))id=B.parent(id);return id};
 // which opening these moves are, for the music: the moves of its piece, and whether they have left the book. Another order of moves is fine
 let KEYS;export const opening=l=>{KEYS??=new Map(LIST.flatMap((_,k)=>pieces(k).map(p=>[p.id,p.path.join(' ')])));let id=0,at=0;for(const m of l){id=step(id,m);if(id<0)break;at=id}return{key:KEYS.get(home(at)),left:id<0}};
-const stays=(p,d,l)=>p.rest&&d<2?l.filter(e=>home(e.to)===p.id):l; // d: how many moves after the piece's board
-export const leaves=(p,d,e)=>!stays(p,d,[e]).length;
-// your moves and the opponent's in a position of a climb
-export const mine=(p,d,id)=>stays(p,d,yours(id)),theirs=(p,d,id)=>stays(p,d,kids(id));
 
 // is your opening finished? Your king is castled or their queen is gone, three of your knights and bishops have left their first square, and nothing is being taken or in check. last: the last move
 const START={b:'n',g:'n',c:'b',f:'b'};
@@ -50,7 +46,7 @@ const WALK=new Map(),way=l=>memo(WALK,l.slice(1),()=>{const o=[0];for(const m of
 const through=(p,l)=>{const w=way(l),n=p.path.length;return w.length>n+1&&w[n]===p.id&&(!p.rest||[1,2].every(i=>w[n+i]===undefined||home(w[n+i])===p.id))};
 // how often you have been in each position on one side, to meet something else next time
 export function been(S,me){const o=new Map();for(const l of Object.keys(S.ln))if(l[0]===me)for(const i of new Set(way(l)))o.set(i,(o.get(i)||0)+1);return o}
-// the opponent's move: mostly what is usual, now and then something rare, and sooner what you haven't met. all: theirs()
+// the opponent's move: mostly what is usual, now and then something rare, and sooner what you haven't met. all: the book moves
 export function pick(all,seen){const T=all.reduce((a,e)=>a+e.n,0),w=all.map(e=>((T?e.n/T:1)**.75+.002)/(1+2*(seen.get(e.to)||0)));let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while(i<all.length-1&&(r-=w[i])>0)i++;return all[i]}
 // the variations of a piece: name => the positions that have it. The pieces that branch off belong to it too, except in those that collect the rest
 let NAMES=null;

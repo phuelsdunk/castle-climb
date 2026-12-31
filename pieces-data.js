@@ -1,5 +1,5 @@
 // The pieces, in eight groups that were castles once: [name, the moves that lead to it]. A piece starts on that board and owns every position after it, up to where another piece starts (home() in pieces.js), so together they hold the whole opening book.
-// Made by popularity and depth, then named by hand. In each group the most played come first. The place in the list is the number of the place on the map (land-data.js, tools/map), so a new order moves blocks. Five pieces collect the rest of an early board (REST in pieces.js).
+// Made by popularity and depth, then named by hand. In each group the most played come first. The place in the list is the number of the place on the map (land-data.js, tools/map), so a new order moves blocks. Five pieces are early boards, where any game counts (REST in pieces.js).
 // Saves keep a piece by its moves: change a name freely, but not the moves of a piece.
 export const LIST=[
  [ // Wood
@@ -17,7 +17,7 @@ export const LIST=[
   ['Queen\'s Gambit Declined','d2d4 d7d5 c2c4 e7e6'],
   ['King\'s Indian setups','d2d4 g8f6 c2c4 g7g6']],
  [ // Brick
-  ['Other d4 Nf6 games','d2d4 g8f6'],
+  ['Any Indian game','d2d4 g8f6'],
   ['Queen\'s Indian setups','d2d4 g8f6 c2c4 e7e6 g1f3'],
   ['Sicilian: Closed','e2e4 c7c5 b1c3'],
   ['Slav Defense','d2d4 d7d5 c2c4 c7c6'],
@@ -31,7 +31,7 @@ export const LIST=[
   ['London with Nf6','d2d4 g8f6 c1f4'],
   ['d4 e6 (Horwitz)','d2d4 e7e6']],
  [ // Stone
-  ['Other e4 e5 games','e2e4 e7e5'],
+  ['Any open game','e2e4 e7e5'],
   ['Italian Game: Giuoco Piano','e2e4 e7e5 g1f3 b8c6 f1c4 f8c5'],
   ['Nimzo-Indian Defense','d2d4 g8f6 c2c4 e7e6 b1c3 f8b4'],
   ['Caro-Kann: Advance','e2e4 c7c6 d2d4 d7d5 e4e5'],
@@ -48,8 +48,8 @@ export const LIST=[
   ['Nimzo-Larsen Attack','b2b3'],
   ['Queen\'s Gambit Declined with Nc3','d2d4 g8f6 c2c4 e7e6 b1c3 d7d5']],
  [ // Iron
-  ['Rare first moves',''],
-  ['Other d4 games','d2d4'],
+  ['Any game',''],
+  ["Any queen's pawn game",'d2d4'],
   ['Italian Game: Two Knights Defense','e2e4 e7e5 g1f3 b8c6 f1c4 g8f6'],
   ['Queen\'s Gambit Declined: Three Knights','d2d4 d7d5 c2c4 e7e6 g1f3 g8f6 b1c3'],
   ['Caro-Kann: Exchange','e2e4 c7c6 d2d4 d7d5 e4d5'],
@@ -65,7 +65,7 @@ export const LIST=[
   ['Alekhine Defense','e2e4 g8f6'],
   ['d4 g6 (Modern)','d2d4 g7g6']],
  [ // Bronze
-  ['Other replies to e4','e2e4'],
+  ["Any king's pawn game",'e2e4'],
   ['Sicilian: Najdorf','e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6'],
   ['King\'s Indian with e4','d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4'],
   ['Queen\'s Gambit Declined: Exchange','d2d4 g8f6 c2c4 e7e6 b1c3 d7d5 c4d5'],

@@ -54,8 +54,8 @@ export function castles(x){const{$}=x;let B=null,M=null;const live=g=>g===x.G();
   if(p.path.length)await wait(500);if(live(g))turn(g)}
  // the first time the colour is drawn, and it stays until the level is finished. Then comes the other one
  const colour=p=>{const S=x.S(),[w,b]=S.gc[p.key]||[0,0];return p.built||!w===!b?w||p.built?p.me:S.mp.c[p.key]??=Math.random()<.5?'w':'b':w?'b':'w'};
- // the name of a level is a secret until it is finished
- const title=g=>g.secret?banner('Level','Which opening is this?'):banner('Level',g.p.name);
+ // the name of a level is a secret until it is finished. On the early boards any game counts, so there is nothing to guess
+ const hidden=g=>g.secret&&!g.p.rest,title=g=>hidden(g)?banner('Level','Which opening is this?'):banner('Level',g.p.name);
  // your piece stands where the climb is
  const visit=key=>{const m=x.S().mp;m.at=key;m.b[key]=1};
  function banner(a,b,c=''){$('cb').hidden=false;$('cb').className=c;$('cb').innerHTML=`<small>${esc(a)}</small><b>${esc(b)}</b>`}
@@ -69,22 +69,18 @@ export function castles(x){const{$}=x;let B=null,M=null;const live=g=>g===x.G();
  const FINISH='Finish your opening: king safe, pieces out.',done=(g,m)=>M.settled(g.ch,g.me,m),full=(g,m)=>!!B.nameOf(g.id)||done(g,m); // full: where the known moves end, does the climb end too?
  function turn(g){if(g.ch.isGameOver())return end(g,g.mine);if(g.ch.turn()!==g.me)return reply(g);
   if(g.off){if(done(g,g.lm))return end(g,null,'Your opening is finished.');g.on=true;x.say(`They played ${spoken(g.lm)}`,FINISH);return x.acts()}
-  const over=!M.mine(g.p,since(g),g.id).length;g.last=over&&full(g,g.lm);if(g.last&&g.good)return end(g,null,'The known moves end here.');g.off=over&&!g.last;
+  const over=!M.yours(g.id).length;g.last=over&&full(g,g.lm);if(g.last&&g.good)return end(g,null,'The known moves end here.');g.off=over&&!g.last;
   g.on=true;const o=g.lm,mine=!since(g)&&o&&o.color===g.me;
-  x.say(o&&!mine?`They played ${spoken(o)}`:'Your turn',g.last?'The known moves end here. Finish with a good move of your own.':g.off?`The known moves end here. ${FINISH}`:g.p.rest&&since(g)<2?'Play something that has no place of its own on the map.':'What do you play?');x.acts()}
+  x.say(o&&!mine?`They played ${spoken(o)}`:'Your turn',g.last?'The known moves end here. Finish with a good move of your own.':g.off?`The known moves end here. ${FINISH}`:'What do you play?');x.acts()}
  // the other side: the script, else a book move, sooner one that you haven't met
- async function reply(g){g.on=false;if(g.off)return answer(g);const l=M.theirs(g.p,since(g),g.id);if(!l.length){if(full(g,g.mine))return end(g,g.mine,'You made it to the end of the known moves.');g.off=true;x.say('The known moves end here',FINISH);return answer(g)}x.acts();x.say('They\'re thinking…','');await wait(650);if(!live(g))return;
+ async function reply(g){g.on=false;if(g.off)return answer(g);const l=B.kids(g.id);if(!l.length){if(full(g,g.mine))return end(g,g.mine,'You made it to the end of the known moves.');g.off=true;x.say('The known moves end here',FINISH);return answer(g)}x.acts();x.say('They\'re thinking…','');await wait(650);if(!live(g))return;
   const n=g.mv.length,u=(g.mv.every((m,i)=>m.slice(0,4)===g.script[i]?.slice(0,4))&&l.find(e=>e.m===g.script[n]?.slice(0,4))||M.pick(l,g.seen)).m;
   g.lm=push(g,u,true);show(g.lm);x.snd.move(g.lm,{f:touch()});turn(g)}
  // outside the book: Stockfish answers. Where it can't run, the climb ends and counts
  async function answer(g){x.acts();const[a]=await Promise.all([fish.ask(g.ch.fen(),600),wait(900)]);if(!live(g))return;const n=g.mv.length,u=g.mv.every((m,i)=>m===g.script[i])&&g.script[n]||a?.best;if(!u)return end(g,g.mine,'It isn\'t in the book.');
   g.lm=push(g,u,false);show(g.lm);x.snd.move(g.lm,{f:touch()});turn(g)}
- // a good move that can't stay: back to the position before it
- function back(g,m,o,why){g.ch.undo();g.mv.pop();Object.assign(g,o);x.sync();if(g.lm)x.last(g.lm);else x.clr('last');title(g);x.say(`${cap(spoken(m))} is good, but…`,why);g.on=true;x.acts()}
  async function move(u){const g=x.G();if(!g.on)return;g.on=false;const fen=g.ch.fen(),b=B.kids(g.id).find(e=>e.m===u.slice(0,4)),bad=b&&M.trap(g.id,b);
-  const o={id:g.id,name:g.name,part:g.part};
-  if(b&&!bad){if(M.leaves(g.p,since(g),b)){const m=push(g,u,false);show(m);x.snd.move(m);await wait(700);return live(g)&&back(g,m,o,'It leads to an opening with a place of its own. Here you need something rarer. Try another move.')}
-   const rare=M.shaky(g.id,b),m=push(g,u,true);show(m);x.snd.move(m);
+  if(b&&!bad){const rare=M.shaky(g.id,b),m=push(g,u,true);show(m);x.snd.move(m);
    if(rare){x.acts();x.say(`${cap(spoken(m))}…`,'Checking it with Stockfish.');const v=await weigh(fen,u,g.mv.slice(0,-1),LIMIT);if(!live(g))return;if(!v.blind&&v.cost>=LIMIT)return lose(g,m,v)}
    g.good++;g.mine=m;x.mark('good',u.slice(2,4));return turn(g)} // any sound book move will do, however rare
   // outside the book: Stockfish has the word
@@ -109,5 +105,5 @@ export function castles(x){const{$}=x;let B=null,M=null;const live=g=>g===x.G();
   x.say(m?`${cap(spoken(m))}. Good move!`:'You made it to the end!',[note,first&&MP.leads(p.key)?'A new road appears on the map.':only?`Play it as ${COLOR[other(g.me)]} for the gold flag.`:'',`${num(g.good,'good move')}${n?` and ${n} ${n>1?'discoveries':'discovery'}`:''}.`].filter(Boolean).join(' '));
   after(g,[only?`Play as ${COLOR[other(g.me)]}`:'Play again',()=>climb(g.k,p.key)],first||gold)}
  function lose(g,m,v){g.on=false;g.lost=true;const S=x.S(),n=g.secret?S.mp.t[g.p.key]=(S.mp.t[g.p.key]||0)+1:0,mv=g.mv.slice(0,-1);pay(g,false);S.ol++;S.lo=[...S.lo.filter(o=>o.w!==g.me||!o.m.every((u,i)=>u===mv[i])),{w:g.me,m:mv}].slice(-60);if(!S.om.some(o=>o.m.join()===mv.join()))S.om=[...S.om,{t:'',w:g.me,m:mv}].slice(-60);x.snd.bad();x.mark('bad',m.to);if(v.reply)x.draw([[v.reply,'#ff5b3e']]);
-  if(n===TRIES&&MP.leads(g.p.key))banner('Three good tries','A road appeared on the map','new');else banner(`${g.secret?'A secret opening':g.p.name}, as ${COLOR[g.me]}`,'Try this line again');x.say(g.good>2?`${g.good} good moves!`:'Not quite the one',`${v.text||'It costs more than half a pawn.'}${v.better?` Better was ${v.better}.`:''}`,'think');after(g,['Try again',()=>climb(g.k,g.p.key,{me:g.me,path:mv})])}
+  if(n===TRIES&&MP.leads(g.p.key))banner('Three good tries','A road appeared on the map','new');else banner(`${hidden(g)?'A secret opening':g.p.name}, as ${COLOR[g.me]}`,'Try this line again');x.say(g.good>2?`${g.good} good moves!`:'Not quite the one',`${v.text||'It costs more than half a pawn.'}${v.better?` Better was ${v.better}.`:''}`,'think');after(g,['Try again',()=>climb(g.k,g.p.key,{me:g.me,path:mv})])}
  return{page,sync,quest:how=>MP.quest(how),leads:k=>MP.leads(k),redraw:()=>MP.redraw(),where:()=>MP.where()}}

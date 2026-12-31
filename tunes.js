@@ -3,7 +3,7 @@
 // The head of a family: [who plays (WAY in band.js), mode, units in a bar, units a minute, 'first bar | second | open ending | closed ending', 'third bar | four bars for the middle'].
 // All others are a string and keep the beginning and both endings of the opening they come from: 'four bars for the middle', or five with a third bar of their own. ['whose child', '...'] when that isn't the one before it on the board.
 export const TUNES={
- '':['Sicily','five',8,235,'0/3 1 3/2 2/2 | 4/3 3 2/4 | 1/2 2/2 3/4 | 2/2 -1/2 0/4','1/3 2 0/2 3/2 | 5/3 6 4/2 5/2 | 3/3 4 5/4 | 4/3 2 3/2 1/2 | 1/2 2/2 3/4'], // Rare first moves
+ '':['Sicily','five',8,235,'0/3 1 3/2 2/2 | 4/3 3 2/4 | 1/2 2/2 3/4 | 2/2 -1/2 0/4','1/3 2 0/2 3/2 | 5/3 6 4/2 5/2 | 3/3 4 5/4 | 4/3 2 3/2 1/2 | 1/2 2/2 3/4'], // Any game
  // Knight to f3 first
  'g1f3':['Court','bright',6,220,'4/3 2/2 3 | 4 5 4 2/3 | 1/2 2 4/3 | 3 1 2 0/3','1/2 2 3/2 2 | 4/2 6 5/2 4 | 7/2 6 4/3 | 5 4 3 2/2 3 | 1/2 2 4/3'],
  'g1f3 d7d5 g2g3':'4/2 6 7/2 8 | 7 6 5 4/3 | 5 4 3 5/2 3 | 1/2 2 4/3', // King's Indian Attack
