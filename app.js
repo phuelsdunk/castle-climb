@@ -108,7 +108,7 @@ function show(v){const from=view;view=v;if(v!=='play'){tab=v;look()}for(const i 
 const ico={diary:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#ffce4a"/><path d="M15 13h19a3 3 0 013 3v20a3 3 0 01-3 3H15z" fill="#fffaf0" stroke="#3a2500" stroke-width="2.600" stroke-linejoin="round"/><path d="M20 13v26" stroke="#3a2500" stroke-width="2.600"/><path d="M25 21h7M25 27h7" stroke="#ff5b3e" stroke-width="3" stroke-linecap="round"/>'};
 const svg=(k)=>`<svg viewBox="0 0 52 52" aria-hidden="true">${ico[k]}</svg>`;
 // your piece with its gear, the same on the map and in a game
-const hero=above=>{const t=rank()[1];return dress(piece(t,'w',1),t,S.gp,MY.own(),above)};
+const hero=(above,mood=1)=>{const t=rank()[1];return dress(piece(t,'w',mood),t,S.gp,MY.own(),above,mood)};
 const bare=()=>piece(rank()[1],'w',1).replace(/^<svg[^>]*>|<\/svg>$/g,'');
 // on Me: the games that aren't finished, and the diary
 function rows(){$('rows').innerHTML=VS.cards()+row('diary',svg('diary'),'Diary',DI.today(),'›')}
@@ -134,7 +134,7 @@ const begin=(ch,side,o,look)=>{if(view!=='play')show('play');let on=false;const 
 
 /* ---------- playing ---------- */
 const NAMES={daily:"Today's three",review:'Fix puzzle mistakes',rush:'Rush',quest:'Side quest'};
-function say(a,b='',mood=1){$('s1').textContent=a;$('s2').textContent=b;$('sm').innerHTML=piece(rank()[1],'w',mood)}
+function say(a,b='',mood=1){$('s1').textContent=a;$('s2').textContent=b;hero(false,'think');$('sm').innerHTML=hero(false,mood)} // the thinking face is painted ahead, so that it is there at once
 function acts(...l){$('act').innerHTML='';for(const[t,f,big,sub]of l){const b=document.createElement('button');b.className=big?'big':'pill';b.textContent=t;if(sub){const s=document.createElement('small');s.textContent=sub;b.append(s)}b.onclick=f;$('act').append(b)}}
 // everybody begins at 900, and the first puzzles find the level without a word about it (elo.js)
 const begun=()=>{if(!S.r){S.r=900;S.rd=START}};
@@ -165,7 +165,7 @@ function attempt(u){const f=u.slice(0,2),t=u.slice(2,4),g=G,m=put1(G.ch,u);sync(
  const fen=G.ch.fen();G.wrong={u,r:G.ch.isGameOver()?Promise.resolve(null):fish.sure(fen,1500)};base();
  later(550,()=>{if(g!==G)return;G.ch.undo();clr('bad');sync({from:t,to:f});G.on=true})}
 function rate(win){const was=rank(),old=S.r,t=today();if(S.last&&S.last<t)S.rd=rest(S.rd,Math.round((Date.parse(t)-Date.parse(S.last))/864e5));S.last=t;
- const u=update(S.r,settling(S.n,S.rd),G.p.r,win,win?S.hot:S.cold);S.r=u.r;S.rd=u.rd;S.n++;S.cold=win?0:S.cold+1;S.hot=win?S.hot+1:0;if(S.n>=PLACE)S.peak=Math.max(S.peak,S.r);const k=rank();if(k[0]>was[0]){snd.up();confetti();pop(piece(k[1],'w',1),`You're a ${k[2]}!`,`Your best rating is ${S.peak}. The climb goes on.`,'Keep climbing')}return S.r-old}
+ const u=update(S.r,settling(S.n,S.rd),G.p.r,win,win?S.hot:S.cold);S.r=u.r;S.rd=u.rd;S.n++;S.cold=win?0:S.cold+1;S.hot=win?S.hot+1:0;if(S.n>=PLACE)S.peak=Math.max(S.peak,S.r);const k=rank();if(k[0]>was[0]){snd.up();confetti();pop(hero(),`You're a ${k[2]}!`,`Your best rating is ${S.peak}. The climb goes on.`,'Keep climbing')}return S.r-old}
 const rated=()=>G.mode==='daily'||G.mode==='mixed'||(G.mode==='trick'||G.mode==='quest')&&G.first||G.mode==='rush'&&S.n<PLACE-1; // Rush only helps to find the level. A puzzle without a clock has the last word
 // note the puzzle for the diary, with the wrong tries
 function jot(){const i=G.p.id,w=(G.tries||[]).map(t=>[t.i,t.u]),old=S.pp.find(o=>o.i===i);S.pp=[...S.pp.filter(o=>o!==old),{i,t:Date.now(),...((w.length||old?.w)&&{w:w.length?w:old.w})}].slice(-1500);}
@@ -211,7 +211,7 @@ const finish=(g,nx)=>acts(['Explore',()=>AN.open({fen:g.p.fen,main:g.p.mv,at:1,m
 function rush(){R={score:0,lives:3,used:new Set(),end:Date.now()+180000};show('play');R.iv=setInterval(()=>{hud();if(R&&Date.now()>R.end)endRush()},250);next('rush');hud()}
 function hud(){if(!R)return;const l=Math.max(0,R.end-Date.now()),s=Math.ceil(l/1000);$('hs').textContent=`${R.score} solved`;$('hm').textContent=`${R.lives} ${R.lives===1?'life':'lives'}`;$('ht').style.width=l/1800+'%';$('pr').textContent=`${s/60|0}:${String(s%60).padStart(2,'0')}`;if(G)R.used.add(G.p.id)}
 function endRush(){if(!R)return;clearInterval(R.iv);const n=R.score,best=n>S.rush;if(G)G.on=false;R=null;if(best)S.rush=n;const x=n*5;gain(x);save();show(tab);
- pop(piece('r','w',1),n?`${n} solved`:'Warm-up done!',n?`${best?'New best! ':`Best: ${S.rush}. `}+${x} XP`:S.rush?`Your best is ${S.rush}.`:'Ready when you are.','Done');if(best){confetti();snd.up()}}
+ pop(dress(piece('r','w',1),'r'),n?`${n} solved`:'Warm-up done!',n?`${best?'New best! ':`Best: ${S.rush}. `}+${x} XP`:S.rush?`Your best is ${S.rush}.`:'Ready when you are.','Done');if(best){confetti();snd.up()}}
 
 /* ---------- opening mistakes: openings.js plays them on this board ---------- */
 const AN=analysis({$,G:()=>G,say,acts,begin,sync,last,select,clr,draw,snd,slot:BD.slot,flip:BD.flip});
