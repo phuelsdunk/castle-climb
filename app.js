@@ -133,7 +133,7 @@ const begin=(ch,side,o,look)=>{if(view!=='play')show('play');let on=false;const 
  for(const[c,v]of[['ex',G.an],['vs',G.vs],['fin',0]])$('play').classList.toggle(c,!!v);$('cb').hidden=true;BD.open({ch,side,...look});return g};
 
 /* ---------- playing ---------- */
-const NAMES={daily:"Today's three",review:'Fix puzzle mistakes',rush:'Rush',quest:'Side quest'};
+const NAMES={daily:"Today's three",review:'Fix puzzle mistakes',rush:'Rush',quest:'Puzzle'};
 function say(a,b='',mood=1){$('s1').textContent=a;$('s2').textContent=b;hero(false,'think');$('sm').innerHTML=hero(false,mood)} // the thinking face is painted ahead, so that it is there at once
 function acts(...l){$('act').innerHTML='';for(const[t,f,big,sub]of l){const b=document.createElement('button');b.className=big?'big':'pill';b.textContent=t;if(sub){const s=document.createElement('small');s.textContent=sub;b.append(s)}b.onclick=f;$('act').append(b)}}
 // everybody begins at 900, and the first puzzles find the level without a word about it (elo.js)

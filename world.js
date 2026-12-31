@@ -119,7 +119,7 @@ let grown=[];const show=(o,on,things,grow=[],ms)=>{on=new Set([...on].map(String
  for(const[id,x,y,k,q]of things){put(S,o,id,x,y,k,q);if(id==='mill'){const s=add(new T.Mesh(shape('sails'),house));s.scale.setScalar(k);s.position.set(o.x+x,-o.y-y-26*k,(q?.z??o.high(x,y)-1.5)+66*k);o.mills.push(s)}}o.live=hand(S,house);got=null;stir()};
 
 /* where you look: x, y of the world in the middle of the screen, Z: the size, turn: how far the map is turned, in degrees */
-const eye={x:0,y:0,Z:NEAR};let turn=0,vw=1,vh=1,aim=null,goal=null,glide=null,back=null,busy=0;const back3=V(0,0,1),v3=V(0,0,0);
+const eye={x:0,y:0,Z:NEAR};let turn=0,vw=1,vh=1,aim=null,goal=null,glide=null,back=null,led=true,busy=0;const back3=V(0,0,1),v3=V(0,0,0);
 const stir=(ms=400)=>busy=Math.max(busy,performance.now()+ms); // everything smooth for a while; a map that lies still is drawn less often, to spare the battery
 const least=()=>Math.min(vw/WW,vh/WH)*1.02,held=(v,size,half)=>{const e=Math.min(size/2,half*.5+2*Math.max(0,half-size*.35));return Math.max(e,Math.min(size-e,v))};
 const place=()=>{eye.Z=Math.max(least(),Math.min(MOST,eye.Z));eye.x=held(eye.x,WW,vw/2/eye.Z);eye.y=held(eye.y,WH+200,vh/2/eye.Z);const b=turn*Math.PI/180,s=Math.sin(b),c=Math.cos(b),S=Math.sin(TILT),K=Math.cos(TILT),far=(vh+vw)/eye.Z+1500,dot=eye.Z*DPR;
@@ -134,14 +134,16 @@ const at=(X,Y)=>{v3.set((X-vw/2)*eye.Z**-1/cam.right,(vh/2-Y)/eye.Z/cam.top,0).u
 const zoom=(Z,X,Y)=>{const a=at(X,Y);eye.Z=Z;place();const b=at(X,Y);eye.x+=a[0]-b[0];eye.y+=a[1]-b[1];place()};
 const twist=(a,X,Y)=>{const p=at(X,Y);turn=((turn+a+540)%360+360)%360-180;place();const q=at(X,Y);eye.x+=p[0]-q[0];eye.y+=p[1]-q[1];place()};
 // go somewhere. now: at once
-const fly=(x,y,Z=eye.Z,now=calm)=>{aim=glide=back=null;if(now){Object.assign(eye,{x,y,Z});goal=null;place()}else goal={x,y,Z};stir()};
+const fly=(x,y,Z=eye.Z,now=calm)=>{aim=glide=back=null;led=true;if(now){Object.assign(eye,{x,y,Z});goal=null;place()}else goal={x,y,Z};stir()};
+// go along with your piece while it walks. The zoom stays yours, and whoever drags the map (led) isn't pulled back
+const follow=(x,y)=>{if(!led||hands.size)return;goal={Z:aim?.Z??goal?.Z??eye.Z,x,y};if(back)back={x,y}};
 // one step closer or further away, and the whole world as the last one. From there one step leads back to where you were
 const step=n=>{const Z=aim?.Z??goal?.Z??eye.Z,l=n>0?STEPS.find(z=>z>Z*1.05):STEPS.findLast(z=>z<Z/1.05&&z>least()*1.05)??0;if(l===undefined)return;if(n<0)back??={x:eye.x,y:eye.y};const b=back;fly(n>0&&b?b.x:eye.x,n>0&&b?b.y:eye.y,Math.max(least(),l));back=n<0||l<WIDE?b:null};
 /* fingers, mouse and wheel. Buttons on the map keep their click, unless the finger moved */
 const hands=new Map();let pinch=null,moved=0,last=0,stole=false;const spot=e=>{const q=box.getBoundingClientRect();return{x:e.clientX-q.left,y:e.clientY-q.top}},two=()=>{const[a,b]=[...hands.values()];return{a:Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI,d:Math.hypot(a.x-b.x,a.y-b.y)||1,X:(a.x+b.x)/2,Y:(a.y+b.y)/2}};
 box.addEventListener('pointerdown',e=>{if(hands.size>1)return;hands.set(e.pointerId,{...spot(e),turn:e.button===2||e.shiftKey});if(hands.size===1)moved=0;else moved=99;pinch=hands.size===2?{...two(),t:0}:null;goal=glide=aim=null;stir()});
-addEventListener('pointermove',e=>{const h=hands.get(e.pointerId);if(!h)return;const{x,y}=h;Object.assign(h,spot(e));stir();if(hands.size===1){moved+=Math.hypot(h.x-x,h.y-y);if(moved<6)return;back=null;if(h.turn)return twist((x-h.x)*.4,vw/2,vh/2);const a=at(x,y),b=at(h.x,h.y),t=performance.now(),s=Math.max(8,t-last);last=t;eye.x+=a[0]-b[0];eye.y+=a[1]-b[1];glide=[(a[0]-b[0])/s*.6+(glide?.[0]||0)*.4,(a[1]-b[1])/s*.6+(glide?.[1]||0)*.4];place()}
- else{back=null;const q=two(),a=at(pinch.X,pinch.Y),b=at(q.X,q.Y);eye.x+=a[0]-b[0];eye.y+=a[1]-b[1];place();zoom(eye.Z*q.d/pinch.d,q.X,q.Y);const t=(q.a-pinch.a+540)%360-180;pinch={...q,t:pinch.t+t,on:pinch.on}; // the first few degrees are only a hand that isn't quite still
+addEventListener('pointermove',e=>{const h=hands.get(e.pointerId);if(!h)return;const{x,y}=h;Object.assign(h,spot(e));stir();if(hands.size===1){moved+=Math.hypot(h.x-x,h.y-y);if(moved<6)return;back=null;if(h.turn)return twist((x-h.x)*.4,vw/2,vh/2);led=false;const a=at(x,y),b=at(h.x,h.y),t=performance.now(),s=Math.max(8,t-last);last=t;eye.x+=a[0]-b[0];eye.y+=a[1]-b[1];glide=[(a[0]-b[0])/s*.6+(glide?.[0]||0)*.4,(a[1]-b[1])/s*.6+(glide?.[1]||0)*.4];place()}
+ else{back=null;led=false;const q=two(),a=at(pinch.X,pinch.Y),b=at(q.X,q.Y);eye.x+=a[0]-b[0];eye.y+=a[1]-b[1];place();zoom(eye.Z*q.d/pinch.d,q.X,q.Y);const t=(q.a-pinch.a+540)%360-180;pinch={...q,t:pinch.t+t,on:pinch.on}; // the first few degrees are only a hand that isn't quite still
   if(pinch.on)twist(t,q.X,q.Y);else if(Math.abs(pinch.t)>8)pinch.on=1}});
 const leave=e=>{const h=hands.get(e.pointerId);if(!h)return;hands.delete(e.pointerId);pinch=null;stole=moved>=6;if(hands.size)return glide=null;if(calm||h.turn||performance.now()-last>60)glide=null;if(e.type==='pointerup'&&!stole&&!h.turn&&!e.target.closest?.('button'))x.tap(h.x,h.y)};addEventListener('pointerup',leave);addEventListener('pointercancel',leave);
 box.addEventListener('click',e=>{if(stole&&e.detail){e.stopPropagation();e.preventDefault()}},true);box.addEventListener('contextmenu',e=>e.preventDefault());
@@ -208,7 +210,7 @@ const frame=t=>{if(!x.live()){on9=false;return}requestAnimationFrame(frame);cons
  if(!moving)told=0;else if(!told){told=t;n9=0}else{n9++;if(t-told>1000){slow=n9*1000/(t-told)<40?slow+1:0;told=0;if(slow>2&&DPR>1){DPR=Math.max(1,DPR-.5);slow=0;gl.setPixelRatio(DPR);fit()}}}
  if(lifting)thin();clear();paint()};
 const run=()=>{size();if(!on9){on9=true;was=0;requestAnimationFrame(frame)}};
-return{portrait,crowd,reveal,clearAt:(x,y)=>want[(y/FS|0)*FX+(x/FS|0)]>120,gl,eye,land,show,run,fly,step,on,at,stir,least,lands,most:MOST,turn:()=>turn,north:(d=0)=>{turn=d;place();stir()},
+return{portrait,crowd,reveal,clearAt:(x,y)=>want[(y/FS|0)*FX+(x/FS|0)]>120,gl,eye,land,show,run,fly,follow,step,on,at,stir,least,lands,most:MOST,turn:()=>turn,north:(d=0)=>{turn=d;place();stir()},
  // roads and ship lanes: dots on the water
  lanes:l=>{const S={};S.dot=l.flatMap(p=>fine(p,31).map(([x,y])=>({x,y,z:2,k:1,a:0,dot:1})));lane=hand(S);got=null},
  // the soft shadow below your piece, and the ship you sail with
