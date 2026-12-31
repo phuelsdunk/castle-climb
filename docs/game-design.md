@@ -79,7 +79,7 @@ All of this is our own idea, not a finding from a study. How it is made and play
 | You get to know the openings by ear | Every opening has a melody of its own, and relatives begin and end alike: the Najdorf grows out of the Sicilian, as on the board. It plays before you know the name, which stays a secret |
 | The music belongs to your game | It follows the opening, the middlegame and the endgame |
 | A change should feel like a story that goes on, never like a cut (since 12.10, the player's wish) | One engine does every change, on the map and at a board: the old tune comes home, the new strings begin, the old instrument passes the new tune on, and out of silence everything grows. The price: a new tune needs a few seconds to arrive |
-| Your success is heard first | The music steps back while the tune for solved, won or lost plays |
+| The end of a game or puzzle is heard clearly | The music steps back while the tune for solved, won or lost plays |
 | Little time feels exciting, not stressful | At most a third faster, and in the last ten seconds the tune sinks away until only a soft drum and the drone are left, so that you can think |
 | A hard puzzle feels like an adventure | Low and grand with a horn, never faster, because hard puzzles need time |
 | It takes you along on the way of chess | Old kinds of instruments from India to Europe |
