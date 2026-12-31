@@ -50,7 +50,8 @@ const rankOf=x=>RANK.filter(r=>r[0]<=x).pop(),rank=()=>rankOf(S.peak); // peak b
 /* ---------- saved state ---------- */
 let S=FRESH();
 {let raw=null;try{raw=localStorage.getItem(KEY);S=adopt(JSON.parse(raw))}catch{try{if(raw?.length>(localStorage.getItem(KEY+'-broken')?.length||0))localStorage.setItem(KEY+'-broken',raw)}catch{}}} // a save that can't be read is put aside, not lost
-const save=()=>{S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+let full=false; // the last save failed: said once, until one works again. No update meanwhile: a reload would lose what isn't saved
+const save=()=>{S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));full=false}catch{if(!full)toast('Your progress can\'t be saved. Your phone may be full.');full=true}};
 // the app can be open twice: take over what the other copy saved. A game that went on there is closed here
 const pull=()=>{let o;try{o=adopt(JSON.parse(localStorage.getItem(KEY)))}catch{return}if(o.at<=S.at)return;S=merge(S,o);
  if(G?.vs&&!G.done&&S.games.find(g=>g.id===G.oid)?.mv.join()!==G.mv.join())show('openings');else fresh();settle()};
@@ -240,7 +241,7 @@ $('dback').onclick=$('tome').onclick=()=>show('badges');$('mback').onclick=()=>s
 const msg=t=>$('setmsg').textContent=t;
 // Off and the boards, each with a pawn on felt, wood or stone. A tap plays a move and a capture
 $('snd').innerHTML=Object.entries({'':'Off',...BOARDS}).map(([k,n])=>`<button data-b="${k}"><i class="${k}">${k?piece('p','w'):'<svg viewBox="0 0 45 45" aria-hidden="true"><path d="M8 17h7l10-8v27l-10-8H8z" fill="#c4e4e4"/><path d="M31 17l9 11M40 17l-9 11" stroke="#c4e4e4" stroke-width="3.5" stroke-linecap="round"/></svg>'}</i>${n}</button>`).join('');
-$('mmus').onclick=$('pmus').onclick=()=>{S.mu=(S.mu+1)%3;save();notes();mus.sync();toast(`Music: ${LEVEL[S.mu].toLowerCase()}`,true)};notes();
+$('mmus').onclick=$('pmus').onclick=()=>{S.mu=(S.mu+1)%3;notes();mus.sync();toast(`Music: ${LEVEL[S.mu].toLowerCase()}`,true);save()};notes();
 $('snd').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.b;S.snd=!!k;if(k)S.sb=k;save();me();snd.move({piece:'n'});clearTimeout(taste);taste=setTimeout(()=>snd.move({piece:'r',captured:'p'}),450)};let taste;
 $('copy').onclick=()=>{const c=btoa(unescape(encodeURIComponent(JSON.stringify(S))));navigator.clipboard?.writeText(c).then(()=>msg('Copied. Paste it into the other copy.'),()=>{$('code').value=c;$('code').select();msg('Select the code above and copy it.')})};
 // the code joins what is here, so an old one can't undo anything. Its castle is brought up to date first, and both diaries are stored, because the save has no room for all of it
@@ -256,5 +257,5 @@ let waits=0;const fill=()=>fetched().then(()=>{const n=ALL.length-S.pc;if(S.pc&&
 if('serviceWorker'in navigator){const sw=navigator.serviceWorker,had=sw.controller;let iv=0,at=Date.now();
  sw.ready.then(r=>{const c=new MessageChannel();c.port1.onmessage=e=>$('ver').textContent='Version '+String(e.data).split('-').pop();(had||r.active).postMessage(0,[c.port2]);
   const ask=()=>{if(!document.hidden){at=Date.now();r.update().catch(()=>{})}};look=()=>{if(Date.now()-at>6e4)ask()};document.addEventListener('visibilitychange',ask);addEventListener('online',ask)});
- const turn=()=>{if(view!=='play'&&$('pop').hidden&&!$('code').value&&!document.querySelector('dialog[open]')){clearInterval(iv);try{sessionStorage.setItem('tab',tab)}catch{}location.reload()}};
+ const turn=()=>{if(!full&&view!=='play'&&$('pop').hidden&&!$('code').value&&!document.querySelector('dialog[open]')){clearInterval(iv);try{sessionStorage.setItem('tab',tab)}catch{}location.reload()}};
  if(had)sw.addEventListener('controllerchange',()=>{if(!iv){iv=setInterval(turn,1500);turn()}})}
