@@ -18,7 +18,7 @@ Three islands with nine lands and a small one for the special places, made by co
 | Names and drawings of the places, lands, colours, seeds, where a continent lies | `land-data.js` |
 | A drawing: places (`DR`) and small things (`ASSETS`: how many, how big, where they may stand) | `land.js` |
 | The puzzle places: which building and thing | `signs.js` |
-| Walking, puzzles on the roads, places for puzzles and games | `map.js` |
+| Walking, places for puzzles and games | `map.js` |
 
 A new land moves the places, never the progress: the save knows places by their moves (`S.mp`). After a change run `node tools/test.mjs`: it checks that every piece, puzzle place and place for games has one place, every place blocks what lies behind it, every stop can be reached by road, none has more than four ways and the moves on the roads are right.
 

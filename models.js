@@ -120,7 +120,6 @@ export const MODELS={
  pad:plate('#1c7f45','#35c46b'),pad0:plate('#b9b08a','#e9e0bd'),pad3:plate('#c98a12','#ffce4a'),pad2:plate('#5f3f8f','#c4a6f0'),
  // around a level that isn't finished yet, and one dot of a ship lane
  ring:()=>{for(const[q,w]of[[33,4],[41,2.500]]){const n=28,p=(i,r)=>[r*Math.cos(i/n*2*Math.PI),r*Math.sin(i/n*2*Math.PI),0];for(let i=0;i<n;i++)quad(p(i,q),p(i,q+w),p(i+1,q+w),p(i+1,q),GOLD)}},dot:()=>{const p=i=>[5*Math.cos(i/8*2*Math.PI),5*Math.sin(i/8*2*Math.PI),0];for(let i=0;i<8;i++)tri([0,0,0],p(i),p(i+1),'#c9f3ee')},
- chest:()=>{box(0,0,0,52,32,22,'#a9653a');for(let i=0;i<5;i++){const a=i/5*Math.PI,b=(i+1)/5*Math.PI,p=t=>[16*Math.cos(t),22+13*Math.sin(t)];quad([-26,...p(a)],[26,...p(a)],[26,...p(b)],[-26,...p(b)],i%2?'#bd7646':'#a9653a')}for(const x of[-26,26]){const l=Array.from({length:6},(_,i)=>[x,16*Math.cos(i/5*Math.PI),22+13*Math.sin(i/5*Math.PI)]);for(let i=2;i<6;i++)tri(l[0],l[i-1],l[i],'#8a4f28')}for(const x of[-17,17])box(x,0,0,5,33,23,GOLD);box(0,-16.500,14,11,3,13,GOLD)},
  pool:()=>{const n=20,p=i=>[Math.cos(i/n*2*Math.PI),Math.sin(i/n*2*Math.PI),0];for(let i=0;i<n;i++)tri([0,0,0],p(i),p(i+1),'#0b3f3c')},won:()=>move(0,0,0,()=>flag(0,0,0),1.9),gold:()=>move(0,0,0,()=>flag(0,0,0,GOLD),1.9)};
 const pine=([a,b])=>{cyl(0,0,-3,4,16,'#7a4a22',3.5,0,7);cone(0,0,9,16.500,26,a,10);cone(0,0,23,13,24,b,10);cone(0,0,38,9.500,22,a,10)};
 const oak=(a,b)=>{cyl(0,0,-3,6,30,'#7a4a22',4,0,7);ball(-11,2,38,15,a,14,13);ball(11,1,38,15,a,14,13);ball(0,-4,48,16,b,15,14);ball(0,8,40,14,a,13,13)};
