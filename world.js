@@ -113,11 +113,10 @@ for(const s of[1,-1])for(let n=0;n<NX*NY;n++){const i=s>0?n:NX*NY-1-n,a=i%NX,b=i
 const EDGE=flat({color:'#b98d54',side:T.DoubleSide}),RIM=flat({color:'#c9bf86',side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4}),WAY=flat({color:'#efe6b8',side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8});
 const lay=(o,list)=>list.length?[[RIM,1],[WAY,0]].map(([m,more])=>{const P=list.map(b=>b.band(more).P),a=new Float32Array(P.reduce((s,p)=>s+p.length,0));let n=0;for(const p of P){a.set(p,n);n+=p.length}const e=add(new T.Mesh(geo({position:a}),m));e.renderOrder=-1;e.position.set(o.x,-o.y,0);return e}):[];
 const lift=l=>{for(const e of l){scene.remove(e);e.geometry.dispose()}};
-// what is on continent o now. on: the numbers of the roads that are there, things: [model, x, y, size, more]
-const show=(o,on,things)=>{on=new Set([...on].map(String));lift(o.roads);o.roads=lay(o,[...on].map(i=>o.ways[i]).filter(Boolean));drop(o.live);for(const m of o.mills)scene.remove(m);o.mills=[];const S={};for(const[[i,h],b]of o.bridges)if(on.has(String(i))||on.has(i+h))put(S,o,'bridge',b[0],b[1],1,{a:-b[2]*Math.PI/180,z:o.high(b[0],b[1])});
+// what is on continent o now. on: the numbers of the roads that are there, things: [model, x, y, size, more], grow: the roads that grow now, [number, backwards], for ms. They stay until the next show()
+let grown=[];const show=(o,on,things,grow=[],ms)=>{on=new Set([...on].map(String));lift(o.roads);grown=grown.filter(g=>g.o!==o||lift(g.m));for(const[i,back]of grow){const e=o.ways[i],m=lay(o,[e]);m.forEach((q,k)=>{const p=q.geometry.attributes.position.array,b=e.band(k?0:1).body;if(back){const t=new Float32Array(b);for(let j=0;j<b;j+=9)t.set(p.subarray(b-9-j,b-j),j);p.set(t)}q.geometry.setDrawRange(0,0)});grown.push({o,m,ms,at:performance.now(),n:e.band(1).body/3})}
+ o.roads=lay(o,[...on].map(i=>o.ways[i]).filter(Boolean));drop(o.live);for(const m of o.mills)scene.remove(m);o.mills=[];for(const[i]of grow)on.add(String(i));const S={};for(const[[i,h],b]of o.bridges)if(on.has(String(i))||on.has(i+h))put(S,o,'bridge',b[0],b[1],1,{a:-b[2]*Math.PI/180,z:o.high(b[0],b[1])});
  for(const[id,x,y,k,q]of things){put(S,o,id,x,y,k,q);if(id==='mill'){const s=add(new T.Mesh(shape('sails'),house));s.scale.setScalar(k);s.position.set(o.x+x,-o.y-y-26*k,(q?.z??o.high(x,y)-1.5)+66*k);o.mills.push(s)}}o.live=hand(S,house);got=null;stir()};
-// roads that grow: list of [number, backwards, when it starts in seconds]
-const grown=[],grow=(o,list)=>{for(const[i,back,wait]of list){const e=o.ways[i];if(!e)continue;const m=lay(o,[e]);m.forEach((q,k)=>{const p=q.geometry.attributes.position.array,b=e.band(k?0:1).body;if(back){const t=new Float32Array(b);for(let j=0;j<b;j+=9)t.set(p.subarray(b-9-j,b-j),j);p.set(t)}q.geometry.setDrawRange(0,0)});grown.push({m,at:performance.now()+wait*1000,n:e.band(1).body/3})}stir()};
 
 /* where you look: x, y of the world in the middle of the screen, Z: the size, turn: how far the map is turned, in degrees */
 const eye={x:0,y:0,Z:NEAR};let turn=0,vw=1,vh=1,aim=null,goal=null,glide=null,back=null,busy=0;const back3=V(0,0,1),v3=V(0,0,0);
@@ -203,12 +202,12 @@ const frame=t=>{if(!x.live()){on9=false;return}requestAnimationFrame(frame);cons
  if(goal){const s=1-Math.exp(-dt*4.5);eye.x+=(goal.x-eye.x)*s;eye.y+=(goal.y-eye.y)*s;eye.Z*=(goal.Z/eye.Z)**s;if(Math.hypot(goal.x-eye.x,goal.y-eye.y)<1&&Math.abs(goal.Z/eye.Z-1)<.004)goal=null}
  if(glide&&!hands.size){eye.x+=glide[0]*dt*1000;eye.y+=glide[1]*dt*1000;const k=Math.exp(-dt*3.5);glide=[glide[0]*k,glide[1]*k];if(Math.hypot(...glide)*eye.Z<.01)glide=null}
  place();x.frame(t);gather();for(const o of lands)for(const s of o.mills)s.rotation.y=calm?0:t/2600;
- for(let i=grown.length;i--;){const g=grown[i],k=(t-g.at)/500;if(k>1.02){lift(g.m);grown.splice(i,1)}else for(const[j,q]of g.m.entries())q.geometry.setDrawRange(0,Math.max(0,Math.floor(g.n*Math.min(1,k)/18)*18))}
+ for(let i=grown.length;i--;){const g=grown[i],k=(t-g.at)/g.ms;for(const[j,q]of g.m.entries())q.geometry.setDrawRange(0,Math.max(0,Math.floor(g.n*Math.min(1,k)/18)*18))}
  // a phone that can't keep up gets fewer dots, before the picture is drawn: a new size empties the canvas
  if(!moving)told=0;else if(!told){told=t;n9=0}else{n9++;if(t-told>1000){slow=n9*1000/(t-told)<40?slow+1:0;told=0;if(slow>2&&DPR>1){DPR=Math.max(1,DPR-.5);slow=0;gl.setPixelRatio(DPR);fit()}}}
  if(lifting)thin();clear();paint()};
 const run=()=>{size();if(!on9){on9=true;was=0;requestAnimationFrame(frame)}};
-return{portrait,crowd,reveal,clearAt:(x,y)=>want[(y/FS|0)*FX+(x/FS|0)]>120,gl,eye,land,show,grow,run,fly,step,on,at,stir,least,lands,most:MOST,turn:()=>turn,north:(d=0)=>{turn=d;place();stir()},
+return{portrait,crowd,reveal,clearAt:(x,y)=>want[(y/FS|0)*FX+(x/FS|0)]>120,gl,eye,land,show,run,fly,step,on,at,stir,least,lands,most:MOST,turn:()=>turn,north:(d=0)=>{turn=d;place();stir()},
  // roads and ship lanes: dots on the water
  lanes:l=>{const S={};S.dot=l.flatMap(p=>fine(p,31).map(([x,y])=>({x,y,z:2,k:1,a:0,dot:1})));lane=hand(S);got=null},
  // the soft shadow below your piece, and the ship you sail with
