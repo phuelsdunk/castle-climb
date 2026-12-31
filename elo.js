@@ -13,9 +13,5 @@ export function update(r,rd,p,win,streak=0){
 export const rest=(rd,days)=>Math.min(250,Math.sqrt(rd*rd+Math.max(0,days)*12**2));
 // the first puzzles move the rating in big steps, so that a strong player gets there quickly
 export const settling=(n,rd)=>n<PLACE?Math.max(rd,180):rd;
-// which puzzle comes next. s: r, n (rated so far), cold and hot (misses and good ones in a row), run (clean solves in a row)
-export function aim(s){
- if(s.n<PLACE)return{at:s.r+100*Math.min(4,s.hot)-50*Math.min(3,s.cold)}; // finding the level, unnoticed: a row of good ones jumps ahead (settling())
- if(s.cold>=2)return{at:s.r-300};
- if(s.n%5===4)return{at:s.r+100};
- return{at:s.r-150+(s.run>=4?75:0)}}
+// while the level is being found, unnoticed: how much harder the next puzzle is after a row of good ones. s: n (rated so far), hot (good ones in a row)
+export const jump=s=>s.n<PLACE?100*Math.min(4,s.hot):0;
