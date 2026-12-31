@@ -68,9 +68,9 @@ export function recordings(ac,at='band/'){const got={},busy={};
   const[p,from,len]=NOTES[i].reduce((a,b)=>Math.abs(b[0]-o.p-h)<Math.abs(a[0]-o.p-h)?b:a),r=2**((o.p-p)/12),n=ac.createBufferSource(),g=ac.createGain(),blown=BLOWN.includes(i),end=t+Math.min(len/r-.02,o.d*s+(blown?0:1.2)),v=o.v*(.92+Math.random()*.16);n.buffer=f[0];n.playbackRate.value=r;
   g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(v,Math.max(t,end-(o.f??(blown?.12:.3))));g.gain.linearRampToValueAtTime(0,end);n.connect(g).connect(to);n.start(t,f[1]+from);n.stop(end+.02)};
  return{load,strike,has:i=>!!got[LIKE[i]?.[0]??i]}}
-/* the player. level(): 0 off, 1 quiet, 2 loud. what(): what is going on at the board (band.js). play(r): the tune of a land, or without one the band. Whoever comes back to a land hears its tune go on with the verse where it was, and not the beginning again */
 // everybody who plays in a land, and the seconds of quiet between two lands
 const who=r=>[...Object.values(LAND[r]).map(q=>q[0]),'drum','drone'],BREATH=1.8;
+/* the player. level(): 0 off, 1 quiet, 2 loud. what(): what is going on at the board (band.js). play(r): the tune of a land, or without one the band. Whoever comes back to a land hears its tune go on with the verse where it was, and not the beginning again */
 export function music(level,what){let ac,out,hall,want,now,rec,timer=0;const past={};
  const open=()=>{ac=new(window.AudioContext||webkitAudioContext)();out=ac.createGain();out.gain.value=0;out.connect(ac.destination);rec=recordings(ac);
   // the hall: a short echo from everywhere, which makes one room of all instruments
@@ -85,7 +85,7 @@ export function music(level,what){let ac,out,hall,want,now,rec,timer=0;const pas
    if(!o){const t=now.t0+now.tune.len*s;if(t>ac.currentTime+.7)return;now.t0=t;now.i=0;now.tune=compose(now.of,++now.n);continue}const at=now.t0+o.t*s;if(at>ac.currentTime+.7)return;now.i++;if(at>ac.currentTime-.05)rec.strike(o,Math.max(at,ac.currentTime),now.g,s)}};
  // the next tune. end: when the old one has come home; without it the old one fades out. A land goes on with the verse where one left it
  const begin=end=>{const t=ac.currentTime;if(now){const g=now.g;if(!now.next){const v=now.tune.verses,k=v.filter(q=>q*now.tune.beat<=(end??t)-now.t0+.01).length-1;past[now.of]=k<v.length-1?{n:now.n,k:Math.max(0,k)}:{n:now.n+1,k:0}}
-   if(end==null){g.gain.setValueAtTime(1,t);g.gain.linearRampToValueAtTime(0,t+.9)}setTimeout(()=>g.disconnect(),end==null?1200:7000)}
+   if(end==null){g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(1,t);g.gain.linearRampToValueAtTime(0,t+.9)}setTimeout(()=>g.disconnect(),end==null?1200:7000)}
   const g=ac.createGain(),at=end!=null?end+BREATH:t+(now?1:.3),need=want==='board'?BAND:who(want);g.connect(out);g.connect(hall);need.forEach(rec.load);now={of:want,g,t0:at,need,from:at,wait:t+5};
   if(want==='board'){now.next=band(what);return}
   const{n,k}=past[want]??{n:0,k:0},T=compose(want,n),v=T.verses[k];Object.assign(now,{n,tune:T,i:T.notes.findIndex(o=>o.t>=v),t0:at-v*T.beat});if(k){g.gain.setValueAtTime(.3,at);g.gain.linearRampToValueAtTime(1,at+3)}};
