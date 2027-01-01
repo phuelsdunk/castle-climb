@@ -133,7 +133,7 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
  let pos=[0,0,0],hop=0;const me=$('mme'),hero=()=>{me.innerHTML=x.hero();me.setAttribute('aria-label',dock?'The landing stage':here?said(here)+(node(here)||here==='champ'?'':door(here)?'. Go through':'. Play it'):'You')},rest=()=>{const[a,b]=stand();pos=[a+c.at[0],b+c.at[1],c.g.high(...dock?G(here):[a,b])+2]};
  // every frame: everything over the picture goes to its spot. Of two names that would lie on top of each other the one nearer to you stays
  const css=(e,X,Y,k)=>e.style.transform=`translate(${X.toFixed(3)}px,${Y.toFixed(3)}px)`+(k===1?'':` scale(${k.toFixed(3)})`),W=()=>view.clientWidth,H=()=>view.clientHeight;
- let ticks=0;const frame=t=>{if(!c)return;const Z=E.eye.Z,close=Z>=WIDE,names=[],w=W(),h=H();if(++ticks%10===1){seen();$('mmore').disabled=Z>=E.most-.01;$('mless').disabled=Z<=E.least()*1.02;const n=$('mnorth');n.hidden=Math.abs(E.turn())<2;n.firstElementChild.style.transform=`rotate(${E.turn()}deg)`}
+ let ticks=0;const frame=t=>{if(!c)return;const Z=E.eye.Z,close=Z>=WIDE,names=[],w=W(),h=H();if(++ticks%10===1){seen();$('mmore').disabled=Z>=E.most-.01;$('mless').disabled=Z<=E.least()*1.02;}
   for(const o of[...L,{tags:far}])for(const q of o.tags){if(!(q.near?close:!close)||!E.clearAt(q.x,q.y)){q.e.style.visibility='hidden';continue}const[X,Y0]=E.on(q.x,q.y,q.z),k=q.k?Z*1.5:q.near?Math.min(1.15,.72+Z*.43):1,Y=Y0+q.y2*(q.wide?1:Z*1.34),out=X<-120||X>w+120||Y<-60||Y>h+100;q.e.style.visibility=out?'hidden':'';if(out)continue;
    if(q.cls.startsWith('name'))names.push([q,X,Y,k]);else css(q.e,X,Y,k);if(q.to){const[a,b]=E.on(q.to[0],q.to[1],q.z);q.e.firstElementChild.style.transform=`rotate(${(Math.atan2(b-Y0,a-X)*180/Math.PI).toFixed(0)}deg)`}}
   const put=[];for(const n of names.sort((a,b)=>b[2]-a[2])){const[q,X,Y,k]=n,l=q.len??=Math.min(13,q.e.textContent.length)*(q.wide?6.6:4.3);if(put.some(p=>Math.abs(p[1]-X)<p[0].len+l&&Math.abs(p[2]-Y)<(q.wide?46:26)))q.e.style.visibility='hidden';else{put.push(n);css(q.e,X,Y,k)}}
@@ -141,7 +141,7 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
  // where your piece stands: at a place or on the landing stage
  const stand=()=>dock?[G(here)[0],G(here)[1]+QUAY]:G(here);
  const look=(now,Z)=>{const[X,Y]=stand();E.fly(c.at[0]+X,c.at[1]+Y-50,Z??Math.max(E.eye.Z,WIDE),now||calm)},along=()=>E.follow(pos[0],pos[1]-50);
- $('mmore').onclick=()=>E.step(1);$('mless').onclick=()=>E.step(-1);$('mnorth').onclick=()=>E.north();
+ $('mmore').onclick=()=>E.step(1);$('mless').onclick=()=>E.step(-1);
 
  /* walking */
  const run=(T,f)=>Promise.race([wait(T+500),new Promise(ok=>{const t0=performance.now(),go=t=>{const q=Math.max(0,Math.min(1,(t-t0)/T));f(q,t);E.stir();q<1&&!$('openings').hidden?requestAnimationFrame(go):ok()};requestAnimationFrame(go)})]); // a hidden page draws no frames: then it ends by itself

@@ -46,17 +46,20 @@ uniform float far,ground,soft;
 #define FAR (bg?ground:far)
 #endif
 float dep(vec2 p){return texelFetch(z,K(p),0).r*WORLD;}
-// how much ink lies here: looks around in rings, as wide as the line is
-float pen(vec2 p){vec4 m=texelFetch(d,K(p),0);float i=num(m),wm=texelFetch(c,K(p),0).a*4.,z0=dep(p),s=0.;bool no=mod(floor(i/32768.),2.)>.5,bg=i<.5;if(no)return 0.;float n=0.;
- for(int k=0;k<20;k++){float a=float(k)*.6283+(k>9?.314:0.),r=(k>9?.95:.5);vec2 e=vec2(cos(a),sin(a));float best=0.;vec4 q=texelFetch(d,K(p+e*r*unit),0);float j=num(q);if(mod(floor(j/32768.),2.)>.5)continue;float w=bg?texelFetch(c,K(p+e*r*unit),0).a*4.:j<.5?wm:min(wm,texelFetch(c,K(p+e*r*unit),0).a*4.);if(w<r*.72)continue;
-  if(j!=i)best=1.;else if(GROUND){float z1=dep(p+e*r*unit),z2=dep(p-e*r*unit);vec4 q2=texelFetch(d,K(p-e*r*unit),0);float j2=num(q2);if(j2==i&&abs(z1+z2-2.*z0)>FAR)best=1.;
-   if(mod(floor(i/16384.),2.)<.5){vec2 f=m.ba*2.-1.,g=q.ba*2.-1.;float u=dot(vec3(f,sqrt(max(0.,1.-dot(f,f)))),vec3(g,sqrt(max(0.,1.-dot(g,g)))));if(u<.72)best=max(best,.9);}}
-  n+=best;}return smoothstep(.5,4.5,n);}
+// how much ink lies here: looks around in two rings of ten, as wide as the line is, always at two spots across from each other
+float thick(vec4 m){return sqrt(max(0.,1.-dot(m.xy,m.xy)));}
+float pen(vec2 p){vec4 m=texelFetch(d,K(p),0);float i=num(m);if(mod(floor(i/32768.),2.)>.5)return 0.;bool bg=i<.5,same=mod(floor(i/16384.),2.)<.5;float wm=texelFetch(c,K(p),0).a*4.,z0=dep(p),n=0.;vec4 f=vec4(m.ba*2.-1.,0,0);vec3 N=vec3(f.xy,thick(f));
+ for(int k=0;k<10;k++){float a=float(k)*.6283+(k>4?.314-3.1415:0.),r=k>4?.95:.5;vec2 e=vec2(cos(a),sin(a))*r*unit;ivec2 A=K(p+e),B=K(p-e);vec4 q=texelFetch(d,A,0),t=texelFetch(d,B,0);float j=num(q),l=num(t),u=0.,v=0.;
+  if(j!=i)u=mod(floor(j/32768.),2.)>.5?0.:1.;if(l!=i)v=mod(floor(l/32768.),2.)>.5?0.:1.;
+  if(GROUND&&j==i&&l==i&&abs(texelFetch(z,A,0).r*WORLD+texelFetch(z,B,0).r*WORLD-2.*z0)>FAR)u=v=1.;
+  if(GROUND&&same){if(j==i&&u==0.){vec4 g=vec4(q.ba*2.-1.,0,0);if(dot(N,vec3(g.xy,thick(g)))<.72)u=.9;}if(l==i&&v==0.){vec4 g=vec4(t.ba*2.-1.,0,0);if(dot(N,vec3(g.xy,thick(g)))<.72)v=.9;}}
+  // a thin line is only as wide as its shape says
+  if(u>0.&&(bg?texelFetch(c,A,0).a*4.:j<.5?wm:min(wm,texelFetch(c,A,0).a*4.))>=r*.72)n+=u;if(v>0.&&(bg?texelFetch(c,B,0).a*4.:l<.5?wm:min(wm,texelFetch(c,B,0).a*4.))>=r*.72)n+=v;}return smoothstep(.5,4.5,n);}
 #define TREMBLE(q) ((vec2(vn((q)*.05+3.),vn((q)*.05+41.))-.5)*2.+(vec2(vn((q)*.22+9.),vn((q)*.22+77.))-.5)*.4)
 void main(){W=textureSize(c,0);vec2 p=gl_FragCoord.xy*ss;
 #ifdef INKED
 // the trembling hand belongs to the land: it grows with it while you zoom and changes over to twice the size little by little (lie: dots for one step of the drawing, and how far the change is)
-vec2 q=(p-off.xy)/lie.x,w=mix(TREMBLE(q),TREMBLE(q*.5),lie.y),a=p+w*unit;
+vec2 q=(p-off.xy)/lie.x,w=lie.y<=0.?TREMBLE(q):lie.y>=1.?TREMBLE(q*.5):mix(TREMBLE(q),TREMBLE(q*.5),lie.y),a=p+w*unit;
 #else
 vec2 q=(p-off.xy)/unit,w=TREMBLE(q),a=p+w*unit;
 #endif

@@ -33,7 +33,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%}
 <body>
 <header><h1>Opening map in 3D</h1><select id="q" aria-label="Go to a place"></select></header>
 <main id="v"><canvas id="c" aria-label="The opening map. The list above leads to every place"></canvas><div id="t" aria-hidden="true"></div>
-<div id="b"><button id="in" aria-label="Closer">+</button><button id="out" aria-label="Further away">−</button><button id="n" aria-label="Turn north up">N</button></div>
+<div id="b"><button id="in" aria-label="Closer">+</button><button id="out" aria-label="Further away">−</button></div>
 <div id="i" role="status"></div><div id="w" role="status">Loading the islands</div></main>
 <script type="module">
 import {world,NEAR,WIDE} from './world.js';
@@ -63,7 +63,7 @@ try{
  for(const l of[...new Set(spots.map(s=>s.p.land))]){const g=document.createElement('optgroup');g.label=l;for(const s of spots.filter(s=>s.p.land===l).sort((a,b)=>a.p.kind.localeCompare(b.p.kind)*-1||a.p.name.localeCompare(b.p.name)))g.append(new Option(s.p.name,spots.indexOf(s)));$('q').append(g)}
  $('q').prepend(new Option('Go to a place',''));$('q').value='';
  $('q').onchange=()=>{const s=spots[$('q').value];if(s){E.fly(s.x,s.y-20,NEAR);tell(s)}};
- $('in').onclick=()=>E.step(1);$('out').onclick=()=>E.step(-1);$('n').onclick=()=>E.north();
+ $('in').onclick=()=>E.step(1);$('out').onclick=()=>E.step(-1);
  $('w').hidden=true;globalThis.map={E,spots,tags,net};
 }catch(e){console.error(e);$('w').textContent='The map could not be drawn. It needs WebGL and an internet connection.'}
 </script>

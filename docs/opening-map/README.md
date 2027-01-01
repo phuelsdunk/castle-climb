@@ -83,3 +83,20 @@ The three big islands have nothing but openings, puzzle places, places for games
 
 - Should magic gates wait for the gold flag (won with both colours), so that they stay special? Now they open like tunnels, after one good climb.
 - Should ships sail only after a few levels, so that a new player begins with one island? Now they sail from the start.
+
+## Speed of the 3D map
+Audit for 13.0, 300x420 at two dots per point, drawn by the processor (no graphics chip), so only the comparison counts:
+
+| Part of a picture | Before | After |
+|---|---|---|
+| Paint pass, normal view | 212 ms | 163 ms |
+| Paint pass, far view | 292 ms | 233 ms |
+| Ink pass | 123 ms | 78 ms |
+| Script (`gather()`, `houses()`) | under 1 ms | under 1 ms |
+
+What helped, with the same picture dot by dot (more than 99.99%):
+- **Front to back:** things, then land, then sea (`renderOrder`), so what is covered is never painted.
+- **Ink in pairs:** two spots across from each other are read together and once. Lists in the shader (`float j[20]`) made it more than twice as slow.
+- **Marks in one size** when only one size shows (`turn2`, `lie.y`).
+
+What is left: the noise of the watercolour on the land, which could come from a small picture instead. That changes the look a little, so it needs approval.

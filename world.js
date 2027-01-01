@@ -16,7 +16,8 @@ const VIEW='uniform vec3 X,Y,Z,eye;uniform vec2 zoom;',OUT=`gl_Position=vec4(dot
 // light and hatching on the ground, in the measures of the drawings. W: a spot on the paper
 const INKS=`${NOISE}const vec3 INK=vec3(.231,.165,.106);uniform float pen,pale,turn2;
 // a mark in two sizes, one twice as big: while you zoom one fades into the other, so nothing jumps and nothing slides over the land
-#define TWO(f) mix(f(W),f(W*.5),turn2)
+#define TWO(f) (turn2<=0.?f(W):turn2>=1.?f(W*.5):mix(f(W),f(W*.5),turn2))
+#define TUFT(p) tuft(p,much)
 float ln(float d,float w){float f=fwidth(d)*.75+.0001;return 1.-smoothstep(w*.5-f,w*.5+f,d);}
 float seg(vec2 p,vec2 a,vec2 b){vec2 q=p-a,e=b-a;return length(q-e*clamp(dot(q,e)/dot(e,e),0.,1.));}
 float hatch(vec2 p){float g=mod(p.x*.8-p.y+.9*vn(p*.16),5.6);return ln(abs(g-2.8),.85);}
@@ -41,7 +42,7 @@ void main(){vec4 s=texture(sd,uv0),r2=texture(way,uv0);float coast=s.r*255.-128.
   ink*=smoothstep(.04,.25,px);ink=max(ink,.75*smoothstep(.04,.25,px)*e*smoothstep(.3,.42,steep)*ln(abs(n.x+k*.1)/max(fwidth(n.x+k*.1),1e-5)*fwidth(W.x),1.2));}
  if(pale<.5){c=mix(c,vec3(1.,.965,.867),.26*lit);c=mix(c,vec3(.29,.2,.133),(rk>7.?.22:.13)*dark);}
  c=mix(c,INK,(pale>.5?.55:.36)*dark*h);
- if(rk<5.&&!wet&&road>14.&&coast>10.)ink=max(ink,.7*mix(tuft(W,much),tuft(W*.5,much),turn2));
+ if(rk<5.&&!wet&&road>14.&&coast>10.)ink=max(ink,.7*TWO(TUFT));
  float id=rk>7.?4.:2.,wt=.34;
  if(wet){c=pale>.5?c:vec3(.663,.765,.753);id=3.;wt=.3;ink=0.;}
  // roads: a light band, a broken line on both sides, never thinner than a dot or two
@@ -69,7 +70,7 @@ const fine=(p,d)=>{const o=[];for(let i=1;i<p.length;i++){const[a,b]=[p[i-1],p[i
 export function world(box,cv,x){
 let DPR=min(3,devicePixelRatio||1),SS=2,smooth=true,need=true;const lands=[],V=(x,y,z)=>new T.Vector3(x,y,z);
 const gl=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});gl.setPixelRatio(1);gl.setClearColor(0,0);
-const scene=new T.Scene(),page=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,-1,1),add=(g,m)=>{const o=new T.Mesh(g,m);o.frustumCulled=false;scene.add(o);return o};
+const scene=new T.Scene(),page=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,-1,1),add=(g,m)=>{const o=new T.Mesh(g,m);o.frustumCulled=false;o.renderOrder=m===thing?0:1;scene.add(o);return o};
 // what every shader of the map knows: the three directions of the screen in the world, where you look and how big
 const U={X:V(1,0,0),Y:V(0,1,0),Z:V(0,0,1),eye:V(0,0,0),zoom:{x:1,y:1,isVector2:true,toArray(a=[],i=0){a[i]=this.x;a[i+1]=this.y;return a}}},mats=[],share=m=>{for(const k in U)m.uniforms[k].value=U[k];mats.push(m);return m};
 const thing=share(model()),F=finish(`#define WORLD ${DEEP*2}.\n#define INKED`);Object.assign(F.uniforms,{far:{value:3.5},ground:{value:8},soft:{value:1}});{const s=new T.Mesh(new T.PlaneGeometry(2,2),F);s.frustumCulled=false;page.add(s)}
@@ -83,7 +84,7 @@ const next=()=>{for(const w of crew)if(w.free&&jobs.length){let b=0,m=1e12;jobs.
 
 /* the sea: paper blue with a few waves, and three lines around every coast. shore: how far it is to the coast, 255 at most, for the whole world */
 const SX=ceil(WW/C),SY=ceil(WH/C),shore=new Uint8Array(SX*SY).fill(255),deep=new T.DataTexture(shore,SX,SY,T.RedFormat);deep.unpackAlignment=1;deep.magFilter=deep.minFilter=T.LinearFilter;deep.needsUpdate=true;
-{const m=share(sea()),g=new T.BufferGeometry,E=3e4;m.uniforms.shore.value=deep;g.setAttribute('position',new T.BufferAttribute(new Float32Array([-E,-2,-E,-E,-2,WH+E,WW+E,-2,WH+E,-E,-2,-E,WW+E,-2,WH+E,WW+E,-2,-E]),3));add(g,m)}
+{const m=share(sea()),g=new T.BufferGeometry,E=3e4;m.uniforms.shore.value=deep;g.setAttribute('position',new T.BufferAttribute(new Float32Array([-E,-2,-E,-E,-2,WH+E,WW+E,-2,WH+E,-E,-2,-E,WW+E,-2,WH+E,WW+E,-2,-E]),3));add(g,m).renderOrder=2} // from front to back: what is covered is never painted
 
 /* small things: everything that looks the same is one mesh, and gather() gives the graphics chip only those near the screen.
    still: what always stands there, live: what the game puts there, by continent. Each is {x, y, z: how high, k: size, a: turned, r: 0 to 1, who stays when there are fewer} */
@@ -151,7 +152,7 @@ const show=(o,on,things,grow=[],ms)=>{on=new Set([...on].map(String));const W=o.
  for(const[i,b]of o.bridges)if(on.has(String(i)))put('bridge',b[0],b[1],1,{a:-b[2]*PI/180,z:o.high(b[0],b[1])+1});for(const[id,x,y,k,q]of things)if(id[0]==='@'){const p=o.places.get(id.slice(1));if(p)p.on=true}else put(id,x,y,k,q);got=null;stir()};
 const growing=t=>{let l=false;for(const o of lands){const g=o.growing;o.mat.uniforms.grow.value=g?lim((t-g.at)/g.ms):0;if(g&&t-g.at<g.ms+100)l=true}return l};
 
-/* where you look: x, y of the map in the middle of the screen, Z: the size, turn: how far the map is turned, in degrees */
+/* where you look: x, y of the map in the middle of the screen, Z: the size, turn: how far the map is turned, in degrees. Nobody can turn it in the game: only the tools do, to look at the models from all sides */
 const eye={x:0,y:0,Z:NEAR};let turn=0,vw=1,vh=1,aim=null,goal=null,glide=null,back=null,led=true,busy=0,co=1,si=0;const S=sin(TILT),K=cos(TILT);
 const stir=(ms=400)=>busy=max(busy,performance.now()+ms); // everything smooth for a while
 const least=()=>min(vw/WW,vh/WH)*1.02,held=(v,size,half)=>{const e=min(size/2,half*.5+2*max(0,half-size*.35));return max(e,min(size-e,v))};
@@ -163,7 +164,6 @@ const at=(X,Y)=>{const p=(X-vw/2)/eye.Z,d=(Y-vh/2)/eye.Z/S;return[eye.x+p*co+d*s
 const snap=()=>{const dot=eye.Z*DPR,n=[1,2,3,4].find(n=>Number.isInteger(n*devicePixelRatio/DPR))??1,whole=v=>round(v*dot/n)*n/dot,x=eye.x-WW/2,y=eye.y-WH/2;return[whole(x*co-y*si),whole((x*si+y*co)*S)]};
 const see=(x,y,z,r,up)=>{const[p,q]=on(x,y,z),Z=eye.Z;return p>-r*Z&&p<vw+r*Z&&q>-r*Z&&q-up*Z<vh+r*Z};
 const zoom=(Z,X,Y)=>{const a=at(X,Y);eye.Z=Z;place();const b=at(X,Y);eye.x+=a[0]-b[0];eye.y+=a[1]-b[1];place()};
-const twist=(a,X,Y)=>{const p=at(X,Y);turn=((turn+a+540)%360+360)%360-180;place();const q=at(X,Y);eye.x+=p[0]-q[0];eye.y+=p[1]-q[1];place()};
 // go somewhere. now: at once
 const fly=(x,y,Z=eye.Z,now=calm)=>{aim=glide=back=null;led=true;if(now){Object.assign(eye,{x,y,Z});goal=null;place()}else goal={x,y,Z};stir()};
 // go along with your piece while it walks. The zoom stays yours, and whoever drags the map (led) isn't pulled back
@@ -171,12 +171,11 @@ const follow=(x,y)=>{if(!led||hands.size)return;goal={Z:aim?.Z??goal?.Z??eye.Z,x
 // one step closer or further away, and the whole world as the last one. From there one step leads back to where you were
 const step=n=>{const Z=aim?.Z??goal?.Z??eye.Z,l=n>0?STEPS.find(z=>z>Z*1.05):STEPS.findLast(z=>z<Z/1.05&&z>least()*1.05)??0;if(l===undefined)return;if(n<0)back??={x:eye.x,y:eye.y};const b=back;fly(n>0&&b?b.x:eye.x,n>0&&b?b.y:eye.y,Math.max(least(),l));back=n<0||l<WIDE?b:null};
 /* fingers, mouse and wheel. Buttons on the map keep their click, unless the finger moved */
-const hands=new Map();let pinch=null,moved=0,last=0,stole=false;const spot=e=>{const q=box.getBoundingClientRect();return{x:e.clientX-q.left,y:e.clientY-q.top}},two=()=>{const[a,b]=[...hands.values()];return{a:Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI,d:Math.hypot(a.x-b.x,a.y-b.y)||1,X:(a.x+b.x)/2,Y:(a.y+b.y)/2}};
-box.addEventListener('pointerdown',e=>{if(hands.size>1)return;hands.set(e.pointerId,{...spot(e),turn:e.button===2||e.shiftKey});if(hands.size===1)moved=0;else moved=99;pinch=hands.size===2?{...two(),t:0}:null;goal=glide=aim=null;stir()});
-addEventListener('pointermove',e=>{const h=hands.get(e.pointerId);if(!h)return;const{x,y}=h;Object.assign(h,spot(e));stir();if(hands.size===1){moved+=Math.hypot(h.x-x,h.y-y);if(moved<6)return;back=null;if(h.turn)return twist((x-h.x)*.4,vw/2,vh/2);led=false;const a=at(x,y),b=at(h.x,h.y),t=performance.now(),s=Math.max(8,t-last);last=t;eye.x+=a[0]-b[0];eye.y+=a[1]-b[1];glide=[(a[0]-b[0])/s*.6+(glide?.[0]||0)*.4,(a[1]-b[1])/s*.6+(glide?.[1]||0)*.4];place()}
- else{back=null;led=false;const q=two(),a=at(pinch.X,pinch.Y),b=at(q.X,q.Y);eye.x+=a[0]-b[0];eye.y+=a[1]-b[1];place();zoom(eye.Z*q.d/pinch.d,q.X,q.Y);const t=(q.a-pinch.a+540)%360-180;pinch={...q,t:pinch.t+t,on:pinch.on}; // the first few degrees are only a hand that isn't quite still
-  if(pinch.on)twist(t,q.X,q.Y);else if(Math.abs(pinch.t)>8)pinch.on=1}});
-const leave=e=>{const h=hands.get(e.pointerId);if(!h)return;hands.delete(e.pointerId);pinch=null;stole=moved>=6;if(hands.size)return glide=null;if(calm||h.turn||performance.now()-last>60)glide=null;if(e.type==='pointerup'&&!stole&&!h.turn&&!e.target.closest?.('button'))x.tap(h.x,h.y)};addEventListener('pointerup',leave);addEventListener('pointercancel',leave);
+const hands=new Map();let pinch=null,moved=0,last=0,stole=false;const spot=e=>{const q=box.getBoundingClientRect();return{x:e.clientX-q.left,y:e.clientY-q.top}},two=()=>{const[a,b]=[...hands.values()];return{d:Math.hypot(a.x-b.x,a.y-b.y)||1,X:(a.x+b.x)/2,Y:(a.y+b.y)/2}};
+box.addEventListener('pointerdown',e=>{if(hands.size>1)return;hands.set(e.pointerId,spot(e));if(hands.size===1)moved=0;else moved=99;pinch=hands.size===2?two():null;goal=glide=aim=null;stir()});
+addEventListener('pointermove',e=>{const h=hands.get(e.pointerId);if(!h)return;const{x,y}=h;Object.assign(h,spot(e));stir();if(hands.size===1){moved+=Math.hypot(h.x-x,h.y-y);if(moved<6)return;back=null;led=false;const a=at(x,y),b=at(h.x,h.y),t=performance.now(),s=Math.max(8,t-last);last=t;eye.x+=a[0]-b[0];eye.y+=a[1]-b[1];glide=[(a[0]-b[0])/s*.6+(glide?.[0]||0)*.4,(a[1]-b[1])/s*.6+(glide?.[1]||0)*.4];place()}
+ else{back=null;led=false;const q=two(),a=at(pinch.X,pinch.Y),b=at(q.X,q.Y);eye.x+=a[0]-b[0];eye.y+=a[1]-b[1];place();zoom(eye.Z*q.d/pinch.d,q.X,q.Y);pinch=q}});
+const leave=e=>{const h=hands.get(e.pointerId);if(!h)return;hands.delete(e.pointerId);pinch=null;stole=moved>=6;if(hands.size)return glide=null;if(calm||performance.now()-last>60)glide=null;if(e.type==='pointerup'&&!stole&&!e.target.closest?.('button'))x.tap(h.x,h.y)};addEventListener('pointerup',leave);addEventListener('pointercancel',leave);
 box.addEventListener('click',e=>{if(stole&&e.detail){e.stopPropagation();e.preventDefault()}},true);box.addEventListener('contextmenu',e=>e.preventDefault());
 box.addEventListener('wheel',e=>{e.preventDefault();goal=back=null;const q=spot(e);aim={Z:Math.max(least(),Math.min(MOST,(aim?.Z??eye.Z)*Math.exp(-Math.max(-80,Math.min(80,e.deltaY*(e.deltaMode?20:1)))*(e.ctrlKey?.012:.003)))),X:q.x,Y:q.y};stir()},{passive:false});
 // Safari would zoom the whole page
@@ -194,8 +193,9 @@ let lifting=false;const reveal=l=>{want.fill(0);for(const[x,y,r]of l){const k=Ma
 const thin=()=>{lifting=false;for(let i=0;i<want.length;i++)if(seen[i]!==want[i]){seen[i]=seen[i]<want[i]?Math.min(want[i],seen[i]+7):want[i];lifting=true}veil.needsUpdate=true};
 
 /* one picture */
-// The land is painted SS times as fine as the screen and then averaged, so that edges have no steps. Only as far as the memory of a phone allows: 7 million dots
-let rt;const draw=()=>{const w=round(vw*DPR),h=round(vh*DPR);SS=smooth&&w*h*4<=7e6?2:1;const W=w*SS,H=h*SS,dot=eye.Z*DPR*SS;if(!rt||rt.width!==W||rt.height!==H){rt?.dispose();rt=new T.WebGLRenderTarget(W,H,{count:2,minFilter:1003,magFilter:1003,depthTexture:new T.DepthTexture(W,H,T.FloatType)});gl.setSize(w,h,false);cv.style.width=w/DPR+'px';cv.style.height=h/DPR+'px'} // never stretched, not even by half a dot
+// The land is painted SS times as fine as the screen and then averaged, so that edges have no steps. Up to 21 million dots (250 MB): enough for every phone, for most tablets and for laptops. Whoever can't keep up or runs out of memory paints fewer
+cv.addEventListener('webglcontextrestored',()=>{smooth=false;got=null;need=true;stir()});
+let rt;const draw=()=>{const w=round(vw*DPR),h=round(vh*DPR);SS=smooth&&w*h*4<=21e6?2:1;const W=w*SS,H=h*SS,dot=eye.Z*DPR*SS;if(!rt||rt.width!==W||rt.height!==H){rt?.dispose();rt=new T.WebGLRenderTarget(W,H,{count:2,minFilter:1003,magFilter:1003,depthTexture:new T.DepthTexture(W,H,T.FloatType)});gl.setSize(w,h,false);cv.style.width=w/DPR+'px';cv.style.height=h/DPR+'px'} // never stretched, not even by half a dot
  const[u,v]=snap(),d=v/S,x=WW/2+u*co+d*si,y=WH/2-u*si+d*co;
  U.X.set(co,0,-si);U.Y.set(-si*S,K,-co*S);U.Z.set(si*K,S,co*K);U.eye.set(x,MID,y);U.zoom.x=2*dot/W;U.zoom.y=2*dot/H;
  // pen: how wide one step of the drawing is on the land. Half a step of the land, as at the places, and twice that each time the lines would get too close
@@ -212,11 +212,11 @@ const frame=t=>{if(!x.live()){on9=false;return}requestAnimationFrame(frame);cons
  if(goal){const s=1-Math.exp(-dt*4.5);eye.x+=(goal.x-eye.x)*s;eye.y+=(goal.y-eye.y)*s;eye.Z*=(goal.Z/eye.Z)**s;if(Math.hypot(goal.x-eye.x,goal.y-eye.y)<1&&Math.abs(goal.Z/eye.Z-1)<.004)goal=null}
  if(glide&&!hands.size){eye.x+=glide[0]*dt*1000;eye.y+=glide[1]*dt*1000;const k=Math.exp(-dt*3.5);glide=[glide[0]*k,glide[1]*k];if(Math.hypot(...glide)*eye.Z<.01)glide=null}
  place();x.frame(t);
- // a phone that can't keep up gets fewer dots, before the picture is drawn: a new size empties the canvas
- if(!moving)told=0;else if(!told){told=t;n9=0}else{n9++;if(t-told>1000){slow=n9*1000/(t-told)<40?slow+1:0;told=0;if(slow>2&&(SS>1||DPR>1)){if(SS>1)smooth=false;else DPR=Math.max(1,DPR-.5);slow=0;need=true}}}
+ // a phone that can't keep up gets fewer dots, a very slow one after a second already (not while models are built: that only hitches), before the picture is drawn: a new size empties the canvas
+ if(!moving||due.size)told=0;else if(!told){told=t;n9=0}else{n9++;if(t-told>1000){{const fps=n9*1000/(t-told);slow=fps<20?3:fps<40?slow+1:0}told=0;if(slow>2&&(SS>1||DPR>1)){if(SS>1)smooth=false;else DPR=Math.max(1,DPR-.5);slow=0;need=true}}}
  if(lifting)thin();if(moving||need){need=false;draw()}};
 const run=()=>{size();need=true;if(!on9){on9=true;was=0;requestAnimationFrame(frame)}};
-return{portrait:painting(gl),reveal,clearAt:(x,y)=>want[(y/FS|0)*FX+(x/FS|0)]>120,gl,eye,land,show,run,fly,follow,step,on,at,stir,least,lands,most:MOST,turn:()=>turn,north:(d=0)=>{turn=d;place();stir()},
+return{portrait:painting(gl),reveal,clearAt:(x,y)=>want[(y/FS|0)*FX+(x/FS|0)]>120,gl,eye,land,show,run,fly,follow,step,on,at,stir,least,lands,most:MOST,north:(d=0)=>{turn=d;place();stir()},
  left:()=>jobs.length+due.size,
  // what the ground is, dot by dot and without anything on it: 1 sea, 3 river, 4 rock, 2 other land. For docs/places-look/land/check.cjs
  mask:()=>{draw();const l=scene.children.filter(e=>e.material===thing&&e.visible),W=rt.width,H=rt.height,d=new Uint8Array(W*H*4),o=new Uint8Array(W*H);for(const e of l)e.visible=false;gl.setRenderTarget(rt);gl.clear();gl.render(scene,cam);gl.readRenderTargetPixels(rt,0,0,W,H,d,undefined,1);gl.setRenderTarget(null);need=true;for(const e of l)e.visible=true;for(let y=0;y<H;y++)for(let x=0;x<W;x++)o[(H-1-y)*W+x]=d[(y*W+x)*4+1];return o},
