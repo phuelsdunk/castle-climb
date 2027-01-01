@@ -33,8 +33,7 @@ void main(){vec4 s=texture(sd,uv0),r2=texture(way,uv0);float coast=s.r*255.-128.
  vec3 w=texture(tint,uv0).rgb,hi=texture(high,uv0).rgb,c=mix(w,hi,.85*smoothstep(26.,74.,elev+k*26.));float p=vn(P.xz*.0065+7.)+.12*k;c=mix(c,hi,.2*smoothstep(.66,.672,p));c=mix(c,vec3(1.,.965,.867),.2*(1.-smoothstep(.27,.282,p)));
  c=mix(vec3(.902,.827,.627),c,smoothstep(8.5,9.5,coast+k*3.));if(pale>.5)c=vec3(.98,.965,.918);
  float steep=1.-m.y,dark=smoothstep(.2,.235,n.x+k*.16)*smoothstep(.015,.05,steep),lit=(1.-smoothstep(-.235,-.2,n.x+k*.16))*smoothstep(.015,.05,steep),h=TWO(HATCH),ink=0.,much=.16+.3*smoothstep(.05,.2,steep);
- // the line over a hill, where the ground turns away from you
- ink=.85*(1.-smoothstep(.13,.21,n.z))*step(.05,steep)*(1.-smoothstep(-16.,-6.,river))*smoothstep(3.,9.,coast);
+ // the line over a hill comes from finish() in art/look.js, as every outline does: then it is as wide as all others
  bool wet=river>0.&&rk<12.;
  if(rk>7.){ // rock: its own colour, snow near the top, lava on a volcano
   float f=R.y,e=smoothstep(7.,10.,rk+k*4.);vec3 r=R.z>.5?vec3(.50,.45,.40):texture(stone,uv0).rgb;float sn=f-.7+.07*sin(W.x*.16)+.05*sin(W.x*.37+2.);if(pale>.5)r=c;

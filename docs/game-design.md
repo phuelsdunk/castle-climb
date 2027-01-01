@@ -86,6 +86,7 @@ How to do each step: `docs/places-look/README.md`.
 **What makes a drawing work** (learned on the places; it holds for people and their gear too):
 
 - Few big shapes beat many tiny ones. Every shape gets its own light, shade and hatching, so a crowd of small ones looks restless.
+- Every outline comes from one place, `finish()` in `art/look.js`, or it gets a width of its own: until 15.8 the land painted the lines over its hills itself, and close up they were two to three times as thick as the rest.
 - Ink comes where one shape ends and another begins, at sharp folds and at steps in depth. What should stand out needs a shape of its own: a sword that is one shape with the hand gets no line between them.
 - The outline alone must say what it is. On the map the smallest shapes are left out, so keep fine details for where a thing is shown big.
 - Everything has thickness: a cape, a banner or a sign as flat as paper disappears from the side.

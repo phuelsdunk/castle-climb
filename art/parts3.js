@@ -103,7 +103,8 @@ rain:(a='d')=>{T.cloud(a);for(const z of[-7,7])rep(9,i=>ink(`M${-36+i*9} ${6+(i%
 moon:(a='y')=>puf('M6 -26 C-22 -28 -30 8 -4 22 C6 26 16 22 20 16 C0 18 -8 -12 6 -26Z',a,7),
 sun:(a='y')=>{rep(12,i=>{const t=i*PI/6;rod([[24*cos(t),24*sin(t),0],[34*cos(t),34*sin(t),0]],3,a,{n:1,flat:1})});E(0,0,0,18,18,18,a);fb(()=>{eye(-6,-3,17);eye(6,-3,17);ink('M-6 5 q6 6 12 0',1.5,16.6)})},
 stars:()=>[[-40,0],[-10,-20],[30,-6],[56,-26]].forEach(([x,y],i)=>at(x,y,i%2*10-5,()=>ext('M0 -7 L2 -2 L7 0 L2 2 L0 7 L-2 2 L-7 0 L-2 -2Z','y',3,{flat:1,w:1.1}))),
-gulls:()=>[[-30,0,9,0],[4,-14,8,14],[26,4,7,-10]].forEach(([x,y,w,z])=>ink(`M${x} ${y} q${w*.55} ${-w*.8} ${w} 0 q${w*.55} ${-w*.8} ${w} 0`,1.6,z)),
+// soft:0, because they hang in the air, where a soft line would get an outline around it
+gulls:()=>[[-30,0,9,0],[4,-14,8,14],[26,4,7,-10]].forEach(([x,y,w,z])=>rod(`M${x} ${y} q${w*.55} ${-w*.8} ${w} 0 q${w*.55} ${-w*.8} ${w} 0`,1.1,'ink',{z,n:1,flat:1,soft:0})),
 };
 const fb2=f=>{for(const s of[1,-1])f(s)};
 export {fb2,petals,face,sides,cross};
