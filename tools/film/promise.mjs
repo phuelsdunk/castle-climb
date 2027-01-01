@@ -1,0 +1,5 @@
+// plays every possible reply against each promise 'The rook comes next.'
+import fs from 'fs';import {Chess} from '../../chess.js';import {engine} from './film.mjs';const V={p:1,n:3,b:3,r:5,q:9},play=(g,u)=>g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});
+const J=[];for(const f of['films.json'])JSON.parse(fs.readFileSync(f)).forEach((o,i)=>/The .* comes next/.test(o.s.at(-1).more||'')&&J.push([f,i+1,o]));
+let n=0;await Promise.all([0,1,2,3].map(async()=>{const E=engine();while(n<J.length){const[f,i,o]=J[n++],g=new Chess(o.fen);o.mv.forEach(u=>play(g,u));const me=g.turn()==='w'?'b':'w',bal=c=>c.board().flat().reduce((a,q)=>a+(q&&q.type!=='k'?(q.color===me?1:-1)*V[q.type]:0),0),b0=bal(g),bad=[];
+for(const m of g.moves({verbose:true})){const h=new Chess(g.fen());h.move(m);if(h.isGameOver())continue;const r=await E.ask(h.fen());if(r.mate>0)continue;const over=r.cp/100-b0;if(over<1.5)bad.push(m.san+' '+r.cp/100)}console.log(f.slice(0,5),i,'had',b0,bad.length?'escape: '+bad.join(', '):'holds against every reply')}E.quit()}));process.exit()

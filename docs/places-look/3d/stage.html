@@ -1,0 +1,5 @@
+<!doctype html><meta charset=utf8><style>body{margin:0;background:#ecdcb6}</style><script type=module>
+import * as W from '../../../art/things3.js';import {Look} from '../../../art/look.js';
+const cv=document.createElement('canvas'),L=new Look(cv);window.W=W;
+window.shot=(kind,a,o={})=>{const b=kind==='place'?W.place(a[0],a[1]):W.part(...a),g=Look.geometry(b);const out=[].concat(o.yaw??0).map(yaw=>{L.draw(g,{...o,yaw});return cv.toDataURL()});g.dispose();return out};window.shotb=(b,o)=>{const g=Look.geometry(b);L.draw(g,o);const u=cv.toDataURL();g.dispose();return[u]};window.ready=1;
+</script>

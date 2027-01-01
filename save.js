@@ -14,7 +14,7 @@ const fromPoints=cp=>{let k=0;while(k<8&&cp>=sum(k+1))k++;return k};
 function fromFloors(n){const p=STEPS.map((_,i)=>i?sum(i+1):0);if(n>=STEPS[7])return p[7];const i=stage(n);return Math.floor(p[i]+(p[i+1]-p[i])*(n-STEPS[i])/(STEPS[i+1]-STEPS[i]))}
 const num=Number.isFinite; // a progress code can hold anything, and these numbers go straight onto the page
 const floors=s=>Object.values(s.op).reduce((a,b)=>a+b,0);
-export const FRESH=()=>({r:0,rd:0,cold:0,hot:0,last:'',peak:0,n:0,xp:0,ok:0,run:0,bestRun:0,day:'',days:0,bestDay:0,rush:0,fixed:0,pc:0,seen:{},miss:[],th:{},bd:[],daily:null,snd:true,sb:'soft',mu:1,op:{},om:[],lo:[],ow:0,ol:0,of:0,era:0,at:0,gr:0,gn:0,gw:0,gl:0,gd:0,gk:{},gs:{},gp:{},pg:[],pp:[],fs:{},games:[],game:null,cp:0,cv:1,cc:{},vd:{},own:0,lv:0,ln:{},pl:{},up:{},gc:{},pd:{},my:null,fr:{},rh:{},mp:{at:'',b:{},s:{},c:{},t:{},p:'',k:{},w:{},v:0},ev:{}});
+export const FRESH=()=>({r:0,rd:0,cold:0,hot:0,last:'',peak:0,n:0,xp:0,ok:0,run:0,bestRun:0,day:'',days:0,bestDay:0,rush:0,fixed:0,pc:0,seen:{},miss:[],due:{},th:{},bd:[],daily:null,snd:true,sb:'soft',mu:1,op:{},om:[],lo:[],ow:0,ol:0,of:0,era:0,at:0,gr:0,gn:0,gw:0,gl:0,gd:0,gk:{},gs:{},gp:{},pg:[],pp:[],fs:{},games:[],game:null,cp:0,cv:1,cc:{},vd:{},own:0,lv:0,ln:{},pl:{},up:{},gc:{},pd:{},my:null,fr:{},rh:{},mp:{at:'',b:{},s:{},c:{},t:{},p:'',k:{},w:{},v:0},ev:{}});
 // your ratings over time, S.rh: {speed: [[when, rating], ...]}. Saves from before version 9 get them back from the diary, which knows what every game changed
 function history(f,had){const o={};for(const k of RATINGS){let r=k==='no'?f.gr:f.gs[k]?.r;const l=had?(Array.isArray(f.rh[k])?f.rh[k]:[]).filter(p=>Array.isArray(p)&&num(p[0])&&num(p[1])):[],g=had?[]:f.pg.filter(g=>SPEEDS[g.sp].k===k&&num(g.t));
  for(let i=g.length;r&&i--;){l.unshift([g[i].t,r]);r-=g[i].d;if(!i)l.unshift([g[0].t-1,r])}if(l.length)o[k]=l}return o}
@@ -38,6 +38,10 @@ export const adopt=o=>{const f=FRESH();for(const k in f)if(o&&o[k]!==null&&typeo
  f.gs={...f.gs};for(const k in f.gs)f.gs[k]={r:+f.gs[k]?.r||0,n:+f.gs[k]?.n||0};
  f.gp={...f.gp};for(const k of['bullet','blitz','rapid'])if(f.gs[k]?.r)f.gp[k]=Math.max(f.gp[k]||0,f.gs[k].r);if(f.gn)f.gp.no=Math.max(f.gp.no||0,f.gr); // the best game ratings, for the gear
  f.rh=history(f,o?.rh);if(f.r&&!f.rd){f.rd=Math.max(90,220-10*f.n);if(f.n<PLACE)f.peak=0}return f};
+// missed puzzles. S.miss: still to solve. S.due: solved once in the repair shop, and the day they come back, {id: '2027-01-04'}: only solved again after a few days they are gone
+// now, next: today and the day BACK days on. A day further ahead comes from a wrong clock and counts as today
+export const toFix=(S,now,next)=>[...S.miss,...Object.keys(S.due).filter(i=>!(S.due[i]>now&&S.due[i]<=next))];
+export function repair(S,id,clean,next){const back=id in S.due;S.miss=S.miss.filter(i=>i!==id);delete S.due[id];if(!clean)S.miss.push(id);else{S.fixed++;if(!back)S.due[id]=next}}
 const MAX=['xp','ok','bestRun','bestDay','rush','fixed','ow','ol','of','peak','gw','gl','gd','pc','cp','cv','own','lv'];
 const line=(a=[],b=[])=>[...new Map([...a,...b].map(p=>[p[0],p])).values()].sort((x,y)=>x[0]-y[0]); // two lists that begin with a time
 const union=(a={},b={})=>{const o={...a};for(const k in b)o[k]=Math.max(+o[k]||0,+b[k]||0);return o};
@@ -56,7 +60,7 @@ export function merge(a,b,done){if(!b)return a;if(!a)return b;if((a.era||0)!==(b
  m.gs={...o.gs,...n.gs};for(const k in o.gs)if(o.gs[k].n>(n.gs?.[k]?.n||0))m.gs[k]=o.gs[k];
  const d=(n.day||'')===(o.day||'')?(n.days||0)>=(o.days||0)?n:o:(n.day||'')>(o.day||'')?n:o;m.day=d.day||'';m.days=d.days||0;
  // a mistake that the newer copy has cleared stays cleared; one that only the older copy knows is kept if the newer never saw it
- m.miss=[...new Set([...(n.miss||[]),...(o.miss||[]).filter(i=>!n.seen?.[i])])];
+ m.miss=[...new Set([...(n.miss||[]),...(o.miss||[]).filter(i=>!n.seen?.[i])])];m.due={...Object.fromEntries(Object.entries(o.due||{}).filter(([i])=>!n.seen?.[i])),...n.due};
  if(done){const over=new Set([...done,...[...a.pg,...b.pg].map(g=>g.id)]),q=new Map();for(const g of[...n.games,...o.games])if(!over.has(g.id)&&!(q.get(g.id)?.mv.length>=g.mv.length))q.set(g.id,g);m.games=[...q.values()];m.ev={...o.ev,...n.ev}; // the same game twice: the one that got further
   const since=Object.keys(n.ln).filter(k=>!(k in o.ln)),both=k=>[...new Map([...o[k].filter(l=>!since.some(s=>s.startsWith(l.w+l.m.join('')))),...n[k]].map(l=>[l.w+l.m.join(),l])).values()].slice(-60);m.om=both('om');m.lo=both('lo'); // without what the newer copy has climbed past since
   const[d,e]=[n.daily,o.daily].filter(Boolean).sort((x,y)=>x.d===y.d?y.done.length-x.done.length:x.d>y.d?-1:1);m.daily=d&&{...d,done:d.ids.filter(i=>d.done.includes(i)||e?.d===d.d&&e.done.includes(i))}||null}

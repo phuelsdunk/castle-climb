@@ -6,9 +6,9 @@
 <meta name="claude:search" content="An interactive music demo for a chess game. Play through a chess game or a puzzle and see and hear how medieval music switches with the opening, the middlegame, the endgame, the clock and the difficulty. A teal page with a chess board, a scrolling score, and a band of harp, oud, flute, fiddle, horn and drum.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-@font-face{font-family:Fredoka;src:url(../../fredoka.woff2) format("woff2");font-weight:300 700}
+@font-face{font-family:Gelasio;src:url(../../gelasio.woff2) format("woff2");font-weight:400 700}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;color-scheme:dark;background:#0c5560;color:#fff;font:500 16px/1.4 Fredoka,ui-rounded,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;color-scheme:dark;background:#0c5560;color:#fff;font:500 16px/1.4 Gelasio,Georgia,serif;overflow-x:clip}
 h1,h2,p{margin:0}h1{font-size:26px;line-height:1.1;font-weight:600}h2{font-size:18px;font-weight:600}
 [hidden]{display:none!important}
 main{max-width:980px;margin:auto;padding:16px 16px 96px;display:grid;gap:16px}
@@ -100,7 +100,7 @@ const cv=$('cv'),cx=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion
 $('band').innerHTML=Object.entries(ICON).map(([i,[n,d]])=>`<div data-i="${i}"><svg viewBox="0 0 44 44" fill="${COL[i]}" stroke="${COL[i]}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>${n}</div>`).join('');for(const e of $('band').children)kids[e.dataset.i]=e;
 $('ph').innerHTML='<i></i>'.repeat(16);let shown='',cell='';
 function draw(){requestAnimationFrame(draw);const w=cv.clientWidth,h=cv.clientHeight,r=Math.min(2,devicePixelRatio||1);if(cv.width!==(w*r|0)||cv.height!==(h*r|0)){cv.width=w*r;cv.height=h*r}
- const t=ac?ac.currentTime:0,cur=bars.findLast(b=>b.at<=t)??bars[0],head=calm.matches&&cur?cur.at+cur.sec:t,px=w/8,X=u=>w*.9+(u-head)*px;cx.setTransform(r,0,0,r,0,0);cx.clearRect(0,0,w,h);cx.font='600 14px Fredoka,sans-serif';
+ const t=ac?ac.currentTime:0,cur=bars.findLast(b=>b.at<=t)??bars[0],head=calm.matches&&cur?cur.at+cur.sec:t,px=w/8,X=u=>w*.9+(u-head)*px;cx.setTransform(r,0,0,r,0,0);cx.clearRect(0,0,w,h);cx.font='600 14px Gelasio,sans-serif';
   for(const b of bars){const x=X(b.at);if(x+b.sec*px<0)continue;if(b.sw){cx.fillStyle='#ffce4a';cx.fillRect(x-1.500,0,3,h)}else{cx.fillStyle='#ffffff1f';cx.fillRect(x,30,1,h)}
   for(const o of b.notes){const a=X(b.at+o.t);if(o.i==='drone'){cx.fillStyle='#2b8794';cx.fillRect(a,h-(o.p<55?9:17),(o.d-o.a)*px+1,5);continue}
    const live=o.t+b.at<=t&&t<o.t+b.at+o.d,y=o.i==='drum'?h-30:h-40-(o.p-48)*(h-80)/46;cx.globalAlpha=o.t+b.at>t?.35:live?1:.75;cx.fillStyle=COL[o.i];if(o.i==='drum'){cx.beginPath();cx.arc(a+4,y,2+o.v*8,0,7);cx.fill()}else{cx.beginPath();cx.roundRect(a+1,y-3,Math.max(4,o.d*px-3),live?8:6,3);cx.fill()}cx.globalAlpha=1}}

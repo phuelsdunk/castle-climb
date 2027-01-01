@@ -1,0 +1,5 @@
+*.png
+*.json
+page/*.js
+page/art/
+page/three.js

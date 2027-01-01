@@ -1,0 +1,94 @@
+1,UNCLEAR,"never says the queen is trapped; no word why it can't just move away"
+2,GOOD,
+3,GOOD,
+4,GOOD,
+5,UNCLEAR,"opener says the queen move doesn't stop the idea; in fact it left e5 and opened Bf4's line to c7/b8, which makes the mate work"
+6,UNCLEAR,"never says why the e-pawn can't take the knight on f3 (pinned to the king by Qe8)"
+7,UNCLEAR,"never says why the check comes first: the king guards the knight and must be driven off"
+8,GOOD,
+9,GOOD,
+10,GOOD,
+11,GOOD,
+12,GOOD,
+13,GOOD,
+14,GOOD,
+15,GOOD,
+16,UNCLEAR,"never says the f6 pawn can't take g5 (pinned to the king by the queen), nor that the rook has no escape"
+17,GOOD,
+18,GOOD,
+19,UNCLEAR,"never says why the g-pawn can't take the knight on f3 (pinned by the rook on e2)"
+20,GOOD,
+21,GOOD,
+22,GOOD,
+23,UNCLEAR,"never says why black gives up d5 (black has to move and nothing else holds); c4 has no reason"
+24,GOOD,
+25,GOOD,
+26,GOOD,
+27,GOOD,
+28,GOOD,
+29,GOOD,
+30,GOOD,
+31,GOOD,
+32,GOOD,
+33,GOOD,
+34,GOOD,
+35,UNCLEAR,"ends a rook down with a check; never says what the attack wins (Nh4 then Ng6)"
+36,WRONG,"gxf6 does not open a line to g7: h6-g7 was never blocked; the pawn on f6 now protects g7 so Qg7 is mate"
+37,GOOD,
+38,GOOD,
+39,UNCLEAR,"never says the queen has no way out (Qh6 or Qxh7 allow Qxg2 mate; other squares lose it)"
+40,GOOD,
+41,GOOD,
+42,GOOD,
+43,UNCLEAR,"opener says the rook move doesn't stop the idea; in fact the rook left the a-file where it guarded a2"
+44,UNCLEAR,"opener says the knight move doesn't stop the idea; in fact it left e2 and opened the bishop's line to f1"
+45,GOOD,
+46,GOOD,
+47,GOOD,
+48,GOOD,
+49,GOOD,
+50,GOOD,
+51,GOOD,
+52,GOOD,
+53,UNCLEAR,"never says the queen is trapped"
+54,GOOD,
+55,GOOD,
+56,GOOD,
+57,GOOD,
+58,GOOD,
+59,GOOD,
+60,GOOD,
+61,GOOD,
+62,GOOD,
+63,GOOD,
+64,GOOD,
+65,UNCLEAR,"never says the knight is trapped; Nxf6 (the best try) is not answered"
+66,GOOD,
+67,GOOD,
+68,UNCLEAR,"an even swap and a pawn trade; never says why it wins (the king walks in to b5-c6)"
+69,GOOD,
+70,GOOD,
+71,GOOD,
+72,GOOD,
+73,GOOD,
+74,GOOD,
+75,GOOD,
+76,GOOD,
+77,GOOD,
+78,UNCLEAR,"never says why the rook can't stop the pawns or why the g-pawn goes first"
+79,GOOD,
+80,UNCLEAR,"never says why the b-pawn can't take the knight on a6 (pinned to the king by Qb4), the theme"
+81,GOOD,
+82,UNCLEAR,"never shows the threat c6-c7, so why they take c6 is open"
+83,GOOD,
+84,GOOD,
+85,UNCLEAR,"ends with an even queen swap; the c6 pawn's threat c7 hitting the rook is not said"
+86,GOOD,
+87,GOOD,
+88,GOOD,
+89,GOOD,
+90,GOOD,
+91,GOOD,
+92,GOOD,
+93,GOOD,
+94,GOOD,

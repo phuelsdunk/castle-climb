@@ -1,4 +1,5 @@
 // Rating: Glicko-1, an Elo that also tracks how unsure it is (rd). Puzzle ratings come from Lichess.
+export const BACK=3; // days until a missed puzzle that was solved in the repair shop comes back
 export const PLACE=10, MIN=400, MAX=2900;
 const Q=Math.log(10)/400, PRD=70, clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const g=1/Math.sqrt(1+3*(Q*PRD/Math.PI)**2);

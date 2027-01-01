@@ -6,9 +6,9 @@ The map of the game, in this form since version 12: which places there are, how 
 |---|---|---|---|
 | 1 Network | which places there are, who is joined to whom, what opens when | by hand and with scripts, see below | `index.html` (Play from the start tries the order) |
 | 2 Land | coasts, heights, rivers, where every place stands, how the roads and ships run | `node terrain.mjs` (3 minutes), then `node picture.cjs` | `land.html`, flat drawings |
-| 3 3D | nothing new: it paints the ground for the game | `node ../../tools/map/bake.cjs` | the game, or `3d.html` for the whole map at once |
+| 3 3D | nothing new: the game draws it | `world.js`, `art/` | the game, or `3d.html` for the whole map at once |
 
-The pages need a web server (or the website: `docs/opening-map/3d.html`), only `index.html` opens by itself. `picture.cjs` and `bake.cjs` need Playwright (`NODE_PATH=$(npm root -g)`).
+The pages need a web server (or the website: `docs/opening-map/3d.html`), only `index.html` opens by itself. `picture.cjs` needs Playwright (`NODE_PATH=$(npm root -g)`).
 
 ## Step 1: the network
 
@@ -36,9 +36,9 @@ It stops when roads cross, a place stands in a river or on a slope, a road finds
 
 ## Step 3: the 3D map
 
-`bake.cjs` paints the ground (`land/N.ground`, `land/N.webp`, `land/ground.json`) and writes the marks of the big files into `sw.js`. The game then draws it (`world.js`, `models.js`) and opens place after place (`order()` and `links()` in `map.js`). `3d.html` shows everything at once with all names: it is for looking, not for playing.
+The game draws the land from `land/N.json` and `land/N.relief` (`world.js`, `art/ground.js`) and opens place after place (`order()` and `roads()` in `map.js`). `node docs/places-look/app.mjs` says how big each place may be: run it when places have moved. `3d.html` shows everything at once with all names: it is for looking, not for playing. `flat.js` and `signs.js` are the flat drawings of older versions, which `picture.cjs` still uses.
 
-Check: `node tools/test.mjs` (every place can be reached, every place blocks what lies behind it, nobody sails past Champions' Isle before it opens, and there is always a way back to the harbour), names can be read from near, ships don't touch land, and it works on a phone.
+Check: `node tools/test.mjs` (every place can be reached, every place blocks what lies behind it, nobody sails past Champions' Isle before it opens, and being at a place opens nothing), names can be read from near, ships don't touch land, and it works on a phone.
 
 ## What is on it
 
@@ -83,3 +83,20 @@ The three big islands have nothing but openings, puzzle places, places for games
 
 - Should magic gates wait for the gold flag (won with both colours), so that they stay special? Now they open like tunnels, after one good climb.
 - Should ships sail only after a few levels, so that a new player begins with one island? Now they sail from the start.
+
+## Speed of the 3D map
+Audit for 13.0, 300x420 at two dots per point, drawn by the processor (no graphics chip), so only the comparison counts:
+
+| Part of a picture | Before | After |
+|---|---|---|
+| Paint pass, normal view | 212 ms | 163 ms |
+| Paint pass, far view | 292 ms | 233 ms |
+| Ink pass | 123 ms | 78 ms |
+| Script (`gather()`, `houses()`) | under 1 ms | under 1 ms |
+
+What helped, with the same picture dot by dot (more than 99.99%):
+- **Front to back:** things, then land, then sea (`renderOrder`), so what is covered is never painted.
+- **Ink in pairs:** two spots across from each other are read together and once. Lists in the shader (`float j[20]`) made it more than twice as slow.
+- **Marks in one size** when only one size shows (`turn2`, `lie.y`).
+
+What is left: the noise of the watercolour on the land, which could come from a small picture instead. That changes the look a little, so it needs approval.

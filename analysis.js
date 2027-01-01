@@ -4,7 +4,7 @@
 import {Chess} from './chess.js';
 import * as fish from './fish.js';
 import {esc,cap,other,play,explain,spoken,skipped,answered} from './explain.js';
-const GOOD=/^(Best|Good|Checkmate)/,MISS=/^(Blunder|Mistake|Missed)/,GOLD='#ffce4a',CARD='#136a76',START=new Chess().fen();
+const GOOD=/^(Best|Good|Checkmate)/,MISS=/^(Blunder|Mistake|Missed)/,GOLD='#e8be62',CARD='#f7f1e1',START=new Chess().fen();
 const score=(cp,mate)=>(cp<0?'−':cp>0&&!mate?'+':'')+(mate?`M${Math.abs(mate)}`:(Math.abs(cp)/100).toFixed(1)); // seen by White, a mate too: −M2 is Black's
 // A tree of marked moves for the explorer. lines: [{path: moves, tag: i => [rank, colour, text, words] for move i}]. Where lines share a move, the highest rank wins.
 // colour: the edge of the card and of the arrow, which is filled like the card, a name from TONE or any colour. '' is no edge, and no arrow unless it is selected. text: stands on the card, '' for none. words: what a screen reader says when there is no text.
@@ -14,7 +14,7 @@ const score=(cp,mate)=>(cp<0?'−':cp>0&&!mate?'+':'')+(mate?`M${Math.abs(mate)}
 export const treeOf=lines=>{const root={m:{}};for(const{path,tag}of lines){let n=root;path.forEach((u,i)=>{n=n.m[u]||={m:{}};const t=tag(i);if(t&&(!n.tag||t[0]>n.tag[0]))n.tag=t})}return root};
 // a finished game as a tree: every move that was played
 export const playedTree=(main,me)=>treeOf([{path:main,tag:i=>[1,'',(i%2?'b':'w')===me?'You played':'They played']}]);
-const TONE={open:'#ff9a6b',ok:'#5fd07a',lost:'#ff5b3e',new:'#6ec6ff'},tone=t=>t&&(TONE[t[1]]||t[1]);
+const TONE={open:'#c98a3c',ok:'#6f8f45',lost:'#b0412a',new:'#4f7ea6'},tone=t=>t&&(TONE[t[1]]||t[1]);
 // ---- the player's own mistakes in a finished game, for the explorer and for Fix game mistakes (versus.js)
 const own=(a,i)=>i>0&&i<=a.main.length&&(a.fen.split(' ')[1]==='w')===(i%2>0)===(a.me==='w');
 const over=c=>c.isGameOver()?{cp:c.isCheckmate()?-3000:0,mate:0,pv:[],over:true,won:c.isCheckmate()}:null; // c: with its moves, or a position that came three times is missed

@@ -1,0 +1,402 @@
+{
+ "1": [
+  "wrong",
+  "The player led nearly all game and still did; the opponent never led."
+ ],
+ "2": [
+  "good",
+  "First win here: the flag, and a road where claimed, are true."
+ ],
+ "3": [
+  "unclear",
+  "Title fits any solve after two misses; otherwise only the rating."
+ ],
+ "4": [
+  "good",
+  "A draw that brings a new best rating: true and specific."
+ ],
+ "5": [
+  "good",
+  "Tournament result, place or score is right and matters now."
+ ],
+ "6": [
+  "good",
+  "Names or explains the idea of this puzzle correctly."
+ ],
+ "7": [
+  "good",
+  "Coming back is right: far behind, then ahead, then level."
+ ],
+ "8": [
+  "good",
+  "True: the earlier moves were right, so the player knows where to look."
+ ],
+ "9": [
+  "good",
+  "Tournament result, place or score is right and matters now."
+ ],
+ "10": [
+  "good",
+  "Coming back from behind is true and specific."
+ ],
+ "11": [
+  "unclear",
+  "Three finished places says little and would fit any return."
+ ],
+ "12": [
+  "good",
+  "Short win and new best rating are both true."
+ ],
+ "13": [
+  "good",
+  "The number of moves ahead matches the facts."
+ ],
+ "14": [
+  "good",
+  "First win here: the flag, and a road where claimed, are true."
+ ],
+ "15": [
+  "good",
+  "Explains truly why this puzzle stays in the repair shop."
+ ],
+ "16": [
+  "good",
+  "Opening found; try, moves or what is left are right."
+ ],
+ "17": [
+  "good",
+  "Names or explains the idea of this puzzle correctly."
+ ],
+ "18": [
+  "good",
+  "Bare draw, but the first game of this kind brings new gear."
+ ],
+ "19": [
+  "good",
+  "Coming back from behind is true and specific."
+ ],
+ "20": [
+  "good",
+  "The number of moves spent behind is right; kind after a loss."
+ ],
+ "21": [
+  "good",
+  "Count of good moves is right; says kindly what went wrong."
+ ],
+ "22": [
+  "good",
+  "Tournament result, place or score is right and matters now."
+ ],
+ "23": [
+  "unclear",
+  "Counting the moves of the solution says almost nothing."
+ ],
+ "24": [
+  "good",
+  "The material at the end is described correctly."
+ ],
+ "25": [
+  "good",
+  "The material at the end is described correctly."
+ ],
+ "26": [
+  "good",
+  "The material at the end is described correctly."
+ ],
+ "27": [
+  "good",
+  "First win here: the flag, and a road where claimed, are true."
+ ],
+ "28": [
+  "good",
+  "Four of the last five won: true and kind."
+ ],
+ "29": [
+  "good",
+  "The number of moves spent behind is right; kind after a loss."
+ ],
+ "30": [
+  "good",
+  "Old mistake fixed; the days and the run are right."
+ ],
+ "31": [
+  "good",
+  "First win here: the flag, and a road where claimed, are true."
+ ],
+ "32": [
+  "good",
+  "Right: both led for a while, then it stayed level."
+ ],
+ "33": [
+  "good",
+  "Kind and true: the best of 12 stays."
+ ],
+ "34": [
+  "good",
+  "Names or explains the idea of this puzzle correctly."
+ ],
+ "35": [
+  "good",
+  "First win here: the flag, and a road where claimed, are true."
+ ],
+ "36": [
+  "good",
+  "True: the earlier moves were right, so the player knows where to look."
+ ],
+ "37": [
+  "good",
+  "The number of moves spent behind is right; kind after a loss."
+ ],
+ "38": [
+  "good",
+  "Opening found; try, moves or what is left are right."
+ ],
+ "39": [
+  "good",
+  "The move when the player took the lead for good is right."
+ ],
+ "40": [
+  "good",
+  "True: the earlier moves were right, so the player knows where to look."
+ ],
+ "41": [
+  "good",
+  "Bare draw, but the first game of this kind brings new gear."
+ ],
+ "42": [
+  "unclear",
+  "Literally true but misleading: the player trailed from move 27 and saved the draw."
+ ],
+ "43": [
+  "good",
+  "Truly further than the last lost line; says kindly what went wrong."
+ ],
+ "44": [
+  "good",
+  "Gold flag for solving mixed puzzles on another day is true."
+ ],
+ "45": [
+  "good",
+  "New best score, 3 more than before: true."
+ ],
+ "46": [
+  "good",
+  "Tournament result, place or score is right and matters now."
+ ],
+ "47": [
+  "good",
+  "Harder than the player's rating; progress of 1 of 3 is right."
+ ],
+ "48": [
+  "good",
+  "The move when the player took the lead for good is right."
+ ],
+ "49": [
+  "good",
+  "Tournament result, place or score is right and matters now."
+ ],
+ "50": [
+  "good",
+  "Tournament result, place or score is right and matters now."
+ ],
+ "51": [
+  "good",
+  "First win here: the flag, and a road where claimed, are true."
+ ],
+ "52": [
+  "good",
+  "Names or explains the idea of this puzzle correctly."
+ ],
+ "53": [
+  "good",
+  "Tournament result, place or score is right and matters now."
+ ],
+ "54": [
+  "good",
+  "True: the earlier moves were right, so the player knows where to look."
+ ],
+ "55": [
+  "good",
+  "Tournament result, place or score is right and matters now."
+ ],
+ "56": [
+  "good",
+  "Names or explains the idea of this puzzle correctly."
+ ],
+ "57": [
+  "good",
+  "The material at the end is described correctly."
+ ],
+ "58": [
+  "good",
+  "True progress, and explains why this solve doesn't count."
+ ],
+ "59": [
+  "unclear",
+  "Fits any second wrong try; nothing about this move or puzzle."
+ ],
+ "60": [
+  "good",
+  "Right: behind earlier, then level again before the end."
+ ],
+ "61": [
+  "good",
+  "True, kind perspective: still close to the best rating."
+ ],
+ "62": [
+  "good",
+  "True progress, and explains why this solve doesn't count."
+ ],
+ "63": [
+  "good",
+  "The unfinished game is real and waiting; friendly without pushing."
+ ],
+ "64": [
+  "good",
+  "True: the earlier moves were right, so the player knows where to look."
+ ],
+ "65": [
+  "good",
+  "First win here: the flag, and a road where claimed, are true."
+ ],
+ "66": [
+  "good",
+  "Coming back from behind is true and specific."
+ ],
+ "67": [
+  "good",
+  "First win here: the flag, and a road where claimed, are true."
+ ],
+ "68": [
+  "good",
+  "Tournament result, place or score is right and matters now."
+ ],
+ "69": [
+  "unclear",
+  "Title fits any solve after two misses; otherwise only the rating."
+ ],
+ "70": [
+  "good",
+  "True: the earlier moves were right, so the player knows where to look."
+ ],
+ "71": [
+  "good",
+  "The number of moves ahead matches the facts."
+ ],
+ "72": [
+  "good",
+  "Idea of this puzzle, last of today's three and new best: true."
+ ],
+ "73": [
+  "good",
+  "Third try is true, and the opened road matters."
+ ],
+ "74": [
+  "good",
+  "True: the earlier moves were right, so the player knows where to look."
+ ],
+ "75": [
+  "good",
+  "First win here: the flag, and a road where claimed, are true."
+ ],
+ "76": [
+  "good",
+  "Tournament result, place or score is right and matters now."
+ ],
+ "77": [
+  "good",
+  "Count of good moves is right; says kindly what went wrong."
+ ],
+ "78": [
+  "good",
+  "Truly further than the last lost line; says kindly what went wrong."
+ ],
+ "79": [
+  "good",
+  "Right: behind earlier, then level again before the end."
+ ],
+ "80": [
+  "good",
+  "The run is right, though it is said twice."
+ ],
+ "81": [
+  "good",
+  "First win here: the flag, and a road where claimed, are true."
+ ],
+ "82": [
+  "good",
+  "First win here: the flag, and a road where claimed, are true."
+ ],
+ "83": [
+  "good",
+  "The number of moves ahead matches the facts."
+ ],
+ "84": [
+  "good",
+  "A draw that brings a new best rating: true and specific."
+ ],
+ "85": [
+  "good",
+  "The rating gap is right and shows why this solve matters."
+ ],
+ "86": [
+  "good",
+  "Opening found; try, moves or what is left are right."
+ ],
+ "87": [
+  "good",
+  "True: the earlier moves were right, so the player knows where to look."
+ ],
+ "88": [
+  "good",
+  "True: the earlier moves were right, so the player knows where to look."
+ ],
+ "89": [
+  "good",
+  "The material at the end is described correctly."
+ ],
+ "90": [
+  "good",
+  "Old mistake fixed; the days and the run are right."
+ ],
+ "91": [
+  "good",
+  "The rating gap is right and puts the miss in perspective."
+ ],
+ "92": [
+  "good",
+  "Opening found; try, moves or what is left are right."
+ ],
+ "93": [
+  "good",
+  "True: the earlier moves were right, so the player knows where to look."
+ ],
+ "94": [
+  "good",
+  "Old mistake fixed; the days and the run are right."
+ ],
+ "95": [
+  "good",
+  "The rating gap is right and shows why this solve matters."
+ ],
+ "96": [
+  "good",
+  "The number of moves spent behind is right; kind after a loss."
+ ],
+ "97": [
+  "good",
+  "First win here: the flag, and a road where claimed, are true."
+ ],
+ "98": [
+  "good",
+  "The run is right, though it is said twice."
+ ],
+ "99": [
+  "good",
+  "First win here: the flag, and a road where claimed, are true."
+ ],
+ "100": [
+  "good",
+  "Level on moves 11 and 14 after being behind, if only briefly."
+ ]
+}

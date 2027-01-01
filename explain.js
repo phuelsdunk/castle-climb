@@ -204,7 +204,7 @@ const next=r=>({cp:-r.cp,mate:r.mate>0?1-r.mate:-r.mate,pv:r.pv.slice(1)});
 // the main point of the move that was better, in a few words, or nothing
 // true of many moves, so never given as the reason why one is better than another
 const SOFT=/way out|out of check|more squares|opens a|it guards (your|their) pawn|takes space/;
-function point(Chess,fen,before,best,f,mine){if(before.mate||best.san.startsWith('O-O'))return'';const g=new Chess(fen),a=f.reply;play(g,before.pv[0]);const mate=g.isCheckmate();if(mate)return'';
+function point(Chess,fen,before,best,f,mine){const a=f.reply;if(before.mate||!a||best.san.startsWith('O-O'))return'';const g=new Chess(fen);play(g,before.pv[0]);const mate=g.isCheckmate();if(mate)return'';
  const now=new Chess(fen);play(now,f.move.from+f.move.to+(f.move.promotion||''));
  // it would have covered the square that the answer goes to
  if(!a.captured&&a.piece!=='k'&&a.piece!=='p'&&!now.attackers(a.to,f.me).length&&g.attackers(a.to,f.me).includes(best.to)&&g.get(a.from)?.type===a.piece&&(VAL[best.piece]<=VAL[a.piece]||g.attackers(a.to,other(f.me)).length<2))return`it keeps ${mine?'their':'your'} ${NAME[a.piece]} away from ${a.to}`;
