@@ -26,7 +26,7 @@ Our own judgment from the code and these notes, not a measurement with players. 
 
 | Theme | 30 December | 12.26 | Why |
 |---|---|---|---|
-| Curiosity | Weak | Strong | Mist, secret openings and roads that grow. Little changes from day to day, mainly Today's three |
+| Curiosity | Weak | Strong | Mist, secret themes and roads that grow. Little changes from day to day, mainly Today's three |
 | Challenge | Strong | Strong | Opponents within 100 points, puzzles at the player's level, and easy, medium or hard to choose |
 | Progress: almost there | Half there | Half there | Me shows the next piece or metal, a puzzle place says "2 of 3 solved" and a game can end with how close the best rating is. The map itself doesn't show what is nearly done |
 | Freedom and feeling capable | Strong | Good | The player chooses the road and mistakes are treated kindly, but places block it until they are passed or tried three times (the player's wish) |
@@ -44,7 +44,7 @@ Curiosity predicted enjoyment best in the study above, so the openings became a 
 - **Every game place has its own people:** its opponents like the openings of that place, everything else about them is random. Popular lands have more places, so whoever visits places at random meets the same mix of players as in real life. You choose only the speed.
 - **A place to come back to every day:** Today's three, Rush, puzzles and opponents in easy, medium and hard, tournaments, the repair shop and the fortune teller stand together on Champions' Isle. Ships go there after ten places, and nothing there has to be finished.
 - **A reason to come back:** the first try has a colour by chance, then you play the other one, for a gold flag. An opening really is another game from the other side.
-- **Nobody tells you what a place is:** no panel and no board. You find out by playing, and then its name stands on the map.
+- **One name for a place:** it stands on the map as soon as a road leads there, and it is the same while you play (since 12.29, the player's wish; before, the names of openings were a secret until the first good climb).
 - **One way in, everywhere.** Every place opens with the same button at the bottom of the screen, within reach of the thumb: Play, Solve, Look or Go through. A tap on the place does the same. The button is what everybody can find, the tap is the short way for those who know it. It stays in one spot because under the piece it covered arrows and buildings.
 - **The plate tells how a place stands:** cream with a yellow ring is still to do, green is done, gold has the gold flag, purple is no level. A flag says the same, so nobody has to tell colours apart. Green, because red looks like stop and is the colour of the button and the arrows. Signs over a place are only for what the plate can't say: your move in a game.
 - **Few choices at a time:** two to four roads at each stop, all equally good, because in chess there are many good moves. Each points somewhere else: roads that go the same way are one road at first and fork later, and arrows never lie on top of each other.
@@ -192,7 +192,7 @@ All of this is our own idea, not a finding from a study. How it is made and play
 
 | What we want | What we do |
 |---|---|
-| You get to know the openings by ear | Every opening has a melody of its own, and relatives begin and end alike: the Najdorf grows out of the Sicilian, as on the board. It plays before you know the name, which stays a secret |
+| You get to know the openings by ear | Every opening has a melody of its own, and relatives begin and end alike: the Najdorf grows out of the Sicilian, as on the board. It plays from the first move |
 | The music belongs to your game | It follows the opening, the middlegame and the endgame |
 | A change should feel like a story that goes on, never like a cut (since 12.10, the player's wish) | One engine does every change, on the map and at a board: the old tune comes home, the new strings begin, the old instrument passes the new tune on, and out of silence everything grows. The price: a new tune needs a few seconds to arrive |
 | The end of a game or puzzle is heard clearly | The music steps back while the tune for solved, won or lost plays |

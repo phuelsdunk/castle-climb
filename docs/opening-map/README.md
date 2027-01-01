@@ -36,9 +36,9 @@ It stops when roads cross, a place stands in a river or on a slope, a road finds
 
 ## Step 3: the 3D map
 
-The game draws the land from `land/N.json` and `land/N.relief` (`world.js`, `art/ground.js`) and opens place after place (`order()` and `links()` in `map.js`). `node docs/places-look/app.mjs` says how big each place may be: run it when places have moved. `3d.html` shows everything at once with all names: it is for looking, not for playing. `flat.js` and `signs.js` are the flat drawings of older versions, which `picture.cjs` still uses.
+The game draws the land from `land/N.json` and `land/N.relief` (`world.js`, `art/ground.js`) and opens place after place (`order()` and `roads()` in `map.js`). `node docs/places-look/app.mjs` says how big each place may be: run it when places have moved. `3d.html` shows everything at once with all names: it is for looking, not for playing. `flat.js` and `signs.js` are the flat drawings of older versions, which `picture.cjs` still uses.
 
-Check: `node tools/test.mjs` (every place can be reached, every place blocks what lies behind it, nobody sails past Champions' Isle before it opens, and there is always a way back to the harbour), names can be read from near, ships don't touch land, and it works on a phone.
+Check: `node tools/test.mjs` (every place can be reached, every place blocks what lies behind it, nobody sails past Champions' Isle before it opens, and being at a place opens nothing), names can be read from near, ships don't touch land, and it works on a phone.
 
 ## What is on it
 

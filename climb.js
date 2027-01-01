@@ -6,6 +6,7 @@ import {esc,cap,other,COLOR,spoken,play as put} from './explain.js';
 import {weigh,LIMIT,NOBOOK} from './openings.js';
 import {touch} from './sound.js';
 import {LIST} from './pieces-data.js';
+import {PLACES} from './land-data.js';
 import {map,TRIES} from './map.js';
 import {climbed,slipped} from './feedback.js';
 export const wait=ms=>new Promise(r=>setTimeout(r,ms)),short=n=>n.includes(': ')?n.split(': ')[1].split(', ').pop():n;
@@ -21,7 +22,7 @@ export function castles(x){const{$}=x;let B=null,M=null;const live=g=>g===x.G();
  async function sync(S=x.S()){if(S.lv>6)return;if(!Object.keys(S.cc).length&&!Object.keys(S.ln).length){S.lv=7;return}try{await book(S);return true}catch{}}
 
  /* the map. pieces(): all pieces in the order of LIST. built: does it stand, by: good climbs as White and Black, found of names: its variations */
- const pieces=()=>{const S=x.S();return LIST.flatMap((_,k)=>M.castleOf(S,k).l.map(p=>({...p,k,built:p.built||k<S.own,by:(S.gc[p.key]||[0,0]).map(n=>Math.min(n,M.MIN))})))};
+ const pieces=()=>{const S=x.S();return LIST.flatMap((_,k)=>M.castleOf(S,k).l.map(p=>({...p,k,built:p.built||k<S.own,by:(S.gc[p.key]||[0,0]).map(n=>Math.min(n,M.MIN))}))).map((p,i)=>({...p,name:PLACES[i][1]}))}; // the one name of a place is the one on the map
  const at=i=>pieces()[i],MP=map(x,{pieces,climb:i=>climb(at(i).k,at(i).key)});
  function page(){if(M)return MP.page();book().then(()=>{if(!$('openings').hidden)page()},()=>x.toast(NOBOOK))}
 
@@ -45,7 +46,7 @@ export function castles(x){const{$}=x;let B=null,M=null;const live=g=>g===x.G();
 
  /* a climb. key: its piece. script: the moves of a line you lost, which the other side repeats as long as you do. Without a new one it is an old one every other time */
  async function climb(k,key,again){try{await book()}catch{return x.toast(NOBOOK)}
-  fish.start();const S=x.S(),p=M.castleOf(S,k).l.find(p=>p.key===key),me=again?.me||colour(p),old=M.lost(S,p,me),script=again?.path||(old.length&&Math.random()<.5?old[Math.random()*old.length|0].m:[]);
+  fish.start();const S=x.S(),p={...M.castleOf(S,k).l.find(p=>p.key===key),name:pieces().find(p=>p.key===key).name},me=again?.me||colour(p),old=M.lost(S,p,me),script=again?.path||(old.length&&Math.random()<.5?old[Math.random()*old.length|0].m:[]);
   const g=x.begin(new Chess(),me,{k,p,me,seen:M.been(S,me),script,secret:!p.got,id:0,mv:[],kn:0,good:0,name:'',part:'',fresh:[]},{onMove:move});
   $('pt').textContent='Level';$('pr').textContent=COLOR[me];$('hud').hidden=true;title(g);x.acts();visit(key);
   // first the way to the piece's board
@@ -54,8 +55,7 @@ export function castles(x){const{$}=x;let B=null,M=null;const live=g=>g===x.G();
   if(p.path.length)await wait(500);if(live(g))turn(g)}
  // the first time the colour is drawn, and it stays until the level is finished. Then comes the other one
  const colour=p=>{const S=x.S(),[w,b]=S.gc[p.key]||[0,0];return p.built||!w===!b?w||p.built?p.me:S.mp.c[p.key]??=Math.random()<.5?'w':'b':w?'b':'w'};
- // the name of a level is a secret until it is finished. On the early boards any game counts, so there is nothing to guess
- const hidden=g=>g.secret&&!g.p.rest,title=g=>hidden(g)?banner('Level','Which opening is this?'):banner('Level',g.p.name);
+ const title=g=>banner('Level',g.p.name);
  // your piece stands where the climb is
  const visit=key=>{const m=x.S().mp;m.at=key;m.b[key]=1};
  function banner(a,b,c=''){$('cb').hidden=false;$('cb').className=c;$('cb').innerHTML=`<small>${esc(a)}</small><b>${esc(b)}</b>`}
@@ -101,9 +101,9 @@ export function castles(x){const{$}=x;let B=null,M=null;const live=g=>g===x.G();
  // m: your move that ended it, if one did
  function end(g,m,note=''){g.on=false;const S=x.S(),had=M.lost(S,g.p,g.me).length,p=pay(g,true);S.ow++;x.snd.good();if(m)x.mark('good',m.to);
   const [w,b]=S.gc[p.key],first=!p.built&&w+b===1,gold=!p.built&&(g.me==='w'?w===1&&b>0:b===1&&w>0),only=!p.built&&!(w&&b);
-  banner(first?p.rest?'Level finished':'You found':`${g.p.name}, as ${COLOR[g.me]}`,first?p.name:gold?'Gold flag!':'You did it again',first||gold?'new':'');if(first||gold)x.confetti();
-  x.say(...climbed({first,gold,past:M.lost(S,g.p,g.me).length<had,lost:had,tries:S.mp.t[p.key]||0,times:g.me==='w'?w:b,me:COLOR[g.me],road:first&&MP.leads(p.key),fresh:g.fresh.map(short).filter(n=>/^[A-Z]/.test(n)),side:only&&COLOR[other(g.me)],good:g.good,note}));
+  banner(first?'Level finished':`${g.p.name}, as ${COLOR[g.me]}`,first?p.name:gold?'Gold flag!':'You did it again',first||gold?'new':'');if(first||gold)x.confetti();
+  x.say(...climbed({first,gold,past:M.lost(S,g.p,g.me).length<had,lost:had,tries:S.mp.t[p.key]||0,times:g.me==='w'?w:b,me:COLOR[g.me],road:first&&MP.leads(p.key),fresh:g.fresh.filter(n=>n!==B.nameOf(g.p.id)).map(short).filter(n=>/^[A-Z]/.test(n)),side:only&&COLOR[other(g.me)],good:g.good,note}));
   after(g,[only?`Play as ${COLOR[other(g.me)]}`:'Play again',()=>climb(g.k,p.key)],first||gold)}
  function lose(g,m,v){g.on=false;g.lost=true;const S=x.S(),before=M.lost(S,g.p,g.me).at(-1)?.m.length,n=g.secret?S.mp.t[g.p.key]=(S.mp.t[g.p.key]||0)+1:0,mv=g.mv.slice(0,-1);pay(g,false);S.ol++;S.lo=[...S.lo.filter(o=>o.w!==g.me||!o.m.every((u,i)=>u===mv[i])),{w:g.me,m:mv}].slice(-60);if(!S.om.some(o=>o.m.join()===mv.join()))S.om=[...S.om,{t:'',w:g.me,m:mv}].slice(-60);x.snd.bad();x.mark('bad',m.to);if(v.reply)x.draw([[v.reply,'#b0412a']]);
-  if(n===TRIES&&MP.leads(g.p.key))banner('Three good tries','A road appeared on the map','new');else banner(`${hidden(g)?'A secret opening':g.p.name}, as ${COLOR[g.me]}`,'This line is kept for you');x.say(slipped({good:g.good,move:cap(spoken(m)),n:mv.length,before}),`${v.text||'It costs more than half a pawn.'}${v.better?` Better was ${v.better}.`:''}`,'think');after(g,['Try again',()=>climb(g.k,g.p.key,{me:g.me,path:mv})])}
+  if(n===TRIES&&MP.leads(g.p.key))banner('Three good tries','A road appeared on the map','new');else banner(`${g.p.name}, as ${COLOR[g.me]}`,'This line is kept for you');x.say(slipped({good:g.good,move:cap(spoken(m)),n:mv.length,before}),`${v.text||'It costs more than half a pawn.'}${v.better?` Better was ${v.better}.`:''}`,'think');after(g,['Try again',()=>climb(g.k,g.p.key,{me:g.me,path:mv})])}
  return{page,sync,leads:k=>MP.leads(k),redraw:()=>MP.redraw(),where:()=>MP.where()}}
