@@ -84,19 +84,20 @@ const LINE=[g=>-128.5+3*cos((g+25)*PI/70)+side(g),g=>-126.5+side(g),g=>-133+Math
 function head(p,s,h,W){const pen=(l,w,c='ink',d=.35)=>rod(l.map(([x,y])=>[x,y,on(x,y,d)]),w,c,M),t=p.think,full=!p.w&&p.beard===1,tash=!p.w&&p.beard===2;
  turn([[6.5,-92],[6.5,-106]],s,N);turn(HEAD,s,{sz:.92,soft:1,nohatch:1});for(const x of[-21,21])E(x,-116,-1,3.2,4.8,3.4,s,N);
  const at3=(x,y,f)=>at(x,y,on(x,y),{ry:Math.asin(x/22)*180/PI,rx:(y+120)*.9},f);
- for(const x of[-14,14])at3(x,-110.5,()=>E(0,0,-.3,3.5,2.3,.8,'#dd8f78',{...M,seg:12}));
+ for(const x of[-14,14])at3(x,full?-112:-110.5,()=>E(0,0,-.3,3.5,2.3,.8,'#dd8f78',{...M,seg:12}));
  const Y=t?-118.3:-117,brow=h===HAIR[0]||h===HAIR[4]?'#7d6142':'ink';for(const x of[-7.9,7.9])at3(x+(t?.9:0),Y,()=>{E(0,0,-.3,3.1,4.2,1.1,'#33262a',{...M,seg:14});E(.9,-1.7,.75,1.2,1.2,.5,'#ffffff',{...M,seg:8});E(-.9,1.9,.7,.6,.6,.4,'#ffffff',{...M,seg:6});
   rod(arc([-4.1,-1.6],[0,-7.2],[4.1,-1.6]).map(([a,b])=>[a,b,.5-a*a*.02]),1.5,'ink',M);if(p.w)rod([[S(x)*4,-1.8,.3],[S(x)*6.4,-3,-.5]],1.3,'ink',M);if(p.extra===2)rod(Array.from({length:21},(_,i)=>[6.1*sin(i*PI/10),6.3*cos(i*PI/10),2.3]),1.5,'#5b3d1f',M)});
  if(p.extra===2)rod(arc([-2.2,-118],[0,-119.5],[2.2,-118]).map(([x,y])=>[x,y,on(x,y,2.4)]),1.5,'#5b3d1f',M);
  if(p.extra===1)for(const x of[-1,1])for(const[a,b]of[[10.5,-111.5],[13,-112.6],[15.4,-111.6],[12,-109.2],[14.6,-109]])at3(x*a,b,()=>E(0,0,.3,.7,.7,.4,'#a0603c',{...M,seg:6}));
  for(const x of[-1,1]){const u=t&&x>0?-1.6:t?-.8:0;pen(arc([x*4.4,-125.6+u],[x*8,-128+u],[x*11.6,-125.2+u]),p.w?1.2:1.7,brow)}
  E(0,-112.6,on(0,-112.6,-.6),1.9,1.7,1.9,s,{...M,soft:1});pen(arc([-1.7,-111.8],[0,-109.9],[1.7,-111.8]),1.3,'ink',1.1);
- // a beard goes round the jaw and leaves the mouth free
- if(full)one({soft:1,nohatch:1},()=>{const B=[[0,-88],[8,-90],[15,-95],[20,-103],[22.2,-112],[21.8,-122]],n=30,P=(i,j)=>{const g=-98+196*i/n,a=g*PI/180,u=-102.6-15*(Math.abs(g)/90)**1.3,y=u+(-88.2-u)*j/6,q=radius(B,y);return[q*sin(a),y,q*cos(a)*.95]};rep(n,i=>rep(6,j=>quad3(P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1),h,[0,-115,0])))});
- if(full||tash)at(0,-109,on(0,-109,-1.2),{s:tash?.84:.66},()=>K.puf('M0 -1.5 C-5 -4 -9 0 -15 -2 C-12 4 -4 4 0 1.5 C4 4 12 4 15 -2 C9 0 5 -4 0 -1.5Z',h,2.6,N));
- const m=tash?-105:-106;if(t)E(2,m,on(2,m,.2),1.9,1.6,.9,'ink',{...M,seg:12});else pen(arc([-4,m-.9],[0,m+2.6],[4,m-.9]),1.6,'ink',.5);
+ // a beard grows out of the cheeks and the chin: its edge lies on the face, and only from there on it gets thicker
+ if(full)one({soft:1,nohatch:1},()=>{const B=[[0,-89],[8,-91],[14,-95.5],[18.5,-102],[21.5,-110],[21.8,-122]],n=36,P=(i,j)=>{const g=-98+196*i/n,G=Math.abs(g),a=g*PI/180,k=min(1,(98-G)/35),u=G<22?-109+G*.1:-106.8-12*((G-22)/76)**1.2,y=u+(-102+12.8*sqrt(k)-u)*j/8,f=y<-101?radius(HEAD,y):0,v=min(1,(y-u)/max(1,-101-u))*k,q=f+.7+(radius(B,y)-f)*v;return[q*sin(a),y,q*cos(a)*.94]};rep(n,i=>rep(8,j=>quad3(P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1),h,[0,-115,0])))});
+ // each half of the moustache bends back along the cheek
+ if(full||tash)for(const x of[-1,1])at(0,-109,on(0,-109,full?1.5:-.4),{sx:x},()=>at(0,0,0,{ry:24,s:tash?1:.8},()=>K.puf('M-1 -1.6 C4 -4 9 0 15 -2.5 C12 4 4 4 -1 1.6Z',h,2.2,N)));
+ const m=tash?-105:-105.6,z=full?3.7:.5;if(t)E(2,m,on(2,m,z),1.9,1.6,.9,'ink',{...M,seg:12});else pen(arc([-4,m-.9],[0,m+2.6],[4,m-.9]),1.6,'ink',z);
  if(W.bald)return;
- const k=W.cover?.(p.w)&&p.style>2?1:p.style;E(0,-126,-4,21.6,21.5,19,h,N);fringe(h,LINE[k]);
+ const k=W.cover?.(p.w)&&p.style>2?1:p.style;one({soft:1,nohatch:1},()=>{E(0,-126,-4,21.6,21.5,19,h);if(k!==1&&k!==2)shell(smooth([[14,-102.5],[18.5,-105.5],[21.8,-113],[22.2,-122],[20,-134]]),h,{gap:176,sz:.94,z:-.5})});fringe(h,LINE[k]);
  if(k===1)shell(smooth([[24,-96],[25.5,-103],[24.5,-116],[20.5,-132]]),h,{gap:146,sz:.92,z:-2});
  if(k===2)shell(smooth([[24,-78],[25.5,-94],[24.500,-112],[20.5,-132]]),h,{gap:150,sz:.84,z:-3,wave:.04});
  if(k===3)for(const x of[-1,1]){rod(K.curve([[x*18,-113,-5],[x*25,-103,2],[x*23,-91,11],[x*19,-77,15]],4),8.5,h,{w2:5.5,tex:'log'});E(x*18.7,-75,15.4,3.6,2.8,3.6,p.hue,N);E(x*18.4,-71,15.4,2.8,3.6,2.8,h,N)}
