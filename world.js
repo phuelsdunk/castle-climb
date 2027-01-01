@@ -198,7 +198,9 @@ const thin=()=>{lifting=false;for(let i=0;i<want.length;i++)if(seen[i]!==want[i]
 
 /* one picture */
 // The land is painted SS times as fine as the screen and then averaged, so that edges have no steps. Up to 21 million dots (250 MB): enough for every phone, for most tablets and for laptops. Whoever can't keep up paints fewer while the map moves, whoever runs out of memory always
-cv.addEventListener('webglcontextrestored',()=>{smooth=false;got=null;need=true;stir()});
+// The picture can also be lost because the app was in the background: that says nothing about the memory
+let back9=-1e9;document.addEventListener('visibilitychange',()=>back9=performance.now());cv.addEventListener('webglcontextlost',()=>{if(!document.hidden&&performance.now()-back9>2000)smooth=false});
+cv.addEventListener('webglcontextrestored',()=>{got=null;need=true;stir()});
 let rt;const draw=()=>{const w=round(vw*DPR),h=round(vh*DPR);SS=smooth&&!(rough&&plain)&&w*h*4<=21e6?2:1;const W=w*SS,H=h*SS,dot=eye.Z*DPR*SS;if(!rt||rt.width!==W||rt.height!==H){rt?.dispose();rt=new T.WebGLRenderTarget(W,H,{count:2,minFilter:1003,magFilter:1003,depthTexture:new T.DepthTexture(W,H,T.FloatType)});gl.setSize(w,h,false);cv.style.width=w/DPR+'px';cv.style.height=h/DPR+'px'} // never stretched, not even by half a dot
  const[u,v]=snap(),d=v/S,x=WW/2+u*co+d*si,y=WH/2-u*si+d*co;
  U.X.set(co,0,-si);U.Y.set(-si*S,K,-co*S);U.Z.set(si*K,S,co*K);U.eye.set(x,MID,y);U.zoom.x=2*dot/W;U.zoom.y=2*dot/H;
