@@ -8,3 +8,4 @@ You and everybody you meet as people instead of chess pieces. The favourite open
 - The faces follow the children in the game *Where is Willow?*: a wide round head, big dark eyes set low with two lights, a tiny nose, a small smile.
 - `node sheet.cjs out.png 8 1.25 "0,45,100,180" french dutch` draws costumes from these sides, without names all of them. Look at the face up close, from behind, and small as on the map (0.4).
 - The thinking face wonders, it is never stern: brows up, a small round mouth.
+- `walk.html`: how they walk on the map (mockup, not in the app yet): standing they look at you, walking they look along the road, and on arrival they turn back. `walk` in `person()` is how far two steps are, 0 to 1; cloth is pushed out by the leg under it (`push()`), and `node clip.mjs` checks that no leg comes through clothes, cape or shield.

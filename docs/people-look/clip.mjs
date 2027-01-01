@@ -1,0 +1,9 @@
+// node clip.mjs: does anything poke through while walking? Every costume, bare and in full gear, 12 moments of two steps. With 'still' behind it: while standing
+const{person,WEAR}=await import('../../art/people3.js');const C=2,worst={};
+const grid=(p,[,s,e])=>{const g=new Map();for(let i=s;i<e;i+=9){const t=[0,3,6].map(k=>[p[i+k],p[i+k+1],p[i+k+2]]),n=Math.min(40,Math.ceil(Math.max(...[0,1,2].map(a=>Math.hypot(t[a][0]-t[(a+1)%3][0],t[a][1]-t[(a+1)%3][1])))/C)*2)||1;for(let a=0;a<=n;a++)for(let b=0;b<=n-a;b++){const u=a/n,v=b/n,w=1-u-v,q=[0,1,2].map(k=>t[0][k]*u+t[1][k]*v+t[2][k]*w),k=Math.round(q[0]/C)+','+Math.round(q[1]/C),o=g.get(k);if(!o)g.set(k,[q[2],q[2],1]);else{o[0]=Math.min(o[0],q[2]);o[1]=Math.max(o[1],q[2])}}}return g};
+for(const wear in WEAR)for(const g of[-1,0,3])for(let j=0;j<12;j++){const b=person({wear,w:j&1,skin:1,hair:1,style:1,beard:0,extra:0,tint:1,walk:process.argv[2]?undefined:j/12,gear:{banner:g,sword:g,shield:g,cape:g,armour:g}}),P=Object.fromEntries(b.parts.map(x=>[x[0],x])),p=b.p,sk=grid(p,P.skirt),cp=P.cape&&grid(p,P.cape),sh=g>=0&&grid(p,P.shield);
+ const note=(k,d)=>{if(d>.3){const n=`${k} ${wear}`,o=worst[n]??=[0,0];o[0]=Math.max(o[0],+d.toFixed(1));o[1]++}};
+ const at=(g,i)=>g.get(Math.round(p[i]/C)+','+Math.round(p[i+1]/C));
+ for(let i=P.legs[1];i<P.legs[2];i+=3){const o=at(sk,i),z=p[i+2];if(o&&o[1]-o[0]>12)note('leg/cloth',Math.max(z-o[1],o[0]-z));if(cp&&Math.abs(p[i])<22){const c=at(cp,i);if(c)note('leg/cape',c[1]-z)}if(sh){const c=at(sh,i);if(c)note('leg/shield',z-c[0])}}
+ for(let i=P.skirt[1];i<P.skirt[2];i+=3){const z=p[i+2];if(cp&&Math.abs(p[i])<22){const c=at(cp,i);if(c)note('cloth/cape',c[1]-z)}if(sh&&p[i+1]<60){const c=at(sh,i);if(c)note('cloth/shield',z-c[0])}}}
+console.log(Object.entries(worst).map(([k,v])=>k+' '+v.join(' deep, ')+' corners').join('\n')||'nothing pokes through');

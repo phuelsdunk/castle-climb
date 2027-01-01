@@ -66,8 +66,8 @@ const shield=(m,a,b)=>{const c=metal(m),o='M-20 -24 Q0 -30 20 -24 C21 -2 15 16 0
  if(m>1)ext('M-20 -14 L0 -2 L20 -14 L19 -3 L0 10 L-19 -3Z',c,2,{z:4.6,nohatch:1});E(0,m>1?2:-4,5,6+m,6+m,4,c,N);if(m===3){E(0,2,8.3,4,4,2,'w',N);for(const[x,y]of[[-21,-27],[21,-27],[0,30]])at(x,y,2,{rz:45},()=>box(0,3.8,0,7.6,7.6,6,'w',N))}})};
 const cape=(m,c)=>{const y=[-46,-30,-15,-5][m],w=[24,29,34,39][m],f=smooth([[w,y],[w*.88,(y-60)/2],[22,-82],[17,-97],[9,-102]]),g=f.map((_,i)=>[170,160,150,120,100][min(4,i>>2)]),o={gap:170,sz:.74,z:-3,wave:.045};shell(f,c,o);
  const q=Array.from({length:23},(_,i)=>{const a=(85+190*i/22)*PI/180,r=w*(1+.045*cos(i*PI));return[r*sin(a),y,-3+r*cos(a)*.74]});rod(q,m===3?7:3,m===3?'#fbf6e8':metal(m),N);if(m===3)rep(7,i=>{const p=q[2+i*3];E(p[0]*1.09,p[1]-.5,p[2]-3*S(-p[2]),1.2,2.4,1.2,'ink',{n:1,flat:1,soft:0,seg:6})})};
-const armour=(m,long)=>{const c=metal(m);for(const s of[-1,1])at(0,0,0,{ry:s<0?180:0},()=>at(s<0?0:0,0,0,()=>{E(22,-92,0,9.5,8,10.5,c,N);if(m>1)turn(smooth([[9,-95],[12,-101],[8,-106],[2,-105]]),c,{cx:20,nohatch:1,sz:1});if(m)rod([[28,-86,-6],[31,-85,0],[28,-86,6]],3,c,N);if(m===3)at(24,-95,10,{rz:45},()=>box(0,3,0,6,6,4,'w',N))}));
- if(m&&!long)for(const x of[-10,10]){E(x,-28,2.5,7.5,7,7,c,N);if(m>1)turn([[7.3,-7],[6.6,-21]],c,{cx:x,nohatch:1})}};
+const armour=m=>{const c=metal(m);for(const s of[-1,1])at(0,0,0,{ry:s<0?180:0},()=>at(s<0?0:0,0,0,()=>{E(22,-92,0,9.5,8,10.5,c,N);if(m>1)turn(smooth([[9,-95],[12,-101],[8,-106],[2,-105]]),c,{cx:20,nohatch:1,sz:1});if(m)rod([[28,-86,-6],[31,-85,0],[28,-86,6]],3,c,N);if(m===3)at(24,-95,10,{rz:45},()=>box(0,3,0,6,6,4,'w',N))}))};
+const knee=(m,x)=>{if(!m)return;const c=metal(m);E(x,-28,2.5,7.5,7,7,c,N);if(m>1)turn([[7.3,-7],[6.6,-21]],c,{cx:x,nohatch:1})};
 const banner=(i,c)=>{const h=[36,42,48,54,58,62][i],y=-182,t=metal([0,0,1,2,3,3][i]),k=RANKS[i][0];at(0,0,-15,()=>{rod([[30,-58,0],[42,y-3,0]],4,'n',{w:1.5});ext(i<2?`M42 ${y} L76 ${y+2} L70 ${y+h*.5} L76 ${y+h} L41 ${y+h-3}Z`:`M42 ${y} L77 ${y} L77 ${y+h} L59 ${y+h-10} L41 ${y+h}Z`,c,2);
  const s=[.5,.46,.46,.5,.47,.43][i],Y=y+h*.5+[14,15,16,15,16,17][i]-(i>1?3:0);for(const b of[1,-1]){at(59,Y,b*1.6,{sx:s*b,sy:s,sz:1},()=>ext(PIECE[k],'w',1.2,{nohatch:1,w:2.8}));if(i>1)rod((i<3?[[44,y+4],[75,y+4]]:[[45,y+4],[73,y+4],[73,y+h-9],[59,y+h-16],[45,y+h-9],[45,y+4]]).map(p=>[...p,b*1.5]),2,t,{n:1,flat:1,soft:0})}
  if(i<2)E(42,y-5,0,3.8,3.8,3.8,t,N);else turn([[0,y+1],[5,y-7],[0,y-16]],t,{cx:42,nohatch:1,seg:4})})};
@@ -100,17 +100,26 @@ function head(p,s,h,W){const pen=(l,w,c='ink',d=.35)=>rod(l.map(([x,y])=>[x,y,on
  if(k===3)for(const x of[-1,1]){rod(K.curve([[x*18,-113,-5],[x*25,-103,2],[x*23,-91,11],[x*19,-77,15]],4),8.5,h,{w2:5.5,tex:'log'});E(x*18.7,-75,15.4,3.6,2.8,3.6,p.hue,N);E(x*18.4,-71,15.4,2.8,3.6,2.8,h,N)}
  if(k===4){one({soft:1,nohatch:1},()=>{for(const[x,y,z,q]of[[22,-121,-1,8],[23,-110,-4,8.5],[18,-101,-9,8],[7,-99,-16,9],[19,-129,5,6]])for(const u of[-1,1])E(x*u,y,z,q,q,q,h);for(const[x,y]of[[-13,-129],[-5,-130.5],[4,-130],[12,-129]])E(x,y,on(x,y,-1.5),5.6,4.8,4.5,h)})}
  if(k===5)for(const x of[-1,1]){E(x*29,-114,-3,9.5,10.5,9.5,h,N);E(x*21.5,-119,-2,3.4,3.6,3.6,p.hue,N)}}
-/* p: {wear: the costume, the free things of FREE, gear: the step of each item, nothing or -1 without one, think} */
+// --- walking. p.walk: how far the two steps are, 0 to 1. A leg swings from the hip and the foot that comes forward is lifted; the body sinks when the legs are apart, so that the other foot stays on the ground. Arms go against the legs, less far with a cape or a sword, and a shield is held out in front of the knees
+const HIP=-50;
+// cloth goes where the leg under it goes: every corner made since n is pushed out by as much as the leg at that height, so nothing can poke through. back: only the back, for the cape, which also trails behind
+function push(n,z,back){const b=K.end().p;for(let i=n;i<b.length;i+=3){const x=b[i],y=-b[i+1],s=b[i+2]<0?-1:1,w=min(1,max(0,(y-HIP+6)/20))*min(1,Math.abs(b[i+2])/5);if(!w||back&&s>0)continue;
+ let m=0;for(const[X,t]of z)m=max(m,s*t*(y-HIP+4)*min(1,max(0,1.8-Math.abs(x-X)/12)));b[i+2]+=s*w*(m+(back?4+max(0,y-HIP)*.12:0))}}
+/* p: {walk: see above, wear: the costume, the free things of FREE, gear: the step of each item, nothing or -1 without one, think} */
 export function person(p){K.begin();K.seed(p.wear+p.skin+p.hair);const W={...WEAR[p.wear]},hue=W.e=TINT[p.tint]||WEAR[p.wear].e,s=SKIN[p.skin],h=HAIR[p.hair],q=p.gear||{},has=k=>q[k]>=0,long=W.form==='robe'||W.form==='gown',lg=W.legs==='skin'?s:W.legs,c=W.c,bc=hue;
  const skirt=long?[[30,-5],[26,-22],[20,-42]]:W.form==='kilt'?[[23,-33],[20,-46]]:[[22,-36],[19,-47]],chest=smooth([[15,-60],[16,-72],[18.3,-86],[16,-95],[8,-100]],4);deep=.72;body=[...skirt,[15,-60],...chest];
- if(has('banner'))banner(q.banner,bc);if(has('cape'))cape(q.cape,W.e);
- for(const x of[-10,10]){if(!long){turn([[5.5,-10],[6.6,-52]],lg,{cx:x});if(W.form==='kilt'){turn([[6.4,-13],[6.8,-25]],'w',{cx:x,nohatch:1});turn([[7,-22],[7,-25]],'r',{cx:x,nohatch:1})}}
-  if(W.clogs){E(x,-5,5,7.5,5.5,12,'y',N)}else if(long)E(x,-4,9,7,4.5,10,'q',N);else one(N,()=>{turn([[7,-2],[7.4,-18]],'q',{cx:x});E(x,-4,5.5,7.2,4.8,10.5,'q')})}
+ const go=p.walk>=0,f=go?p.walk*2*PI:0,A=go?long?15:25:0,a0=A*sin(f),legs=[[-10,Math.tan(a0*PI/180)],[10,-Math.tan(a0*PI/180)]],sink=-HIP*(1-cos(a0*PI/180)),n=()=>K.end().p.length,parts=[];let i0;
+ const swing=right=>right&&has('shield')?15+2*sin(f):(right?1:-1)*sin(f)*(has('sword')||has('cape')?9:20)+(has('cape')?5:0),part=(k,f)=>{const a=n();f();parts.push([k,a,n()])};
+ part('legs',()=>{for(const x of[-10,10])at(0,sink+HIP-(go?max(0,cos(f)*-S(x))*5:0),0,{rx:-a0*S(x)},()=>at(0,-HIP,0,()=>{if(!long){turn([[5.5,-10],[6.6,-52]],lg,{cx:x});if(W.form==='kilt'){turn([[6.4,-13],[6.8,-25]],'w',{cx:x,nohatch:1});turn([[7,-22],[7,-25]],'r',{cx:x,nohatch:1})}}
+  if(W.clogs){E(x,-5,5,7.5,5.5,12,'y',N)}else if(long)E(x,-4,9,7,4.5,10,'q',N);else one(N,()=>{turn([[7,-2],[7.4,-18]],'q',{cx:x});E(x,-4,5.5,7.2,4.8,10.5,'q')});if(has('armour')&&!long)knee(q.armour,x)}))});
+ at(0,sink,0,{rz:go?2.5*sin(f):0},()=>{
+ if(has('banner'))at(0,0,0,{rz:go?2*sin(f+1):0},()=>banner(q.banner,bc));if(has('cape'))part('cape',()=>{i0=n();cape(q.cape,W.e);push(i0,legs,1)});
+ part('skirt',()=>{i0=n();
  turn([...skirt,[15,-60]],W.form==='kilt'?'r':c,{sz:deep,c2:W.form==='kilt'?undefined:W.half});if(W.form==='kilt'){for(const y of[-52,-42])ringAt(y,radius(body,y)+.1,1.6,'y',deep,0,{n:1,flat:1,soft:0});for(const x of[-14,-7,0,7,14])line(`M${x*.72} -58 L${x} -35`,1.4,'y')}else line(long?'M-7 -54 L-13 -12 M7 -54 L12 -12':'M-7 -55 L-9 -38 M7 -55 L9 -38',1);
  if(long)ringAt(-6.5,29.3,4,W.t,deep);
- turn(chest,c,{sz:deep,soft:1,c2:W.half});W.d(p.w);if(!W.sash)ringAt(-59,15.3,6,'q',deep);box(0,-55,deep*15.3+2,8,8,3,has('armour')?metal(q.armour):'y',N);
- if(has('armour'))armour(q.armour,long);W.collar?.(p.w);
+ W.d(p.w);if(go)push(i0,legs)});
+ turn(chest,c,{sz:deep,soft:1,c2:W.half});if(!W.sash)ringAt(-59,15.3,6,'q',deep);box(0,-55,deep*15.3+2,8,8,3,has('armour')?metal(q.armour):'y',N);
+ if(has('armour'))armour(q.armour);W.collar?.(p.w);
  // arms: one on the hip or behind the shield, one holding the sword
- for(const[a,f]of[[[[17,-92,0],[32,-77,has('shield')?2:-3],[26,-62,has('shield')?11:7]],1],[[[-17,-92,0],[-31,-77,-1],[-35,-62,8]],0]]){rod(K.curve(a,4),10.5,f&&W.half||c,{round:1});const[u,v]=a.slice(-2),m=u.map((x,i)=>x+(v[i]-x)*.62),e=u.map((x,i)=>x+(v[i]-x)*1);rod([m,e],12,W.t,N);E(v[0],v[1]+4,v[2]+1,5.8,5.8,5.8,s,N)}
- if(has('shield'))shield(q.shield,c==='w'?W.t:c,c==='w'||['w','y'].includes(W.t)?W.e:W.t);if(has('sword'))sword(q.sword);
- at(0,-101,0,{s:1.13},()=>at(0,101,0,()=>{head({...p,hue},s,h,W);W.hat(p.w)}));return K.end()}
+ for(const[a,f]of[[[[17,-92,0],[32,-77,has('shield')?2:-3],[26,-62,has('shield')?11:7]],1],[[[-17,-92,0],[-31,-77,-1],[-35,-62,8]],0]])part(f?'shield':'sword',()=>at(0,-92,0,{rx:go?swing(f):0},()=>at(0,92,0,()=>{rod(K.curve(a,4),10.5,f&&W.half||c,{round:1});const[u,v]=a.slice(-2),m=u.map((x,i)=>x+(v[i]-x)*.62),e=u.map((x,i)=>x+(v[i]-x)*1);rod([m,e],12,W.t,N);E(v[0],v[1]+4,v[2]+1,5.8,5.8,5.8,s,N);if(f){if(has('shield'))shield(q.shield,c==='w'?W.t:c,c==='w'||['w','y'].includes(W.t)?W.e:W.t)}else if(has('sword'))sword(q.sword)})));
+ at(0,-101,0,{s:1.13},()=>at(0,101,0,()=>{head({...p,hue},s,h,W);W.hat(p.w)}))});const b=K.end();b.parts=parts;return b}

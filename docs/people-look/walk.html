@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Castle Climb walking</title>
+<meta name="claude:search" content="Mockup for the chess game Castle Climb: how the people walk on the map. Standing they look at you, walking they look along the road, and on arrival they turn back. See all sixteen costumes walking, with and without gear.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fondamento&family=Gelasio:wght@400;600&display=swap">
+<style>
+:root{--bg:#ecdcb6;--card:#f7f1e1;--ink:#3b2a1b;--soft:#664a30;--hot:#8b3323;--sun:#e8be62;--edge:1.5px solid var(--ink);--hand:13px 9px 14px 10px/10px 14px 9px 13px;--t:Fondamento,Georgia,serif}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);color-scheme:light;font:16.5px/1.5 Gelasio,Georgia,serif}main{max-width:1080px;margin:auto;padding:28px 16px 48px}
+h1,h2{font-family:var(--t);font-weight:400;line-height:1.1;margin:0}h1{font-size:clamp(32px,5vw,46px)}h2{font-size:27px;margin:0 0 2px}p{margin:6px 0 0;max-width:66ch}.soft{color:var(--soft)}
+.map{border:var(--edge);border-radius:var(--hand);overflow:hidden;background:#bcc48d;position:relative;max-width:560px;margin:20px auto 34px}.map svg,.map canvas{display:block;width:100%}.map canvas{position:absolute;inset:0;height:100%}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}button{font:600 15px/1.2 Gelasio,serif;color:inherit;background:var(--card);border:var(--edge);border-radius:var(--hand);min-height:44px;padding:0 13px;cursor:pointer}button[aria-pressed=true]{background:var(--sun)}button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+#all{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}#all button{padding:4px 4px 8px;font-weight:400;font-size:14px}#all canvas{display:block;width:100%;aspect-ratio:150/215}
+</style></head><body><main>
+<h1>How the people walk</h1><p>Standing, they look at you. As soon as they walk, they look along the road, and when they are there, they turn back to you. Every step is as long as the way they go, so no foot slides over the road.</p>
+<div class="map" id="a"></div>
+<h2>Everybody walking</h2><p class="soft">Tap somebody to send them onto the map.</p>
+<div class="bar"><button id="gear" aria-pressed="true">With gear</button><button data-y="50" aria-pressed="true">From the side</button><button data-y="0">From the front</button><button data-y="180">From behind</button><button id="slow">Slow motion</button></div><div id="all"></div>
+</main><script type="module">
+import {person,WEAR} from '../../art/people3.js';import {anybody,CLOTHES} from '../../people.js';import {dice} from '../../human-style.js';import {Look} from '../../art/look.js';import {draw as place} from '../../art/draw.js';
+const $=i=>document.getElementById(i),LK=new Look(document.createElement('canvas')),N=12,names=Object.keys(WEAR),GEAR={banner:3,sword:2,shield:2,cape:2,armour:2},calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let gear=true,yaw=50,slow=false,hero='french';const folk=Object.fromEntries(names.map((wear,i)=>[wear,{...anybody(dice(i+4,'looks')),wear,w:i%2}])),shapes=new Map(),shots=new Map(),todo=[];
+// the shape of somebody at one of N moments of two steps. Built once and kept
+const shape=(k,i)=>{const id=[k,gear,i].join();if(!shapes.has(id))shapes.set(id,Look.geometry(person({...folk[k],...i>=0&&{walk:i/N},gear:gear?GEAR:{}})));return shapes.get(id)};
+const stride=k=>WEAR[k].form==='robe'||WEAR[k].form==='gown'?52:84; // how far two steps lead
+// --- the map
+const way='M40 300 C90 250 150 300 205 262 C262 222 300 262 312 206 C324 150 250 150 190 160 C120 172 60 150 78 104 C92 66 190 90 300 62',scene=`<svg viewBox="0 -50 360 390" aria-hidden="true"><path d="M0 -50H360V90Q280 130 190 96T0 120Z" fill="#a9b97c" opacity=".6"/><path d="M0 250Q120 200 200 262T360 250V340H0Z" fill="#cdd09d" opacity=".7"/><path d="${way}" fill="none" stroke="#3b2a1b" stroke-width="17" stroke-linecap="round"/><path d="${way}" fill="none" stroke="#dfc892" stroke-width="13" stroke-linecap="round"/><g transform="translate(132 22) scale(.4)">${place('p','^c,140,68 fruit@40,176#g.y fruit@260,176#g.y lemon@150,146*1 table@150,242*.86#y.w','colour')}</g><g transform="translate(214 196) scale(.46)">${place('p','^c,138 volcano@218,200*.8 domes@140*1.15 palm@40 palm@262*.8','colour')}</g></svg><canvas width="1080" height="1170"></canvas>`;
+$('a').innerHTML=scene;const line=$('a').querySelectorAll('path')[2],LEN=line.getTotalLength(),SIZE=.5;
+// the whole way in parts: stand and look at you, turn, walk, turn back. The steps end with both feet together
+const STOPS=[0,LEN*.45,LEN-1],STAND=1.3,TURN=.3,PACE=46,PARTS=STOPS.slice(1).map((b,i)=>({a:STOPS[i],b,T:(b-STOPS[i])/PACE})),WHOLE=PARTS.reduce((s,q)=>s+q.T+STAND+2*TURN,STAND);
+const road=d=>{const e=line.getPointAtLength(Math.min(LEN,d+6)),b=line.getPointAtLength(Math.max(0,d-6));return Math.atan2(-(e.x-b.x),e.y-b.y)*180/Math.PI},soft=q=>q*q*(3-2*q);
+const now=t=>{t%=WHOLE;for(const{a,b,T}of PARTS){if(t<STAND)return[a,0,-1];t-=STAND;if(t<TURN)return[a,soft(t/TURN)*road(a),-1];t-=TURN;if(t<T){const q=t/T,n=Math.max(1,Math.round((b-a)/SIZE/stride(hero)*2))/2;return[a+(b-a)*q,road(a+(b-a)*q),Math.floor(q*n*N)%N]}t-=T;if(t<TURN)return[b,soft(1-t/TURN)*road(b),-1];t-=TURN}return[LEN-1,0,-1]};
+const walker=t=>{const x=$('a').querySelector('canvas').getContext('2d'),[d,y,i]=now(t),p=line.getPointAtLength(d),u=SIZE*3;
+ x.clearRect(0,0,1080,1170);x.fillStyle='#3b2a1b40';x.beginPath();x.ellipse(p.x*3,p.y*3+150,42,17,0,0,7);x.fill();const c=LK.draw(shape(hero,i),{w:200*u|0,h:230*u|0,unit:u,cx:0,cy:95,tilt:.35,yaw:y});x.drawImage(c,p.x*3-100*u,p.y*3+150-210*u,200*u,230*u)};
+// --- everybody: their pictures are made one after the other
+$('all').innerHTML=names.map(k=>`<button data-k="${k}" aria-pressed="${k===hero}"><canvas width="300" height="430"></canvas>${CLOTHES[k][1]}</button>`).join('');const cells=names.map(k=>$('all').querySelector(`[data-k=${k}] canvas`).getContext('2d'));
+const make=()=>{todo.length=0;for(let i=0;i<N;i+=2)for(const k of names)todo.push([k,i])};make();
+const pic=([k,i])=>{const id=[k,gear,yaw,i].join();if(shots.has(id))return;const c=document.createElement('canvas');c.width=300;c.height=430;c.getContext('2d').drawImage(LK.draw(shape(k,i),{w:300,h:430,unit:2,cx:yaw>90?-6:6,cy:93,tilt:.3,yaw}),0,0,300,430);shots.set(id,c)};
+globalThis.frame=(t,all)=>{walker(t);do{if(todo.length)pic(todo.shift())}while(all&&todo.length);
+ names.forEach((k,j)=>{const i=Math.floor(t*46/SIZE/stride(k)*N/2+j)%(N/2)*2,c=shots.get([k,gear,yaw,i].join())||shots.get([k,gear,yaw,0].join());if(c){cells[j].clearRect(0,0,300,430);cells[j].drawImage(c,0,0)}})};
+document.addEventListener('click',e=>{const b=e.target.closest('button'),d=b?.dataset;if(!b)return;if(d.k){hero=d.k;for(const q of document.querySelectorAll('[data-k]'))q.setAttribute('aria-pressed',q===b)}else if(d.y){yaw=+d.y;for(const q of document.querySelectorAll('[data-y]'))q.setAttribute('aria-pressed',q===b);make()}else if(b.id==='gear'){gear=!gear;b.setAttribute('aria-pressed',gear);make()}else{slow=!slow;b.setAttribute('aria-pressed',slow)}});
+// without movement, for whoever asked their device for that: one moment of it
+let t=0,was=0;if(!location.hash){const go=now=>{t+=calm?0:Math.min(.1,(now-was)/1000)*(slow?.25:1);was=now;frame(t);requestAnimationFrame(go)};requestAnimationFrame(go)}globalThis.LOOP=WHOLE;globalThis.ready=1;
+</script></body></html>
