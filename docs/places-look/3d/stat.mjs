@@ -1,0 +1,1 @@
+import{readdirSync as d,readFileSync as r}from'fs';const k={front:'from the front',turned180_:'from behind',turned90_:'from the side'};for(const p in k){const v=d('.').filter(f=>f.startsWith(p)&&f.endsWith('.json')).flatMap(f=>JSON.parse(r(f))).map(x=>x[1]);console.log(k[p],v.length,'over .8:',v.filter(x=>x>=.8).length,'over .7:',v.filter(x=>x>=.7).length,'min',Math.min(...v))}

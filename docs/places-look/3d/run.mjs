@@ -1,0 +1,3 @@
+import {parse,place,part,T} from './things3.js';import fs from 'fs';
+let n=0,tr=0,bad=new Map,mx=0,used=new Set;for(const l of fs.readFileSync('places.txt','utf8').split('\n')){if(!l||l[0]==='#')continue;const[k,s]=[l.slice(0,l.indexOf('|')),l.slice(l.indexOf('|')+1)];for(const t of s.matchAll(/(?:^| )([a-z]\w*)/g))used.add(t[1]);try{const b=place(k,s);if(b.p.some(v=>!Number.isFinite(v)))throw Error('NaN');n++;tr+=b.p.length/9;mx=Math.max(mx,b.p.length/9)}catch(e){const m=e.message+' '+(e.stack.split('\n')[1]||'').trim().slice(-60);bad.set(m,[...(bad.get(m)||[]),k])}}
+console.log(n,'places',(tr/n)|0,'triangles each, most',mx,'missing',[...used].filter(p=>!T[p]));for(const[m,k]of bad)console.log(m,k.length,k.slice(0,3));

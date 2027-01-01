@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Castle Climb places in 3D</title>
+<meta name="claude:search" content="A viewer for the 374 places of the Castle Climb map as real 3D models that look like pen and watercolour drawings. Pick a land and a place, drag to turn it, switch between watercolour and ink, and compare it with 2D sketches from the front, the side and behind. Parchment colours, hand-drawn lines. A model viewer, turntable or mockup gallery.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fondamento&display=swap">
+<style>
+:root{color-scheme:light;--bg:#ecdcb6;--paper:#f6f0e0;--ink:#3b2a1b;--soft:#6b4a2e;--hot:#7a2f20}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-family:Fondamento,Georgia,serif;font-weight:400;line-height:1.1;margin:0;color:var(--hot)}
+h1{font-size:34px}h2{font-size:28px}h3{font-size:30px}p{margin:6px 0 0;max-width:68ch}
+header,main,section{max-width:1240px;margin:auto;padding:18px 16px 0}
+main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px}
+#stage{display:block;width:100%;aspect-ratio:4/3;cursor:grab;touch-action:pan-y;border-radius:12px;background:radial-gradient(#f3e6c6,#e3cf9f)}
+#stage.ink{background:var(--paper)}#stage:active{cursor:grabbing}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+button,select,input[type=search]{font:16px Georgia,serif;min-height:44px;padding:0 14px;border:1.5px solid var(--soft);border-radius:10px;background:var(--paper);color:var(--ink)}
+button{cursor:pointer}button[aria-pressed=true]{background:var(--hot);color:#fff;border-color:var(--hot)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+#find{display:flex;gap:8px}#find>*{flex:1}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin-top:10px;max-height:560px;overflow-y:auto;align-content:start;padding:3px}
+#list button{padding:4px;font-size:14px;line-height:1.2;min-height:0;display:flex;flex-direction:column;align-items:center}#list canvas{width:100%;aspect-ratio:10/9}
+.pairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:12px}
+figure{margin:0;background:var(--paper);border-radius:12px;padding:8px;display:grid;grid-template-columns:1fr 1fr}
+figcaption{grid-column:1/3;font-size:15px;color:var(--soft)}figure img,figure canvas{width:100%;aspect-ratio:1}
+#parts{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));padding-bottom:40px}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}#list{max-height:380px}}
+</style></head><body>
+<header><h1>Castle Climb places in 3D</h1><p>All 374 places are solid models now. The ink and the watercolour are worked out again for every angle, so they stay drawings while you turn them.</p></header>
+<main><div>
+<canvas id="stage" tabindex="0" aria-label="The place. Drag or use the arrow keys to turn it."></canvas>
+<div class="row"><h3 id="name">Loading…</h3></div><p id="sub"></p>
+<div class="row" id="views"></div>
+</div><div>
+<div id="find"><select id="land" aria-label="Land"></select><input id="q" type="search" placeholder="Find a place" aria-label="Find a place"></div>
+<div id="list"></div>
+</div></main>
+<section><h2>Sketch and model</h2><p>Left the flat 2D sketch, right the 3D model from the same side. The sketches from behind and from the side are put together from the ground plan; the side is there only when every part of the place has a sketch from that side.</p><div class="pairs" id="pairs"></div></section>
+<section><h2>Sketched from other sides</h2><p>These were drawn flat, as single things, to check the models.</p><div class="pairs" id="parts"></div></section>
+<script src="places.js"></script><script src="kit.js"></script><script src="parts.js"></script><script src="things.js"></script><script src="angles.js"></script>
+<script>
+// a 2D drawing as a picture; ground and filter as in the sketches
+const flat=(f,box,mode)=>{MODE=mode;const d=f();return'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="${box}"><defs><filter id="w" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="1" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.6" xChannelSelector="R" yChannelSelector="G"/></filter></defs><g filter="url(#w)">${d}</g></svg>`)};
+const bare=(k,l)=>draw(k,l.replace(/^\^\S+/,'^0'),MODE);
+// how large a drawing is: a square round it
+const square=(f,pad=8)=>{MODE='sketch';const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.style.cssText='position:absolute;visibility:hidden;width:10px;height:10px';s.innerHTML=f();for(const e of s.querySelectorAll('[clip-path]'))e.remove();document.body.append(s);const b=s.getBBox();s.remove();const n=Math.max(b.width,b.height)+pad*2;return`${b.x+b.width/2-n/2} ${b.y+b.height/2-n/2} ${n} ${n}`};
+const sketchOf=A;
+</script>
+<script type="module">
+import{place,part}from'./things3.js';import{Look,TILT}from'./look.js';
+const $=i=>document.getElementById(i),cv=document.createElement('canvas');let L;
+try{L=new Look(cv)}catch{$('name').textContent='This browser can’t show 3D here.'}
+// what the camera must hold so that nothing leaves the picture while it turns
+const solid=b=>{const g=Look.geometry(b),z=g.userData.zc;g.userData.view=0;let r=0,t=0;for(let i=0;i<b.p.length;i+=3){r=Math.max(r,Math.hypot(b.p[i],b.p[i+2]-z));t=Math.max(t,b.p[i+1])}g.userData.r=r;g.userData.t=t;g.userData.b=b;return g};
+// or exactly what one side shows
+const side=(g,yaw,tilt)=>{const a=-yaw*Math.PI/180,s=Math.sin(a),c=Math.cos(a),S=Math.sin(tilt),K=Math.cos(tilt),p=g.userData.b.p,z=g.userData.zc;let l=1e9,r=-1e9,d=1e9,u=-1e9;for(let i=0;i<p.length;i+=3){const Z=p[i+2]-z,x=p[i]*c+Z*s,y=p[i]*s*S+p[i+1]*K-Z*c*S;l=Math.min(l,x);r=Math.max(r,x);d=Math.min(d,y);u=Math.max(u,y)}return[l,r,d,u]};
+const show=(g,to,o)=>{const w=to.width,h=to.height,tilt=o.tilt??TILT;let unit,cx=0,cy;if(o.close){const[l,r,d,u]=side(g,o.yaw,tilt);unit=Math.min(w/(r-l+16),h/(u-d+16));cx=(l+r)/2;cy=(d+u)/2}else{const{r,t}=g.userData,S=Math.sin(tilt),K=Math.cos(tilt);unit=Math.min(w/2/(r+6),h/(t*K+2*r*S+14));cy=t*K/2}
+ L.draw(g,{yaw:o.yaw,tilt,w,h,unit,cx,cy:cy-g.userData.zc*Math.sin(tilt),ss:1,pale:o.pale?1:0});const c=to.getContext('2d');c.clearRect(0,0,w,h);c.drawImage(cv,0,0)};
+const s={yaw:0,tilt:TILT,ink:false,g:null,p:null},stage=$('stage');let due=0;
+const draw3=()=>{due=0;if(!s.g)return;const d=Math.min(devicePixelRatio||1,2),w=Math.round(stage.clientWidth*d),h=Math.round(stage.clientHeight*d);if(stage.width!==w||stage.height!==h){stage.width=w;stage.height=h}stage.className=s.ink?'ink':'';show(s.g,stage,{yaw:s.yaw,tilt:s.tilt,pale:s.ink})},soon=()=>{due||=requestAnimationFrame(draw3)};
+const canvas=n=>{const c=document.createElement('canvas');c.width=c.height=n;return c};
+const pair=(text,src,g,yaw)=>{const f=document.createElement('figure'),i=new Image,c=canvas(360),t=document.createElement('figcaption');i.src=src;i.alt='2D sketch, '+text;c.setAttribute('role','img');c.setAttribute('aria-label','3D model, '+text);t.textContent=text;f.append(i,c,t);show(g,c,{yaw,close:1,pale:1});return f};
+const noGround=l=>l.replace(/^\^\w+/,'^0');
+const open=p=>{s.g?.dispose();s.p=p;s.g=solid(place(p[0],p[4]));s.yaw=0;s.tilt=TILT;$('name').textContent=p[1];$('sub').textContent=[p[2],p[3]].filter(Boolean).join(' · ');for(const b of $('list').children)b.setAttribute('aria-pressed',b.p===p);soon();
+ const b=place(p[0],noGround(p[4])),g=solid(b),out=[];for(const[t,yaw]of[['From the front',0],['From the side',90],['From behind',180]]){const f=yaw?()=>turned(p[0],p[4],yaw,b.plan):()=>bare(p[0],p[4]);MODE='sketch';if(f()===null)continue;out.push(pair(t,flat(f,square(f),'sketch'),g,yaw))}g.dispose();$('pairs').replaceChildren(...out)};
+const lands=[...new Set(PLACES.map(p=>p[2]))].sort();$('land').innerHTML=lands.map(l=>`<option>${l}</option>`).join('');$('land').value='Sicily';
+let run=0;const list=async()=>{const me=++run,q=$('q').value.trim().toLowerCase(),l=PLACES.filter(p=>q?p[1].toLowerCase().includes(q):p[2]===$('land').value);const bs=l.map(p=>{const b=document.createElement('button'),c=document.createElement('canvas'),t=document.createElement('span');c.width=200;c.height=180;t.textContent=p[1];b.p=p;b.c=c;b.append(c,t);b.setAttribute('aria-pressed',p===s.p);b.onclick=()=>open(p);return b});$('list').replaceChildren(...bs);if(!q&&l[0]&&s.p?.[2]!==l[0][2])open(l[0]);
+ for(const b of bs){await new Promise(r=>setTimeout(r));if(me!==run)return;const g=solid(place(b.p[0],b.p[4]));show(g,b.c,{yaw:0,close:1});g.dispose()}};
+const views=[['Front',()=>{s.yaw=0;s.tilt=TILT}],['Side',()=>{s.yaw=90;s.tilt=TILT}],['Behind',()=>{s.yaw=180;s.tilt=TILT}],['From above',()=>{s.tilt=.9}]];
+for(const[t,f]of views){const b=document.createElement('button');b.textContent=t;b.onclick=()=>{f();soon()};$('views').append(b)}
+const ink=document.createElement('button');ink.textContent='Ink only';ink.setAttribute('aria-pressed',false);ink.onclick=()=>{s.ink=!s.ink;ink.setAttribute('aria-pressed',s.ink);soon()};$('views').append(ink);
+let from=null;stage.onpointerdown=e=>{from=[e.clientX,e.clientY,s.yaw,s.tilt];stage.setPointerCapture(e.pointerId)};
+stage.onpointermove=e=>{if(!from)return;s.yaw=from[2]-(e.clientX-from[0])*.6;s.tilt=Math.max(.05,Math.min(1.3,from[3]+(e.clientY-from[1])*.006));soon()};stage.onpointerup=stage.onpointercancel=()=>{from=null};
+stage.onkeydown=e=>{const k={ArrowLeft:[10,0],ArrowRight:[-10,0],ArrowUp:[0,.1],ArrowDown:[0,-.1]}[e.key];if(!k)return;e.preventDefault();s.yaw+=k[0];s.tilt=Math.max(.05,Math.min(1.3,s.tilt+k[1]));soon()};
+$('land').onchange=()=>{$('q').value='';list()};$('q').oninput=list;const size=new ResizeObserver(soon);size.observe(stage);
+if(L){await list();const say={45:'half turned',90:'from its right side',180:'from behind',270:'from its left side'};
+ for(const k of Object.keys(sketchOf)){await new Promise(r=>setTimeout(r));const[n,y]=k.split('@'),g=solid(part(n,undefined,undefined,{})),f=()=>{seed(k);return sketchOf[k]()};$('parts').append(pair(n[0].toUpperCase()+n.slice(1)+', '+say[y],flat(f,square(f),'sketch'),g,+y));g.dispose()}document.body.dataset.done=1}
+</script>
+</body></html>

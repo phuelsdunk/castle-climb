@@ -1,0 +1,49 @@
+// The look: pen and watercolour as two shader passes. The first paints every solid by the rules of the drawings: wash, a light patch up on the left, shade and hatching on the right of each shape as you see it now, and the marks of tiles, bricks and straw. It also notes the number of the shape, its fold and its distance. The second lays the ink line where these change, and lets everything tremble a little, as a hand does
+import * as T from './three.js';
+export const TILT=18*Math.PI/180;
+const NOISE=`float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}`;
+const paint=()=>new T.ShaderMaterial({glslVersion:'300 es',side:T.DoubleSide,uniforms:{X:{value:new T.Vector3},Y:{value:new T.Vector3},Z:{value:new T.Vector3},zoom:{value:new T.Vector4},zc:{value:0},pale:{value:0}},vertexShader:`in vec3 col,mid,half3;in vec2 tuv;in vec4 opt;uniform vec3 X,Y,Z;uniform vec4 zoom;uniform float zc;out vec3 C;out vec2 S,Q,D;out vec3 N;flat out vec4 O;
+void main(){vec3 v=position-mid,g=position-vec3(0,0,zc);bool r=mod(floor(opt.y/16.),2.)>.5;vec3 h=half3;if(r)h.x=h.z=max(h.x*.0+max(h.x,h.z),.01);
+ // the shape's box as it looks from here: -1 to 1 from left to right and from below to above
+ float w=r?length(vec2(X.x*half3.x,X.z*half3.z)):dot(abs(X),h),t=r?length(vec3(Y.x*half3.x,Y.y*half3.y,Y.z*half3.z)):dot(abs(Y),h);D=vec2(dot(v,X),dot(v,Y));S=D/vec2(max(w,.01),max(t,.01));Q=tuv;C=col;O=opt;N=vec3(dot(normal,X),dot(normal,Y),dot(normal,Z));
+ gl_Position=vec4((dot(g,X)-zoom.x)*zoom.z,(dot(g,Y)-zoom.y)*zoom.w,-dot(g,Z)/2000.,1.);}`,fragmentShader:`precision highp float;in vec3 C,N;in vec2 S,Q,D;flat in vec4 O;uniform float pale;layout(location=0) out vec4 a;layout(location=1) out vec4 b;${NOISE}
+float ln(float d,float w){float f=fwidth(d)*.75+.0001;return 1.-smoothstep(w*.5-f,w*.5+f,d);}
+float seg(vec2 p,vec2 a,vec2 b){vec2 q=p-a,e=b-a;return length(q-e*clamp(dot(q,e)/dot(e,e),0.,1.));}
+// the marks of a surface, in the measures of the drawings
+float marks(int t,vec2 p){if(t==1){float r=floor(p.y/7.);vec2 q=vec2(mod(p.x+mod(r,2.)*4.,8.)-4.,mod(p.y,7.));return ln(abs(length(vec2(q.x,q.y*1.3))-4.2+max(0.,-q.y)),1.)*step(0.,q.y)*step(q.y,4.5);}
+ if(t==2){vec2 s=vec2(17,11),i=floor(p/s),q=p-i*s;if(h1(i+3.)>.42)return 0.;vec2 o=vec2(h1(i+7.)*6.,h1(i+11.)*4.)+1.;q-=o;vec2 e=abs(q-vec2(4.5,2.5))-vec2(4.5,2.5);return ln(abs(max(e.x,e.y)),.9)*step(.3,h1(i+5.)+step(q.x,8.));}
+ if(t==3)return ln(abs(mod(p.x,6.)-3.),.9);if(t==4)return ln(abs(mod(p.y,6.)-3.),.9);
+ if(t==5||t==6){vec2 s=t==5?vec2(6,9):vec2(9,8),i=floor(p/s),q=p-i*s;if(h1(i)>.72)return 0.;vec2 o=vec2(1.+h1(i+2.)*3.5,1.+h1(i+4.)*1.5);return ln(seg(q,o,o+(t==5?vec2(h1(i+6.)*2.-1.,6.):vec2(4,2))),.9);}
+ if(t==7){vec2 s=vec2(20,12),i=floor(p/s),q=p-i*s;if(h1(i)>.62)return 0.;q-=vec2(2.+h1(i+2.)*5.,3.+h1(i+4.)*5.);if(q.x<0.||q.x>12.)return 0.;return ln(abs(q.y-1.5*sin(q.x*1.047)),.9);}
+ if(t==8){vec2 s=vec2(7.5),i=floor(p/s),q=p-i*s;if(h1(i)>.8)return 0.;return ln(length(q-1.5-vec2(h1(i+2.),h1(i+4.))*4.5),1.7);}return 0.;}
+void main(){int f=int(O.y+.5),t=int(O.w);float wt=fract(O.w);bool flt=(f&1)>0,hat=(f&2)==0,r=(f&16)>0;vec3 n=normalize(N);if(n.z<0.)n=-n;vec3 c=pale>.5?((f&4)>0&&dot(C,vec3(1))<1.6?C:vec3(.98,.965,.918)):C;vec2 u=S*.5+.5;u.y=1.-u.y;
+ if(!flt){float k=vn(D*.045+O.x)*.1-.05,e=1.5*fwidth(u.x),side=smoothstep(.42,.5,n.x),x=O.z+.05*sin(u.y*3.1)+k*.5,shade=max(smoothstep(x-e,x+e,u.x),r?0.:side);shade*=1.-.8*smoothstep(.75,.9,n.y);
+  if(pale<.5){float li=mix(.42,.2,smoothstep(0.,.3,u.y));li=mix(li,.34,smoothstep(.3,.55,u.y));li=mix(li,.12,smoothstep(.55,.68,u.y));c=mix(c,vec3(1.,.965,.867),.26*(1.-smoothstep(li-e+k,li+e+k,u.x))*(1.-side));c=mix(c,vec3(1.,.965,.867),.16*smoothstep(.75,.9,n.y));
+   float low=.64-.14*smoothstep(.62,1.,u.x)+k;c=mix(c,vec3(.42,.29,.18),.1*smoothstep(low-.01,low+.01,u.y)*smoothstep(.43,.45,u.x+k));c=mix(c,vec3(.29,.2,.133),.2*shade);}
+  if(hat){float g=mod(D.y*-1.+D.x*.8+.8*vn(D*.2),4.6);c=mix(c,vec3(.231,.165,.106),(pale>.5?.6:.4)*ln(abs(g-2.3),.75)*shade);}}
+ if(t>0)c=mix(c,vec3(.231,.165,.106),.5*marks(t,Q));
+ // in the paper sketch what is black in the drawing stays open
+ a=vec4(c,wt);float i=floor(O.x+.5);b=vec4(floor(i/256.)/255.,mod(i,256.)/255.,n.x*.5+.5,n.y*.5+.5);}`});
+const finish=()=>new T.ShaderMaterial({glslVersion:'300 es',depthTest:false,depthWrite:false,transparent:true,uniforms:{c:{value:null},d:{value:null},z:{value:null},unit:{value:1},off:{value:new T.Vector3},pale:{value:0}},vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`precision highp float;precision highp sampler2D;uniform sampler2D c,d,z;uniform float unit,pale;uniform vec3 off;out vec4 o;${NOISE}
+ivec2 W;ivec2 K(vec2 p){return clamp(ivec2(p),ivec2(0),W-1);}
+float num(vec4 m){float i=floor(m.r*255.+.5)*256.+floor(m.g*255.+.5);return i>=49152.?0.:i;}
+float dep(vec2 p){return texelFetch(z,K(p),0).r*4000.;}
+// how much ink lies here: looks around in rings, as wide as the line is
+float pen(vec2 p){vec4 m=texelFetch(d,K(p),0);float i=num(m),wm=texelFetch(c,K(p),0).a*4.,z0=dep(p),s=0.;bool no=mod(floor(i/32768.),2.)>.5,bg=i<.5;if(no)return 0.;float n=0.;
+ for(int k=0;k<20;k++){float a=float(k)*.6283+(k>9?.314:0.),r=(k>9?.95:.5);vec2 e=vec2(cos(a),sin(a));float best=0.;vec4 q=texelFetch(d,K(p+e*r*unit),0);float j=num(q);if(mod(floor(j/32768.),2.)>.5)continue;float w=bg?texelFetch(c,K(p+e*r*unit),0).a*4.:j<.5?wm:min(wm,texelFetch(c,K(p+e*r*unit),0).a*4.);if(w<r*.72)continue;
+  if(j!=i)best=1.;else if(!bg){float z1=dep(p+e*r*unit),z2=dep(p-e*r*unit);vec4 q2=texelFetch(d,K(p-e*r*unit),0);float j2=num(q2);if(j2==i&&abs(z1+z2-2.*z0)>7.)best=1.;
+   if(mod(floor(i/16384.),2.)<.5){vec2 f=m.ba*2.-1.,g=q.ba*2.-1.;float u=dot(vec3(f,sqrt(max(0.,1.-dot(f,f)))),vec3(g,sqrt(max(0.,1.-dot(g,g)))));if(u<.72)best=max(best,.9);}}
+  n+=best;}return smoothstep(.5,4.5,n);}
+void main(){W=textureSize(c,0);vec2 p=gl_FragCoord.xy,q=(p-off.xy)/unit,w=(vec2(vn(q*.05+3.),vn(q*.05+41.))-.5)*2.+(vec2(vn(q*.22+9.),vn(q*.22+77.))-.5)*.4;vec2 a=p+w*unit;vec4 t=texelFetch(c,K(a),0),m=texelFetch(d,K(a),0);float on=step(.5,m.r*65280.+m.g*255.),k=pen(a);vec3 I=vec3(.231,.165,.106),v=mix(t.rgb,I,k);float al=max(on,k);
+ if(pale>.5){vec2 w2=(vec2(vn(q*.06+13.),vn(q*.06+61.))-.5)*4.;float k2=pen(p+w2*unit)*.34*(1.-k);v=mix(v,I,k2);al=max(al,k2);}
+ o=vec4(v*al,al);}`});
+export class Look{
+ constructor(canvas){this.gl=new T.WebGLRenderer({canvas,alpha:true,antialias:false,premultipliedAlpha:true,preserveDrawingBuffer:true});this.gl.setPixelRatio(1);this.gl.setClearColor(0,0);this.scene=new T.Scene;this.page=new T.Scene;this.cam=new T.OrthographicCamera(-1,1,1,-1,-1,1);this.p=paint();this.f=finish();this.mesh=new T.Mesh(new T.BufferGeometry,this.p);this.mesh.frustumCulled=false;this.scene.add(this.mesh);const s=new T.Mesh(new T.PlaneGeometry(2,2),this.f);s.frustumCulled=false;this.page.add(s)}
+ // b from kit3: numbers to a geometry
+ static geometry(b){const g=new T.BufferGeometry,a=(n,v,k)=>g.setAttribute(n,new T.BufferAttribute(new Float32Array(v),k));a('position',b.p,3);a('normal',b.n,3);a('col',b.c,3);a('tuv',b.u,2);a('mid',b.m,3);a('half3',b.h,3);a('opt',b.o,4);g.userData.zc=b.zc||0;g.userData.view=b.view;return g}
+ // g seen from a turn of yaw degrees. The picture is w by h dots, unit dots for one step of the drawing, and shows the cell of 300 by 270 with the ground at 222
+ draw(g,{yaw=0,tilt=TILT,w=300,h=270,unit=1,pale=0,ss=2,cx=0,cy=87}={}){const W=w*ss,H=h*ss;let u=unit*ss;if(!this.rt||this.rt.width!==W||this.rt.height!==H){this.rt?.dispose();this.rt=new T.WebGLRenderTarget(W,H,{count:2,minFilter:T.NearestFilter??1003,magFilter:1003,depthTexture:new T.DepthTexture(W,H,T.FloatType)})}
+  this.gl.setSize(W,H,false);const zc=g.userData.zc,v=g.userData.view;if(v){const a=Math.min(v[0]-6,-38),b=Math.max(v[1]+6,h/unit-38);cy=(a+b)/2;u*=Math.min(1,h/unit/(b-a))}cy+=zc*Math.sin(tilt);this.p.uniforms.zc.value=zc;const a=-yaw*Math.PI/180,s=Math.sin(a),c=Math.cos(a),S=Math.sin(tilt),K=Math.cos(tilt),U=this.p.uniforms;U.X.value.set(c,0,s);U.Y.value.set(s*S,K,-c*S);U.Z.value.set(-s*K,S,c*K);U.zoom.value.set(cx,cy,2*u/W,2*u/H);U.pale.value=this.f.uniforms.pale.value=pale;
+  this.mesh.geometry=g;const F=this.f.uniforms;F.c.value=this.rt.textures[0];F.d.value=this.rt.textures[1];F.z.value=this.rt.depthTexture;F.unit.value=u;F.off.value.set(W/2,H/2,0);
+  this.gl.setRenderTarget(this.rt);this.gl.clear();this.gl.render(this.scene,this.cam);this.gl.setRenderTarget(null);this.gl.clear();this.gl.render(this.page,this.cam);return this.gl.domElement}}

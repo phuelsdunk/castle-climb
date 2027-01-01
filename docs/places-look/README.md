@@ -6,3 +6,12 @@ A mockup, not part of the app and not approved yet: every place on the map as a 
 - `kit.js`, `parts.js`, `things.js`: the shapes, buildings, things and people the drawings are put together from.
 - `node render.cjs colour out.png 6 1 France` draws one sheet (`sketch` for ink only; a land or keys of places). It stops when a place has no drawing or two are the same.
 - `node all.cjs` makes the pictures of every land in `out/`. Both need Playwright, `all.cjs` also Pillow.
+
+## In 3D (`3d/`)
+
+The same places as real models for three.js, painted by two shaders so that they look like the drawings from every side.
+
+- `kit3.js`, `parts3.js`, `things3.js`: shapes, buildings, things. `place()` at the end of `things3.js` puts a place together from its line in `3d/places.txt` (two lines differ from the 2D ones). `look.js`: the shaders, watercolour first, then the ink.
+- `angles.js`: 2D sketches of things from other sides, and `turned()`, which puts a whole place together from its ground plan, seen from behind or from the side. The plan comes from the models, the outlines from the drawings.
+- Run `python3 page.py` in `3d` first. Then `node run.mjs` checks that every place can be built, `node check.cjs front`, `node check.cjs turned 180`, `node check.cjs turned 90` and `node check.cjs angle` lay models over sketches (shared area of the outlines), and `node stat.mjs` sums it up. Serve `page/` to look around.
+- Result: at least 70% shared for 357 of 374 places from the front, 355 of 374 from behind and 52 of 55 from the side. The side works only for places whose things all have a sketch from there. The others are mostly thin things or things with air between them.
