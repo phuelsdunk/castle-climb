@@ -20,8 +20,10 @@ export const board=k=>{seed(k);const M=MAT[k];return rep(64,i=>{const x=i%8,y=i>
  return`<g transform="translate(${x*100} ${y*100})"><path d="M0 0H100.500V100.500H0Z" fill="${c}"/>${clip('M0 0H100.500V100.500H0Z',M.cut(m,o*(M.cut===wood?.8:.55))+`<path d="M0 0H101V101H0Z" fill="${t<0?'#2b170a':'#fffaf0'}" opacity="${f(Math.abs(t)*100)/100}"/>`)}</g>`})};
 
 // one piece on 100 x 100: three to five flat shapes, each with one light, one shade and a bold ink line, as simple as those in the app
-export function piece(k,t,c){
- seed(k+t+c);const M=MAT[k],[col,mc,o]=M[c==='w'?'l':'d'],dark=c==='b',all=[];
+// for the dark pieces, mark: the lines inside (cream, ink, tone: a lighter tone of the material, or cut: ink with a light rim, like a carved groove). edge: the line around (cream, tone or none)
+export function piece(k,t,c,mark='cream',edge='cream'){
+ seed(k+t+c);const M=MAT[k],[col,mc,o]=M[c==='w'?'l':'d'],dark=c==='b',all=[],tone={walnut:'#c39a72',mahogany:'#cf8a68',marble:'#b4c3c8'}[k];
+ const mk=(d,w)=>!dark||mark==='ink'?line(d,INK,w):mark==='cut'?`<g transform="translate(1.5 1.3)">${line(d,tone,w)}</g>`+line(d,INK,w):line(d,mark==='tone'?tone:'#f3e2c2',w);
  const tex=M.cut===wood?`<g transform="rotate(90 50 50)">${M.cut(mc,o)}</g>`:M.cut(mc,o);
  const S=(d,x0,x1)=>{const w=x1-x0;all.push(d);return`<path d="${d}" fill="${col}"/>`+clip(d,tex+`<path d="M0 0H${f(x0+w*.3)}V100H0Z" fill="#fff8e6" opacity="${dark?.16:.35}"/><path d="M${f(x0+w*.68)} 0H100V100H${f(x0+w*.68)}Z" fill="#2e1a10" opacity="${dark?.24:.16}"/>`)+line(d,INK,3.4)};
  const bar=(a,b,y,h)=>S(`M${a+3} ${y}H${b-3}Q${b} ${y} ${b} ${y+h/2}T${b-3} ${y+h}H${a+3}Q${a} ${y+h} ${a} ${y+h/2}T${a+3} ${y}Z`,a,b),ball=(x,y,r)=>S(`M${x-r} ${y}a${r} ${r} 0 1 1 ${r*2} 0a${r} ${r} 0 1 1 ${-r*2} 0Z`,x-r,x+r);
@@ -29,9 +31,9 @@ export function piece(k,t,c){
  const s={
   p:()=>body(8,44)+foot()+ball(50,31,14.5)+bar(35,65,44,7),
   r:()=>body(14,40)+foot()+S('M25 15H37V23H44V15H56V23H63V15H75V34L67 43H33L25 34Z',25,75),
-  n:()=>S('M31 81C30 66 44 62 45 49C39 52 35 51 32 56C28 61 21 60 19 55C17 50 20 46 23 42C27 36 28 31 32 25L35 9L47 17C64 17 76 32 76 54C76 65 74 73 71 81Z',19,76)+foot()+line('M58 28C67 35 70 47 68 64',dark?'#f3e2c2':INK,3)+`<circle cx="37" cy="33" r="3" fill="${dark?'#f3e2c2':INK}"/>`,
-  b:()=>body(8,52)+foot()+S('M50 17C60 24 67 33 66 41C65.500 46 62 49 60 52H40C38 49 34.500 46 34 41C33 33 40 24 50 17Z',34,66)+line('M59 30L50 40',dark?'#f3e2c2':INK,3.4)+ball(50,12,5)+bar(34,66,51,7),
+  n:()=>S('M31 81C30 66 44 62 45 49C39 52 35 51 32 56C28 61 21 60 19 55C17 50 20 46 23 42C27 36 28 31 32 25L35 9L47 17C64 17 76 32 76 54C76 65 74 73 71 81Z',19,76)+foot()+mk('M58 28C67 35 70 47 68 64',3)+mk('M37 33h.01',6),
+  b:()=>body(8,52)+foot()+S('M50 17C60 24 67 33 66 41C65.500 46 62 49 60 52H40C38 49 34.500 46 34 41C33 33 40 24 50 17Z',34,66)+mk('M59 30L50 40',3.4)+ball(50,12,5)+bar(34,66,51,7),
   q:()=>body(11,52)+foot()+S('M20 22L34 34L37 15L50 31L63 15L66 34L80 22L70 52H30Z',20,80)+[[20,20],[37,13],[63,13],[80,20]].map(([x,y])=>ball(x,y,4.5)).join('')+bar(30,70,51,7),
   k:()=>body(11,52)+foot()+S('M46.500 5H53.500V11H60V18H53.500V28H46.500V18H40V11H46.500Z',40,60)+S('M50 31C57 23 76 22 76 34C76 42 70 46 69 52H31C30 46 24 42 24 34C24 22 43 23 50 31Z',24,76)+bar(30,70,51,7)}[t]();
  // a thin light edge around it, so that a dark piece stands out on a dark square
- return`<g fill="none" stroke="#fff6e0" stroke-width="6" stroke-linejoin="round" opacity="${dark?.6:.35}">${all.map(d=>`<path d="${d}"/>`).join('')}</g>${s}`}
+ return`<g fill="none" stroke="${dark&&edge==='tone'?tone:'#fff6e0'}" stroke-width="${dark&&edge==='none'?0:6}" stroke-linejoin="round" opacity="${dark?edge==='tone'?.9:.6:.35}">${all.map(d=>`<path d="${d}"/>`).join('')}</g>${s}`}

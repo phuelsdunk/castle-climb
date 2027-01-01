@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Lines on the dark pieces</title><base href="../../">
+<style>@font-face{font-family:Fondamento;src:url(fondamento.woff2)}@font-face{font-family:Gelasio;src:url(gelasio.woff2);font-weight:400 700}
+*{box-sizing:border-box}body{margin:0;padding:28px;width:1160px;background:#ecdcb6;color:#3b2a1b;font:17px/1.35 Gelasio,Georgia,serif}h1{font:400 34px/1.1 Fondamento,serif;margin:0 0 14px}h1+div+h1{margin-top:34px}
+div.o{display:grid;gap:20px}h2{font:400 25px/1.1 Fondamento,serif;margin:0}p{margin:2px 0 8px;min-height:46px}svg{display:block;width:100%;outline:2px solid #3b2a1b;margin-bottom:12px}svg.s{width:96px}</style></head><body>
+<script type="module">
+import {MAT,board,piece} from './docs/pieces-look/new.js';
+const A=[['A','Cream','As in the mockup','cream','cream'],['B','Ink','Dark, the same as on the light pieces','ink','cream'],['C','Soft tone','A lighter tone of the same material','tone','cream'],['D','Carved','A dark groove that catches the light','cut','cream']];
+const Z=[['1','Cream edge','As in the mockup','cream','cream'],['2','Soft edge','A lighter tone of the same material','cream','tone'],['3','No edge','Only the ink line','cream','none']];
+const art=(k,ts,m,e,c='')=>`<svg class="${c}" viewBox="0 0 200 200">${board(k)}${ts.map((t,i)=>`<g transform="translate(${i%2*100} ${(i>>1)*100})">${piece(k,t,'b',m,e)}</g>`).join('')}</svg>`;
+const row=(O,ts)=>`<div class="o" style="grid-template-columns:repeat(${O.length},1fr)">${O.map(([n,t,d,m,e])=>`<section><h2>${n}. ${t}</h2><p>${d}</p>${Object.keys(MAT).map(k=>art(k,ts,m,e)).join('')}<div style="display:flex;gap:8px">${Object.keys(MAT).map(k=>art(k,ts,m,e,'s').replace('class="s"','style="width:78px"')).join('')}</div></section>`).join('')}</div>`;
+document.body.innerHTML='<h1>The lines inside</h1>'+row(A,['n','b','b','n'])+'<h1>The edge around</h1>'+row(Z,['q','n','p','r']);window.ready=1;
+</script></body></html>
