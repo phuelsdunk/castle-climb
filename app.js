@@ -20,7 +20,6 @@ import {diary,dayOf} from './diary.js';
 import {mystyle} from './mystyle.js';
 import * as fish from './fish.js';
 import {TRICKS,THEMES,MIXED,GAP,ISLE,hosts} from './land-data.js';
-import {TRIES} from './map.js';
 import {analysis,treeOf} from './analysis.js';
 import {NARROW,fit,rating,solved as praise,missed as oops,rushed,welcome} from './feedback.js';
 import {other,cap,spoken,facts,words,hints,play as put1} from './explain.js';
@@ -167,8 +166,7 @@ function rate(win){const was=rank(),old=G.old=S.r,t=today();if(S.last&&S.last<t)
 const rated=()=>G.mode==='daily'||G.mode==='mixed'||G.mode==='trick'&&G.first||G.mode==='rush'&&S.n<PLACE-1; // Rush only helps to find the level. A puzzle without a clock has the last word
 // note the puzzle for the diary, with the wrong tries
 function jot(){const i=G.p.id,w=(G.tries||[]).map(t=>[t.i,t.u]),old=S.pp.find(o=>o.i===i);S.pp=[...S.pp.filter(o=>o!==old),{i,t:Date.now(),...((w.length||old?.w)&&{w:w.length?w:old.w})}].slice(-1500);}
-// Show answer without a try of your own is a miss, but no try that opens the road
-function fail(){jot();if(G.miss){save();return}G.miss=true;if(G.mode==='trick'){const k=S.mp.k[G.T]??={n:0};k.m=(k.m||0)+1}if(G.mode==='trick'&&G.secret&&G.tries){const t=S.mp.t;t[G.T]=(t[G.T]||0)+1;if(t[G.T]===TRIES&&CB.leads(G.T))toast('Three good tries. A road appeared on the map.')}S.run=0;S.seen[G.p.id]=1;delete S.due[G.p.id];if(!S.miss.includes(G.p.id))S.miss.push(G.p.id);
+function fail(){jot();if(G.miss){save();return}G.miss=true;if(G.mode==='trick'){const k=S.mp.k[G.T]??={n:0};k.m=(k.m||0)+1}S.run=0;S.seen[G.p.id]=1;delete S.due[G.p.id];if(!S.miss.includes(G.p.id))S.miss.push(G.p.id);
  if(!G.help&&rated())G.d=rate(false);if(G.mode==='rush'){R.lives--;hud()}save()}
 // flying west can put the date back a day: that is no new day. A day further ahead was a wrong clock
 function tick(){const y=today();if(S.day<y||S.day>today(1)){S.days=S.day===today(-1)?S.days+1:1;S.day=y;S.bestDay=Math.max(S.bestDay,S.days);if(S.days>1)toast(`${S.days}-day streak!`)}}

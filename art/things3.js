@@ -1,6 +1,6 @@
 // Things, animals and people (things.js) as solids, and the composer that reads places.txt
 import * as K from './kit3.js';
-import {T,fb2,petals,sides} from './parts3.js';
+import {T,fb2} from './parts3.js';
 const {at,box,hip,lat,turn,cyl,E,blob,ext,puf,rod,ink,ink2,fb,around,rep,eye,ball,win,sq,arch,door,flag,leg,fan,one,pts:V,path,random}=K;
 const {PI,sin,cos,abs,sqrt,max,min}=Math,F={flat:1},NH={nohatch:1},FN={flat:1,n:1};
 const mix=(a,b,k)=>a+(b-a)*k;

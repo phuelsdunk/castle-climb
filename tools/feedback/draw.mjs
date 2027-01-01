@@ -36,7 +36,7 @@ function player(t){const S=FRESH(),young=t.yes(.15);
  return S}
 const past=(S,t,sp,who,elo,s,ago)=>{const g=t.one(POOL);S.pg.push({id:Date.now()-ago|0||1,t:Date.now()-ago,sp,mv:g[1],side:t.one(['w','b']),elo,who,s,d:s===1?t.int(6,16):s?t.int(-3,3):-t.int(6,16),why:s===1?'Checkmate':s?'Stalemate':'You gave up',n:'',fx:[]})};
 const kOf=sp=>SPEEDS[sp].k,rating=(S,k)=>k==='no'?S.gr||cut(S.r-250,400,2600):S.gs[k]?.r||S.gr||cut(S.r-250,400,2600);
-function place(S,t,id){S.mp.at=id;S.mp.b[id]=1;const n=t.one([0,0,1,2]);if(n)S.mp.t[id]=n;return n}
+function place(S,t,id){S.mp.at=id;S.mp.b[id]=1;const n=t.one([0,0,1,2]);if(n)S.mp.n[id]=n;return n}
 const material=(mv,side)=>{const c=new Chess(),V={p:1,n:3,b:3,r:5,q:9,k:0},o=[];mv.forEach((u,i)=>{c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});if(i%2||i===mv.length-1)o.push(c.board().flat().reduce((a,p)=>a+(p?(p.color===side?1:-1)*V[p.type]:0),0))});return o};
 
 /* ---------- the moments: each gives a save, what to do in the app, and the facts ---------- */
@@ -53,7 +53,7 @@ function game(t,s,event){const S=player(t);let sp=spd(t),ev=null;
  S.pg.sort((a,b)=>a.t-b.t);
  const o={id:Date.now(),sp,mv,side,elo,who};
  if(ev){const nx=stand(ev,'x').next[0];S.ev.cup=ev;const q=guest(ev,nx[1]);Object.assign(o,{event:ev,ev:ev.id,n:nx[0],pl:'cup',who:q.who,elo:q.elo,side});S.mp.at='champ'}
- else if(t.yes(.5)){pl=t.one(Object.keys(GAMES));n=place(S,t,pl);o.pl=pl;road=`The game stood at ${spotName(pl)}, a place on the road that was not passed yet. Tries there before without a win: ${n}. (After 3 the road opens anyway.)`}
+ else if(t.yes(.5)){pl=t.one(Object.keys(GAMES));n=place(S,t,pl);o.pl=pl;road=`The game stood at ${spotName(pl)}, a place on the road that was not passed yet. Tries there before without a win: ${n}. (Only a win opens the road.)`}
  else o.pl=t.one(Object.keys(RIVAL));
  if(timed){const c=[g[4]||1,g[5]||1].map(s=>s*1000);if(how==='time')c[g[2]==='w'?1:0]=0;Object.assign(o,{c,tm:mv.map((_,i)=>c[i%2]/100),at:0,due:0,flag:0})}else if(SPEEDS[sp].d)o.at=Date.now();
  S.games=[o];const me0=side,i=me0==='w'?0:1;
@@ -61,13 +61,13 @@ function game(t,s,event){const S=player(t);let sp=spd(t),ev=null;
 function puzzle(t,kind){const S=player(t),mode=t.one(['mixed','mixed','daily','review']);S.mp.at='champ';S.mp.b.champ=1;
  if(mode==='review'){const l=S.pp.slice(-t.int(1,4));if(!l.length){for(let i=0;i<2;i++){const p=t.one(PZ);S.seen[p]=1;S.pp.push({i:p,t:Date.now()-t.int(1,9)*DAY})}}for(const o of S.pp.slice(-3)){S.miss.push(o.i);o.w=[[1,'a2a3']];o.t=Date.now()-t.int(0,9)*DAY-36e5}S.pp.sort((a,b)=>a.t-b.t)}
  return{S,act:'puzzle',kind,mode,T:mode==='mixed'?t.one(Object.keys(MIXED)):undefined,done:mode==='daily'?t.int(0,2):0,misses:kind==='found'?t.int(0,2):kind==='missed'?t.int(1,2):0,facts:{}}}
-function spot(t){const S=player(t),T=t.one(Object.keys(TRICKS)),k=t.one(['new','new','new','gold','done']);place(S,t,T);delete S.mp.t[T];S.mp.k[T]={n:t.one([0,1,2,2])};if(k!=='new'){S.mp.k[T].d=day(-t.int(1,20));S.mp.k[T].n=t.one([0,1,2,2])}if(k==='done'){S.mp.k[T].g=1;S.mp.k[T].n=0}
- const kind=t.one(['solved','solved','solved','found','missed']);if(kind==='missed'&&k==='new')S.mp.t[T]=t.int(0,2);
- return{S,act:'puzzle',kind,mode:'trick',T,misses:kind==='found'?1:kind==='missed'?1:0,facts:{state:k,n:S.mp.k[T].n,tries:S.mp.t[T]||0}}}
+function spot(t){const S=player(t),T=t.one(Object.keys(TRICKS)),k=t.one(['new','new','new','gold','done']);place(S,t,T);delete S.mp.n[T];S.mp.k[T]={n:t.one([0,1,2,2])};if(k!=='new'){S.mp.k[T].d=day(-t.int(1,20));S.mp.k[T].n=t.one([0,1,2,2])}if(k==='done'){S.mp.k[T].g=1;S.mp.k[T].n=0}
+ const kind=t.one(['solved','solved','solved','found','missed']);if(kind==='missed'&&k==='new')S.mp.n[T]=t.int(0,2);
+ return{S,act:'puzzle',kind,mode:'trick',T,misses:kind==='found'?1:kind==='missed'?1:0,facts:{state:k,n:S.mp.k[T].n,tries:S.mp.n[T]||0}}}
 function climb(t){const S=player(t),p=t.one(allPieces),st=t.one(['new','new','other','again']),me=t.one(['w','b']);S.mp.at=p.key;S.mp.b[p.key]=1;S.mp.c[p.key]=me;
- if(st==='other'){S.gc[p.key]=me==='w'?[0,t.int(1,2)]:[t.int(1,2),0]}else if(st==='again')S.gc[p.key]=[t.int(1,4),t.int(1,4)];else{const n=t.int(0,2);if(n)S.mp.t[p.key]=n}
- if(t.yes(.35)){let id=p.id;const m=p.path.slice();for(let i=t.int(2,5);i--;){const l=yours(id);if(!l.length)break;const e=t.one(l.slice(0,3));m.push(e.m);id=e.to}if(m.length%2!==(me==='w'?0:1))m.pop();if(m.length>=p.path.length&&m.length){S.lo.push({w:me,m});S.om.push({t:'',w:me,m});if(st==='new')S.mp.t[p.key]||=1}}
- return{S,act:'climb',err:t.yes(.45)?t.int(1,6):99,facts:{name:p.name,st,gc:S.gc[p.key]||[0,0],tries:S.mp.t[p.key]||0,lost:S.lo.length,key:p.key}}}
+ if(st==='other'){S.gc[p.key]=me==='w'?[0,t.int(1,2)]:[t.int(1,2),0]}else if(st==='again')S.gc[p.key]=[t.int(1,4),t.int(1,4)];else{const n=t.int(0,2);if(n)S.mp.n[p.key]=n}
+ if(t.yes(.35)){let id=p.id;const m=p.path.slice();for(let i=t.int(2,5);i--;){const l=yours(id);if(!l.length)break;const e=t.one(l.slice(0,3));m.push(e.m);id=e.to}if(m.length%2!==(me==='w'?0:1))m.pop();if(m.length>=p.path.length&&m.length){S.lo.push({w:me,m});S.om.push({t:'',w:me,m});if(st==='new')S.mp.n[p.key]||=1}}
+ return{S,act:'climb',err:t.yes(.45)?t.int(1,6):99,facts:{name:p.name,st,gc:S.gc[p.key]||[0,0],tries:S.mp.n[p.key]||0,lost:S.lo.length,key:p.key}}}
 function rushed(t){const S=player(t);S.mp.at='champ';S.mp.b.champ=1;const n=t.yes(.12)?0:cut(S.rush+t.int(-9,5),1,16);if(t.yes(.6)&&S.rush>n+6)S.rush=n+t.int(-3,6);S.rush=Math.max(0,S.rush);return{S,act:'rush',n,how:t.one(['lives','lives','time']),facts:{best:S.rush}}}
 function back(t){const S=player(t),d=t.one([3,5,8,14,30,75]),sp=t.one(['b3','r10','no']);S.day=S.last=day(-d);S.pp=S.pp.map(o=>({...o,t:o.t-d*DAY}));for(let i=t.int(0,4);i--;)past(S,t,sp,t.r()*2**32>>>0,1000,t.one([1,0,.5]),d*DAY+(i+1)*36e5);
  const p=t.one(allPieces);S.mp.at=p.key;S.mp.b[p.key]=1;S.gc[p.key]=[1,0];for(let i=t.int(0,24);i--;)S.gc[t.one(allPieces).key]=[1,0];if(t.yes(.3))S.games=[{id:Date.now()-d*DAY,sp:'no',mv:['e2e4','e7e5'],side:'w',elo:1100,who:t.r()*2**32>>>0}];
@@ -118,7 +118,7 @@ const ACT={
   const how={mixed:`Champions' Isle, ${spotName(m.T)}`,daily:"Today's three (three puzzles a day, the same for everybody of a level)",review:'Repair shop: a puzzle the player got wrong before',trick:'A puzzle place on the road'}[m.mode];
   return[`Puzzle. ${how}. The puzzle is rated ${p.r}, the solution has ${p.n} move${p.n>1?'s':''} by the player. Lichess's themes: ${p.t.join(', ')}.`,
    m.mode==='review'&&`It was got wrong ${Math.round((new Date().setHours(12,0,0,0)-new Date(b.pp.find(o=>o.i===p.id)?.t).setHours(12,0,0,0))/DAY)} calendar days ago. Mistakes left in the repair shop now: ${S.miss.length}.`,m.mode==='daily'&&`Done of today's three, this one too: ${S.daily.done.length}.`,
-   m.mode==='trick'&&(f=>`The place is called ${TRICKS[m.T].name}, its theme is ${THEMES[TRICKS[m.T].t][0]} (${LEVELS[TRICKS[m.T].lv]}). ${f.state==='new'?'Not finished yet, so name and theme are still a secret. 3 puzzles solved without help finish it.':f.state==='gold'?'Finished on another day. 3 more solved without help give the gold flag; other themes are mixed in.':'Finished, with the gold flag.'} Solved before this one: ${f.n}. Now: ${S.mp.k[m.T].d&&f.state==='new'?'finished':S.mp.k[m.T].g&&f.state==='gold'?'gold flag won':S.mp.k[m.T].n}. Tries that failed before: ${f.tries}. (After 3 the road opens anyway.)`)(m.facts),
+   m.mode==='trick'&&(f=>`The place is called ${TRICKS[m.T].name}, its theme is ${THEMES[TRICKS[m.T].t][0]} (${LEVELS[TRICKS[m.T].lv]}). ${f.state==='new'?'Not finished yet, so name and theme are still a secret. 3 puzzles solved without help finish it.':f.state==='gold'?'Finished on another day. 3 more solved without help give the gold flag; other themes are mixed in.':'Finished, with the gold flag.'} Solved before this one: ${f.n}. Now: ${S.mp.k[m.T].d&&f.state==='new'?'finished':S.mp.k[m.T].g&&f.state==='gold'?'gold flag won':S.mp.k[m.T].n}. Tries that failed before: ${f.tries}. (Only a win opens the road.)`)(m.facts),
    {solved:'The player just solved it at the first try, without help.',found:`The player just solved it${fails?`, after ${fails} wrong ${fails>1?'tries':'try'} (${tried.join(', ')})`:`, with ${hints} hints`}.`,missed:`The player just played a wrong move (${tried.at(-1)}), wrong try number ${fails}, at move ${where+1} of the solution. The puzzle goes on: it can be tried again.`,shown:`The player tapped Show answer at move ${where+1}. The solution has just been played on the board, and the puzzle is saved to try again.`}[m.kind],
    rate(b,S,b.n),`Solved in a row before this one: ${b.run}. Now: ${S.run}.`].filter(Boolean)},
  async rush(pg,m,t,b){await pg.evaluate(()=>T.rush());let done=0,hard=0;const id=()=>pg.evaluate(()=>T.G.p.id);

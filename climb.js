@@ -7,7 +7,7 @@ import {weigh,LIMIT,NOBOOK} from './openings.js';
 import {touch} from './sound.js';
 import {LIST} from './pieces-data.js';
 import {PLACES} from './land-data.js';
-import {map,TRIES} from './map.js';
+import {map} from './map.js';
 import {climbed,slipped} from './feedback.js';
 export const wait=ms=>new Promise(r=>setTimeout(r,ms)),short=n=>n.includes(': ')?n.split(': ')[1].split(', ').pop():n;
 export const fam=n=>n.split(': ')[0];
@@ -102,8 +102,8 @@ export function castles(x){const{$}=x;let B=null,M=null;const live=g=>g===x.G();
  function end(g,m,note=''){g.on=false;const S=x.S(),had=M.lost(S,g.p,g.me).length,p=pay(g,true);S.ow++;x.snd.good();if(m)x.mark('good',m.to);
   const [w,b]=S.gc[p.key],first=!p.built&&w+b===1,gold=!p.built&&(g.me==='w'?w===1&&b>0:b===1&&w>0),only=!p.built&&!(w&&b);
   banner(first?'Level finished':`${g.p.name}, as ${COLOR[g.me]}`,first?p.name:gold?'Gold flag!':'You did it again',first||gold?'new':'');if(first||gold)x.confetti();
-  x.say(...climbed({first,gold,past:M.lost(S,g.p,g.me).length<had,lost:had,tries:S.mp.t[p.key]||0,times:g.me==='w'?w:b,me:COLOR[g.me],road:first&&MP.leads(p.key),fresh:g.fresh.filter(n=>n!==B.nameOf(g.p.id)).map(short).filter(n=>/^[A-Z]/.test(n)),side:only&&COLOR[other(g.me)],good:g.good,note}));
+  x.say(...climbed({first,gold,past:M.lost(S,g.p,g.me).length<had,lost:had,tries:(S.mp.t[p.key]||0)+(S.mp.n[p.key]||0),times:g.me==='w'?w:b,me:COLOR[g.me],road:first&&MP.leads(p.key),fresh:g.fresh.filter(n=>n!==B.nameOf(g.p.id)).map(short).filter(n=>/^[A-Z]/.test(n)),side:only&&COLOR[other(g.me)],good:g.good,note}));
   after(g,[only?`Play as ${COLOR[other(g.me)]}`:'Play again',()=>climb(g.k,p.key)],first||gold)}
- function lose(g,m,v){g.on=false;g.lost=true;const S=x.S(),before=M.lost(S,g.p,g.me).at(-1)?.m.length,n=g.secret?S.mp.t[g.p.key]=(S.mp.t[g.p.key]||0)+1:0,mv=g.mv.slice(0,-1);pay(g,false);S.ol++;S.lo=[...S.lo.filter(o=>o.w!==g.me||!o.m.every((u,i)=>u===mv[i])),{w:g.me,m:mv}].slice(-60);if(!S.om.some(o=>o.m.join()===mv.join()))S.om=[...S.om,{t:'',w:g.me,m:mv}].slice(-60);x.snd.bad();x.mark('bad',m.to);if(v.reply)x.draw([[v.reply,'#b0412a']]);
-  if(n===TRIES&&MP.leads(g.p.key))banner('Three good tries','A road appeared on the map','new');else banner(`${g.p.name}, as ${COLOR[g.me]}`,'This line is kept for you');x.say(slipped({good:g.good,move:cap(spoken(m)),n:mv.length,before}),`${v.text||'It costs more than half a pawn.'}${v.better?` Better was ${v.better}.`:''}`,'think');after(g,['Try again',()=>climb(g.k,g.p.key,{me:g.me,path:mv})])}
+ function lose(g,m,v){g.on=false;g.lost=true;const S=x.S(),before=M.lost(S,g.p,g.me).at(-1)?.m.length,mv=g.mv.slice(0,-1);if(g.secret)S.mp.n[g.p.key]=(S.mp.n[g.p.key]||0)+1;pay(g,false);S.ol++;S.lo=[...S.lo.filter(o=>o.w!==g.me||!o.m.every((u,i)=>u===mv[i])),{w:g.me,m:mv}].slice(-60);if(!S.om.some(o=>o.m.join()===mv.join()))S.om=[...S.om,{t:'',w:g.me,m:mv}].slice(-60);x.snd.bad();x.mark('bad',m.to);if(v.reply)x.draw([[v.reply,'#b0412a']]);
+  banner(g.secret&&MP.leads(g.p.key)?'One good climb opens the road':`${g.p.name}, as ${COLOR[g.me]}`,'This line is kept for you');x.say(slipped({good:g.good,move:cap(spoken(m)),n:mv.length,before}),`${v.text||'It costs more than half a pawn.'}${v.better?` Better was ${v.better}.`:''}`,'think');after(g,['Try again',()=>climb(g.k,g.p.key,{me:g.me,path:mv})])}
  return{page,sync,leads:k=>MP.leads(k),redraw:()=>MP.redraw(),where:()=>MP.where()}}

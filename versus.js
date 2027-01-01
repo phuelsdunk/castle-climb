@@ -19,7 +19,6 @@ import {life,lim} from './life.js';
 import {touch} from './sound.js';
 import {graph} from './graph.js';
 import {GAMES,REGIONS,RIVAL,GAP,spotName} from './land-data.js';
-import {TRIES} from './map.js';
 import {EVENTS,TWOFOLD,half,guest,stand,sideOf,draw} from './events.js';
 import {pieces} from './pieces.js';
 import {LINE,fit,ending,story} from './feedback.js';
@@ -112,9 +111,9 @@ export function versus(x){let B=null,H=null,F=null,W={},iv=0,sure=0;const{$}=x,o
  const opening=r=>{const p=LIST.flatMap((_,k)=>pieces(k))[REGIONS[r].hub].path;return p.length?[...p]:['c2c4']};
  // a game of an event is over. What it means, and the event is put away once it is decided
  function count(o,s,name){const S=x.S(),ev=event(o.pl);if(!o.ev||ev?.id!==o.ev)return null;ev.g[o.n]=s;const t=stand(ev,name);if(t.over){delete S.ev[o.pl];ev.say=t.say;if(t.won){S.mp.w[o.pl]=(S.mp.w[o.pl]||0)+1;t.say=`${t.say} The flag is yours!`.trim()}}return{...t,ev}}
- // the same for a game at a place on the road: a win passes it, and so do TRIES games without one, if they weren't given up at once. What to say about it
- function won(o,s){const S=x.S(),m=S.mp,i=o.pl;if(!GAMES[i]||o.ev||m.w[i])return'';const road=!(m.t[i]>=TRIES)&&x.leads(i);
-  if(s===1){m.w[i]=1;return[`Your flag flies on ${spotName(i)}.`,road&&'A new road appears.']}if(o.mv.length<SHORT)return'';m.t[i]=(m.t[i]||0)+1;return m.t[i]===TRIES&&road?'Three good tries. A road appeared on the map.':''}
+ // the same for a game at a place on the road: only a win passes it. What to say about it
+ function won(o,s){const S=x.S(),m=S.mp,i=o.pl;if(!GAMES[i]||o.ev||m.w[i])return'';const road=x.leads(i);
+  if(s===1){m.w[i]=1;return[`Your flag flies on ${spotName(i)}.`,road&&'A new road appears.']}return road?'A win here opens the road.':''}
  function bubble(h){const d=$('pg');d.firstChild.innerHTML=h;if(!d.open)d.showModal();point();d.focus()}
  // in the middle of the screen
  function point(){const d=$('pg'),w=d.firstChild,c=getComputedStyle(d),top=parseFloat(c.paddingTop),end=innerHeight-parseFloat(c.paddingBottom),width=Math.min(innerWidth-32,420);
@@ -189,9 +188,9 @@ export function versus(x){let B=null,H=null,F=null,W={},iv=0,sure=0;const{$}=x,o
   const f=g.name&&fam(g.name);if(f)S.gk[f]=(S.gk[f]||0)+1;const xp=g.mv.length<SHORT&&!s?0:s===1?40:s?20:8;x.tick();s===1?x.snd.up():s?x.snd.good():x.snd.fall();
   const f1=foe(o),c=count(o,s,f1?.name),flag=won(o,s);
   x.say(...ending({s,why,name:f1?.name||'Stockfish',above:g.elo-old,n:g.mv.length,now,old,best,last:S.pg.slice(-5).map(q=>q.s),met:g.seed>=0?S.pg.filter(q=>q.who===g.seed&&q.id!==g.oid).map(q=>q.s):[],t:story(g.ch.history({verbose:true}),g.me0,s),left:p.t?clock(o).me/1000:Infinity,first:!best&&(p.k==='no'?'slow':p.k),say:c?.say||flag,short:g.mv.length<SHORT}));
-  const main=g.mv.slice(),tm=times({...o,mv:main.join(' ')}),go=()=>pick(g.sp,null,o.gap,o.pl),hal=c&&[c.over?'Result':'Next',()=>c.over?hall(o.pl,c.ev):at(o.pl)[0]?open(at(o.pl)[0]):hall(o.pl)],next=hal||(f1?again(o):['Play again',go]),bye=hal?[['Map',()=>x.show('openings')],[...hal,1]]:[...(f1?[['New opponent',go]]:[]),[f1?'Rematch':'Play again',f1?()=>rematch(o,t=>{turned(next,o);x.say(`${f1.name} says no`,`“${t}”`);const b=$('act').lastChild;b.disabled=true;b.textContent='No rematch'}):go,1]];x.acts(['Explore',()=>x.analyse({main,at:0,me:g.me0,hunt:true,next,times:tm,tree:playedTree(main,g.me0)})],...bye);
+  const first=s===1&&flag,main=g.mv.slice(),tm=times({...o,mv:main.join(' ')}),go=()=>pick(g.sp,null,o.gap,o.pl),hal=c&&[c.over?'Result':'Next',()=>c.over?hall(o.pl,c.ev):at(o.pl)[0]?open(at(o.pl)[0]):hall(o.pl)],next=hal||(f1?again(o):['Play again',go]),bye=hal?[['Map',()=>x.show('openings')],[...hal,1]]:[...(f1&&!first?[['New opponent',go]]:[]),[f1?'Rematch':'Play again',f1?e=>rematch(o,t=>{turned(next,o);x.say(`${f1.name} says no`,`“${t}”`);const b=e.currentTarget;b.disabled=true;b.textContent='No rematch'}):go,!first],...(first?[['Map',()=>x.show('openings'),1]]:[])];x.acts(['Explore',()=>x.analyse({main,at:0,me:g.me0,hunt:true,next,times:tm,tree:playedTree(main,g.me0)})],...bye);
   // once Stockfish has looked through the game. The other buttons stay: Rematch may have been turned down meanwhile
-  g.found=r=>{const n=r.fx.length,b=$('act').firstChild;if(n){b.classList.add('fx');b.innerHTML=`Fix ${n} <small>mistake${n>1?'s':''}</small>`;b.onclick=()=>x.fix(steps(r),bye,next)}else if(!$('act').lastChild.disabled)$('s2').textContent=fit(LINE,[$('s2').textContent,'No big mistakes!'])};
+  g.found=r=>{const n=r.fx.length,b=$('act').firstChild;if(n){b.classList.add('fx');b.innerHTML=`Fix ${n} <small>mistake${n>1?'s':''}</small>`;b.onclick=()=>x.fix(steps(r),bye,next)}else if(!$('act').querySelector(':disabled'))$('s2').textContent=fit(LINE,[$('s2').textContent,'No big mistakes!'])};
   x.gain(xp);if(s===1)x.confetti();x.save();badge();study()}
  // ---- Fix game mistakes. fx of a finished game in S.pg: null until Stockfish has looked through it, then the biggest mistakes that aren't fixed yet, as the number of moves played before each. Games from before 9.16 and very short ones have none
  const steps=o=>(o.fx||[]).map(i=>({o,i,who:foe(o)?.name||'Stockfish',times:times(o)})),waiting=()=>x.S().pg.flatMap(o=>o.fx||[]).length;

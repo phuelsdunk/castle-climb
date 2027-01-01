@@ -15,7 +15,7 @@ const same=l=>{let n=0;while(l.length&&l[0][n]!==undefined&&l.every(w=>w[n]===l[
 const wind=l=>['east','south-east','south','south-west','west','north-west','north','north-east'][(Math.round(Math.atan2(l[24][1]-l[0][1],l[24][0]-l[0][0])/Math.PI*4)+8)%8];
 // the last level on the way to a place that you can get to (can) and haven't finished. It is finished before anything behind it appears
 export const blocker=(trails,to,can)=>{const l=new Set([to]);for(const i of l){if(can(i))return i;for(const t of trails)if(t.b===i&&(t.tree||t.or))for(const j of[t.a,...t.x||[]])l.add(j)}};
-export const TRIES=3,OPEN=10; // TRIES: after that many the road appears without a win, so that nobody is stuck. OPEN: how many places you pass before ships sail to the special island
+export const OPEN=10; // how many places you pass before ships sail to the special island
 /* which level opens which, from what the roads of the plan say (docs/opening-map): c: it lies behind that many further crossings, l: a round trip, e: it opens from both ends, s: a side road to a tunnel or magic gate, f: always open.
  Returns the trails: the roads w from a to b, tree: finishing a opens b, with x one of these openings, before the crossing, has to be finished too. or: so does this one, from either end: past a place that stands between two openings. The others join two levels that are both finished, so that you can walk in circles.
  home: the road that leads to a stop from the harbour's side */
@@ -58,8 +58,8 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
  // the sea is a road too: no pier, ship or lane before the first harbour is passed. Whoever may sail to the special island has long been at sea
  const ships=()=>isle||LANDS.slice(0,3).some(l=>free(l.hub));
  const G=(i,o=c)=>o.w.at[i],of=i=>c.w.ways.filter(e=>e.a===i||e.b===i),key=i=>ps[i].key;
- // hit: finished once, both: with both colours, free: its roads are there. on: the roads that are there, grow: those that have just appeared
- const been=i=>lvl(i)?!!(S().b[key(i)]||ps[i].got||x.S().ev[i]):!!S().b[i],hit=i=>lvl(i)&&(ps[i].got>0||ps[i].built),both=i=>lvl(i)&&(ps[i].built||ps[i].by.every(n=>n>0)),passed=i=>hit(i)||S().t[key(i)]>=TRIES,free=passed;
+ // hit: finished once, both: with both colours, free: its roads are there. Until 15.9 three tries opened them too (t, not counted any more): those stay open. on: the roads that are there, grow: those that have just appeared
+ const been=i=>lvl(i)?!!(S().b[key(i)]||ps[i].got||x.S().ev[i]):!!S().b[i],hit=i=>lvl(i)&&(ps[i].got>0||ps[i].built),both=i=>lvl(i)&&(ps[i].built||ps[i].by.every(n=>n>0)),passed=i=>hit(i)||S().t[key(i)]>=3,free=passed;
  // whoever played before version 12 finds the special island open
  const older=()=>{const m=S(),a=x.S();if(m.v===4)return;if(a.n||a.xp||ps.some(p=>p.got))m.b.champ=1;m.v=4};
  const links=o=>{const was=o.on;Object.assign(o,roads(o,free,been));o.grow=was?[...o.on].filter(i=>!was.has(i)):[]};
