@@ -80,7 +80,7 @@ const notes=()=>{for(const i of['mmus','pmus']){const b=$(i);b.dataset.l=S.mu;b.
 // the board, its pieces and its sound belong together (S.sb). S.snd only turns the sound off
 const mat=()=>BOARDS[S.sb]?S.sb:'soft',snd=sounds(()=>({on:S.snd,board:mat()}));
 let laid;const lay=()=>{const k=mat();if(k===laid)return;laid=k;$('pcd').innerHTML=sheet(k);for(const[n,v]of Object.entries(BOARD[k]))document.documentElement.style.setProperty('--'+n,v)};
-for(const k of['good','up','fall']){const f=snd[k];snd[k]=()=>{if(S.snd)mus.hush();f()}} // the music steps back for these
+for(const k of['good','up','gear','fall']){const f=snd[k];snd[k]=()=>{if(S.snd)mus.hush();f()}} // the music steps back for these
 
 /* ---------- toasts, pop-ups ---------- */
 let tq=[],tb=0;
@@ -162,7 +162,7 @@ const wrongAgo=()=>G.mode==='review'&&!cameBack()?Math.round((Date.parse(today()
 // G.old and G.best: the rating and the best one before the puzzle, for what it says afterwards
 const moved=()=>G.d?rating(S.r,G.old,G.best):'',above=()=>G.p.r-(G.old||S.r);
 function rate(win){const was=rank(),old=G.old=S.r,t=today();if(S.last&&S.last<t)S.rd=rest(S.rd,Math.round((Date.parse(t)-Date.parse(S.last))/864e5));S.last=t;
- const u=update(S.r,settling(S.n,S.rd),G.p.r,win,win?S.hot:S.cold);S.r=u.r;S.rd=u.rd;S.n++;G.best=S.peak;S.cold=win?0:S.cold+1;S.hot=win?S.hot+1:0;if(S.n>=PLACE)S.peak=Math.max(S.peak,S.r);const k=rank();if(k[0]>was[0]){snd.up();confetti();pop(hero(1,1),`The ${k[2].toLowerCase()} is on your banner!`,S.n===PLACE?`The first ${PLACE} puzzles have found your level: ${S.r}.`:`Your puzzle rating reached ${k[0]} for the first time. It is ${S.r} now.`,'Keep climbing')}return S.r-old}
+ const u=update(S.r,settling(S.n,S.rd),G.p.r,win,win?S.hot:S.cold);S.r=u.r;S.rd=u.rd;S.n++;G.best=S.peak;S.cold=win?0:S.cold+1;S.hot=win?S.hot+1:0;if(S.n>=PLACE)S.peak=Math.max(S.peak,S.r);const k=rank();if(k[0]>was[0]){later(600,snd.gear);confetti();pop(hero(1,1),`The ${k[2].toLowerCase()} is on your banner!`,S.n===PLACE?`The first ${PLACE} puzzles have found your level: ${S.r}.`:`Your puzzle rating reached ${k[0]} for the first time. It is ${S.r} now.`,'Keep climbing')}return S.r-old}
 const rated=()=>G.mode==='daily'||G.mode==='mixed'||G.mode==='trick'&&G.first||G.mode==='rush'&&S.n<PLACE-1; // Rush only helps to find the level. A puzzle without a clock has the last word
 // note the puzzle for the diary, with the wrong tries
 function jot(){const i=G.p.id,w=(G.tries||[]).map(t=>[t.i,t.u]),old=S.pp.find(o=>o.i===i);S.pp=[...S.pp.filter(o=>o!==old),{i,t:Date.now(),...((w.length||old?.w)&&{w:w.length?w:old.w})}].slice(-1500);}
@@ -227,7 +227,7 @@ function found(clean){const T=G.T,k=S.mp.k[T]??={n:0},{t}=TRICKS[T],[th,what]=TH
  k.d=today();G.secret=false;return[`The secret: ${th.toLowerCase()}!`,TRICKS[G.p.s].t===t?what:`This puzzle had another theme.${road?' A new road appears.':''}`]}
 const OP=openings({analyse:o=>AN.open(o),$,S:()=>S,G:()=>G,save,say,acts,sync,last,mark,clr,snd,gain,tick,show,toast,draw,begin});
 const CB=castles({$,tune:()=>tune(),S:()=>S,G:()=>G,begin,sync,last,mark,clr,draw,snd,say,acts,show,save,gain,tick,confetti,pop,toast,trick,spots,hero,mine,analyse:o=>AN.open(o)});
-const VS=versus({fix:OP.games,$,S:()=>S,G:()=>G,begin,sync,last,slot:BD.slot,snd,say,acts,save,gain,tick,confetti,analyse:o=>AN.open(o),piece,toast,rank:e=>RANK.indexOf(rankOf(e)),hero,show,rows,map:()=>CB.redraw(),leads:i=>CB.leads(i),gear:t=>later(1500,()=>{snd.up();confetti();pop(hero(1,1),'New gear!',t,'Put it on')}),view:()=>view,stop:()=>$('play').classList.add('fin')});
+const VS=versus({fix:OP.games,$,S:()=>S,G:()=>G,begin,sync,last,slot:BD.slot,snd,say,acts,save,gain,tick,confetti,analyse:o=>AN.open(o),piece,toast,rank:e=>RANK.indexOf(rankOf(e)),hero,show,rows,map:()=>CB.redraw(),leads:i=>CB.leads(i),gear:t=>later(1500,()=>{snd.gear();confetti();pop(hero(1,1),'New gear!',t,'Put it on')}),view:()=>view,stop:()=>$('play').classList.add('fin')});
 const MY=mystyle({$,S:()=>S,view:()=>view,save,level:k=>VS.level(k),weights:k=>VS.weights(k)});
 const DI=diary({$,past:()=>stored.keep(S).then(stored.all),again:o=>VS.again(o),page:o=>VS.page(o),rank:e=>RANK.indexOf(rankOf(e)),S:()=>S,view:()=>view,piece,puzzles:()=>BY,theme:p=>themeOf(p)?.[0]||'Puzzle',analyse:o=>AN.open(o),puzzle:(p,tries)=>AN.open({fen:p.fen,main:p.mv,at:1,me:other(p.fen.split(' ')[1]),back:'puzzle',tree:marked({p,tries}),tries})});
 
