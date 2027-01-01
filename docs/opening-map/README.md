@@ -46,7 +46,7 @@ Check: `node tools/test.mjs` (every place can be reached, every place blocks wha
 |---|---|
 | Openings | 146, three of them harbours |
 | Puzzle places | 108, 12 in each land |
-| Places for games | 108, more in the lands that are played more: Sicily 23, Open Games 16, English Isle 15, Indian Lands 14, Queen's Gambit 11, London Shores 10, Caro-Kann 7, France 7, Wild Woods 5 |
+| Places for games | 108, more in the lands that are played more: Sicily 23, Lantern Hills 16, English Isle 15, Indian Lands 14, Queen's Gambit 11, London Shores 10, Caro-Kann 7, France 7, Wild Woods 5 |
 | Tunnels and magic gates | 24 and 10, each with two mouths |
 | Islands | King's Continent, Queen's Continent, English Isle, and Champions' Isle for the special places |
 

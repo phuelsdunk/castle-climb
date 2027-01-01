@@ -123,7 +123,7 @@ const {settled}=await import('../pieces.js'),{Chess}=await import('../chess.js')
   {const t=T.find(t=>t.tree&&t.a===hub&&T.some(q=>q.tree&&q.a===t.b&&!q.x)),deep=T.find(q=>q.tree&&q.a===t.b&&!q.x).b;assert.equal(blocker(T,deep,i=>i===t.b),t.b);assert.equal(blocker(T,deep,()=>false),undefined)}
   for(const i of ids.filter(i=>'tg'.includes(i[0]))){const d=all.doors[i];assert.ok(d.n===r&&D.REGIONS[d.r].on===r&&all.doors[d.to].to===i&&w.ways.some(e=>e.s&&e.b===i&&+e.a>=0),i);if(i[0]==='t')assert.equal(all.doors[d.to].n,r)}
  }
- {const n=[...Object.values(D.PLACES).map(p=>p[1]),...Object.values(D.ISLE)];assert.equal(new Set(n).size,n.length,'every place has a name of its own')}
+ {const n=[...Object.values(D.PLACES).map(p=>p[1]),...Object.values(D.ISLE),...D.REGIONS.flatMap(r=>[r.name,...r.lore])];for(const p of JSON.parse(read('docs/opening-map/network.json')).places)assert.ok(!p.land||D.REGIONS.some(r=>r.name===p.land),p.land);assert.equal(new Set(n).size,n.length,'every place, land and countryside has a name of its own')}
  assert.deepEqual(seen.sort((a,b)=>a-b),ps.map((_,i)=>i));
  // every place has a drawing of its own and a model without a broken corner, and both stand on the same line
  {const l=Object.entries(ART);assert.equal(l.length,374);assert.equal(new Set(l.map(e=>e[1][3])).size,374);for(const[k,[s,w,d,line]]of l){assert.ok(s>0&&s<=.68&&w>0&&d>0,k);for(const m of['colour','sketch'])assert.doesNotMatch(draw(k,line,m),/NaN|undefined|null/,k);const p=place(k,line).p;assert.ok(p.length>300&&!p.some(v=>!Number.isFinite(v)),k)}}
