@@ -100,7 +100,7 @@ How to do each step: `docs/places-look/README.md`.
 - Phones without WebGL still see a flat drawing of everybody (`flat()` in `people.js`).
 - One paint for all (`art/look.js`). The app keeps to a single WebGL renderer, the one of the map.
 
-**The same on every screen.** Paper, ink lines, corners that look cut by hand, a lettered title and a calm text face. One red button says what comes next. The board stays quiet and clear, because there you have to think: no picture behind it, and light and dark squares easy to tell apart. Since 15.0 there are three, drawn after the three sounds: felt, carved wood on walnut and marble, each with its own pieces. Their outlines stay close to each other, and grain and veins are faint: stronger ones looked like cracks. The wooden pieces have three flat faces, light, front and dark, like something cut with a knife, and no hatching or scratches: those made the first set look untidy (15.5). The player chose walnut out of six woods, and turned down boards of another kind, such as painted or chiselled ones.
+**The same on every screen.** Paper, ink lines, corners that look cut by hand, a lettered title and a calm text face. One red button says what comes next. The board stays quiet and clear, because there you have to think: no picture behind it, and light and dark squares easy to tell apart. Since 15.0 there are three, drawn after the three sounds: felt, wood on walnut and marble. Since 15.9 the pieces have the same simple shapes on all of them and are painted like the map: one ink, light from the left, shade and hatching on the right. Only the material differs, and you can see it: felt is sewn along the foot and has a few loose fibres, wood has growth lines and no hatching (both together looked untidy), marble has one soft, wide vein (thin ones with corners looked like cracks). All of these are faint, so at the size of a phone it is mostly the colour that tells them apart. The player turned down pieces of another kind, such as statues, buildings, animals, hats and coats of arms: a chess piece stays a simple chess piece. On Me the three are called by their material, Felt, Wood and Marble, because that is what you see and hear. The player chose walnut out of six woods, and turned down boards of another kind, such as painted or chiselled ones.
 
 ## Learning
 
@@ -194,14 +194,14 @@ No study about chess sounds was found. These are about short sounds in general.
 
 | Finding | What we do |
 |---|---|
-| Sounds are usually less pleasant when they are sharper, rougher, louder or noisier ([model](https://ijdesign.org/index.php/IJDesign/article/view/957/473)). Not a law: for hair dryers sharpness worked the other way ([study](https://dael.euracoustics.org/confs/fa2025/data/articles/000784.pdf)) | Soft is the standard board, with the sharp edge of captures taken off |
+| Sounds are usually less pleasant when they are sharper, rougher, louder or noisier ([model](https://ijdesign.org/index.php/IJDesign/article/view/957/473)). Not a law: for hair dryers sharpness worked the other way ([study](https://dael.euracoustics.org/confs/fa2025/data/articles/000784.pdf)) | Felt is the standard board, with the sharp edge of captures taken off |
 | People recognise a material mostly by how fast its sound fades ([study](https://mcgill.ca/mpcl/files/mpcl/hjortkjaer_2016_jasa.pdf)) | Short recordings of real pieces, no echo |
 | Real-life sounds are learned faster, but people expected them to annoy more after many repeats ([study](https://experts.nau.edu/en/publications/earcons-versus-auditory-icons-in-communicating-computing-events-l/)) | Quiet, and recordings take turns (the taking turns is our own idea) |
 | A delay of about 20 milliseconds after a touch can be noticed ([study](https://epub.uni-regensburg.de/59003/3/3678299.3678331.pdf)) | A WAV that waits ready in memory |
 
 Our own ideas: winning is a short rising tune and losing two calm knocks before the king falls, all played with real pieces. The hand, the weight of the piece, the clock and the opponent's touch change the sound a little. It never depends on how good a move is during play, because that would be a hint.
 
-Measured by us: how sharp a normal move is (an estimate, lower is softer) was 1.0 for a set of heavy pieces, 1.2 for the recordings of Soft, 1.4 for Wood and 2.1 for Clear. The heavy set lost because most of its sound is below 400 Hz, which small phone speakers hardly play. So check every new sound above 500 Hz too: the first knock for mistakes was about 11 dB weaker there than a normal move, and was replaced.
+Measured by us: how sharp a normal move is (an estimate, lower is softer) was 1.0 for a set of heavy pieces, 1.2 for the recordings of Felt, 1.4 for Wood and 2.1 for Marble. The heavy set lost because most of its sound is below 400 Hz, which small phone speakers hardly play. So check every new sound above 500 Hz too: the first knock for mistakes was about 11 dB weaker there than a normal move, and was replaced.
 
 ## Music
 
