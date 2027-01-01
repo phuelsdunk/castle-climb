@@ -99,4 +99,6 @@ What helped, with the same picture dot by dot (more than 99.99%):
 - **Ink in pairs:** two spots across from each other are read together and once. Lists in the shader (`float j[20]`) made it more than twice as slow.
 - **Marks in one size** when only one size shows (`turn2`, `lie.y`).
 
+- **Sliding** (15.7): while the map moves, only the strip that comes in is painted, and a place whose model has just arrived. At 300x420 and three dots per point 85 ms in place of 476, at two dots about 105 in place of 300. What remains of that is mostly the corners of the models, which a graphics chip does much faster. `tools/map/pan.cjs` compares slid pictures with whole ones.
+
 What is left: the noise of the watercolour on the land, which could come from a small picture instead. That changes the look a little, so it needs approval.
