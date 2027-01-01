@@ -419,4 +419,9 @@ const sha=t=>createHash('sha256').update(t).digest('hex').slice(0,8);
  assert.deepEqual(gearOf(2,[0,900,1400,1900]),{banner:2,sword:-1,shield:0,cape:2,armour:3});
  const me={...anybody(),wear:'dutch'};assert.deepEqual(adopt({...FRESH(),me}).me,me);assert.equal(adopt({...FRESH(),me:{...me,hair:'<b>'}}).me,null);assert.equal(adopt({...FRESH(),me:{...me,wear:'x'}}).me.wear,'plain');assert.deepEqual(merge({...FRESH(),me,at:1},{...FRESH(),at:9}).me,me);
  for(let i=0;i<200;i++){const o=anybody();assert.ok(!/undefined|NaN/.test(picture({...o,gear:{}},i%2)+editor(o)))}}
+// the boards and their pieces: every sound has its board, every piece is there, and every picture a piece asks for is in the page too
+{const{BOARD,sheet,piece}=await import('../art/sets.js'),{BOARDS}=await import('../sound.js'),page=read('index.html').toString();assert.deepEqual(Object.keys(BOARD),Object.keys(BOARDS));
+ for(const k in BOARD){const s=sheet(k),ids=[...s.matchAll(/id="(\w+)"/g)].map(m=>m[1]);assert(!/NaN|undefined/.test(s+Object.values(BOARD[k])),k);assert.equal(new Set(ids).size,ids.length,k+': a name twice');
+  for(const c of'wb')for(const t of'pnbrqk')for(const[,id]of(s+piece(t,c,true)).matchAll(/(?:href="|url\()#(\w+)/g))assert(ids.includes(id),`${k}: ${id} is missing`);
+  for(const n in BOARD[k])assert(!page.includes(`--${n}:`),`--${n} is a name of the page, and the board would change it`)}}
 console.log('All good');process.exit();

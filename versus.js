@@ -133,7 +133,7 @@ export function versus(x){let B=null,H=null,F=null,W={},iv=0,sure=0;const{$}=x,o
  // ---- a game on the board
  async function open(o){const p=SPEEDS[o.sp],id=o.id;delete jobs[id];
   const f=foe(o),who=f&&person(o.who,o.st||o.elo,GAMES[o.by?o.by[4]:o.pl]?.likes),g=x.begin(new Chess(),o.side,{vs:true,oid:id,ev:o.ev,sp:o.sp,tc:p.t||0,me0:o.side,elo:o.elo,st:o.st||o.elo,seed:o.who,by:o.by,who,mv:[],id:-1,name:''},{onMove:move,slot:p.t?'clock':'turn',players:{
-   them:f?{face:look(f,x),name:f.full+' ›',onTap:()=>page({who:g.seed,id,elo:g.elo,sp:g.sp,side:g.me0,by:g.by},!g.done)}:{face:x.piece('b',other(o.side),1),name:'Stockfish'},you:{face:x.hero(),name:'You',onTap:()=>x.show('badges')}}});let m=null;
+   them:f?{face:look(f,x),name:f.full+' ›',onTap:()=>page({who:g.seed,id,elo:g.elo,sp:g.sp,side:g.me0,by:g.by},!g.done)}:{face:x.piece('b',other(o.side)),name:'Stockfish'},you:{face:x.hero(),name:'You',onTap:()=>x.show('badges')}}});let m=null;
   $('pt').textContent=event(o.pl)?.id===o.ev&&o.ev?EVENTS[event(o.pl).e].n:p.t?`${p.n} ${p.l}`:p.n;$('pr').textContent=`Rated ${o.elo}`;$('hud').hidden=true;buttons();if(p.t)paint(g,clock(o));
   for(const u of o.mv){try{m=push(g,u)}catch{break}}x.sync();if(m)x.last(m);
   await load();if(p.t&&!o.mv.length)await fish.start();if(!on(g)||!rec(id))return;

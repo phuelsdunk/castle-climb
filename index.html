@@ -10,7 +10,7 @@
 /* pen and watercolour on paper (docs/game-design.md). --card: clean paper, --deep: paper in shade, --on: letters on sealing wax (--hot), --sun: a gold wash for what is chosen, --acc: letters that stand out, --edge and --hand: the pen line around things and its corners, never quite even */
 @font-face{font-family:Fondamento;src:url(fondamento.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Gelasio;src:url(gelasio.woff2) format("woff2");font-weight:400 700;font-display:swap}
-:root{color-scheme:light;--bg:#ecdcb6;--card:#f7f1e1;--deep:#e0cda0;--ink:#3b2a1b;--soft:#664a30;--hot:#8b3323;--on:#fff6e2;--sun:#e8be62;--acc:#8a3b1c;--ok:#4a672b;--bad:#a0341f;--ls:#f4ebd3;--ds:#9db7b0;--ll:#f0d68c;--dl:#d3b360;--edge:1.5px solid var(--ink);--hand:13px 9px 14px 10px/10px 14px 9px 13px;--title:Fondamento,Georgia,serif;--paper:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.01' numOctaves='5' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .27 0 0 0 0 .1 .34 .1 0 0 -.14'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23p)'/%3E%3C/svg%3E");--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px)}
+:root{color-scheme:light;--bg:#ecdcb6;--card:#f7f1e1;--deep:#e0cda0;--ink:#3b2a1b;--soft:#664a30;--hot:#8b3323;--on:#fff6e2;--sun:#e8be62;--acc:#8a3b1c;--ok:#4a672b;--bad:#a0341f;--edge:1.5px solid var(--ink);--hand:13px 9px 14px 10px/10px 14px 9px 13px;--title:Fondamento,Georgia,serif;--paper:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.01' numOctaves='5' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .27 0 0 0 0 .1 .34 .1 0 0 -.14'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23p)'/%3E%3C/svg%3E");--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:var(--paper) var(--bg);color:var(--ink);font:500 16px/1.4 Gelasio,Georgia,serif;overflow-x:clip;touch-action:manipulation;font-variant-numeric:lining-nums}
@@ -27,6 +27,7 @@ dialog:focus{outline:0}button:focus-visible,textarea:focus-visible{outline:3px s
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .tb{width:100%;border-collapse:collapse;margin:10px 0 2px;font-size:16px}.tb td{padding:5px 8px;border-top:1px solid #3b2a1b40}.tb td:nth-child(2){color:var(--soft);font-size:14px}.tb td:last-child{text-align:right;font-weight:600}.tb .me{background:#f2d99a;font-weight:600}#pg .go{display:flex;gap:8px;margin:14px 0 0}#pg .go .big{flex:1}
 </style></head><body>
+<svg id="pcd" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
 <style>
 #badges{padding-bottom:calc(30px + var(--bot))}
 .lvl{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 6px}
@@ -40,8 +41,7 @@ dialog:focus{outline:0}button:focus-visible,textarea:focus-visible{outline:3px s
 #badges{padding-top:calc(var(--top) + 15px)}
 #badges h2{font-size:32px}#mart svg{display:block;width:100%;margin:-26px 0 4px}.mh{display:flex;align-items:center;gap:6px;margin:0 0 6px -10px}#mback{width:44px;display:grid;place-items:center}#mback svg{width:26px}#mst{margin-left:auto;font-weight:600;color:var(--acc)}
 .set{display:grid;gap:10px;margin-top:12px}
-#snd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:480px}#snd button{text-align:center;font-weight:600;font-size:15px;border-radius:var(--hand);background:var(--card);padding:6px 6px 8px;border:var(--edge)}#snd [aria-pressed=true]{background:var(--sun)}#snd i{display:grid;place-items:end center;aspect-ratio:1;border-radius:11px;overflow:hidden;margin-bottom:6px;background:var(--deep)}#snd svg{display:block;width:84%;height:84%}#snd :first-child svg{place-self:center;width:62%;height:62%}#sndt{font-size:14px;margin:8px 0 22px}
-#snd .soft{background:radial-gradient(#9db37a,#7f9a60)}#snd .wood{background:repeating-linear-gradient(176deg,#c98a4b 0 7px,#bd7d3f 7px 9px)}#snd .clear{background:linear-gradient(135deg,#eef3f3,#c9d6d8 45%,#f6f9f9 60%,#cfdadc)}
+#snd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:480px}#snd button{text-align:center;font-weight:600;font-size:15px;border-radius:var(--hand);background:var(--card);padding:6px 6px 8px;border:var(--edge)}#snd [aria-pressed=true]{background:var(--sun)}#snd span{display:grid;grid-template-columns:1fr 1fr;border:var(--edge);border-radius:8px;overflow:hidden;margin-bottom:6px}#snd i{aspect-ratio:1;background-size:400%}#snd svg{display:block;width:100%;height:100%}#sndt{font-size:14px;margin:8px 0 22px}
 textarea{width:100%;min-height:80px;border-radius:var(--hand);border:var(--edge);background:var(--card);color:var(--ink);font:16px/1.3 ui-monospace,monospace;padding:10px}
 @keyframes bub{0%{opacity:0;transform:translateY(5px)}}.x{flex:none;width:44px;font-size:18px;text-align:center;margin-right:-10px;color:var(--soft)}
 /* the map fills the page. #mtags: names and buttons that world.js and map.js keep over their spot of the land */
@@ -70,7 +70,7 @@ textarea{width:100%;min-height:80px;border-radius:var(--hand);border:var(--edge)
 <section id="badges" class="wrap" hidden><div class="mh"><button id="mback" aria-label="Back to the map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg></button><h2>Me</h2><span id="mst"></span></div><div id="mart"></div>
   <section id="tip" hidden style="margin:14px 0;background:var(--sun);border:var(--edge);border-radius:var(--hand);padding:14px 16px"><b id="tipt" style="font-size:18px;font-weight:600">Saving the game to your phone</b><p>iPhone: tap Share, then Add to Home Screen. Android: open the browser menu, then Add to Home screen or Install. Do this before you start, because progress stays with the icon.</p></section>
  <div id="rows"></div><div id="you"></div><h3 class="rh">Your ratings</h3><div id="rts"></div><h3 class="rh">Change your look</h3><div id="ed"></div><div id="rgh" hidden><h3 class="rh">Your rating over time</h3><div class="rg" id="rgr"></div></div><div id="hyp"></div>
- <h3 class="rh">Sound</h3><div id="snd" role="group" aria-label="Sound"></div><p class="soft" id="sndt">Tap one to hear it. The faster you drag, the firmer it sounds.</p>
+ <h3 class="rh">Board and sound</h3><div id="snd" role="group" aria-label="Board and sound"></div><p class="soft" id="sndt">Every board has its own pieces and its own sound. The faster you drag, the firmer it sounds.</p>
  <h3 class="rh">Settings</h3><p class="soft">Your progress is saved on this device only. Copy your progress code now and then to keep it safe.</p><div class="set"><button class="pill" id="copy">Copy my progress code</button>
  <label class="soft" for="code">Moving from another copy of this game? Paste its code here.</label><textarea id="code" autocomplete="off" spellcheck="false"></textarea>
  <button class="pill" id="restore">Restore from code</button><button class="pill" id="reset">Erase all progress</button><p class="soft" id="setmsg" role="status"></p>
@@ -87,12 +87,12 @@ textarea{width:100%;min-height:80px;border-radius:var(--hand);border:var(--edge)
 #ph #oth{width:auto;display:block;padding:0 11px;border:var(--edge);border-radius:var(--hand);background:var(--hot);color:var(--on);font-size:15px;font-weight:500;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}#oth b{font-weight:600}#ph #oth[hidden],.ex #ph #oth,.also #pr{display:none}#pr{font-weight:600;font-size:18px;color:var(--acc);font-variant-numeric:lining-nums tabular-nums}
 #board{position:relative;aspect-ratio:1;outline:2px solid var(--ink);touch-action:none;user-select:none;-webkit-user-select:none}
 #sq{display:grid;grid-template-columns:repeat(8,1fr);height:100%}
-#sq button{min-height:0;background:var(--ls);position:relative;color:#55756e;aspect-ratio:1}
-#sq .d{background:repeating-linear-gradient(118deg,#3b2a1b12 0 1px,transparent 1px 5px) var(--ds);color:#2f4843}
+#sq button{min-height:0;background:var(--lt) 0 0/800% var(--ls);position:relative;color:#5b4a38;aspect-ratio:1}
+#sq .d{background-color:var(--ds);background-image:var(--dk);color:#33261a}
 #sq button:focus-visible{outline-offset:-3px;z-index:1}
 #sq small{position:absolute;font-size:10px;line-height:1;right:3px;bottom:2px;font-weight:600}#sq small.r{left:3px;top:3px;right:auto;bottom:auto}
 #sq .last{background-color:var(--ll)}#sq .last:where(.d){background-color:var(--dl)}
-#sq .sel,#sq .hint{background-color:#e0a067}#sq .good{background-color:#a9c47c}#sq .bad{background-color:#d27a5e}#sq .chk{background-image:radial-gradient(#b8452c 30%,transparent 75%)}
+#sq .sel,#sq .hint{background-color:var(--sel)}#sq .good{background-color:var(--right)}#sq .bad{background-color:var(--wrong)}#sq .chk{background-image:radial-gradient(#b8452c 30%,transparent 75%);background-size:100%}
 #sq .to::after{content:"";position:absolute;inset:34%;border-radius:50%;background:#3b2a1b55}
 #sq .cap::after{inset:4%;background:none;border:5px solid #3b2a1b55}
 #pcs{position:absolute;inset:0;pointer-events:none}

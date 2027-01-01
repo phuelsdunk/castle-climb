@@ -46,15 +46,23 @@ const SETS={
   n:()=>foot(11.800)+shape('M-7.400 34C-8 27.600 -1.200 25 -.8 19C-3.400 20.400 -5.400 22.400 -8.400 23.400L-11.400 22.800L-12.200 19.400C-10.400 16 -7.800 13.800 -6.400 10L-6.800 3.400L-2 7.200C6.800 7.200 10.800 14.600 9.800 23C9.400 27.400 7.800 30.400 7.400 34z','M1.400 7.600C8 9 10.600 15.400 9.800 23C9.400 27.400 7.800 30.400 7.400 34H2.400C6.400 25 6.800 15 1.400 7.600z',m)+line('M-1 10.400C3.200 13 4.400 18 3.600 24.400M-11.400 21.400L-8.600 20.400',m.l,1)+`<circle cx="-4.200" cy="13.400" r="1.300" fill="${m.e}"/>`,
   q:()=>foot(12.200)+turn('4,23 3.800,30>7.800,34',m)+shape('M-11.400 9.400L-7 14.400L-4.400 7.600L0 13.400L4.400 7.600L7 14.400L11.400 9.400L6.400 21.400H-6.400z','M4.400 7.600L7 14.400L11.400 9.400L6.400 21.400H2.400Q5 16 4.400 7.600z',m)+disc(22.400,7.400,2.200,m)+disc(25.200,5.800,1.800,m)+[[-11.400,8.400],[-4.400,6.400],[4.400,6.400],[11.400,8.400]].map(([x,y])=>ball(x,y,1.700,m)).join(''),
   k:()=>foot(12.200)+turn('4,23 3.800,30>7.800,34',m)+shape('M-1.300 1H1.300V3.600H3.800V6.200H1.300V10H-1.300V6.200H-3.800V3.600H-1.300z','',m)+turn('0,8.800 6,9>9.400,12.600 6.200,21.400',m)+line('M-8.400 13Q0 16.400 8.400 13',m.l,1)+disc(22.400,7.400,2.200,m)+disc(25.200,5.800,1.800,m)}[t]()}};
-export const piece=(set,t,c)=>`<svg viewBox="0 0 45 45" aria-hidden="true"><pattern id="h${MAT[set][c].l.slice(1)}" width="2.2" height="2.2" patternUnits="userSpaceOnUse" patternTransform="rotate(-40)"><path d="M0 1.1H2.2" stroke="${MAT[set][c].l}" stroke-width=".5" opacity=".38"/></pattern><g transform="translate(22.500)" stroke-linejoin="round" stroke-linecap="round">${SETS[set](t,MAT[set][c])}</g></svg>`;
+const body=(set,t,c)=>`<g transform="translate(22.500)" stroke-linejoin="round" stroke-linecap="round">${SETS[set](t,MAT[set][c])}</g>`;
+// the hatching, named after its colour, so that the same name is always the same picture
+const hatch=(set,c)=>{const l=MAT[set][c].l;return`<pattern id="h${l.slice(1)}" width="2.2" height="2.2" patternUnits="userSpaceOnUse" patternTransform="rotate(-40)"><path d="M0 1.1H2.2" stroke="${l}" stroke-width=".5" opacity=".38"/></pattern>`};
+const svg=s=>`<svg viewBox="0 0 45 45" aria-hidden="true">${s}</svg>`;
+// one piece of any set, drawn in full
+export const drawn=(set,t,c)=>svg(hatch(set,c)+body(set,t,c));
+// the pieces of the chosen board are in the page once (sheet), and every board shows them from there. So a new choice changes all of them at once. edge: a light edge around it, drawn, because iPhones leave out a shadow here
+export const sheet=set=>[...'wb'].map(c=>hatch(set,c)+[...'pnbrqk'].map(t=>`<g id="pc${c+t}">${body(set,t,c)}</g><g id="pe${c+t}" class="eg">${body(set,t,c)}</g>`).join('')).join('');
+export const piece=(t,c,edge)=>svg((edge?`<use href="#pe${c+t}"/>`:'')+`<use href="#pc${c+t}"/>`);
 
-// The boards: colours for plain, last move and chosen squares, and one picture each for light and dark squares, as wide as the board so that neighbours differ
+// The boards, as names for the styles (lay() in app.js): colours for plain squares and the last move, for a chosen square, a good and a bad move, and one picture each for light and dark squares, as wide as the board so that neighbours differ
 const url=s=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400' fill='none'>${s}</svg>`)}")`;
 let a=7;const rnd=()=>(a=a*16807%2147483647)/2147483647,rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
 const weave=c=>`<path d="${rep(200,i=>`M${f1(rnd()*400)} ${f1(rnd()*400)}q${f1(rnd()*8-4)} 5 ${f1(rnd()*16-8)} ${f1(rnd()*8)}`)}" stroke="${c}" stroke-linecap="round"/>`; // loose fibres
 const grain=(c,o)=>`<g stroke="${c}" opacity="${o}">${rep(64,i=>{const y=i*6.25+rnd()*4;let d=`M0 ${f1(y)}`,x=0;while(x<400){const n=x+40+rnd()*60;d+=`Q${f1((x+n)/2)} ${f1(y+rnd()*5-2.5)} ${f1(n)} ${f1(y+rnd()*2-1)}`;x=n}return`<path d="${d}" stroke-width="${f1(.6+rnd()*.9)}"/>`})}</g>`;
 const vein=(c,o)=>`<g stroke="${c}" opacity="${o}">${rep(7,i=>{let x=i*75-90,y=-10,d=`M${f1(x)} ${y}`;while(y<410){const u=x+rnd()*50,v=y+20+rnd()*30;x+=10+rnd()*40;y=v+20+rnd()*30;d+=`Q${f1(u)} ${f1(v)} ${f1(x)} ${f1(y)}`}return`<path d="${d}" stroke-width="${f1(.6+rnd()*2)}"/>`})}</g>`;
 export const BOARD={
- soft:{name:'Soft',is:'Felt',ls:'#f0e4c3',ds:'#9bb07c',ll:'#f2d37a',dl:'#d0b04a',lt:url(weave('#3b2a1b12')),dk:url(weave('#2c3f1a22'))},
- wood:{name:'Wood',is:'Carved wood',ls:'#e2c187',ds:'#b57f4a',ll:'#d9d27a',dl:'#a3a04a',lt:url(grain('#8a5a2a',.3)),dk:url(grain('#5a2f14',.36))},
- clear:{name:'Clear',is:'Marble',ls:'#edf0ec',ds:'#93aab5',ll:'#f0dc8c',dl:'#cbb65e',lt:url(vein('#7e949e',.2)),dk:url(vein('#f2f8fa',.25))}};
+ soft:{ls:'#f0e4c3',ds:'#9bb07c',ll:'#f2d37a',dl:'#d0b04a',sel:'#e0a067',right:'#a9c47c',wrong:'#d27a5e',lt:url(weave('#3b2a1b12')),dk:url(weave('#2c3f1a22'))},
+ wood:{ls:'#e2c187',ds:'#b57f4a',ll:'#d9d27a',dl:'#a3a04a',sel:'#f2a13a',right:'#8fbf5f',wrong:'#d8503a',lt:url(grain('#8a5a2a',.3)),dk:url(grain('#5a2f14',.36))},
+ clear:{ls:'#edf0ec',ds:'#93aab5',ll:'#f0dc8c',dl:'#cbb65e',sel:'#e0a067',right:'#a9c47c',wrong:'#d27a5e',lt:url(vein('#7e949e',.2)),dk:url(vein('#f2f8fa',.25))}};
