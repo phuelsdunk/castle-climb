@@ -241,7 +241,7 @@ $('rows').onclick=e=>{if(e.target.closest('[data-g=diary]'))show('diary')};
 $('dback').onclick=$('tome').onclick=()=>show('badges');$('mback').onclick=()=>show('openings');
 const msg=t=>$('setmsg').textContent=t;
 // the boards, each with two of its pieces. A tap plays a move and a capture
-$('snd').innerHTML=Object.entries(BOARDS).map(([k,n])=>`<button data-b="${k}"><span>${[['n','w','ls','lt'],['q','b','ds','dk']].map(([t,c,f,i],x)=>`<i style="background-color:${BOARD[k][f]};background-image:${BOARD[k][i].replaceAll('"',"'")};background-position:${x*33}% 0">${drawn(k,t,c)}</i>`).join('')}</span>${n}</button>`).join('');
+$('snd').innerHTML=Object.entries(BOARDS).map(([k,n])=>`<button data-b="${k}"><span>${[['n','w','ds','dk'],['q','b','ls','lt']].map(([t,c,f,i],x)=>`<i style="background-color:${BOARD[k][f]};background-image:${BOARD[k][i].replaceAll('"',"'")};background-position:${x*33}% 0">${drawn(k,t,c)}</i>`).join('')}</span>${n}</button>`).join('');
 $('mmus').onclick=$('pmus').onclick=()=>{S.mu=(S.mu+1)%3;notes();mus.sync();toast(`Music: ${LEVEL[S.mu].toLowerCase()}`,true);save()};
 $('psnd').onclick=()=>{S.snd=!S.snd;notes();snd.move({piece:'n'});toast(`Pieces: ${S.snd?'on':'off'}`,true);save()};
 $('snd').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.sb=b.dataset.b;save();me();snd.move({piece:'n'});clearTimeout(taste);taste=setTimeout(()=>snd.move({piece:'r',captured:'p'}),450)};let taste;
