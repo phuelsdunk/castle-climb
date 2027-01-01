@@ -42,7 +42,7 @@ function piece(t,c,fun){
 
 /* ---------- facts ---------- */
 const TH={mateIn1:['Mate in 1','One move ends the game.'],mateIn2:['Mate in 2','Force checkmate in two moves.'],mateIn3:['Mate in 3','Force checkmate in three moves.'],fork:['Fork','One piece attacks two targets at once.'],pin:['Pin','A piece can\'t move without exposing something better behind it.'],skewer:['Skewer','Attack a big piece; when it moves, take what\'s behind.'],discoveredAttack:['Discovered attack','Move one piece to unleash another behind it.'],sacrifice:['Sacrifice','Give up material to get more back.'],deflection:['Deflection','Drag a defender away from its job.'],hangingPiece:['Hanging piece','Something is undefended. Take it.'],trappedPiece:['Trapped piece','Catch a piece that has no safe square.'],backRankMate:['Back rank mate','The king is boxed in behind its own pawns.'],smotheredMate:['Smothered mate','A knight mates a king surrounded by its own pieces.'],promotion:['Promotion','Get a pawn to the far end.'],endgame:['Endgame','Few pieces left, every move counts.'],quietMove:['Quiet move','No check, no capture, but deadly.']};
-// the name and the sentence for a puzzle: that of its puzzle place, once that is finished (before, it is a secret everywhere), or else its first theme that has one
+// the name and the sentence for a puzzle: the theme of its puzzle place, once that is finished (before, the theme is a secret everywhere), or else its first theme that has one
 const themeOf=p=>p.s?S.mp.k[p.s]?.d&&THEMES[TRICKS[p.s].t]:TH[p.t.find(t=>TH[t]&&t!=='endgame')||p.t.find(t=>TH[t])];
 const RANK=[[0,'p','Pawn'],[900,'n','Knight'],[1200,'b','Bishop'],[1500,'r','Rook'],[1800,'q','Queen'],[2100,'k','King']]; // your piece, by your best puzzle rating
 const rankOf=x=>RANK.filter(r=>r[0]<=x).pop(),rank=()=>rankOf(S.peak); // peak begins once the first puzzles have found the level
@@ -212,7 +212,7 @@ function endRush(){if(!R)return;clearInterval(R.iv);const n=R.score,best=n>S.rus
 
 /* ---------- opening mistakes: openings.js plays them on this board ---------- */
 const AN=analysis({$,G:()=>G,say,acts,begin,sync,last,select,clr,draw,snd,slot:BD.slot,flip:BD.flip});
-/* a puzzle place of the map (TRICKS): puzzles with one theme. An easy place asks for less than your rating, a hard one for more (GAP), and every miss makes it EASE easier until the next clean solve. What the theme is stays a secret until NEED are solved without help.
+/* a puzzle place of the map (TRICKS): puzzles with one theme. An easy place asks for less than your rating, a hard one for more (GAP), and every miss makes it EASE easier until the next clean solve. Its name shows from the start, but what the theme is stays a secret until NEED are solved without help.
  On another day the same again gives the gold flag, now well mixed. S.mp.k: n: solved in this round, m: misses it still makes up for, d: the day it was finished, g: gold */
 const NEED=3,EASE=100,spotOf=T=>S.mp.k[T]||{n:0};
 function trick(T){if(!ALL.some(p=>p.s===T))return void toast('The puzzles are still loading. One moment.');begun();
@@ -221,9 +221,9 @@ function trick(T){if(!ALL.some(p=>p.s===T))return void toast('The puzzles are st
   l=free(all).length?free(all):all.filter(p=>p.id!==G?.p?.id),p=pick(l.sort((a,b)=>far(a)-far(b)).slice(0,8)),first=!S.seen[p.id];
  load(p,'trick');Object.assign(G,{T,first,secret:!k.d,again});$('pt').innerHTML=`<span>${TRICKS[T].name}</span>`;base();if(!k.d||again)say($('s1').textContent,`${Math.min(k.n,NEED-1)} of ${NEED} solved${again?' for the gold flag. Other tricks are mixed in.':'.'}`)}
 // what a solved puzzle does for its place: [title, text]
-function found(clean){const T=G.T,k=S.mp.k[T]??={n:0},n=NEED,{t}=TRICKS[T],[th,what]=THEMES[t];if(clean)k.m=Math.max(0,(k.m||0)-1);
- if(k.d&&!G.again)return['',k.g?'':'Come back another day for the gold flag.'];if(!clean)return['',`${k.n} of ${n} solved. This one doesn't count, but the next one can.`];
- if(++k.n<n)return['',`${k.n} of ${n} solved.`];
+function found(clean){const T=G.T,k=S.mp.k[T]??={n:0},{t}=TRICKS[T],[th,what]=THEMES[t];if(clean)k.m=Math.max(0,(k.m||0)-1);
+ if(k.d&&!G.again)return['',k.g?'':'Come back another day for the gold flag.'];if(!clean)return['',`${k.n} of ${NEED} solved. This one doesn't count, but the next one can.`];
+ if(++k.n<NEED)return['',`${k.n} of ${NEED} solved.`];
  const road=CB.leads(T);k.n=0;G.won=true;confetti();if(k.d){k.g=1;return['Gold flag!',`You know the ${th.toLowerCase()} by heart.`]}
  k.d=today();G.secret=false;return[`You found the ${th}!`,what+(road?' A new road appears on the map.':'')]}
 const OP=openings({analyse:o=>AN.open(o),$,S:()=>S,G:()=>G,save,say,acts,sync,last,mark,clr,snd,gain,tick,show,toast,draw,begin});
