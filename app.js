@@ -12,6 +12,7 @@ import {board} from './board.js';
 import {LEVEL} from './music.js';
 import {music} from './engine.js';
 import {sounds,touch,BOARDS} from './sound.js';
+import {BOARD,drawn,piece,sheet} from './art/sets.js';
 import {goal} from './gear.js';
 import {RATINGS} from './life.js';
 import {picture,gearPicture,anybody,gearOf,clothes,editor,FREE,CLOTHES} from './people.js';
@@ -26,23 +27,6 @@ import {other,cap,spoken,facts,words,hints,play as put1} from './explain.js';
 const $=i=>document.getElementById(i), KEY='castle-climb-v1';
 const today=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return dayOf(d)};
 const later=(ms,f)=>setTimeout(f,ms), pick=a=>a[Math.random()*a.length|0];
-
-/* ---------- pieces: drawn on a 45 x 45 box ---------- */
-const SH={
- p:'<circle cx="22.5" cy="13.500" r="6.500"/><path d="M18.500 19h8c0 7 2 11 6 17h-20c4-6 6-10 6-17z"/><path d="M16.500 18.200h12" stroke-width="3.500"/>',
- r:'<path d="M11 7h6v4h3V7h5v4h3V7h6v9l-4 4v11l3 5H12l3-5V20l-4-4z"/><path d="M15.500 20h14" fill="none"/>',
- b:'<circle cx="22.500" cy="6.500" r="2.700"/><path d="M22.500 9c7.500 5 9.500 10.500 7.500 15.500-.8 2-2 3-3 4l3 7.500H15l3-7.500c-1-1-2.200-2-3-4C13 19.500 15 14 22.500 9z"/><path d="M25.500 13.500l-3.500 6M17.500 28.500h10" fill="none"/>',
- n:'<path d="M14 36c0-8 5.500-10 6-15.500-3 1.500-4.500 4.500-8 5-3 .3-5-2.500-4-5.300C9.500 16.500 13 14 14.500 10L15 4.500l5.500 3.700C29.500 9 35 16 34.500 27c0 4-.7 6-1.500 9z"/><path d="M27 13c3 4 4 8 3.500 14" fill="none"/>',
- q:'<path d="M8 14l6.500 8 2.500-13 5.500 11L28 9l2.500 13 6.500-8-3.500 18 1 4h-24l1-4z"/><circle cx="7.500" cy="12" r="2.600"/><circle cx="17" cy="7.500" r="2.600"/><circle cx="28" cy="7.500" r="2.600"/><circle cx="37.500" cy="12" r="2.600"/>',
- k:'<path d="M21 2.500h3v3.300h3.500v3H24V14h-3V8.800h-3.500v-3H21z"/><path d="M22.500 13c3 0 4.500 2 4.500 4 4-3 11.500-1.500 10.500 6-.6 4-4 6.500-5 9l.5 4h-21l.5-4c-1-2.500-4.400-5-5-9-1-7.500 6.500-9 10.500-6 0-2 1.500-4 4.500-4z"/><path d="M12.500 31.500c6-2 14-2 20 0" fill="none"/>'};
-const face={p:[20,25,11.200],r:[19,26,24],b:[19.800,25.200,22],q:[19,26,26],k:[19,26,23],n:[0,0,0]};
-function piece(t,c,fun){
- const [f,s]=c==='w'?['#fffaf0','#3b2a1b']:['#5a4636','#1f140c'], hi=c==='w'?'':'<path d="M13 38.500h19" stroke="#9a8168" stroke-width="1.500"/>';
- let e=t==='n'?`<circle cx="17.800" cy="14" r="1.500" fill="${c==='w'?s:'#f2e0bf'}" stroke="none"/>`:'';
- // fun: a face. It smiles, or thinks ('think'): the eyes look up, one brow is raised and the mouth is slanted. The knight shows it with its eye
- if(fun){const [a,b,y]=face[t],hm=fun==='think';e=t==='n'?`<circle cx="18" cy="14.500" r="2.600" fill="#fff" stroke="none"/><circle cx="${hm?18.300:17.500}" cy="${hm?13.300:14.700}" r="1.400" fill="#210a18" stroke="none"/><path d="M10.500 22.500q2 1 3.500-.5" fill="none"/>${hm?'<path d="M15.400 10.300q2.600-1.900 5.200-.3" fill="none" stroke-width="1.400"/>':''}`
-  :`<g stroke="none" fill="#210a18"><circle cx="${hm?a+.6:a}" cy="${hm?y-.4:y}" r="1.300"/><circle cx="${hm?b+.6:b}" cy="${hm?y-.4:y}" r="1.300"/></g><path d="${hm?`M${(a+b)/2-1.200} ${y+3.300}l3-.7M${b-1} ${y-3}q1.600-1 3.200-.3`:`M${(a+b)/2-1.800} ${y+2.300}q1.800 2.200 3.600 0`}" fill="none" stroke="#210a18" stroke-width="1.100"/>`}
- return `<svg viewBox="0 0 45 45" aria-hidden="true"><g fill="${f}" stroke="${s}" stroke-width="1.700" stroke-linejoin="round" stroke-linecap="round">${SH[t]}<rect x="9.500" y="35.500" width="26" height="6" rx="3"/>${hi}${e}</g></svg>`}
 
 /* ---------- facts ---------- */
 const TH={mateIn1:['Mate in 1','One move ends the game.'],mateIn2:['Mate in 2','Force checkmate in two moves.'],mateIn3:['Mate in 3','Force checkmate in three moves.'],fork:['Fork','One piece attacks two targets at once.'],pin:['Pin','A piece can\'t move without losing what\'s behind.'],skewer:['Skewer','Attack a big piece; when it moves, take what\'s behind.'],discoveredAttack:['Discovered attack','Move one piece to unleash another behind it.'],sacrifice:['Sacrifice','Give up material to get more back.'],deflection:['Deflection','Drag a defender away from its job.'],hangingPiece:['Hanging piece','Something is undefended. Take it.'],trappedPiece:['Trapped piece','Catch a piece that has no safe square.'],backRankMate:['Back rank mate','The king is boxed in behind its own pawns.'],smotheredMate:['Smothered mate','A knight mates a king surrounded by its own pieces.'],promotion:['Promotion','Get a pawn to the far end.'],endgame:['Endgame','Few pieces left, every move counts.'],quietMove:['Quiet move','No check, no capture, but deadly.']};
@@ -92,8 +76,11 @@ const what=()=>{const g=G;if(!g)return unheard?STILL:heard; // the board is only
  if(m.fen!==f){const l=g.ch.history({verbose:true}).map(m=>m.from+m.to),o=names.opening(l);Object.assign(m,{fen:f,tune:o.key,still:!l.length,stage:g.ch.board().flat().filter(p=>p&&!'pk'.includes(p.type)).length<5?2:+o.left})}
  return heard={...m,left:VS.left(g)}};
 const mus=music(()=>S.mu,what),tune=()=>{if(view!=='play')unheard=true;mus.play(view==='play'?undefined:land())};
-const notes=()=>{for(const i of['mmus','pmus']){const b=$(i);b.dataset.l=S.mu;b.setAttribute('aria-label',`Music: ${LEVEL[S.mu].toLowerCase()}`)}};
-const snd=sounds(()=>({on:S.snd,board:BOARDS[S.sb]?S.sb:'soft'}));
+const notes=()=>{for(const i of['mmus','pmus']){const b=$(i);b.dataset.l=S.mu;b.setAttribute('aria-label',`Music: ${LEVEL[S.mu].toLowerCase()}`)}
+ $('psnd').dataset.l=S.snd?2:0;$('psnd').setAttribute('aria-label',`Pieces: ${S.snd?'on':'off'}`)};
+// the board, its pieces and its sound belong together (S.sb). S.snd only turns the sound off
+const mat=()=>BOARDS[S.sb]?S.sb:'soft',snd=sounds(()=>({on:S.snd,board:mat()}));
+let laid;const lay=()=>{const k=mat();if(k===laid)return;laid=k;$('pcd').innerHTML=sheet(k);for(const[n,v]of Object.entries(BOARD[k]))document.documentElement.style.setProperty('--'+n,v)};
 for(const k of['good','up','fall']){const f=snd[k];snd[k]=()=>{if(S.snd)mus.hush();f()}} // the music steps back for these
 
 /* ---------- toasts, pop-ups ---------- */
@@ -108,7 +95,7 @@ function gain(x){S.xp+=x}
 let view='openings',tab='openings',G=null,R=null; // tab: the page a puzzle or game was started from, where Back leads
 const fresh=()=>({openings:()=>CB.page(),badges:me,diary:()=>DI.list()})[view]?.();
 let look=()=>{}; // looks for a new version, set at the end of this file
-function show(v){const from=view;view=v;if(v!=='play'){tab=v;look()}for(const i of['openings','badges','diary','play'])$(i).hidden=i!==v;
+function show(v){lay();notes();const from=view;view=v;if(v!=='play'){tab=v;look()}for(const i of['openings','badges','diary','play'])$(i).hidden=i!==v;
  if(v!=='play'){G=null;if(R){clearInterval(R.iv);R=null}}scrollTo(0,0);({openings:()=>CB.page(),badges:me,diary:()=>DI.list(from)})[v]?.();if(v!=='play'){VS.badge();VS.study();MY.study()}tune()}
 const sketch=(line,box)=>`<svg viewBox="${box}" aria-hidden="true">${pen('me',line,'colour')}</svg>`; // a drawing in the style of the map, from the words of art/draw.js
 $('mart').innerHTML=sketch('^l,300 mountain@-60,214*.8 mountain@352,212*.9 mill@20*.75 tree@78*.7 castle@150*.95 tree@214*.55/fir house@256*.7 timber@312*.7 tree@372*.7','-90 74 480 168');
@@ -131,11 +118,11 @@ const ratings=()=>{const k=rank(),nx=RANK.find(r=>r[0]>k[0]);return[{n:'Puzzles'
  ...[['bullet','Bullet'],['blitz','Blitz'],['rapid','Rapid'],['no','Daily and No clock']].map(([g,n],i)=>({n,r:!S.gp[g]?0:g==='no'?S.gr:S.gs[g]?.r||0,i:['sword','shield','cape','armour'][i],t:goal(g,S.gp[g])}))]};
 // your rating over time, first for the speed you played last
 function past(){const now=Date.now(),l=Object.entries(S.rh).filter(([,p])=>p.length),of=k=>k==='no'?S.gr:S.gs[k]?.r;$('rgh').hidden=!l.length;if(l.length)graph($('rgr'),{lines:Object.fromEntries(l.map(([k,p])=>[k,[...p,[now,of(k)||p.at(-1)[1]]]])),k:l.reduce((a,b)=>b[1].at(-1)[0]>a[1].at(-1)[0]?b:a)[0]},now)}
-function me(){rows();mirror();$('mst').textContent=streak()?`${streak()}-day streak`:'';MY.show();past();
- const now=S.snd?BOARDS[S.sb]?S.sb:'soft':'';for(const b of $('snd').children)b.setAttribute('aria-pressed',b.dataset.b===now)}
+function me(){lay();rows();mirror();$('mst').textContent=streak()?`${streak()}-day streak`:'';MY.show();past();
+ for(const b of $('snd').children)b.setAttribute('aria-pressed',b.dataset.b===laid)}
 
 /* ---------- board ---------- */
-const BD=board({$,piece:(...a)=>piece(...a),hand:snd.hand}),{sync,clr,mark,last,select,draw}=BD;
+const BD=board({$,piece,hand:snd.hand}),{sync,clr,mark,last,select,draw}=BD;
 // a new game on the board. look: what the board shows around it and who gets the moves (board.js). G.on: may the player move? The board follows it
 const begin=(ch,side,o,look)=>{if(view!=='play')show('play');let on=false;const g=G=Object.defineProperty({ch,side,...o},'on',{get:()=>on,set:v=>{on=v;if(g===G)BD.lock(!v)}});
  for(const[c,v]of[['ex',G.an],['vs',G.vs],['fin',0]])$('play').classList.toggle(c,!!v);$('cb').hidden=true;BD.open({ch,side,...look});return g};
@@ -154,7 +141,7 @@ function next(mode,T){let p;begun();
  else p=near(600+R.score*55,x=>!R.used.has(x.id));
  load(p,mode);if(mode==='mixed'){G.T=T;$('pt').textContent=ISLE[T]}}
 function load(p,mode){const ch=new Chess(p.fen),g=begin(ch,other(ch.turn()),{p,mode,i:0,miss:false,help:0},{onMove:attempt});
- $('pt').textContent=NAMES[mode];$('pr').textContent=mode==='rush'?'':`Rated ${p.r}`;$('hud').hidden=mode!=='rush';
+ $('pt').textContent=NAMES[mode];$('pr').innerHTML=mode==='rush'?'':`<span class="sr">Rated </span>${p.r}`;$('hud').hidden=mode!=='rush';
  say(G.side==='w'?'White to move':'Black to move','Watch their last move, then find the best reply.');
  mode==='rush'?acts():(base(),fish.start());
  later(mode==='rush'?280:600,()=>{if(g===G){step();G.on=true}})}
@@ -253,10 +240,11 @@ $('back').onclick=()=>{if(R)endRush();else show(tab)};
 $('rows').onclick=e=>{if(e.target.closest('[data-g=diary]'))show('diary')};
 $('dback').onclick=$('tome').onclick=()=>show('badges');$('mback').onclick=()=>show('openings');
 const msg=t=>$('setmsg').textContent=t;
-// Off and the boards, each with a pawn on felt, wood or stone. A tap plays a move and a capture
-$('snd').innerHTML=Object.entries({'':'Off',...BOARDS}).map(([k,n])=>`<button data-b="${k}"><i class="${k}">${k?piece('p','w'):'<svg viewBox="0 0 45 45" aria-hidden="true"><path d="M8 17h7l10-8v27l-10-8H8z" fill="#664a30"/><path d="M31 17l9 11M40 17l-9 11" stroke="#664a30" stroke-width="3.5" stroke-linecap="round"/></svg>'}</i>${n}</button>`).join('');
-$('mmus').onclick=$('pmus').onclick=()=>{S.mu=(S.mu+1)%3;notes();mus.sync();toast(`Music: ${LEVEL[S.mu].toLowerCase()}`,true);save()};notes();
-$('snd').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.b;S.snd=!!k;if(k)S.sb=k;save();me();snd.move({piece:'n'});clearTimeout(taste);taste=setTimeout(()=>snd.move({piece:'r',captured:'p'}),450)};let taste;
+// the boards, each with two of its pieces. A tap plays a move and a capture
+$('snd').innerHTML=Object.entries(BOARDS).map(([k,n])=>`<button data-b="${k}"><span>${[['n','w','ls','lt'],['q','b','ds','dk']].map(([t,c,f,i],x)=>`<i style="background-color:${BOARD[k][f]};background-image:${BOARD[k][i].replaceAll('"',"'")};background-position:${x*33}% 0">${drawn(k,t,c)}</i>`).join('')}</span>${n}</button>`).join('');
+$('mmus').onclick=$('pmus').onclick=()=>{S.mu=(S.mu+1)%3;notes();mus.sync();toast(`Music: ${LEVEL[S.mu].toLowerCase()}`,true);save()};
+$('psnd').onclick=()=>{S.snd=!S.snd;notes();snd.move({piece:'n'});toast(`Pieces: ${S.snd?'on':'off'}`,true);save()};
+$('snd').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.sb=b.dataset.b;save();me();snd.move({piece:'n'});clearTimeout(taste);taste=setTimeout(()=>snd.move({piece:'r',captured:'p'}),450)};let taste;
 $('copy').onclick=()=>{const c=btoa(unescape(encodeURIComponent(JSON.stringify(S))));navigator.clipboard?.writeText(c).then(()=>msg('Copied. Paste it into the other copy.'),()=>{$('code').value=c;$('code').select();msg('Select the code above and copy it.')})};
 // the code joins what is here, so an old one can't undo anything. Its castle is brought up to date first, and both diaries are stored, because the save has no room for all of it
 $('restore').onclick=async()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('code').value.trim()))));if(typeof o.xp!=='number'||!o.seen)throw 0;const c={...adopt(o),era:S.era};await CB.sync(c);if(c.lv<7)return msg('The opening book didn\'t load. Reopen the game to try again.');const l=await stored.keep(S).then(()=>stored.keep(c)).then(stored.all).catch(()=>({pg:[]}));S=merge(S,c,l.pg.map(g=>g.id));save();me();$('code').value='';msg('Progress restored. What you had here is kept too.')}catch{msg('That code doesn\'t look right. Copy it again in full.')}};

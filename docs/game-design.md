@@ -99,7 +99,7 @@ How to do each step: `docs/places-look/README.md`.
 - Phones without WebGL still see a flat drawing of everybody (`flat()` in `people.js`).
 - One paint for all (`art/look.js`). The app keeps to a single WebGL renderer, the one of the map.
 
-**The same on every screen.** Paper, ink lines, corners that look cut by hand, a lettered title and a calm text face. One red button says what comes next. The board stays quiet and clear, because there you have to think: no picture behind it, and light and dark squares easy to tell apart.
+**The same on every screen.** Paper, ink lines, corners that look cut by hand, a lettered title and a calm text face. One red button says what comes next. The board stays quiet and clear, because there you have to think: no picture behind it, and light and dark squares easy to tell apart. Since 15.0 there are three, drawn after the three sounds: felt, carved wood and marble, each with its own pieces. Their outlines stay close to each other, and grain and veins are faint: stronger ones looked like cracks.
 
 ## Learning
 
