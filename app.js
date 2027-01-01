@@ -1,5 +1,6 @@
 import {Chess} from './chess.js';
 import {graph} from './graph.js';
+import {draw as pen} from './art/draw.js';
 import {BACK,PLACE,START,update,settling,rest,jump} from './elo.js';
 import {openings} from './openings.js';
 import {castles} from './climb.js';
@@ -34,8 +35,8 @@ const SH={
  k:'<path d="M21 2.500h3v3.300h3.500v3H24V14h-3V8.800h-3.500v-3H21z"/><path d="M22.500 13c3 0 4.500 2 4.500 4 4-3 11.500-1.500 10.500 6-.6 4-4 6.500-5 9l.5 4h-21l.5-4c-1-2.500-4.400-5-5-9-1-7.500 6.500-9 10.500-6 0-2 1.500-4 4.500-4z"/><path d="M12.500 31.500c6-2 14-2 20 0" fill="none"/>'};
 const face={p:[20,25,11.200],r:[19,26,24],b:[19.800,25.200,22],q:[19,26,26],k:[19,26,23],n:[0,0,0]};
 function piece(t,c,fun){
- const [f,s]=c==='w'?['#fffaf0','#3a2430']:['#4a2238','#210a18'], hi=c==='w'?'':'<path d="M13 38.500h19" stroke="#8d5273" stroke-width="1.500"/>';
- let e=t==='n'?`<circle cx="17.800" cy="14" r="1.500" fill="${c==='w'?s:'#ffd9b0'}" stroke="none"/>`:'';
+ const [f,s]=c==='w'?['#fffaf0','#3b2a1b']:['#5a4636','#1f140c'], hi=c==='w'?'':'<path d="M13 38.500h19" stroke="#9a8168" stroke-width="1.500"/>';
+ let e=t==='n'?`<circle cx="17.800" cy="14" r="1.500" fill="${c==='w'?s:'#f2e0bf'}" stroke="none"/>`:'';
  // fun: a face. It smiles, or thinks ('think'): the eyes look up, one brow is raised and the mouth is slanted. The knight shows it with its eye
  if(fun){const [a,b,y]=face[t],hm=fun==='think';e=t==='n'?`<circle cx="18" cy="14.500" r="2.600" fill="#fff" stroke="none"/><circle cx="${hm?18.300:17.500}" cy="${hm?13.300:14.700}" r="1.400" fill="#210a18" stroke="none"/><path d="M10.500 22.500q2 1 3.500-.5" fill="none"/>${hm?'<path d="M15.400 10.300q2.600-1.900 5.200-.3" fill="none" stroke-width="1.400"/>':''}`
   :`<g stroke="none" fill="#210a18"><circle cx="${hm?a+.6:a}" cy="${hm?y-.4:y}" r="1.300"/><circle cx="${hm?b+.6:b}" cy="${hm?y-.4:y}" r="1.300"/></g><path d="${hm?`M${(a+b)/2-1.200} ${y+3.300}l3-.7M${b-1} ${y-3}q1.600-1 3.200-.3`:`M${(a+b)/2-1.800} ${y+2.300}q1.800 2.200 3.600 0`}" fill="none" stroke="#210a18" stroke-width="1.100"/>`}
@@ -97,7 +98,7 @@ for(const k of['good','up','fall']){const f=snd[k];snd[k]=()=>{if(S.snd)mus.hush
 let tq=[],tb=0;
 // now: in place of the one that shows, for a button that is tapped again and again
 function toast(m,now){if(now&&tb){$('toast').textContent=m;return}if(m)tq.push(m);if(tb||!tq.length)return;tb=1;$('toast').textContent=tq.shift();$('toast').hidden=false;later(2300,()=>{$('toast').hidden=true;tb=0;toast()})}
-function confetti(){for(let i=0;i<28;i++){const e=document.createElement('i');e.className='cf';e.style.cssText=`left:${Math.random()*100}vw;background:${pick(['#ff5b3e','#ffce4a','#f3ead8','#5fa9a6'])};animation-delay:${Math.random()*.4}s`;document.body.append(e);later(2300,()=>e.remove())}}
+function confetti(){for(let i=0;i<28;i++){const e=document.createElement('i');e.className='cf';e.style.cssText=`left:${Math.random()*100}vw;background:${pick(['#a8503a','#cf9d35','#6f8450','#54708a'])};animation-delay:${Math.random()*.4}s`;document.body.append(e);later(2300,()=>e.remove())}}
 function pop(art,h,t,btn,f){$('pop').innerHTML=`<div class="m">${art}</div><h2>${h}</h2><p>${t}</p><button class="big">${btn}</button>`;$('pop').hidden=false;const b=$('pop').querySelector('button');b.focus({focusVisible:false});b.onclick=()=>{$('pop').hidden=true;f&&f()}}
 function gain(x){S.xp+=x}
 
@@ -107,13 +108,13 @@ const fresh=()=>({openings:()=>CB.page(),badges:me,diary:()=>DI.list()})[view]?.
 let look=()=>{}; // looks for a new version, set at the end of this file
 function show(v){const from=view;view=v;if(v!=='play'){tab=v;look()}for(const i of['openings','badges','diary','play'])$(i).hidden=i!==v;
  if(v!=='play'){G=null;if(R){clearInterval(R.iv);R=null}}scrollTo(0,0);({openings:()=>CB.page(),badges:me,diary:()=>DI.list(from)})[v]?.();if(v!=='play'){VS.badge();VS.study();MY.study()}tune()}
-const ico={diary:'<rect x="4" y="4" width="44" height="44" rx="13" fill="#ffce4a"/><path d="M15 13h19a3 3 0 013 3v20a3 3 0 01-3 3H15z" fill="#fffaf0" stroke="#3a2500" stroke-width="2.600" stroke-linejoin="round"/><path d="M20 13v26" stroke="#3a2500" stroke-width="2.600"/><path d="M25 21h7M25 27h7" stroke="#ff5b3e" stroke-width="3" stroke-linecap="round"/>'};
-const svg=(k)=>`<svg viewBox="0 0 52 52" aria-hidden="true">${ico[k]}</svg>`;
+const sketch=(line,box)=>`<svg viewBox="${box}" aria-hidden="true">${pen('me',line,'colour')}</svg>`; // a drawing in the style of the map, from the words of art/draw.js
+$('mart').innerHTML=sketch('^l,300 mountain@-60,214*.8 mountain@352,212*.9 mill@20*.75 tree@78*.7 castle@150*.95 tree@214*.55/fir house@256*.7 timber@312*.7 tree@372*.7','-90 74 480 168');
 // your piece with its gear, the same on the map and in a game
-const hero=(above,mood=1)=>{const t=rank()[1];return dress(piece(t,'w',mood),t,S.gp,MY.own(),above,mood)};
+const hero=(mood=1)=>{const t=rank()[1];return dress(piece(t,'w',mood),t,S.gp,MY.own(),mood)};
 const bare=()=>piece(rank()[1],'w',1).replace(/^<svg[^>]*>|<\/svg>$/g,'');
 // on Me: the games that aren't finished, and the diary
-function rows(){$('rows').innerHTML=VS.cards()+row('diary',svg('diary'),'Diary',DI.today(),'›')}
+function rows(){$('rows').innerHTML=VS.cards()+row('diary',sketch('^0 book@150,222*1.1','100 138 100 100'),'Diary',DI.today(),'›')}
 const row=(g,i,b,s,e)=>`<button class="row" data-g="${g}">${i}<span><b>${b}</b><span class="soft">${s}</span></span><em>${e}</em></button>`;
 // what happens at the places for games and on Champions' Isle (GAMES and ISLE in land-data.js). left: how much waits there, who: the opponent who stands there, sign: what the game waits for that is going on there
 const spots={left:k=>!P.length?0:k==='daily'?3-daily().done.length:k==='fix'?VS.waiting()+S.om.length+missed().length:0,who:i=>hosts(i)?VS.sits(i):'',sign:i=>VS.sign(i),
@@ -136,7 +137,7 @@ const begin=(ch,side,o,look)=>{if(view!=='play')show('play');let on=false;const 
 
 /* ---------- playing ---------- */
 const NAMES={daily:"Today's three",review:'Fix puzzle mistakes',rush:'Rush'};
-function say(a,b='',mood=1){$('s1').textContent=a;$('s2').textContent=b;hero(false,'think');$('sm').innerHTML=hero(false,mood)} // the thinking face is painted ahead, so that it is there at once
+function say(a,b='',mood=1){$('s1').textContent=a;$('s2').textContent=b;hero('think');$('sm').innerHTML=hero(mood)} // the thinking face is painted ahead, so that it is there at once
 function acts(...l){$('act').innerHTML='';for(const[t,f,big,sub]of l){const b=document.createElement('button');b.className=big?'big':'pill';b.textContent=t;if(sub){const s=document.createElement('small');s.textContent=sub;b.append(s)}b.onclick=f;$('act').append(b)}}
 // everybody begins at 900, and the first puzzles find the level without a word about it (elo.js)
 const begun=()=>{if(!S.r){S.r=900;S.rd=START}};
@@ -203,7 +204,7 @@ async function why(){const g=G,w=G?.wrong;if(!g.on||!w)return;g.on=false;select(
  const back=()=>{if(g!==G)return;while(n--)g.ch.undo();sync();last(g.lm);g.on=true;base();say('Your turn again','Can you find something better?')};
  if(!f){g.on=true;base();say('No answer here','Stockfish can\'t run in this view.','think');return}
  const go=m=>{n++;sync(m);last(m);snd.move(m,{f:touch()})};go(put1(g.ch,w.u));mark('bad',w.u.slice(2,4));
- const l=(f.line||[]).slice(0,f.show+1);let i=0;const nx=()=>{if(g!==G)return;if(i<l.length){const m=l[i++];go(g.ch.move({from:m.from,to:m.to,promotion:m.promotion}));if(m.color!==f.me)draw([[m.from+m.to,'#ff5b3e']]);later(i<l.length?900:200,nx)}else{say('Here\'s why',words(f,g.p.id.charCodeAt(0)+g.p.id.charCodeAt(1)+g.i),'think');acts(['Got it',back,1])}};later(600,nx)}
+ const l=(f.line||[]).slice(0,f.show+1);let i=0;const nx=()=>{if(g!==G)return;if(i<l.length){const m=l[i++];go(g.ch.move({from:m.from,to:m.to,promotion:m.promotion}));if(m.color!==f.me)draw([[m.from+m.to,'#b0412a']]);later(i<l.length?900:200,nx)}else{say('Here\'s why',words(f,g.p.id.charCodeAt(0)+g.p.id.charCodeAt(1)+g.i),'think');acts(['Got it',back,1])}};later(600,nx)}
 function reveal(){if(!G.on)return;const[u]=now().sol,key=cap(spoken(new Chess(G.ch.fen()).move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]})));const g=G,{mode,T}=G;G.on=false;select(null);fail();say(`${key} was the move`);acts();
  if(mode==='daily'&&!S.daily.done.includes(G.p.id))S.daily.done.push(G.p.id);save();
  const go=()=>{if(g!==G)return;if(G.i<G.p.mv.length){step();later(850,go)}else{const t=themeOf(G.p);say(`${key} was the move`,fit(NARROW,[t&&`${t[0]}: ${t[1]}`,'The repair shop keeps this puzzle for you.']));finish(g,()=>next(mode,T))}};go()}
@@ -247,7 +248,7 @@ $('rows').onclick=e=>{if(e.target.closest('[data-g=diary]'))show('diary')};
 $('dback').onclick=$('tome').onclick=()=>show('badges');$('mback').onclick=()=>show('openings');
 const msg=t=>$('setmsg').textContent=t;
 // Off and the boards, each with a pawn on felt, wood or stone. A tap plays a move and a capture
-$('snd').innerHTML=Object.entries({'':'Off',...BOARDS}).map(([k,n])=>`<button data-b="${k}"><i class="${k}">${k?piece('p','w'):'<svg viewBox="0 0 45 45" aria-hidden="true"><path d="M8 17h7l10-8v27l-10-8H8z" fill="#c4e4e4"/><path d="M31 17l9 11M40 17l-9 11" stroke="#c4e4e4" stroke-width="3.5" stroke-linecap="round"/></svg>'}</i>${n}</button>`).join('');
+$('snd').innerHTML=Object.entries({'':'Off',...BOARDS}).map(([k,n])=>`<button data-b="${k}"><i class="${k}">${k?piece('p','w'):'<svg viewBox="0 0 45 45" aria-hidden="true"><path d="M8 17h7l10-8v27l-10-8H8z" fill="#664a30"/><path d="M31 17l9 11M40 17l-9 11" stroke="#664a30" stroke-width="3.5" stroke-linecap="round"/></svg>'}</i>${n}</button>`).join('');
 $('mmus').onclick=$('pmus').onclick=()=>{S.mu=(S.mu+1)%3;notes();mus.sync();toast(`Music: ${LEVEL[S.mu].toLowerCase()}`,true);save()};notes();
 $('snd').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.b;S.snd=!!k;if(k)S.sb=k;save();me();snd.move({piece:'n'});clearTimeout(taste);taste=setTimeout(()=>snd.move({piece:'r',captured:'p'}),450)};let taste;
 $('copy').onclick=()=>{const c=btoa(unescape(encodeURIComponent(JSON.stringify(S))));navigator.clipboard?.writeText(c).then(()=>msg('Copied. Paste it into the other copy.'),()=>{$('code').value=c;$('code').select();msg('Select the code above and copy it.')})};

@@ -1,7 +1,5 @@
-three.js
-kit.js
-parts.js
-things.js
 *.png
 *.json
 page/*.js
+page/art/
+page/three.js

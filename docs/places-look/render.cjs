@@ -5,7 +5,7 @@ for(const l of fs.readFileSync(D+'places.txt','utf8').split('\n')){const i=l.ind
 for(const p of places)spec[p.key]??=spec[p.name];
 {const miss=places.filter(p=>!spec[p.key]),used=places.length;if(miss.length)throw Error('no drawing: '+miss.map(p=>p.name));const s=places.map(p=>spec[p.key]);if(new Set(s).size<used)throw Error('two places look the same')}
 module.exports={places,spec,async sheet(page,list,mode,cols){
- const src=['kit.js','parts.js','things.js'].map(f=>fs.readFileSync(D+f,'utf8')).join('\n');
+ const src=fs.readFileSync(D+'../../art/draw.js','utf8').replace(/^export .*$/m,'');
  const rows=Math.ceil(list.length/cols);
  await page.setViewportSize({width:cols*300,height:rows*270});
  await page.setContent(`<body style="margin:0;background:${mode==='sketch'?'#f6f0e0':'#ecdcb6'}"><svg id=s width=${cols*300} height=${rows*270}><defs><filter id="w" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="1" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.4" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="w2" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="1" seed="19"/><feDisplacementMap in="SourceGraphic" scale="5" xChannelSelector="G" yChannelSelector="R"/></filter></defs></svg><script>${src}

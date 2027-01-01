@@ -4,25 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Opening map in 3D</title>
-<!-- Step 3 of README.md. The whole map of the app at once, with all names: world.js, models.js and land/ of the app itself -->
+<!-- Step 3 of README.md. The whole map of the app at once, without mist and with all names: world.js, art/ and land/ of the app itself. docs/places-look/land/check.cjs measures on this page -->
 <base href="../../">
 <style>
+@font-face{font-family:Gelasio;src:url(gelasio.woff2) format("woff2");font-weight:400 700}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
-body{display:flex;flex-direction:column;font:16px/1.4 Inter,system-ui,sans-serif;color:#17201f;background:#fff}
+body{display:flex;flex-direction:column;font:16px/1.4 Gelasio,Georgia,serif;color:#3b2a1b;background:#ecdcb6}
 header{display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap;padding:10px 16px}
 h1{font-size:20px}
-select,button{font:inherit;color:inherit;background:#fff;border:1px solid #ccd5d4;border-radius:8px;min-height:44px}
+select,button{font:inherit;color:inherit;background:#f7f1e1;border:1px solid #3b2a1b;border-radius:8px;min-height:44px}
 select{flex:1;min-width:0;max-width:420px;padding:0 12px}
 button{width:44px;font-size:20px;cursor:pointer}
-:focus-visible{outline:3px solid #0c7d86;outline-offset:2px}
-#v{flex:1;position:relative;overflow:hidden;background:#176f7c;touch-action:none;user-select:none;-webkit-user-select:none}
+:focus-visible{outline:3px solid #8a3b1c;outline-offset:2px}
+#v{flex:1;position:relative;overflow:hidden;background:#9db7b0;touch-action:none;user-select:none;-webkit-user-select:none}
 canvas{position:absolute;inset:0;width:100%;height:100%}
 #t{position:absolute;inset:0;pointer-events:none}
 #t span{position:absolute;left:0;top:0;width:max-content;max-width:130px;text-align:center;font-size:12px;font-weight:600;line-height:1.15;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
 #t .puzzle{color:#a8380a}#t .game{color:#1c3fc4}#t .land{font-size:16px;font-weight:700}
 #b{position:absolute;right:12px;top:12px;display:grid;gap:8px}
-#i{position:absolute;left:12px;right:12px;bottom:12px;max-width:380px;padding:12px 16px;border-radius:12px;background:#fff}
+#i{position:absolute;left:12px;right:12px;bottom:12px;max-width:380px;padding:12px 16px;border-radius:12px;background:#f7f1e1}
 #i b{display:block}#i:empty{display:none}
 #w{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:600;text-align:center;padding:24px}
 #w[hidden]{display:none}
@@ -36,8 +37,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%}
 <div id="i" role="status"></div><div id="w" role="status">Loading the islands</div></main>
 <script type="module">
 import {world,NEAR,WIDE} from './world.js';
-import {near} from './land.js';
-import {LANDS,PLACES,WORLD} from './land-data.js';
+import {LANDS,WORLD} from './land-data.js';
 const $=i=>document.getElementById(i),json=f=>fetch(f).then(r=>{if(!r.ok)throw Error(f);return r.json()}),ISLES=LANDS.map(l=>l.name);
 let E;const tags=[],spots=[];
 const about=p=>p.kind==='opening'?p.harbour?'Harbour, the start of the island':`Opening, level ${p.level} from the harbour`:p.kind==='puzzle'?`${p.type} puzzles, ${p.difficulty.toLowerCase()}`:p.kind==='game'?'A place for a game':'';
@@ -50,16 +50,16 @@ try{
  E=world($('v'),$('c'),{live:()=>!document.hidden,frame,tap:(X,Y)=>{const[x,y]=E.at(X,Y);let b=null,m=110;for(const s of spots){const d=Math.hypot(s.x-x,s.y-25-y);if(d<m){m=d;b=s}}tell(b)}});
  E.fly(WORLD[0]/2,WORLD[1]/2,0,true);E.run();document.addEventListener('visibilitychange',()=>document.hidden||E.run());
  for(const n in LANDS){
-  const w=await json(`land/${n}.json`),o=await E.land(n,w),K=near(w),things=[],hub=w.at[LANDS[n].hub];
+  const w=await json(`land/${n}.json`),o=await E.land(n,w),things=[];
   const mid={};net.places.forEach((p,i)=>{if(p.island!==ISLES[n])return;const[x,y]=w.at[p.kind==='opening'?i:p.kind==='crossing'?'J'+i:p.id],z=o.high(x,y);
-   if(p.kind==='crossing')return;const mouth=p.kind==='tunnel'||p.kind==='gate',m=mouth?p.kind==='tunnel'?'cave':'magic':p.kind==='opening'?PLACES[i][0]:p.kind==='game'?'game':p.id,k=K(y)*.88,v=w.vents[i];
-   if(mouth)return void things.push([m,x,y-10,k]);
-   things.push([p.kind==='special'?'pad2':'pad',x,y,K(y),{z}]);if(p.harbour)things.push(['ship',x-130,y+176,k,{z:0}],['pier',x,y,1,{z:z-9}]);else things.push(v?[m,v[0],v[1],v[2]/100]:[m,x,y-(m==='city'?52:42)*K(y),k]);
+   if(p.kind==='crossing')return;
+   if(p.kind==='tunnel'||p.kind==='gate')return void things.push([p.kind==='tunnel'?'cave':'magic',x,y-10]);
+   things.push(['@'+(p.kind==='opening'?i:p.id)],[p.kind==='special'?'pad2':'pad',x,y,1,{z}]);if(p.harbour)things.push(['ship',x-130,y+176,1,{z:0}]);
    const s={p,x:x+o.x,y:y+o.y,z};spots.push(s);tag(p.kind==='puzzle'?p.type:p.name,p.kind,s.x,s.y+24,z);(mid[p.land]??=[]).push(s)});
   E.show(o,new Set(w.ways.keys()),things);
   for(const l in mid){const c=mid[l],a=[0,1].map(z=>c.reduce((s,q)=>s+(z?q.y:q.x),0)/c.length);tag(l,'land',...a,60)}
  }
- E.lanes(all.lanes.map(l=>l.pts));
+ E.lanes(all.lanes.map(l=>l.pts));E.reveal([[WORLD[0]/2,WORLD[1]/2,1e5]]);
  for(const l of[...new Set(spots.map(s=>s.p.land))]){const g=document.createElement('optgroup');g.label=l;for(const s of spots.filter(s=>s.p.land===l).sort((a,b)=>a.p.kind.localeCompare(b.p.kind)*-1||a.p.name.localeCompare(b.p.name)))g.append(new Option(s.p.name,spots.indexOf(s)));$('q').append(g)}
  $('q').prepend(new Option('Go to a place',''));$('q').value='';
  $('q').onchange=()=>{const s=spots[$('q').value];if(s){E.fly(s.x,s.y-20,NEAR);tell(s)}};

@@ -9,7 +9,7 @@ const cut=(a,b)=>{const i=src.indexOf(a),j=src.indexOf(b,i);if(i<0||j<0)throw Er
 {const t=new URL('.terrain.tmp.mjs',root);fs.writeFileSync(t,build());try{for(const o of await Promise.all(SEED.map((s,i)=>promisify(execFile)('node',[t.pathname,i,s]))))process.stdout.write(o.stdout)}finally{fs.unlinkSync(t)}if(process.argv[2]!=='land')await import('./sea.mjs');await import('./app.mjs')}
 function build(){
  const furnish=swap(cut('const furnish=w=>','// the end: terrain'),'/*spots*/',' const built=[];');
- return `import fs from 'fs';import{LANDS,REGIONS,PLACES}from'./land-data.js';import{ASSETS}from'./land.js';import{hills}from'./tools/map/hills.mjs';
+ return `import fs from 'fs';import{LANDS,REGIONS,PLACES}from'./land-data.js';import{ASSETS}from'./docs/opening-map/flat.js';import{hills}from'./tools/map/hills.mjs';
 const RG=+process.argv[2],ME=LANDS[RG],NET=JSON.parse(fs.readFileSync('${new URL('network.json',here).pathname}')),K=2; // K: how many steps of the land one step of the network is
 const isle=LANDS[RG].name,ALL=NET.places.filter(p=>p.island===isle).map(p=>RG===1||RG===2?{...p,y:-p.y}:p) /* the two southern islands are turned over, so that every harbour looks south and its island grows up from it */,HUB=String(ME.hub),name=Object.fromEntries(NET.places.map((p,i)=>[p.id,p.kind==='opening'?String(i):p.kind==='crossing'?'J'+i:p.id]));
 const PAD=1.4,Q=Math.sqrt(ALL.length/33)*PAD,up16=v=>Math.round(v/16)*16,W=up16(2496*Q+500*Math.max(0,1-Q)),H=up16(408+2600*Q+600*Math.max(0,1-Q)) /* PAD: how much more land there is than the places need */,C=16,NX=W/C,NY=H/C,N=NX*NY,X=c=>c%NX,Y=c=>c/NX|0,at=(x,y)=>(y|0)*NX+(x|0),D8=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]],sx=x=>x*Q,sy=y=>408+(y-408)*Q;

@@ -1,5 +1,5 @@
-// The drawings of the places on the opening map, for the list of places, and the small things on the land. The map itself is 3D (models.js); docs/opening-map/terrain.mjs reads the sizes of the small things.
-import {TRICKS,MIXED,RIVAL} from './land-data.js';
+// Flat drawings from version 9 to 12 of the app, not part of it any more: picture.cjs still draws them, and terrain.mjs reads how many of the small things there are, how big they are and where they may stand (ASSETS).
+import {TRICKS,MIXED,RIVAL} from '../../land-data.js';
 import {THINGS,LOOK} from './signs.js';
 // drawn from the front and a little from above: every shape has a light front, a dark side and a top
 const BR=['#f58c66','#bf5238','#a8323e','#5a1a24','#ffb08c'],ST=['#ddd4c4','#a0957f','#4d6f9c','#4a4236','#f5efe2'],WO=['#d99a58','#96602c','#8a4a24','#4a2a12','#f0bb80'],IR=['#8b9bb2','#4b5a70','#33405a','#1c2433','#b9c6d8'],CM=['#fff3dc','#d3b68c','#d6533c','#5a1a24','#ffffff'];

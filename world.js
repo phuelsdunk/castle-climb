@@ -1,136 +1,163 @@
-// The opening map in 3D, drawn with three.js: the land, the sea, the models and the camera. It knows nothing about the game: map.js says what stands where and puts the letters and buttons on top.
-// The land is built from the heights of the generator (land/N.relief, tools/map) with its mountains and volcanoes (rocks()), its colours are painted pictures (land/N.ground), and everything on it is a solid model made by code (models.js).
-// The world has x to the right, y up the screen (so the map's y with a minus) and z up into the air
+// The opening map in 3D, drawn in pen and watercolour with three.js: the land, the sea, the models and the camera. It knows nothing about the game: map.js says what stands where and puts the letters and buttons on top.
+// The land is built from the heights of the generator (land/N.relief, art/ground.js), its colours come from the lands (art/themes.js), and everything on it is a solid model made by code (art/things3.js, built beside the page by art/build.js).
+// Two steps make the picture (art/look.js): first colours, shades and the number of every shape, then the ink where these change. Nothing is drawn while nothing changes.
+// Here x goes to the right, y up into the air and z towards you, so the y of the map is z
 import * as T from './three.js';
-import {make} from './models.js';
-import {figure} from './figure.js';
-import {ASSETS,near} from './land.js';
-import {LANDS,WORLD} from './land-data.js';
+import {paint,finish,NOISE} from './art/look.js';
+import {island,whose,C,wide} from './art/ground.js';
+import {THEME,THINGS,SEA} from './art/themes.js';
+import {painting} from './portrait.js';
+import {LANDS,WORLD,REGIONS} from './land-data.js';
 export const NEAR=.645,WIDE=.42; // the size on the screen: normal, and from where on names of places and buttons are left out
-const MOST=1.6,SHARP=.3,FAR=.17,STEPS=[.14,.3,NEAR,1,MOST],TILT=42*Math.PI/180,MID=30,C=16; // SHARP: from where on the sharp squares are there. MID: fingers move the land as if it lay at this height. C: how wide a spot of the relief is
-const get=f=>fetch('land/'+f).then(r=>{if(!r.ok)throw Error(f);return r}),calm=globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches;
-const canvas=(a,b)=>{const c=document.createElement('canvas');c.width=a;c.height=b;return c},tex=c=>{const t=new T.CanvasTexture(c);t.colorSpace='';t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=4;return t};
-const paper=async b=>{const i=await createImageBitmap(b),c=canvas(i.width,i.height);c.getContext('2d').drawImage(i,0,0);i.close();return tex(c)};
-// The camera looks from the side but is parallel: nothing gets smaller with distance. Every corner is worked out from the middle of the world and in whole dots of the screen (spot()), so a map that moves looks exactly the same, just somewhere else. PAD: so many dots more are drawn on every side, for the ink lines at the edge
-const V=(x,y,z)=>new T.Vector3(x,y,z),PAD=26,GRID=Object.fromEntries(['gx','gy','gz','go','gs'].map(k=>[k,{value:V(1,1,1)}])),
- SPOT=`uniform vec3 gx,gy,gz,go,gs;vec4 spot(vec3 w){w-=vec3(${WORLD[0]/2}.,-${WORLD[1]/2}.,0.);vec2 p=floor(vec2(dot(gx,w),dot(gy,w))*256.+.5)/256.;return vec4((p+go.xy)/gs.xy,-dot(gz,w)/40000.,1.);}`,
- flat=({color,...o})=>new T.ShaderMaterial({...o,uniforms:{...GRID,tint:{value:V(...[1,3,5].map(i=>parseInt(color.slice(i,i+2),16)/255))}},vertexShader:SPOT+'void main(){gl_Position=spot((modelMatrix*vec4(position,1.)).xyz);}',fragmentShader:'uniform vec3 tint;void main(){gl_FragColor=vec4(tint,.8);}'}),Z1=V(0,0,1);
-/* The look of the drawings in a real 3D world: one ordinary camera for everything, no lamp and no real shadows. TONE: every direction has its own shade, as if the sun stood in the south-west,
-   so walls that meet never look the same, from whatever side; the darker, the bluer. Walls get darker towards their foot. */
-const TONE='vec3 tone(vec3 c,vec3 n,float k){vec3 q=n*n;k*=q.x*(n.x>0.?.7:.9)+q.y*(n.y<0.?1.:.8)+q.z*(n.z>0.?1.07:.6);k=k>.93?1.06:k>.78?.9:.72;return c*k*mix(vec3(.93,.95,1.12),vec3(1.),smoothstep(.68,.98,k));}';
-const drawn=({alpha=1,mark=1}={})=>new T.ShaderMaterial({side:T.DoubleSide,transparent:alpha<1,depthWrite:alpha===1,uniforms:{...GRID,alpha:{value:alpha*mark}},vertexShader:`${SPOT}attribute vec3 color;varying vec3 tint,q;
-void main(){mat4 m=modelMatrix;
+const MOST=1.6,STEPS=[.14,.3,NEAR,1,MOST],TILT=38*Math.PI/180,MID=30; // MID: fingers move the land as if it lay at this height
+const {max,min,abs,hypot,floor,ceil,round,log2,sin,cos,PI}=Math,lim=(v,a=0,b=1)=>max(a,min(b,v)),DEEP=40000,SPOT=8,CH=32,[WW,WH]=WORLD;
+const calm=globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches,get=f=>fetch(f).then(r=>{if(!r.ok)throw Error(f);return r});
+const VIEW='uniform vec3 X,Y,Z,eye;uniform vec2 zoom;',OUT=`gl_Position=vec4(dot(wp,X)*zoom.x,dot(wp,Y)*zoom.y,-dot(wp,Z)/${DEEP}.,1.);`;
+// light and hatching on the ground, in the measures of the drawings. W: a spot on the paper
+const INKS=`${NOISE}const vec3 INK=vec3(.231,.165,.106);uniform float pen,pale,turn2;
+// a mark in two sizes, one twice as big: while you zoom one fades into the other, so nothing jumps and nothing slides over the land
+#define TWO(f) mix(f(W),f(W*.5),turn2)
+float ln(float d,float w){float f=fwidth(d)*.75+.0001;return 1.-smoothstep(w*.5-f,w*.5+f,d);}
+float seg(vec2 p,vec2 a,vec2 b){vec2 q=p-a,e=b-a;return length(q-e*clamp(dot(q,e)/dot(e,e),0.,1.));}
+float hatch(vec2 p){float g=mod(p.x*.8-p.y+.9*vn(p*.16),5.6);return ln(abs(g-2.8),.85);}
+float tuft(vec2 p,float much){vec2 s=vec2(44.,34.),i=floor(p/s),q=p-i*s;if(h1(i)>much)return 0.;q-=vec2(10.+h1(i+2.)*24.,8.+h1(i+4.)*10.);return max(ln(seg(q,vec2(0),vec2(0,9)),1.3),max(ln(seg(q,vec2(0),vec2(-3.5,7)),1.3),ln(seg(q,vec2(0),vec2(3.5,7)),1.3)));}
+float wave(vec2 p){vec2 s=vec2(74.,46.),i=floor(p/s),q=p-i*s;if(h1(i)>.5)return 0.;q-=vec2(8.+h1(i+2.)*30.,12.+h1(i+4.)*22.);if(q.x<0.||q.x>24.)return 0.;return ln(abs(q.y-3.*sin(q.x*.5236)),1.3);}
+`;
+const soil=()=>new T.ShaderMaterial({glslVersion:'300 es',side:T.DoubleSide,uniforms:{X:{value:0},Y:{value:0},Z:{value:0},eye:{value:0},zoom:{value:0},pen:{value:0},turn2:{value:0},grow:{value:0},way:{value:null},pale:{value:0},px:{value:1},sd:{value:null},tint:{value:null},high:{value:null},stone:{value:null},size:{value:new T.Vector3}},vertexShader:VIEW+`in vec4 rock;uniform vec3 size;out vec3 P,M;out vec2 D,uv0;out vec3 R;void main(){vec3 g=(modelMatrix*vec4(position,1.)).xyz,wp=g-eye;P=g;M=normal;R=rock.xyz;uv0=position.xz/size.xy;D=vec2(dot(g-vec3(9560.,0.,9816.),X),dot(g-vec3(9560.,0.,9816.),Y));${OUT}}`,fragmentShader:`precision highp float;layout(location=0) out vec4 a;layout(location=1) out vec4 b;in vec3 P,M,R;in vec2 D,uv0;uniform vec3 X,Y,Z;uniform float px;uniform float grow;uniform sampler2D way,sd,tint,high,stone;${INKS}
+void main(){vec4 s=texture(sd,uv0),r2=texture(way,uv0);float coast=s.r*255.-128.;if(coast<0.)discard;vec3 m=normalize(M),n=vec3(dot(m,X),dot(m,Y),dot(m,Z));vec2 W=D/pen;
+ float river=s.g*64.-32.,road=min(r2.r,r2.b<=grow?r2.g:1.)*64.,rk=R.x*255.,near=smoothstep(.1,.3,px),k=vn(P.xz*.02)*.6+vn(P.xz*.07)*.4-.5,elev=P.y-rk,wob=(vn(P.xz*.11)-.5)*6.;
+ // the wash of the land, stronger on the hills, with patches where the brush was wetter
+ vec3 w=texture(tint,uv0).rgb,hi=texture(high,uv0).rgb,c=mix(w,hi,.85*smoothstep(26.,74.,elev+k*26.));float p=vn(P.xz*.0065+7.)+.12*k;c=mix(c,hi,.2*smoothstep(.66,.672,p));c=mix(c,vec3(1.,.965,.867),.2*(1.-smoothstep(.27,.282,p)));
+ c=mix(vec3(.902,.827,.627),c,smoothstep(8.5,9.5,coast+k*3.));if(pale>.5)c=vec3(.98,.965,.918);
+ float steep=1.-m.y,dark=smoothstep(.2,.235,n.x+k*.16)*smoothstep(.015,.05,steep),lit=(1.-smoothstep(-.235,-.2,n.x+k*.16))*smoothstep(.015,.05,steep),h=TWO(hatch),ink=0.,much=.16+.3*smoothstep(.05,.2,steep);
+ // the line over a hill, where the ground turns away from you
+ ink=.85*(1.-smoothstep(.13,.21,n.z))*step(.05,steep)*(1.-smoothstep(-16.,-6.,river))*smoothstep(3.,9.,coast);
+ bool wet=river>0.&&rk<12.;
+ if(rk>7.){ // rock: its own colour, snow near the top, lava on a volcano
+  float f=R.y,e=smoothstep(7.,10.,rk+k*4.);vec3 r=R.z>.5?vec3(.50,.45,.40):texture(stone,uv0).rgb;float sn=f-.7+.07*sin(W.x*.16)+.05*sin(W.x*.37+2.);if(pale>.5)r=c;
+  if(R.z>.5){float q=f*2.;if(q>.8+.06*sin(W.x*.3)||(q>.36+.12*sin(W.x*.45)&&abs(n.x)<.1+.1*(q-.4)))r=pale>.5?r:vec3(.776,.478,.282);}else{if(sn>0.&&pale<.5)r=vec3(.949,.914,.831);ink=max(ink,.9*ln(abs(sn)/max(fwidth(sn),1e-5)*fwidth(W.x),1.5));}
+  c=mix(c,r,e);dark=smoothstep(.0,.05,n.x+k*.1);lit=1.-smoothstep(-.45,-.4,n.x);
+  // the fold between the light and the dark side
+  ink*=smoothstep(.04,.25,px);ink=max(ink,.75*smoothstep(.04,.25,px)*e*smoothstep(.3,.42,steep)*ln(abs(n.x+k*.1)/max(fwidth(n.x+k*.1),1e-5)*fwidth(W.x),1.2));}
+ if(pale<.5){c=mix(c,vec3(1.,.965,.867),.26*lit);c=mix(c,vec3(.29,.2,.133),(rk>7.?.22:.13)*dark);}
+ c=mix(c,INK,(pale>.5?.55:.36)*dark*h);
+ if(rk<5.&&!wet&&road>14.&&coast>10.)ink=max(ink,.7*mix(tuft(W,much),tuft(W*.5,much),turn2));
+ float id=rk>7.?4.:2.,wt=.34;
+ if(wet){c=pale>.5?c:vec3(.663,.765,.753);id=3.;wt=.3;ink=0.;}
+ // roads: a light band, a broken line on both sides, never thinner than a dot or two
+ if(rk<12.){float half0=max(5.6,2./px),o=.9*pen*(1.+turn2);c=mix(c,pale>.5?vec3(.98,.965,.918):vec3(.937,.875,.698),smoothstep(half0+.6/px,half0-.6/px,road));if(road<half0+2.*o){ink*=step(half0,road);ink=max(ink,.8*near*ln(abs(road-half0)/o,1.5)*smoothstep(.3,.36,vn(P.xz*.13+5.)));}if(wet&&road<half0){id=2.;wt=.34;}}
+ a=vec4(mix(c,INK,ink),wt);b=vec4((64.*256./256.)/255.,id/255.,n.x*.5+.5,n.y*.5+.5);}`});
+const sea=()=>new T.ShaderMaterial({glslVersion:'300 es',side:T.DoubleSide,uniforms:{X:{value:0},Y:{value:0},Z:{value:0},eye:{value:0},zoom:{value:0},pen:{value:0},turn2:{value:0},pale:{value:0},px:{value:1},shore:{value:null}},vertexShader:VIEW+`out vec3 P;out vec2 D;void main(){vec3 wp=position-eye;P=position;D=vec2(dot(position-vec3(9560.,0.,9816.),X),dot(position-vec3(9560.,0.,9816.),Y));${OUT}}`,fragmentShader:`precision highp float;layout(location=0) out vec4 a;layout(location=1) out vec4 b;in vec3 P;in vec2 D;uniform vec3 Z;uniform float px;uniform sampler2D shore;${INKS}
+void main(){vec2 W=D/pen,u=P.xz/vec2(${WORLD});float d=texture(shore,u).r*255.;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)d=255.;vec3 c=pale>.5?vec3(.98,.965,.918):vec3(.663,.765,.753);vec2 q=P.xz+420.*(vec2(vn(P.zx*.0021),vn(P.xz*.0023+9.))-.5)+vec2(P.z,-P.x)*.6;float k=vn(q*.0016+3.)*.6+vn(q.yx*.0041)*.4+.05*vn(P.xz*.05);if(pale<.5){c=mix(c,vec3(.58,.70,.70),.28*smoothstep(.6,.62+.004/px,k));c=mix(c,vec3(1.,.965,.867),.13*(1.-smoothstep(.34-.004/px,.36,k)));c=mix(c,vec3(.80,.86,.82),.5*(1.-smoothstep(4.,42.,d)));}
+ float w=.8*pen*(1.+turn2)+.25/px,i=0.;for(int j=0;j<3;j++){float r=j==0?10.:j==1?22.:37.;i=max(i,(j==0?.5:j==1?.3:.2)*(1.-smoothstep(w*.5,w*.5+.8/px,abs(d-r-1.6*sin(W.x*.05)))));}
+ i=max(i*smoothstep(.06,.2,px),.42*TWO(wave)*step(48.,d));a=vec4(mix(c,INK,i),.5);b=vec4(64./255.,1./255.,.5,.5);}`});
+// one shader for all that stands on the land: the one of the single places, with a place in the world
+const model=()=>{const m=paint(),f=m.fragmentShader;for(const u of['X','Y','Z'])m.uniforms[u].value=0;Object.assign(m.uniforms,{eye:{value:0},zoom:{value:0},zc:{value:0},add:{value:0}});m.vertexShader=VIEW+`uniform float zc,add;in vec4 col;in vec2 tuv;in vec3 mid,half3;in vec4 opt;out vec3 C;out vec2 S,Q,D;out vec3 N;flat out vec4 O;
+void main(){mat4 m=modelMatrix;float i=mod(opt.x,16384.),more=add;
 #ifdef USE_INSTANCING
-m=m*instanceMatrix;
+m=m*instanceMatrix;more+=float(gl_InstanceID)*61.;
 #endif
-vec4 w=m*vec4(position,1.);tint=color;q=mat3(m)*position;gl_Position=spot(w.xyz);}`,fragmentShader:`uniform vec3 gz;varying vec3 tint,q;uniform float alpha;${TONE}
-void main(){vec3 n=normalize(cross(dFdx(q),dFdy(q)));if(dot(n,gz)<0.)n=-n;gl_FragColor=vec4(tone(tint,n,1.),alpha);}`});
-const NOISE='uniform float ft;float fh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float fn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(fh(i),fh(i+vec2(1,0)),f.x),mix(fh(i+vec2(0,1)),fh(i+vec2(1,1)),f.x),f.y);}';
-// a volcano: lava runs down from the hollow at its top. d: how far from the middle, R: how wide it is
-const FIRE=`float pen(float d,float t,float w){return 1.-smoothstep(t,t+w*1.3,d);}
-vec3 fire(vec3 c,vec2 d,float R){vec3 I=vec3(.36,.18,.2),red=vec3(.82,.24,.15);float W=fwidth(d.x),r=length(d)/R,a=atan(d.y,d.x)+.35*sin(r*11.),k=a*1.1141+3.5,f=(fract(k)-.5)/1.1141*r*R,len=.45+.42*fh(vec2(floor(k),5.)),b=R*.085*(1.-smoothstep(.1,len,r))+.01,e=max(abs(f)-b,(r-len)*R),g=(r-.27)*R;
-if(r>.2){c=mix(c,red,step(e,0.));c=mix(c,I,pen(abs(e),.6,W)*step(r,len+.02));}c=mix(c,red,step(g,0.));c=mix(c,vec3(.95,.72,.27),step(r,.15+.03*sin(a*7.)));return mix(c,I,pen(abs(g),.8,W));}`;
-// the ground: its painted colours, lighter the higher it is. a: how steep it is, for light and shade. rock: how high the mountain is there, and how near its top. vents: the volcanoes, their middle and how wide they are
-const earth=(map,wide,vents)=>new T.ShaderMaterial({uniforms:{...GRID,map:{value:map},part:{value:new T.Vector4(1,1,0,0)},wide:{value:wide},vents:{value:vents}},vertexShader:SPOT+'attribute vec2 a;attribute vec2 rock;varying vec2 g,m;uniform vec4 part;uniform vec3 wide;varying vec2 v;varying vec3 q;void main(){g=a;m=rock;v=vec2(position.x/wide.x,1.+position.y/wide.y)*part.xy+part.zw;q=position;gl_Position=spot((modelMatrix*vec4(position,1.)).xyz);}',fragmentShader:`uniform sampler2D map;uniform vec3 vents[3];varying vec2 v,g,m;varying vec3 q;${NOISE}${FIRE}
-void main(){vec3 c=mix(texture2D(map,v).rgb,vec3(.96,.93,.6),.2*clamp((q.z-16.)/132.,0.,1.))*(1.+clamp(dot(g,vec2(.62,-.7))*.65,-.3,.13));
-if(m.x>0.){float b=sin(q.x*.09+2.*sin(q.y*.06))+.6*sin(q.y*.21-q.x*.13),l=dot(normalize(vec3(-g.x,g.y,1.)).xy,vec2(-.8,-.6))+.04*b;vec3 k=l>.56?vec3(.74,.79,.92):l>.2?vec3(.60,.66,.83):l>-.12?vec3(.49,.54,.74):vec3(.38,.42,.63);k=mix(k,l>.3?vec3(1.):l>-.05?vec3(.86,.90,.98):vec3(.70,.76,.91),smoothstep(-.01,.01,m.y-.6-.06*b+.12*step(l,.1)));float f=m.x+7.*b;c=mix(c,vec3(.62,.66,.62),.55*smoothstep(3.,9.,f)*step(1.,m.x));
-for(int i=0;i<3;i++){vec3 w=vents[i];if(distance(q.xy,w.xy)<w.z*1.2){k=l>.3?vec3(.80,.56,.50):l>-.05?vec3(.66,.43,.41):vec3(.47,.30,.34);k=fire(k,q.xy-w.xy,w.z);}}c=mix(c,k,smoothstep(13.,16.,f));}gl_FragColor=vec4(c,.8);}`});
-/* the mountains and volcanoes of a land (w.peaks and w.vents, tools/map/hills.mjs): how high the rock is at a spot above the ground, and how near its top (snow from .6). A peak is a jagged cone, two that belong together have a ridge between them */
-const rocks=w=>{const vents=Object.values(w.vents),near=new Map(),G=64,NONE=[0,0];for(const p of w.peaks){const[x,y,x2,y2,,,,R,R2]=p,r=Math.max(R,R2)*1.2;for(let b=Math.floor((Math.min(y,y2)-r)/G);b<=(Math.max(y,y2)+r)/G;b++)for(let a=Math.floor((Math.min(x,x2)-r)/G);a<=(Math.max(x,x2)+r)/G;a++){const i=b*1e4+a;near.get(i)?.push(p)||near.set(i,[p])}}
- return(x,y)=>{for(const[a,b,R]of vents){const X=x-a,Y=y-b;if(Math.abs(X)>R*1.2||Math.abs(Y)>R*1.2)continue;const d=Math.hypot(X,Y)/R,t=Math.atan2(Y,X);if(d>=1.2)continue;const q=d/(1+Math.min(1,Math.max(0,d*2.5-.8))*(.09*Math.sin(t*3+a)+.05*Math.sin(t*7+b))),h=q>=1?0:q>.27?((1-q)/.73)**1.3:1-.3*Math.min(1,(.27-q)/.12);return[h*R*1.05,h*.5]}
-  const l=near.get(Math.floor(y/G)*1e4+Math.floor(x/G));if(!l)return NONE;let m=0,f=0;for(const[ax,ay,bx,by,s,H1,H2,R1,R2]of l){const X=bx-ax,Y=by-ay,L=X*X+Y*Y,u=L?Math.max(0,Math.min(1,((x-ax)*X+(y-ay)*Y)/L)):0,dx=x-ax-X*u,dy=y-ay-Y*u,d=Math.sqrt(dx*dx+dy*dy);if(d>=Math.max(R1,R2)*1.2)continue;const a=Math.atan2(dy,dx),q=d/((R1+(R2-R1)*u)*(L?1:1+.13*Math.sin(a*3+s)+.07*Math.sin(a*5+s*2)));if(q>=1)continue;
-   const H=(H1+(H2-H1)*u)*(L?1-.16*Math.sin(u*Math.PI)+.1*Math.sin(u*9+s):1),h=H*(1-q)**1.12*(1+(L?.1*Math.sin(d*.16+u*21+s):q*(.5*Math.abs(Math.sin(a*2.5+s+q*1.3))+.22*Math.sin(a*9+s*3+q*5)-.3)));if(h>m){m=h;f=h/Math.max(110,H)}}return[m,f]}};
-const geo=o=>{const g=new T.BufferGeometry();for(const k in o)g.setAttribute(k,new T.BufferAttribute(new Float32Array(o[k]),k==='position'||k==='color'?3:2));return g};
+ float s=length(m[0].xyz);mat3 R=mat3(m)/s;vec3 x=X*R,y=Y*R,z=Z*R,p=position/32.,v=p-mid/32.,h=half3/32.,e=h;bool r=mod(floor(opt.y/16.),2.)>.5;if(r)h.x=h.z=max(h.x,h.z);
+ float w=r?length(vec2(x.x*e.x,x.z*e.z)):dot(abs(x),h),t=r?length(y*e):dot(abs(y),h);D=vec2(dot(v,x),dot(v,y));S=D/vec2(max(w,.01),max(t,.01));Q=tuv/16.;C=col.rgb;O=opt;O.x=opt.x-i+mod(i+more,16300.)+20.;N=vec3(dot(normal,x),dot(normal,y),dot(normal,z));
+ vec3 wp=(m*vec4(p-vec3(0.,0.,zc),1.)).xyz-eye;${OUT}}`;m.fragmentShader=f;return m};
+const tex=(d,w,h,near)=>{const t=new T.DataTexture(d,w,h);t.minFilter=t.magFilter=near?1003:T.LinearFilter;t.needsUpdate=true;return t};
+const geo=g=>{const o=new T.BufferGeometry,four={position:4,normal:4,col:4,tuv:2,mid:4,half3:4,opt:4};for(const k in four)o.setAttribute(k,new T.BufferAttribute(g[k],four[k],k==='normal'||k==='col'));o.setIndex(new T.BufferAttribute(g.index,1));o.userData.far=g.far;return o};
 // the spots along a line, d apart
 const fine=(p,d)=>{const o=[];for(let i=1;i<p.length;i++){const[a,b]=[p[i-1],p[i]],n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/d));for(let j=0;j<n;j++)o.push([a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n])}return[...o,p.at(-1)]};
 
 /* box: the element the map fills, cv: its canvas. x.tap(X,Y): a tap on the land, x.frame(t): before every picture, x.live(): is the map on the screen? */
 export function world(box,cv,x){
-const [WW,WH]=WORLD,time={value:0},lands=[];let DPR=Math.min(2,devicePixelRatio||1);
-T.ColorManagement.enabled=false; // the colours go through as they are
-const gl=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});gl.outputColorSpace=T.LinearSRGBColorSpace;gl.setPixelRatio(DPR);gl.setClearColor(0x176f7c); // the sea goes on behind its edge
-const scene=new T.Scene(),cam=new T.OrthographicCamera(),add=o=>{scene.add(o);return o};
-const solid=drawn({mark:.8}),house=drawn(),shade=drawn({alpha:.36}),shapes={},shape=id=>shapes[id]??=geo(make(id)),LIES=/^(pier|quay|bridge|magic|dot|ring|pool|pad.*|won|gold)$/;
+let DPR=min(3,devicePixelRatio||1),SS=2,smooth=true,need=true;const lands=[],V=(x,y,z)=>new T.Vector3(x,y,z);
+const gl=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});gl.setPixelRatio(1);gl.setClearColor(0,0);
+const scene=new T.Scene(),page=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,-1,1),add=(g,m)=>{const o=new T.Mesh(g,m);o.frustumCulled=false;scene.add(o);return o};
+// what every shader of the map knows: the three directions of the screen in the world, where you look and how big
+const U={X:V(1,0,0),Y:V(0,1,0),Z:V(0,0,1),eye:V(0,0,0),zoom:{x:1,y:1,isVector2:true,toArray(a=[],i=0){a[i]=this.x;a[i+1]=this.y;return a}}},mats=[],share=m=>{for(const k in U)m.uniforms[k].value=U[k];mats.push(m);return m};
+const thing=share(model()),F=finish(`#define WORLD ${DEEP*2}.\n#define INKED`);Object.assign(F.uniforms,{far:{value:3.5},ground:{value:8},soft:{value:1}});{const s=new T.Mesh(new T.PlaneGeometry(2,2),F);s.frustumCulled=false;page.add(s)}
+// set just before a mesh is drawn, because all things share one shader. zc: the middle of its depth, more: added to the numbers of its shapes, so that two things side by side get a line between them
+const own=(e,zc,more)=>{e.onBeforeRender=()=>{thing.uniforms.zc.value=zc;thing.uniforms.add.value=more;thing.uniformsNeedUpdate=true};return e};
 
-/* the sea: the same bands around the coast as on the painted land, with foam on the shore and small waves. shore: how far it is to the coast, 100 at most, for the whole world */
-const SX=Math.ceil(WW/C),SY=Math.ceil(WH/C),shore=new Uint8Array(SX*SY).fill(255),deep=new T.DataTexture(shore,SX,SY,T.RedFormat);deep.unpackAlignment=1;deep.magFilter=deep.minFilter=T.LinearFilter;deep.needsUpdate=true;
-const OUT=9000,sea=add(new T.Mesh(new T.PlaneGeometry(WW+2*OUT,WH+2*OUT),new T.ShaderMaterial({uniforms:{...GRID,ft:time,d:{value:deep}},vertexShader:SPOT+'varying vec2 p;void main(){vec4 q=modelMatrix*vec4(position,1.);p=q.xy;gl_Position=spot(q.xyz);}',fragmentShader:`precision highp float;varying vec2 p;uniform sampler2D d;${NOISE}
-void main(){vec2 q=p/vec2(230.,96.);q.x+=mod(floor(q.y),2.)*.5+ft*.02;vec2 c=floor(q),f=fract(q);float r=fh(mod(c,512.));f-=vec2(.35+.3*r,.5);float x=f.x*230.,y=f.y*96.,a=abs(y-abs(sin(x*.09))*7.),w=fwidth(p.x);
-float line=(1.-smoothstep(1.6,1.6+1.5*w,a))*(1.-smoothstep(26.,34.,abs(x)))*max(0.,sin(ft*.7+r*40.))*step(.45,r);
-vec2 u=vec2(p.x,-p.y)/vec2(${SX*C}.,${SY*C}.)+.5/vec2(${SX}.,${SY}.);float s=u.x<0.||u.y<0.||u.x>1.||u.y>1.?100.:texture2D(d,u).r*100.,e=fwidth(p.x);
-vec3 o=mix(vec3(.161,.529,.573),vec3(.09,.435,.486),smoothstep(75.-e,75.+e,s));o=mix(vec3(.278,.655,.663),o,smoothstep(43.-e,43.+e,s));o=mix(vec3(.494,.808,.804),o,smoothstep(20.-e,20.+e,s));
-o=mix(vec3(.933,.98,.98),o,smoothstep(-e,e,s-6.5-1.8*sin(ft*.9+fn(p/140.)*9.)));
-gl_FragColor=vec4(mix(o,vec3(.79,.95,.93),line*.4*(1.-smoothstep(3.,7.,w))*step(43.,s)),.8);}`})));sea.position.set(WW/2,-WH/2,0);
+/* the crew builds the models beside the page, what is nearest to the middle of the view first */
+const due=new Map(),jobs=[];let ids=0;const crew=Array.from({length:max(1,min(4,(navigator.hardwareConcurrency||2)-1))},()=>{const w=new Worker(new URL('./art/build.js',import.meta.url),{type:'module'});w.free=true;w.onmessage=({data:d})=>{w.free=true;const f=due.get(d.id);due.delete(d.id);f(d);need=true;next()};w.onerror=e=>console.error('build.js',e.message);return w});
+const next=()=>{for(const w of crew)if(w.free&&jobs.length){let b=0,m=1e12;jobs.forEach((j,i)=>{const d=j.at?hypot(j.at.x-eye.x,j.at.y-eye.y):-1;if(d<m){m=d;b=i}});const[j]=jobs.splice(b,1);j.q.id=++ids;due.set(j.q.id,j.done);w.free=false;w.postMessage(j.q)}},ask=(q,done,at)=>{jobs.push({q,done,at});next()};
 
-/* what stands on the land. put() collects where each model stands, hand() makes one mesh of all that look the same, and gather() gives the graphics chip only those near the screen */
-const wide=(id,n)=>shapes[id+n]??=Math.max(...[...shape(id).attributes.position.array].filter((v,i,l)=>i%3===n&&l[i+2-n]<16).map(Math.abs))*1.08; // half of what it covers on the ground, sideways (0) and front to back (1)
-const put=(sets,o,id,x,y,k=1,q={})=>{const e=q.z===undefined&&wide(id,0)>30?wide(id,0)*k*.5:0,z=q.z??Math.min(o.high(x,y),...(e?[[e,0],[-e,0],[0,e],[0,-e*.6]].map(([a,b])=>o.high(x+a,y+b)):[]))-1.5;(sets[id]??=[]).push({x:x+o.x,y:y+o.y,z,k,a:q.a||0,small:q.small});if(!LIES.test(id)&&q.z!==0)put(sets,o,'pool',x,y,wide(id,0)*k,{d:wide(id,1)/wide(id,0),a:q.a,z:z+2.2,small:q.small});if(q.d)sets[id].at(-1).d=q.d};
-const hand=(sets,mat=solid)=>Object.entries(sets).map(([id,l])=>{const m=add(new T.InstancedMesh(shape(id),id==='pool'?shade:id==='ring'||id==='bridge'?solid:mat,l.length));m.frustumCulled=false;return{l,m}});
-const drop=l=>{for(const{m}of l){scene.remove(m);m.dispose()}};
-const m4=new T.Matrix4(),q4=new T.Quaternion();let got=null;
-const gather=()=>{const r=Math.hypot(vw,vh)/2/eye.Z*1.6;if(got&&Math.hypot(got.x-eye.x,got.y-eye.y)<r*.18&&r<got.r*1.1&&r>got.r*.7)return;got={x:eye.x,y:eye.y,r};const R=r*1.3+150,far=eye.Z<FAR;
- for(const{l,m}of[...lands.flatMap(o=>[...o.still,...o.live]),...lane]){let n=0;for(const e of l)if(!(far&&e.small)&&Math.abs(e.x-eye.x)<R&&Math.abs(e.y-eye.y)<R){const k=e.k*(e.dot?Math.max(1,.3/eye.Z):1);m.setMatrixAt(n++,m4.compose(V(e.x,-e.y,e.z),q4.setFromAxisAngle(Z1,e.a),V(k,k*(e.d||1),k)))}m.count=n;m.visible=n>0;m.instanceMatrix.needsUpdate=true}};
-let lane=[];
-const kid=add(new T.Mesh(shape('pool'),shade)),ship=add(new T.Mesh(shape('ship'),solid));kid.scale.setScalar(18);ship.visible=kid.visible=false;
-// the people on the map, l: [whose it is, figure, x, y, z, size]. They look at you however the map is turned, and stand a bit nearer to you than they are (NEARER): that moves nothing on the screen, but no house, hill or plate cuts into them
-const NEARER=250,men=new Map(),crowd=l=>{for(const[id,m]of men)if(!l.some(q=>q[0]===id&&q[1]===m.o)){lift([m]);men.delete(id)}
- for(const[id,o,x,y,z,k]of l){let m=men.get(id);if(!m){men.set(id,m=add(new T.Mesh(geo(figure(o)),house)));m.o=o;m.frustumCulled=false}m.scale.setScalar(k);m.rotation.z=turn*Math.PI/180-.3;m.position.set(x,-y,z).addScaledVector(back3,NEARER)}};
+/* the sea: paper blue with a few waves, and three lines around every coast. shore: how far it is to the coast, 255 at most, for the whole world */
+const SX=ceil(WW/C),SY=ceil(WH/C),shore=new Uint8Array(SX*SY).fill(255),deep=new T.DataTexture(shore,SX,SY,T.RedFormat);deep.unpackAlignment=1;deep.magFilter=deep.minFilter=T.LinearFilter;deep.needsUpdate=true;
+{const m=share(sea()),g=new T.BufferGeometry,E=3e4;m.uniforms.shore.value=deep;g.setAttribute('position',new T.BufferAttribute(new Float32Array([-E,-2,-E,-E,-2,WH+E,WW+E,-2,WH+E,-E,-2,-E,WW+E,-2,WH+E,WW+E,-2,-E]),3));add(g,m)}
+
+/* small things: everything that looks the same is one mesh, and gather() gives the graphics chip only those near the screen.
+   still: what always stands there, live: what the game puts there, by continent. Each is {x, y, z: how high, k: size, a: turned, r: 0 to 1, who stays when there are fewer} */
+const kinds=new Map(),kind=(part,col)=>{const id=part+'.'+(col||'');let t=kinds.get(id);if(!t){t={still:[],live:{},mesh:[],add:(kinds.size+1)*977};kinds.set(id,t);ask({part:[part,...col?col.split(','):[]],both:1},d=>{t.geo=d.g.map(geo);got=null})}return t};
+const mesh=(t,i,n)=>{let m=t.mesh[i];if(!m||m.cap<n){m?.dispose();if(m)scene.remove(m);m=t.mesh[i]=new T.InstancedMesh(t.geo[i],thing,m?n*2:max(n,8));m.cap=m.instanceMatrix.count;m.frustumCulled=false;own(m,0,t.add);scene.add(m)}return m};
+const m4=new T.Matrix4();let got=null;
+// how the map gets simpler the further away it is, like a map on paper: fewer trees, but bigger ones, and bigger places and stops
+const many=()=>eye.Z*min(2,DPR)<.09?0:lim((eye.Z/WIDE)**1.1,.14,1),big=()=>lim((WIDE/eye.Z)**.55,1,1.7);
+const gather=()=>{const r=hypot(vw,vh)/2/eye.Z*1.5;if(got&&hypot(got.x-eye.x,got.y-eye.y)<r*.15&&abs(log2(got.r/r))<.06)return;got={x:eye.x,y:eye.y,r};const R=r*1.25+150,much=many(),grow=much?much**-.35:1,near=.5*eye.Z*min(2,DPR)>.3,tiny=eye.Z*min(2,DPR)<.3;
+ for(const t of kinds.values())if(t.geo){const l=[];for(const[list,live]of[[t.still,0],...Object.values(t.live).map(l=>[l,1])])for(const e of list){if(abs(e.x-eye.x)>R||abs(e.y-eye.y)>R)continue;const k=live?e.k*(e.dot?max(1,.34/eye.Z):e.big?big():1):e.k*grow*(e.r===undefined?+(much>0):lim((much-e.r)/.1+1));if(k>.01)l.push([e,k])}
+  for(const m of t.mesh)if(m)m.visible=false;if(!l.length)continue;const m=mesh(t,near?1:0,l.length);l.forEach(([e,k],i)=>{const c=cos(e.a||0)*k,s=sin(e.a||0)*k;m.setMatrixAt(i,m4.set(c,0,s,e.x,0,k,0,e.z,-s,0,c,e.y,0,0,0,1))});if(!near)m.geometry.setDrawRange(0,tiny?m.geometry.userData.far:Infinity);m.count=l.length;m.visible=true;m.instanceMatrix.needsUpdate=true}};
+let ship=null,sailing=null;const SHIP={visible:false};
 
 /* one continent. n: which, w: land/N.json. Its spots count from its own corner, x and y say where that lies in the world */
-async function land(n,w){const[relief,small,ix,paint]=await Promise.all([get(n+'.relief').then(r=>r.arrayBuffer()),get(n+'.webp').then(r=>r.blob()),get('ground.json').then(r=>r.json()),get(n+'.ground').then(r=>r.blob())]);
- const[ox,oy]=LANDS[n].at,W=w.w,H=w.h,NX=W/C,NY=H/C,K=near(w),o={n,x:ox,y:oy,W,H,live:[],roads:[],mills:[]},stand=m=>{m.position.set(ox,-oy,0);return add(m)};
- // F: how far inside the coast a spot of the relief lies, high: how high the land is, with its mountains, and 0 on the sea
- const heights=new Uint16Array(relief,0,NX*NY),inside=new Int8Array(relief,2*NX*NY),F=(a,b)=>a<0||b<0||a>=NX||b>=NY?-.6:inside[b*NX+a]/127*.6,E=(a,b)=>heights[Math.max(0,Math.min(NY-1,b))*NX+Math.max(0,Math.min(NX-1,a))]/64,
-  mid=(f,x,y)=>{x/=C;y/=C;const a=Math.floor(x),b=Math.floor(y),u=x-a,v=y-b;return(f(a,b)*(1-u)+f(a+1,b)*u)*(1-v)+(f(a,b+1)*(1-u)+f(a+1,b+1)*u)*v},rock=rocks(w),top=(x,y)=>mid(E,x,y)+rock(x,y)[0],high=o.high=(x,y)=>mid(F,x,y)>0?top(x,y):0;
- // the land in squares: its top, cut along the coast, and the sandy edge below that
- const SIDE=ix.side,wideness=V(W,H,0),vents=[0,1,2].map(i=>Object.values(w.vents)[i]||[-1e5,0,0]).map(([x,y,R])=>V(x,-y,R)),ground=map=>earth(map,wideness,vents),plain=ground(await paper(small)),squares=[];
- for(let by=0;by*SIDE<H;by++)for(let bx=0;bx*SIDE<W;bx++){const P=[],N=[],M=[],I=[],R=[],n=SIDE/C,side=2*n+1,known=new Int32Array(side*side); // P: corners, N: how steep it is there, M: the mountain there, I: three corners for each triangle
-  const corner=(x,y)=>{const u=(x-bx*SIDE)/8,v=(y-by*SIDE)/8,k=Number.isInteger(u)&&Number.isInteger(v)?v*side+u:-1;let i=known[k];if(!i){i=known[k]=P.length/3+1;P.push(x,-y,top(x,y));N.push((top(x+10,y)-top(x-10,y))/20,(top(x,y+10)-top(x,y-10))/20);M.push(...rock(x,y))}return i-1};
-  for(let b=by*n;b<by*n+n&&b<NY;b++)for(let a=bx*n;a<bx*n+n&&a<NX;a++){const c=[[a,b],[a+1,b],[a+1,b+1],[a,b+1]].map(([i,j])=>[i*C,j*C,F(i,j)]);if(c.every(q=>q[2]<=0))continue;
-   if([[0,0],[1,0],[0,1],[1,1],[.5,.5]].some(([u,v])=>rock((a+u)*C,(b+v)*C)[0]>0)){for(const[i,j]of[[0,0],[1,0],[0,1],[1,1]])for(const[u,v]of(i+j)%2?[[0,0],[1,1],[1,0],[0,0],[0,1],[1,1]]:[[0,0],[0,1],[1,0],[1,0],[0,1],[1,1]])I.push(corner((a+(i+u)/2)*C,(b+(j+v)/2)*C));continue} // finer where a mountain stands
-   const poly=[],rim=[];for(let i=0;i<4;i++){const p=c[i],q=c[(i+1)%4];if(p[2]>0)poly.push(p);if(p[2]>0!==q[2]>0){const t=p[2]/(p[2]-q[2]),e=[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];poly.push(e);rim.push(e)}}
-   const l=poly.map(([x,y])=>corner(x,y));for(let i=2;i<l.length;i++)I.push(l[0],l[i],l[i-1]);
-   for(let i=0;i+1<rim.length;i+=2){const f=([x,y],d)=>{const gx=mid(F,x+8,y)-mid(F,x-8,y),gy=mid(F,x,y+8)-mid(F,x,y-8),l=Math.hypot(gx,gy)||1;return[x-gx/l*d*4,-(y-gy/l*d*4),d?-1:top(x,y)]},[p,q]=[rim[i],rim[i+1]];R.push(...f(p,0),...f(q,0),...f(q,1),...f(p,0),...f(q,1),...f(p,1))}}
-  if(!I.length)continue;const g=geo({position:P,a:N,rock:M});g.setIndex(I);const land=stand(new T.Mesh(g,plain));if(R.length)stand(new T.Mesh(geo({position:R}),EDGE));
-  const s=ix.lands[o.n].find(q=>q[0]===bx&&q[1]===by);if(s)squares.push({x:bx*SIDE+ox,y:by*SIDE+oy,part:[W/SIDE,H/SIDE,-bx,1-H/SIDE+by],paint,plain,ground,side:SIDE,at:s[2],n:s[3],land,mat:null,busy:false,seen:0})}
-
- o.squares=squares;
+let lines;const pause=(()=>{let t=0;return async()=>{const n=performance.now();if(n-t>14){await new Promise(r=>setTimeout(r));t=performance.now()}}})(); // the page stays alive while a continent is made
+async function land(n,w){lines??=get('art/places.json').then(r=>r.json()).catch(e=>{lines=null;throw e});const[buf,L]=await Promise.all([get(`land/${n}.relief`).then(r=>r.arrayBuffer()),lines]),[ox,oy]=LANDS[n].at,stops=Object.entries(w.at).filter(([i])=>L[i]),region=i=>w.in[i]??REGIONS.length-1;
+ // a place stands behind its stop, so that whoever stands there is in front of it. Both need level ground
+ const back=i=>L[i][2]*.8+18,g=island(w,buf,stops.map(([i,[x,y]])=>[x,y-back(i)/2,L[i][1],L[i][2]+back(i)/2])),o={n,x:ox,y:oy,high:g.high,places:new Map(),cells:[],ways:{},growing:null};
+ const{F,rock,NX,NY}=g,A=ceil(w.w/SPOT),B=ceil(w.h/SPOT),sd=new Uint8Array(A*B*4),wet=new Float32Array(A*B).fill(-32);
+ const draw=(l,R,f)=>{for(let i=1;i<l.length;i++){const[a,b]=[l[i-1],l[i]],X=b[0]-a[0],Y=b[1]-a[1],Q=X*X+Y*Y||1;for(let y=max(0,floor((min(a[1],b[1])-R)/SPOT));y<=min(B-1,(max(a[1],b[1])+R)/SPOT);y++)for(let x=max(0,floor((min(a[0],b[0])-R)/SPOT));x<=min(A-1,(max(a[0],b[0])+R)/SPOT);x++){const px=(x+.5)*SPOT-a[0],py=(y+.5)*SPOT-a[1],u=lim((px*X+py*Y)/Q);f(y*A+x,hypot(px-X*u,py-Y*u),i-1+u)}}};
+ for(const r of w.rivers)draw(r.p,58,(i,d,t)=>{const a=floor(t),e=min(a+1,r.p.length-1);wet[i]=max(wet[i],wide(r,a)+(wide(r,e)-wide(r,a))*(t-a)-d)});
+ for(let y=0;y<B;y++){if(!(y%32))await pause();for(let x=0;x<A;x++){const i=y*A+x;sd[i*4]=lim(round(F((x+.5)*SPOT,(y+.5)*SPOT)+128),0,255);sd[i*4+1]=lim((wet[i]+32)*4,0,255);sd[i*4+3]=255}}
+ // the colours of the lands run into each other at their borders; woods are darker, so that they still show from far away
+ const who=whose(stops.map(([i,[x,y]])=>[x,y,region(i)])),W=32,a=ceil(w.w/W),b=ceil(w.h/W),reg=new Uint8Array(a*b);for(let j=0;j<b;j++){await pause();for(let i=0;i<a;i++)reg[j*a+i]=who(i*W+16,j*W+16)}
+ const wash=key=>{const c=document.createElement('canvas'),d=document.createElement('canvas');c.width=d.width=a;c.height=d.height=b;const p=c.getContext('2d'),q=d.getContext('2d',{willReadFrequently:true});for(let j=0;j<b;j++)for(let i=0;i<a;i++){p.fillStyle=THEME[reg[j*a+i]][key];p.fillRect(i,j,1,1)}
+  p.scale(1/W,1/W);if(key!=='rock'){p.globalAlpha=.2;p.fillStyle='#5f7a4a';for(const[x,y]of[...w.t,...w.o]){p.beginPath();p.arc(x,y,34,0,7);p.fill()}}
+  // soft borders. Not with a filter: Safari has none on a canvas
+  const m=p.getImageData(0,0,a,b).data;let s=Float32Array.from(m),t=new Float32Array(m.length);for(let k=0;k<2;k++){for(let j=0;j<b;j++)for(let i=0;i<a;i++)for(let z=0;z<4;z++){let v=0,n=0;for(let e=-2;e<=2;e++){const I=k?i:i+e,J=k?j+e:j;if(I<0||J<0||I>=a||J>=b)continue;v+=s[(J*a+I)*4+z];n++}t[(j*a+i)*4+z]=v/n}[s,t]=[t,s]}return tex(Uint8Array.from(s),a,b)};
+ const m=share(soil()),u=m.uniforms;u.sd.value=tex(sd,A,B);u.tint.value=wash('wash');u.high.value=wash('hill');u.stone.value=wash('rock');u.size.value.set(A*SPOT,B*SPOT,0);o.way=new Uint8Array(A*B*4).fill(255);u.way.value=o.road=tex(o.way,A,B);o.mat=m;
+ // squares of ground, twice as fine where a mountain stands and half as fine from far away
+ const J={},index=(n,s=1)=>J[n+'/'+s]??=(()=>{const I=[],r=(n+1)*s;for(let b=0;b<n;b+=s)for(let a=0;a<n;a+=s){const i=b*(n+1)+a;(a/s+b/s)%2?I.push(i,i+r,i+s,i+s,i+r,i+r+s):I.push(i,i+r,i+r+s,i,i+r+s,i+s)}return new T.BufferAttribute(new Uint16Array(I),1)})();
+ for(let b=0;b*CH<NY;b++)for(let a=0;a*CH<NX;a++){await pause();let dry=0,rk=0,top=0;for(let j=-1;j<=CH+1;j++)for(let i=-1;i<=CH+1;i++){const x=(a*CH+i)*C,y=(b*CH+j)*C;if(F(x,y)>0)dry=1;if(!rk&&!(i%2)&&!(j%2)&&rock(x,y)[0]>0)rk=1}if(!dry)continue;
+  const n=rk?CH*2:CH,q=CH*C/n,P=new Float32Array((n+1)**2*3),M=new Int8Array((n+1)**2*4),R=new Uint8Array((n+1)**2*4),H=g.high;for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){const x=a*CH*C+i*q,y=b*CH*C+j*q,k=j*(n+1)+i;let h=H(x,y);if(rk&&(i===0||i===n)&&j%2)h=(H(x,y-q)+H(x,y+q))/2;if(rk&&(j===0||j===n)&&i%2)h=(H(x-q,y)+H(x+q,y))/2;const r=rock(x,y),e=r[0]>0?6:12,dx=(H(x-e,y)-H(x+e,y))/2/e,dz=(H(x,y-e)-H(x,y+e))/2/e,l=hypot(dx,1,dz);P.set([x,h,y],k*3);top=max(top,h);M.set([dx/l*127,127/l,dz/l*127,0],k*4);R.set([min(255,r[0]),r[1]*255,r[2]?255:0,0],k*4)}
+  const e=new T.BufferGeometry;e.setAttribute('position',new T.BufferAttribute(P,3));e.setAttribute('normal',new T.BufferAttribute(M,4,true));e.setAttribute('rock',new T.BufferAttribute(R,4,true));e.setIndex(index(n));const s=add(e,m);s.position.set(ox,0,oy);o.cells.push({e:s,fine:index(n),rough:index(n,rk?2:1),x:ox+(a+.5)*CH*C,y:oy+(b+.5)*CH*C,r:CH*C*.71,h:top})}
  // the sea learns where this coast is
-const dist=new Float32Array(NX*NY).fill(100);for(let b=0;b<NY;b++)for(let a=0;a<NX;a++){const f=F(a,b),g=Math.hypot(F(a+1,b)-F(a-1,b),F(a,b+1)-F(a,b-1))/2/C;if(f>=0)dist[b*NX+a]=0;else if([[1,0],[-1,0],[0,1],[0,-1]].some(([x,y])=>F(a+x,b+y)>0))dist[b*NX+a]=Math.min(C,-f/(g||1))}
-for(const s of[1,-1])for(let n=0;n<NX*NY;n++){const i=s>0?n:NX*NY-1-n,a=i%NX,b=i/NX|0;for(const[x,y]of[[-s,0],[0,-s],[-s,-s],[s,-s]])if(a+x>=0&&a+x<NX&&b+y>=0&&b+y<NY)dist[i]=Math.min(dist[i],dist[i+x+y*NX]+C*Math.hypot(x,y))}
- for(let b=Math.ceil(oy/C);b<Math.min(SY,(oy+H)/C-1);b++)for(let a=Math.ceil(ox/C);a<Math.min(SX,(ox+W)/C-1);a++){const x=a-ox/C,y=b-oy/C,i=x|0,j=y|0,u=x-i,v=y-j,q=j*NX+i,d=(dist[q]*(1-u)+dist[q+1]*u)*(1-v)+(dist[q+NX]*(1-u)+dist[q+NX+1]*u)*v;shore[b*SX+a]=Math.min(shore[b*SX+a],d*2.55)}deep.needsUpdate=true;
- // the roads lie on the ground as two bands, a light rim and the way itself, a round end on both sides. Which of them are there is up to show()
- const road=l=>({l,band(more){if(this[more])return this[more];const P=[],g=(x,y,z)=>[x,-y,Math.max(z-3,high(x,y))+1.6+(more?0:.6)],rows=l.map((p,i)=>{const a=l[Math.max(0,i-1)],b=l[Math.min(l.length-1,i+1)],d=Math.hypot(b[0]-a[0],b[1]-a[1])||1,u=-(b[1]-a[1])/d,v=(b[0]-a[0])/d,h=5.5*K(p[1])-1+(more?2.6:0);return[-1,-.33,.33,1].map(s=>g(p[0]+u*h*s,p[1]+v*h*s,p[2]))});
-  for(let i=1;i<rows.length;i++)for(let j=0;j<3;j++){const[a,b,c,d]=[rows[i-1][j],rows[i-1][j+1],rows[i][j+1],rows[i][j]];P.push(...a,...b,...c,...a,...c,...d)}const body=P.length;for(const p of[l[0],l.at(-1)]){const h=5.5*K(p[1])-1+(more?2.6:0),q=t=>g(p[0]+h*Math.cos(t),p[1]+h*Math.sin(t),p[2]);for(let i=0;i<12;i++)P.push(...g(...p),...q(i*Math.PI/6),...q((i+1)*Math.PI/6))}return this[more]={P,body}}});
- o.ways={};w.ways.forEach((e,i)=>{const l=fine(e.pts,9).map(([x,y])=>{let z=high(x,y);for(const b of w.bridges){const d=Math.hypot(b[0]-x,b[1]-y);if(d<33)z=Math.max(z,high(b[0],b[1])+12-9*(d/33)**2)}return[x,y,z]});o.ways[i]=road(l)});
+ await pause();const dist=new Float32Array(NX*NY).fill(255),f=(a,b)=>a<0||b<0||a>=NX||b>=NY?-9:F(a*C,b*C);for(let b=0;b<NY;b++)for(let a=0;a<NX;a++){const v=f(a,b);if(v>0)dist[b*NX+a]=0;else{let m=0;for(const[x,y]of[[1,0],[-1,0],[0,1],[0,-1]]){const q=f(a+x,b+y);if(q>0)m=max(m,q/(q-v))}if(m)dist[b*NX+a]=C*(1-m)}}
+ for(const s of[1,-1])for(let n=0;n<NX*NY;n++){const i=s>0?n:NX*NY-1-n,a=i%NX,b=i/NX|0;for(const[x,y]of[[-s,0],[0,-s],[-s,-s],[s,-s]])if(a+x>=0&&a+x<NX&&b+y>=0&&b+y<NY)dist[i]=min(dist[i],dist[i+x+y*NX]+C*hypot(x,y))}
+ for(let b=0;b<NY;b++)for(let a=0;a<NX;a++){const i=(b+round(oy/C))*SX+a+round(ox/C);if(a+round(ox/C)>=0&&a+round(ox/C)<SX&&b+round(oy/C)>=0&&i<shore.length&&i>=0)shore[i]=min(shore[i],dist[b*NX+a])}deep.needsUpdate=true;
+ // the roads, a spot every 9 steps. A bridge lifts them
+ w.ways.forEach((e,i)=>o.ways[i]={l:fine(e.pts,9).map(([x,y])=>{let z=g.high(x,y);for(const b of w.bridges){const d=hypot(b[0]-x,b[1]-y);if(d<33)z=max(z,g.high(b[0],b[1])+12-9*(d/33)**2)}return[x,y,z]})});
+ o.draw=draw;
+ o.bridges=w.bridges.map(b=>{let m=1e9,i=0;w.ways.forEach((_,k)=>{o.ways[k].l.forEach(p=>{const d=hypot(p[0]-b[0],p[1]-b[1]);if(d<m){m=d;i=k}})});return[i,b]}); // which road each bridge carries
  // what always stands there
- const S={},still=(...a)=>put(S,o,...a),hub=w.at[LANDS[n].hub];
- for(const[x,y,q,c]of w.t)still('pn'+c,x,y,q,{small:1,a:x});for(const[x,y,q,c]of w.o)still('ok'+c,x,y,q,{small:1,a:x});
- for(const[x,y,id]of w.A)if(!ASSETS[id].flat||id==='wheat')still(id,x,y,K(y)*.95,{small:1});for(const[x,y]of w.S0)still('stones',x,y);for(const s of[-1,1])still('king',hub[0]+104*s,hub[1]+10);for(const[id,x,y,k]of w.sea)still(id,x,y,k,{z:0});
- // which road each bridge carries
- o.bridges=w.bridges.map(b=>{let m=1e9,i=0;w.ways.forEach((_,k)=>{o.ways[k].l.forEach(p=>{const d=Math.hypot(p[0]-b[0],p[1]-b[1]);if(d<m){m=d;i=k}})});return[i,b]});
- o.still=hand(S);lands.push(o);got=null;return o}
-const EDGE=flat({color:'#b98d54',side:T.DoubleSide}),RIM=flat({color:'#c9bf86',side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4}),WAY=flat({color:'#efe6b8',side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8});
-const lay=(o,list)=>list.length?[[RIM,1],[WAY,0]].map(([m,more])=>{const P=list.map(b=>b.band(more).P),a=new Float32Array(P.reduce((s,p)=>s+p.length,0));let n=0;for(const p of P){a.set(p,n);n+=p.length}const e=add(new T.Mesh(geo({position:a}),m));e.renderOrder=-1;e.position.set(o.x,-o.y,0);return e}):[];
-const lift=l=>{for(const e of l){scene.remove(e);e.geometry.dispose()}};
-// what is on continent o now. on: the numbers of the roads that are there, things: [model, x, y, size, more], grow: the roads that grow now, [number, backwards], for ms. They stay until the next show()
-let grown=[];const show=(o,on,things,grow=[],ms)=>{on=new Set([...on].map(String));lift(o.roads);grown=grown.filter(g=>g.o!==o||lift(g.m));for(const[i,back]of grow){const e=o.ways[i],m=lay(o,[e]);m.forEach((q,k)=>{const p=q.geometry.attributes.position.array,b=e.band(k?0:1).body;if(back){const t=new Float32Array(b);for(let j=0;j<b;j+=9)t.set(p.subarray(b-9-j,b-j),j);p.set(t)}q.geometry.setDrawRange(0,0)});grown.push({o,m,ms,at:performance.now(),n:e.band(1).body/3})}
- o.roads=lay(o,[...on].map(i=>o.ways[i]).filter(Boolean));drop(o.live);for(const m of o.mills)scene.remove(m);o.mills=[];for(const[i]of grow)on.add(String(i));const S={};for(const[i,b]of o.bridges)if(on.has(String(i)))put(S,o,'bridge',b[0],b[1],1,{a:-b[2]*Math.PI/180,z:o.high(b[0],b[1])});
- for(const[id,x,y,k,q]of things){put(S,o,id,x,y,k,q);if(id==='mill'){const s=add(new T.Mesh(shape('sails'),house));s.scale.setScalar(k);s.position.set(o.x+x,-o.y-y-26*k,(q?.z??o.high(x,y)-1.5)+66*k);o.mills.push(s)}}o.live=hand(S,house);got=null;stir()};
+ const put=(l,x,y,k=1,z)=>{if(l){const t=kind(l[0],l[2]);t.still.push({x:x+ox,y:y+oy,z:z??g.high(x,y),k:l[1]*k,a:0,r:abs(sin(x*12.9898+y*78.233)*43758.5453)%1})}},of=(x,y)=>THEME[who(x,y)];
+ for(const[x,y,k,v]of w.t)put(of(x,y).t[v],x,y,k);for(const[x,y,k]of w.o)put(of(x,y).o,x,y,k);for(const[x,y,i]of w.A)put(of(x,y).more[i]||THINGS[i],x,y);for(const[x,y]of w.S0)put(['stones',.34],x,y);for(const[i,x,y,k]of w.sea)put(SEA[i],x,y,k,0);for(const v of Object.values(w.vents))put(['puff',.6],v[0],v[1],1,g.low(v[0],v[1])+v[2]*1.12);
+ for(const[i,[x,y]]of stops){const[s,half,rz,line]=L[i],Y=y-back(i);o.places.set(i,{key:i,line,s,x:x+ox,y:Y+oy,z:g.high(x,Y)+1.2,r:max(half,rz)+20,n:places.length+1});places.push(o.places.get(i))}
+ lands.push(o);got=null;need=true;return o}
 
-/* where you look: x, y of the world in the middle of the screen, Z: the size, turn: how far the map is turned, in degrees */
-const eye={x:0,y:0,Z:NEAR};let turn=0,vw=1,vh=1,aim=null,goal=null,glide=null,back=null,led=true,busy=0;const back3=V(0,0,1),v3=V(0,0,0);
-const stir=(ms=400)=>busy=Math.max(busy,performance.now()+ms); // everything smooth for a while; a map that lies still is drawn less often, to spare the battery
-const least=()=>Math.min(vw/WW,vh/WH)*1.02,held=(v,size,half)=>{const e=Math.min(size/2,half*.5+2*Math.max(0,half-size*.35));return Math.max(e,Math.min(size-e,v))};
-const place=()=>{eye.Z=Math.max(least(),Math.min(MOST,eye.Z));eye.x=held(eye.x,WW,vw/2/eye.Z);eye.y=held(eye.y,WH+200,vh/2/eye.Z);const b=turn*Math.PI/180,s=Math.sin(b),c=Math.cos(b),S=Math.sin(TILT),K=Math.cos(TILT),far=(vh+vw)/eye.Z+1500,dot=eye.Z*DPR;
- // the picture moves by whole dots only: then every line, tree and brush stroke is drawn exactly as before, just somewhere else. eye itself stays exact, so slow fingers lose nothing
- const n=[1,2,3,4].find(n=>Number.isInteger(n*devicePixelRatio/DPR))??1,whole=v=>Math.round(v*dot/n)*n/dot,ex=eye.x-WW/2,ey=eye.y-WH/2,u=whole(ex*c-ey*s),v=whole((-ex*s-ey*c)*K+MID*S),h=(v-MID*S)/K,X=WW/2+u*c-h*s,Y=-WH/2+u*s+h*c,W=cv.width+2*PAD,H=cv.height+2*PAD;
- GRID.gx.value.set(c*dot,s*dot,0);GRID.gy.value.set(-s*K*dot,c*K*dot,S*dot);GRID.gz.value.set(S*s,-S*c,K);GRID.go.value.set(-Math.round(u*dot),-Math.round(v*dot),0);GRID.gs.value.set(W/2,H/2,0);
- cam.left=-W/2/dot;cam.right=-cam.left;cam.top=H/2/dot;cam.bottom=-cam.top;cam.near=1;cam.far=2*far;back3.set(S*s,-S*c,K);cam.position.set(X+far*S*s,Y-far*S*c,MID+far*K);cam.up.set(-K*s,K*c,S);cam.lookAt(X,Y,MID);cam.updateProjectionMatrix();cam.updateMatrixWorld()};
-const fit=()=>{gl.setSize(vw,vh,false);cv.style.width=cv.width/DPR+'px';cv.style.height=cv.height/DPR+'px'}; // never stretched, not even by half a dot
-const size=()=>{if(!box.clientWidth)return;vw=box.clientWidth;vh=box.clientHeight;fit();got=null;place();stir()};new ResizeObserver(size).observe(box);
-// the spot of the world below a spot of the screen, and the other way round
-const at=(X,Y)=>{v3.set((X-vw/2)*eye.Z**-1/cam.right,(vh/2-Y)/eye.Z/cam.top,0).unproject(cam);const k=(MID-v3.z)/back3.z;return[v3.x+back3.x*k,-(v3.y+back3.y*k)]},on=(x,y,z=MID)=>{v3.set(x,-y,z).project(cam);return[vw/2+v3.x*cam.right*eye.Z,vh/2-v3.y*cam.top*eye.Z]};
+/* the places: a small model of each for far away, and one with everything small for near. Only what has been on the screen is ever built */
+const places=[],stand=(q,d)=>{const e=own(add(geo(d.g[0]),thing),d.zc,q.n*523%16000);e.visible=false;return e};
+const houses=()=>{const near=.5*eye.Z*min(2,DPR)>.3,b=big(),tiny=eye.Z*min(2,DPR)<.3;let full=0;for(const q of places)if(q.full)full++;
+ for(const q of places){const on=q.on&&see(q.x,q.y,q.z,q.r*1.3*b,q.s*280*b);if(on&&!q[near?'full':'lite']&&!q.busy){q.busy=true;ask({key:q.key,line:q.line,full:+near},d=>{q.busy=false;q[near?'full':'lite']=stand(q,d)},q)}
+  if(q.full&&!on&&full>50){full--;q.full.geometry.dispose();scene.remove(q.full);q.full=null}const e=near?q.full||q.lite:q.lite||q.full;for(const m of[q.full,q.lite])if(m)m.visible=on&&m===e;if(on&&e){e.position.set(q.x,q.z,q.y);e.scale.setScalar(q.s*b);if(e===q.lite)e.geometry.setDrawRange(0,tiny?e.geometry.userData.far:Infinity)}}};
+
+// what the names of map.js mean: [part, size, colours]
+const SIGN={pad0:['plate',.5,'w,y'],pad:['plate',.5,'l,g'],pad3:['plate',.5,'y,o'],pad2:['plate',.5,'p,k'],ring:['glow',.5],won:['won',.5,'r'],gold:['won',.5,'y'],dock:['dock',.5],ship:['ship',.62],cave:['cave',.4],magic:['runestone',.5],bridge:['footbridge',.42]};
+/* what is on continent o now. on: the numbers of the roads that are there, things: [name in SIGN or @ and a place, x, y, size, more], grow: the roads that grow now, [number, backwards], for ms. They stay until the next show() */
+const show=(o,on,things,grow=[],ms)=>{on=new Set([...on].map(String));const W=o.way;W.fill(255);for(const i of on)if(o.ways[i])o.draw(o.ways[i].l,64,(k,d)=>{const v=min(255,d*4);if(v<W[k*4])W[k*4]=v});
+ for(const[i,back]of grow){const l=o.ways[i].l,n=l.length-1;o.draw(l,64,(k,d,t)=>{const v=min(255,d*4);if(v<W[k*4+1]){W[k*4+1]=v;W[k*4+2]=min(253,(back?n-t:t)/n*253)}});on.add(String(i))}
+ o.road.needsUpdate=true;o.growing=grow.length?{at:performance.now(),ms}:null;for(const t of kinds.values())delete t.live[o.n];for(const q of o.places.values())q.on=false;
+ const put=(id,x,y,k=1,q={})=>{const[p,s,c]=SIGN[id];(kind(p,c).live[o.n]??=[]).push({x:x+o.x,y:y+o.y,z:q.z??o.high(x,y),k:s*k,a:q.a||0,big:/^(pad|ring|won|gold)/.test(id)})};
+ for(const[i,b]of o.bridges)if(on.has(String(i)))put('bridge',b[0],b[1],1,{a:-b[2]*PI/180,z:o.high(b[0],b[1])+1});for(const[id,x,y,k,q]of things)if(id[0]==='@'){const p=o.places.get(id.slice(1));if(p)p.on=true}else put(id,x,y,k,q);got=null;stir()};
+const growing=t=>{let l=false;for(const o of lands){const g=o.growing;o.mat.uniforms.grow.value=g?lim((t-g.at)/g.ms):0;if(g&&t-g.at<g.ms+100)l=true}return l};
+
+/* where you look: x, y of the map in the middle of the screen, Z: the size, turn: how far the map is turned, in degrees */
+const eye={x:0,y:0,Z:NEAR};let turn=0,vw=1,vh=1,aim=null,goal=null,glide=null,back=null,led=true,busy=0,co=1,si=0;const S=sin(TILT),K=cos(TILT);
+const stir=(ms=400)=>busy=max(busy,performance.now()+ms); // everything smooth for a while
+const least=()=>min(vw/WW,vh/WH)*1.02,held=(v,size,half)=>{const e=min(size/2,half*.5+2*max(0,half-size*.35));return max(e,min(size-e,v))};
+const place=()=>{eye.Z=max(least(),min(MOST,eye.Z));eye.x=held(eye.x,WW,vw/2/eye.Z);eye.y=held(eye.y,WH+200,vh/2/eye.Z);co=cos(turn*PI/180);si=sin(turn*PI/180)};
+const size=()=>{if(!box.clientWidth)return;vw=box.clientWidth;vh=box.clientHeight;got=null;need=true;place();stir()};new ResizeObserver(size).observe(box);
+// the spot of the map below a spot of the screen (at the height MID), and the other way round
+const at=(X,Y)=>{const p=(X-vw/2)/eye.Z,d=(Y-vh/2)/eye.Z/S;return[eye.x+p*co+d*si,eye.y-p*si+d*co]},on=(x,y,z=MID)=>{const[u,v]=snap();return[vw/2+((x-WW/2)*co-(y-WH/2)*si-u)*eye.Z,vh/2+(((x-WW/2)*si+(y-WH/2)*co)*S-v-(z-MID)*K)*eye.Z]};
+// The picture moves by whole dots only: then every line and brush stroke is drawn exactly as before, just somewhere else. Names and the piece (on) move with the very same steps, so nothing slides over the land. eye itself stays exact, so slow fingers lose nothing
+const snap=()=>{const dot=eye.Z*DPR,n=[1,2,3,4].find(n=>Number.isInteger(n*devicePixelRatio/DPR))??1,whole=v=>round(v*dot/n)*n/dot,x=eye.x-WW/2,y=eye.y-WH/2;return[whole(x*co-y*si),whole((x*si+y*co)*S)]};
+const see=(x,y,z,r,up)=>{const[p,q]=on(x,y,z),Z=eye.Z;return p>-r*Z&&p<vw+r*Z&&q>-r*Z&&q-up*Z<vh+r*Z};
 const zoom=(Z,X,Y)=>{const a=at(X,Y);eye.Z=Z;place();const b=at(X,Y);eye.x+=a[0]-b[0];eye.y+=a[1]-b[1];place()};
 const twist=(a,X,Y)=>{const p=at(X,Y);turn=((turn+a+540)%360+360)%360-180;place();const q=at(X,Y);eye.x+=p[0]-q[0];eye.y+=p[1]-q[1];place()};
 // go somewhere. now: at once
@@ -151,68 +178,45 @@ box.addEventListener('wheel',e=>{e.preventDefault();goal=back=null;const q=spot(
 // Safari would zoom the whole page
 for(const t of['gesturestart','gesturechange'])box.addEventListener(t,e=>e.preventDefault(),{passive:false});
 
-// the painted squares that are needed: sharp near the middle first, and gone again a while after you left
-let making=0;const sharpen=async q=>{q.busy=true;making++;try{const t=await paper(q.paint.slice(q.at,q.at+q.n,'image/webp'));q.mat=q.ground(t);q.mat.uniforms.part.value.set(...q.part);q.land.material=q.mat;stir(50)}catch{q.dead=true}finally{q.busy=false;making--}},dull=q=>{q.land.material=q.plain;q.mat.uniforms.map.value.dispose();q.mat.dispose();q.mat=null};
-const clear=()=>{const l=[at(0,0),at(vw,0),at(0,vh),at(vw,vh)],xs=l.map(q=>q[0]),ys=l.map(q=>q[1]),[a,b,e,f]=[Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)],t=performance.now();let want=null,far=1e9;for(const o of lands)for(const q of o.squares){const S=q.side,m=S*.4;if(eye.Z>=SHARP&&q.x+S>a-m&&q.x<b+m&&q.y+S>e-m&&q.y<f+m){q.seen=t;if(!q.mat&&!q.busy&&!q.dead){const s=Math.hypot(q.x+S/2-eye.x,q.y+S/2-eye.y);if(s<far){far=s;want=q}}}else if(q.mat&&t-q.seen>4000)dull(q)}if(want&&making<2)sharpen(want)};
 
-/* the mist over everything you haven't reached. want: how clear every spot of the world should be, seen: how clear it is already, because it lifts slowly. It never drifts, and its pattern is the same at every zoom. Without reveal() there is no mist */
-const FS=32,FX=Math.ceil(WW/FS),FY=Math.ceil(WH/FS),want=new Uint8Array(FX*FY),seen=new Uint8Array(FX*FY),veil=new T.DataTexture(seen,FX,FY,T.RedFormat);veil.unpackAlignment=1;veil.magFilter=veil.minFilter=T.LinearFilter;
-const mist=add(new T.Mesh(new T.PlaneGeometry(WW*9,WH*9),new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,blending:5,blendSrc:204,blendDst:205,blendSrcAlpha:200,blendDstAlpha:205,uniforms:{...GRID,d:{value:veil},boat:{value:V(-1e5,0,0)}},vertexShader:SPOT+'varying vec2 p;void main(){vec4 q=modelMatrix*vec4(position,1.);p=q.xy;gl_Position=spot(q.xyz);gl_Position.z=0.;}',fragmentShader:`precision highp float;varying vec2 p;uniform sampler2D d;uniform vec3 boat;${NOISE}
-void main(){vec2 u=vec2(p.x,-p.y)/vec2(${FX*FS}.,${FY*FS}.);float s=u.x<0.||u.y<0.||u.x>1.||u.y>1.?0.:texture2D(d,u).r;s=max(s,1.-smoothstep(250.,700.,distance(p,boat.xy)));if(s>.95){gl_FragColor=vec4(0.);return;} // most of the screen: no work for a phone
-vec2 q=p/500.;float n=fn(q)*.55+fn(q*2.1+7.)*.3+fn(q*4.3+3.)*.15;gl_FragColor=vec4(mix(vec3(.8,.89,.93),vec3(.95,.97,.97),n),(1.-smoothstep(.25,.62,s+(n-.5)*.5*(1.-s)))*(.68+.2*n));}`})));mist.position.set(WW/2,-WH/2,MID);mist.renderOrder=99;mist.visible=false;
-// l: [x, y, how far it is clear around there]
+/* the mist over everything you haven't reached: there the map isn't painted yet, only paper with a faint sketch (art/look.js). want: how clear every spot of the world should be, seen: how clear it is already, because the paint comes slowly. Without reveal() there is no mist */
+const HAZE=150,FS=32,FX=Math.ceil(WW/FS),FY=Math.ceil(WH/FS),want=new Uint8Array(FX*FY),seen=new Uint8Array(FX*FY),veil=new T.DataTexture(seen,FX,FY,T.RedFormat);veil.unpackAlignment=1;veil.magFilter=veil.minFilter=T.LinearFilter;
+let misty=false;// l: [x, y, how far it is clear around there]
 let lifting=false;const reveal=l=>{want.fill(0);for(const[x,y,r]of l){const k=Math.ceil(r/FS),a=x/FS|0,b=y/FS|0;for(let Y=Math.max(0,b-k);Y<=Math.min(FY-1,b+k);Y++)for(let X=Math.max(0,a-k);X<=Math.min(FX-1,a+k);X++){const v=Math.min(255,(1-Math.hypot(X-a,Y-b)*FS/r)*434);if(v>want[Y*FX+X])want[Y*FX+X]=v}}
- if(calm||!mist.visible){seen.set(want);veil.needsUpdate=mist.visible=true}else lifting=true;stir()};
+ // small spots of mist in the middle of land you know would look like holes in the paper
+ {const done=new Uint8Array(FX*FY);for(let i=0;i<want.length;i++)if(!done[i]&&want[i]<HAZE){const l=[i];done[i]=1;for(const j of l)for(const k of[j%FX?j-1:-1,(j+1)%FX?j+1:-1,j-FX,j+FX])if(k>=0&&k<want.length&&!done[k]&&want[k]<HAZE){done[k]=1;l.push(k)}if(l.length<700)for(const j of l)want[j]=HAZE}}
+
+ if(calm||!misty){seen.set(want);veil.needsUpdate=misty=true}else lifting=true;stir()};
 const thin=()=>{lifting=false;for(let i=0;i<want.length;i++)if(seen[i]!==want[i]){seen[i]=seen[i]<want[i]?Math.min(want[i],seen[i]+7):want[i];lifting=true}veil.needsUpdate=true};
 
-/* The look of a painting: the map is drawn into a picture first, with how far away every dot is. From that a second pass lays paper, watercolour and thin pencil lines over it, where the depth has an edge.
-   Alpha is only a mark: 1 for what you can play (places and their signs), which gets fuller colours, a darker outline and a little light around it, .8 for everything else */
-const pic=new T.WebGLRenderTarget(1,1,{minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthTexture:new T.DepthTexture(1,1,T.FloatType)}),U={cut:{value:0},lie:{value:V(1,0,0)},c:{value:pic.texture},d:{value:pic.depthTexture},s:{value:V(1,1,1)},cam:{value:V(1,2,1)},o:{value:V(0,0,0)}};
-const page=new T.Scene(),sheet=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:U,vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`precision highp float;precision highp sampler2D;uniform sampler2D c,d;uniform vec3 s,cam,o,lie;uniform float cut;${NOISE.replace('uniform float ft;','')}
-// paint and paper lie on the land and grow with it, or they would race over it while you zoom or turn. Two sizes, one twice as fine, take turns, so that the strokes stay about as big on the screen. lie: how the map is turned, and how far it is on the way to the finer one. Both start from the same spot: the finer one becomes the coarser one of the next size, and any shift between them makes the paint jump there
-vec2 w;float brush(vec2 e){float k=lie.z;return(mix(fn(w*e),fn(w*e*2.),k)-.5)/sqrt(k*k+(1.-k)*(1.-k))+.5;}float brush(float d){return brush(vec2(1./d));}
-float far(ivec2 p){return texelFetch(d,p,0).r*80000.;}
-float bend(ivec2 p,ivec2 e,float m){return abs(far(p+e)+far(p-e)-2.*m);}
-// the big patches of watercolour are part of the land: always the same ones, whatever the zoom
-float wash(float d){return fn(w*exp2(lie.z)*${NEAR}/cam.z/d);}
-ivec2 G;vec2 R;
-vec4 dotAt(vec2 e){vec2 a=R+e,i=floor(a),f=a-i;ivec2 b=G+ivec2(i);return mix(mix(texelFetch(c,b,0),texelFetch(c,b+ivec2(1,0),0),f.x),mix(texelFetch(c,b+ivec2(0,1),0),texelFetch(c,b+ivec2(1),0),f.x),f.y);}
-float mark(vec2 e){return step(.96,texelFetch(c,G+ivec2(floor(R+e+.5)),0).a);}
-void main(){G=ivec2(gl_FragCoord.xy)+ivec2(${PAD});w=(vec2(G)-o.xy)/s.z;w=mat2(lie.x,lie.y,-lie.y,lie.x)*vec2(w.x,w.y/${Math.cos(TILT).toFixed(4)})*exp2(-lie.z);R=(vec2(brush(7.),brush(vec2(-1./7.)))-.5)*(cut>0.?1.3:2.6)*s.z;vec4 t=dotAt(vec2(0));vec3 q=t.rgb;
-ivec2 P=G+ivec2(floor(R+.5));int e=max(1,int(.7*s.z+.5)),z7=max(1,int(float(e)*.7+.5));float m=far(P),l=max(max(bend(P,ivec2(e,0),m),bend(P,ivec2(0,e),m)),max(bend(P,ivec2(z7,z7),m),bend(P,ivec2(z7,-z7),m)))*cam.z;
-float rim=smoothstep(5.,10.,l),fold=smoothstep(1.5,3.,l),a=smoothstep(.45,.95,t.a/.8);
-vec3 g=abs(dotAt(vec2(2.5,0)*s.z).rgb-q)+abs(dotAt(vec2(0,2.5)*s.z).rgb-q);float n=wash(110.)*.6+wash(45.)*.4;
-q=1.-(1.-q)*(.46+.4*n+.1*(brush(2.5)-.5));q*=1.-.16*smoothstep(.12,.5,g.r+g.g+g.b);q=mix(q,vec3(.24,.21,.34),a*max(rim*.8,fold*.35)*(.45+.55*brush(11.)));q=mix(q,vec3(.985,.97,.94),.1);q-=.035*brush(1.3);
-float b=smoothstep(.94,.99,t.a),n1=0.,n2=0.;for(int i=0;i<12;i++){float h=float(i)*.5236;vec2 z=vec2(cos(h),sin(h))*s.z;n1=max(n1,mark(z*1.3));n2+=mark(z*5.)+mark(z*3.5);}
-vec3 u=t.rgb;u=mix(vec3(dot(u,vec3(.3,.59,.11))),u,1.14);u=u*(.95+.09*(cut>0.?brush(30.):wash(45.)));u=mix(u,vec3(.2,.13,.22),max(rim*.85,fold*.5));
-q=mix(q,vec3(1.,.985,.94),(1.-b)*a*min(1.,n2/12.)*.38);q=mix(q,vec3(.2,.13,.22),(1.-b)*n1*(cut>0.?1.:a*.75));q=mix(q,u,b);
-gl_FragColor=vec4(q,cut>0.?max(b,n1):1.);}`}));sheet.frustumCulled=false;page.add(sheet);
-// U.o: where the middle of the world is in the picture, counted from its corner. Without the half picture (gs) the paint slides over the land while you zoom
-const paint=()=>{const W=cv.width+2*PAD,H=cv.height+2*PAD;if(pic.width!==W||pic.height!==H)pic.setSize(W,H);U.s.value.set(W,H,DPR);U.cam.value.set(0,0,eye.Z);U.o.value.addVectors(GRID.go.value,GRID.gs.value);{const k=Math.log2(eye.Z/NEAR),b=turn*Math.PI/180;U.lie.value.set(Math.cos(b),Math.sin(b),k-Math.floor(k))}
- gl.setRenderTarget(pic);gl.render(scene,cam);gl.setRenderTarget(null);gl.render(page,cam)};
-
-/* Pictures of the pieces people play as (figure.js) for games, lists and the round button, with nothing around them: the paint, the ink and the three shades of the houses. Drawn twice as big as needed, so that every edge is soft */
-const lone=new T.Scene(),out=new T.WebGLRenderTarget(1,1),BIG=704;
-const portrait=o=>{const g=geo(figure(o));
- const m=new T.Mesh(g,house),n=BIG,W=n+2*PAD,k=n/49,line=n/80,keep=Object.values(GRID).map(u=>[u.value,u.value.clone()]),b=-.3,s=Math.sin(b),c=Math.cos(b),up=.3,S=Math.sin(up),K=Math.cos(up);m.frustumCulled=false;m.position.set(WW/2,-WH/2,0);lone.add(m);
- GRID.gx.value.set(c*k,s*k,0);GRID.gy.value.set(-s*S*k,c*S*k,K*k);GRID.gz.value.set(K*s,-K*c,S);GRID.go.value.set(0,-Math.round(18.5*K*k),0);GRID.gs.value.set(W/2,W/2,0);pic.setSize(W,W);out.setSize(n,n);U.s.value.set(W,W,line);U.cam.value.set(0,0,k/line);U.o.value.set(0,0,0);U.lie.value.set(1,0,0);U.cut.value=1;
- gl.setClearColor(0,0);gl.setRenderTarget(pic);gl.render(lone,cam);gl.setRenderTarget(out);gl.render(page,cam);const px=new Uint8Array(n*n*4);gl.readRenderTargetPixels(out,0,0,n,n,px);gl.setRenderTarget(null);gl.setClearColor(0x176f7c);U.cut.value=0;for(const[u,v]of keep)u.copy(v);lone.remove(m);g.dispose();stir();
- const q=canvas(n,n),x=q.getContext('2d'),d=x.createImageData(n,n);for(let y=0;y<n;y++)d.data.set(px.subarray((n-1-y)*n*4,(n-y)*n*4),y*n*4);x.putImageData(d,0,0);const half=canvas(n/2,n/2),z=half.getContext('2d');z.imageSmoothingQuality='high';z.drawImage(q,0,0,n/2,n/2);return half.toDataURL()};
+/* one picture */
+// The land is painted SS times as fine as the screen and then averaged, so that edges have no steps. Only as far as the memory of a phone allows: 7 million dots
+let rt;const draw=()=>{const w=round(vw*DPR),h=round(vh*DPR);SS=smooth&&w*h*4<=7e6?2:1;const W=w*SS,H=h*SS,dot=eye.Z*DPR*SS;if(!rt||rt.width!==W||rt.height!==H){rt?.dispose();rt=new T.WebGLRenderTarget(W,H,{count:2,minFilter:1003,magFilter:1003,depthTexture:new T.DepthTexture(W,H,T.FloatType)});gl.setSize(w,h,false);cv.style.width=w/DPR+'px';cv.style.height=h/DPR+'px'} // never stretched, not even by half a dot
+ const[u,v]=snap(),d=v/S,x=WW/2+u*co+d*si,y=WH/2-u*si+d*co;
+ U.X.set(co,0,-si);U.Y.set(-si*S,K,-co*S);U.Z.set(si*K,S,co*K);U.eye.set(x,MID,y);U.zoom.x=2*dot/W;U.zoom.y=2*dot/H;
+ // pen: how wide one step of the drawing is on the land. Half a step of the land, as at the places, and twice that each time the lines would get too close
+ const step=.5*eye.Z*DPR,l=max(0,log2(.62*DPR**.5/step)),pen=.5*2**floor(l),t=lim((l%1-.25)*2),two=t*t*(3-2*t);for(const m of mats){const u=m.uniforms;if(u.pen){u.pen.value=pen;u.turn2.value=two}if(u.px)u.px.value=dot;if(u.fade)u.fade.value=lim((step-.28)/.3)}
+ const f=F.uniforms;f.c.value=rt.textures[0];f.d.value=rt.textures[1];f.z.value=rt.depthTexture;f.ss.value=SS;f.unit.value=max(step,.62*DPR)*SS;f.lie.value.set(pen*dot,two,0);f.off.value.set(W/2-u*dot,H/2+(v-MID*K)*dot,0);f.soft.value=.5+.5*lim((step-.04)/.14);f.far.value=max(3.5,2.4*f.unit.value/dot);f.ground.value=max(16,12*f.unit.value/dot);
+ f.ma.value.set(co/dot,-si/dot,0);f.mb.value.set(-si/S/dot,-co/S/dot,0);f.mo.value.set(x-f.ma.value.x*W/2-f.mb.value.x*H/2,y-f.ma.value.y*W/2-f.mb.value.y*H/2,0);f.misty.value=+misty;f.veil.value=veil;f.wide.value.set(FX*FS,FY*FS,0);
+ for(const o of lands)for(const q of o.cells){q.e.visible=see(q.x,q.y,0,q.r,q.h);q.e.geometry.index=eye.Z<.1?q.rough:q.fine}gather();houses();if(ship)ship.visible=SHIP.visible;
+ gl.setRenderTarget(rt);gl.clear();gl.render(scene,cam);gl.setRenderTarget(null);gl.clear();gl.render(page,cam)};
 
 /* every frame */
 let was=0,drew=0,on9=false,told=0,n9=0,slow=0;
-const frame=t=>{if(!x.live()){on9=false;return}requestAnimationFrame(frame);const dt=Math.min(.05,(t-was)/1000||0);was=t;const moving=t<busy||lifting||hands.size||aim||goal||glide||grown.length||ship.visible;if(!moving&&t-drew<40){told=0;return}drew=t;time.value=calm?0:t/1000;
+const frame=t=>{if(!x.live()){on9=false;return}requestAnimationFrame(frame);const dt=Math.min(.05,(t-was)/1000||0);was=t;const moving=t<busy||lifting||hands.size||aim||goal||glide||growing(t)||SHIP.visible;if(!moving&&!need&&t-drew<40){told=0;return}drew=t;
  if(aim){const k=Math.log(aim.Z/eye.Z);if(calm||Math.abs(k)<.002){zoom(aim.Z,aim.X,aim.Y);aim=null}else zoom(eye.Z*Math.exp(k*(1-Math.exp(-dt*9))),aim.X,aim.Y)}
  if(goal){const s=1-Math.exp(-dt*4.5);eye.x+=(goal.x-eye.x)*s;eye.y+=(goal.y-eye.y)*s;eye.Z*=(goal.Z/eye.Z)**s;if(Math.hypot(goal.x-eye.x,goal.y-eye.y)<1&&Math.abs(goal.Z/eye.Z-1)<.004)goal=null}
  if(glide&&!hands.size){eye.x+=glide[0]*dt*1000;eye.y+=glide[1]*dt*1000;const k=Math.exp(-dt*3.5);glide=[glide[0]*k,glide[1]*k];if(Math.hypot(...glide)*eye.Z<.01)glide=null}
- place();x.frame(t);gather();for(const o of lands)for(const s of o.mills)s.rotation.y=calm?0:t/2600;
- for(let i=grown.length;i--;){const g=grown[i],k=(t-g.at)/g.ms;for(const[j,q]of g.m.entries())q.geometry.setDrawRange(0,Math.max(0,Math.floor(g.n*Math.min(1,k)/18)*18))}
+ place();x.frame(t);
  // a phone that can't keep up gets fewer dots, before the picture is drawn: a new size empties the canvas
- if(!moving)told=0;else if(!told){told=t;n9=0}else{n9++;if(t-told>1000){slow=n9*1000/(t-told)<40?slow+1:0;told=0;if(slow>2&&DPR>1){DPR=Math.max(1,DPR-.5);slow=0;gl.setPixelRatio(DPR);fit()}}}
- if(lifting)thin();clear();paint()};
-const run=()=>{size();if(!on9){on9=true;was=0;requestAnimationFrame(frame)}};
-return{portrait,crowd,reveal,clearAt:(x,y)=>want[(y/FS|0)*FX+(x/FS|0)]>120,gl,eye,land,show,run,fly,follow,step,on,at,stir,least,lands,most:MOST,turn:()=>turn,north:(d=0)=>{turn=d;place();stir()},
- // roads and ship lanes: dots on the water
- lanes:l=>{const S={};S.dot=l.flatMap(p=>fine(p,31).map(([x,y])=>({x,y,z:2,k:1,a:0,dot:1})));lane=hand(S);got=null},
- // the soft shadow below your piece, and the ship you sail with
- foot:(x,y,z)=>{kid.visible=true;kid.position.set(x,-y,z+.8)},ship:(x,y,a,t)=>{ship.visible=x!==undefined;mist.material.uniforms.boat.value.set(x??-1e5,-(y??0),0);if(ship.visible){ship.position.set(x,-y,Math.sin(t/400)*2);ship.rotation.set(Math.sin(t/700)*.06,0,a);kid.visible=false}}}}
+ if(!moving)told=0;else if(!told){told=t;n9=0}else{n9++;if(t-told>1000){slow=n9*1000/(t-told)<40?slow+1:0;told=0;if(slow>2&&(SS>1||DPR>1)){if(SS>1)smooth=false;else DPR=Math.max(1,DPR-.5);slow=0;fit()}}}
+ if(lifting)thin();if(moving||need){need=false;draw()}};
+const run=()=>{size();need=true;if(!on9){on9=true;was=0;requestAnimationFrame(frame)}};
+return{portrait:painting(gl),reveal,clearAt:(x,y)=>want[(y/FS|0)*FX+(x/FS|0)]>120,gl,eye,land,show,run,fly,follow,step,on,at,stir,least,lands,most:MOST,turn:()=>turn,north:(d=0)=>{turn=d;place();stir()},
+ left:()=>jobs.length+due.size,
+ // what the ground is, dot by dot and without anything on it: 1 sea, 3 river, 4 rock, 2 other land. For docs/places-look/land/check.cjs
+ mask:()=>{draw();const l=scene.children.filter(e=>e.material===thing&&e.visible),W=rt.width,H=rt.height,d=new Uint8Array(W*H*4),o=new Uint8Array(W*H);for(const e of l)e.visible=false;gl.setRenderTarget(rt);gl.clear();gl.render(scene,cam);gl.readRenderTargetPixels(rt,0,0,W,H,d,undefined,1);gl.setRenderTarget(null);need=true;for(const e of l)e.visible=true;for(let y=0;y<H;y++)for(let x=0;x<W;x++)o[(H-1-y)*W+x]=d[(y*W+x)*4+1];return o},
+ // ship lanes: strokes on the water. Lanes that run together share them
+ lanes:l=>{const put=[];kind('dash').live.sea=l.flatMap(p=>{const q=fine(p,60);return q.flatMap(([x,y],i)=>{if(put.some(([a,b])=>hypot(a-x,b-y)<52))return[];put.push([x,y]);const[a,b]=[q[max(0,i-1)],q[min(q.length-1,i+1)]];return{x,y,z:2,k:.8,a:Math.atan2(a[1]-b[1],b[0]-a[0]),dot:1}})});got=null;need=true},
+ // the ship you sail with
+ ship:(x,y,a,t)=>{SHIP.visible=x!==undefined;F.uniforms.boat.value.set(x??-1e5,y??0,0);need=true;if(!SHIP.visible)return;if(!ship){if(!sailing){sailing=true;ask({part:['ship'],both:0,full:1},d=>{ship=own(add(geo(d.g[0]),thing),0,15000);ship.scale.setScalar(.62)})}return}ship.position.set(x,sin(t/400)*2,y);ship.rotation.y=a}}}

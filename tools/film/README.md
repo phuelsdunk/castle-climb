@@ -6,7 +6,7 @@ A prototype, not part of the app. After a puzzle (later: a mistake in an opening
 - `node read.mjs <from 0> <how many> <file.json>` prints them as text, which is what a grader reads, with `RUBRIC.md`.
 - `node promise.mjs` tries every reply against each "The rook comes next".
 - `rounds/`: the graded films of four rounds (`rN.json`, as they were when graded) and the grades with reasons.
-- `pages/try`: play a puzzle, then its film. `pages/slip`: an opening mistake and a game mistake, both written by hand. To run one, put `chess.js`, `taken.js` and `fredoka.woff2` of the app beside it, and for `try` the films as `puzzles.json`. The player is in `play.js`.
+- `pages/try`: play a puzzle, then its film. `pages/slip`: an opening mistake and a game mistake, both written by hand. To run one, put `chess.js`, `taken.js` and `gelasio.woff2` of the app beside it, and for `try` the films as `puzzles.json`. The player is in `play.js`.
 
 ## Results on new puzzles, graded by a separate Claude
 

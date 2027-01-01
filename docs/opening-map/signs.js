@@ -1,5 +1,5 @@
-// What the puzzle places look like. Each has a kind of building and one big thing on it that goes with its name; how hard the puzzles are shows in the walls: cream is easy, stone medium, dark hard (land.js).
-// The things are plain shapes, [colour, path] from the back to the front, about 40 wide and high around 0, 0, so that the 3D map can use the very same ones (models.js)
+// What the puzzle places look like. Each has a kind of building and one big thing on it that goes with its name; how hard the puzzles are shows in the walls: cream is easy, stone medium, dark hard (flat.js).
+// The things are plain shapes, [colour, path] from the back to the front, about 40 wide and high around 0, 0
 const G='#ffce4a',D='#c98a12',S='#d8e4e6',T='#8fa2aa',R='#ff5b3e',M='#b5382a',W='#fff3dc',B='#a8703a',N='#5a3418',K='#2a1237',C='#5fc3cf',U='#3f7fa8',V='#57bf90',E='#2f8a68',P='#a77be0',F='#ff9a4a',L='#ffb7a0';
 const o=(x,y,r,q=r)=>`M${x-r} ${y}a${r} ${q} 0 102 0a${r} ${q} 0 10-2 0z`.replace(`102 0`,`10${2*r} 0`).replace(`10-2 0`,`10${-2*r} 0`);
 // a bar from one spot to another

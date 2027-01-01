@@ -1,12 +1,9 @@
-// node plan.mjs : reads the map of the app and the places, and writes what the page needs: page/world.json, page/relief0.bin to relief3.bin, and plans.json with one square of every land for the 2D sketches
-import fs from 'fs';import {island,whose,C} from './ground.js';import {place} from '../3d/things3.js';import {LANDS,REGIONS,WORLD} from '../../../land-data.js';
-const R='../../../',J=f=>JSON.parse(fs.readFileSync(f)),places=J('../places.json'),L=Object.fromEntries(fs.readFileSync('../3d/places.txt','utf8').split('\n').filter(l=>l&&l[0]!=='#').map(l=>[l.slice(0,l.indexOf('|')),l.slice(l.indexOf('|')+1)])),line=p=>L[p.key]??L[p.name];
-const isles=[],plans=[];
+// node plan.mjs : reads the map of the app and the places, and writes plans.json: one square of every land for the 2D sketches
+import fs from 'fs';import {island,whose,C} from '../../../art/ground.js';import {place} from '../../../art/things3.js';import {LANDS} from '../../../land-data.js';
+const R='../../../',J=f=>JSON.parse(fs.readFileSync(f)),ART=J(R+'art/places.json'),places=J('../places.json');
+const plans=[];
 LANDS.forEach((l,n)=>{const w=J(R+`land/${n}.json`),bin=fs.readFileSync(R+`land/${n}.relief`),all=Object.entries(w.at),out=[];
- for(const p of places){const a=w.at[p.key];if(!a)continue;const b=place(p.key,line(p)),near=Math.min(...all.filter(q=>q[0]!==p.key).map(q=>Math.hypot(q[1][0]-a[0],q[1][1]-a[1]))),rz=b.ground?b.ground.rz:60,gw=b.ground?b.ground.w:110,s=+Math.min(.54,near*.46/Math.max(gw,rz*.9)).toFixed(3);out.push([p.key,p.name,p.land,p.kind==='opening'||p.kind==='isle'?p.sub:p.kind==='puzzle'?'Puzzles, '+p.sub.split(', ').at(-1):'A place for a game',...a,s,Math.round(gw*s),Math.round(rz*s),line(p)])}
- const doors=all.filter(a=>/^(tunnel|gate)/.test(a[0])).map(([k,a])=>[k[0]==='t'?'cave':'gate',...a]);
- // the kinds of trees and things, as the generator set them: x, y, size, kind
- const isle={n,name:l.name,at:l.at,w:w.w,h:w.h,places:out,doors,ways:w.ways.map(e=>e.pts),rivers:w.rivers,bridges:w.bridges,t:w.t,o:w.o,A:w.A.map(a=>[a[0],a[1],a[2]]),S0:w.S0,sea:w.sea,vents:w.vents,peaks:w.peaks,hub:w.at[l.hub]};isles.push(isle);fs.writeFileSync(`page/relief${n}.bin`,bin);
+ for(const p of places){const a=w.at[p.key];if(!a)continue;out.push([p.key,p.name,p.land,0,...a,...ART[p.key]])}
  const ab=bin.buffer.slice(bin.byteOffset,bin.byteOffset+bin.length),o=island(w,ab,out.map(p=>[p[4],p[5],p[7],p[8]]));
  const own=whose(out.map(p=>[p[4],p[5],p[2]]));
  // one square for each land: where most different things are close together
@@ -24,5 +21,4 @@ LANDS.forEach((l,n)=>{const w=J(R+`land/${n}.json`),bin=fs.readFileSync(R+`land/
   plans.push({land:reg,isle:n,x,y,N,C,half:[HW,HD],grid,hills,tops:tops.filter(t=>inn(t)).map(t=>[t[0]-x,t[1]-y,Math.round(o.low(t[0],t[1])),t[5],t[7]]),ridges:w.peaks.filter(p=>(p[0]!==p[2]||p[1]!==p[3])&&inn(p)).map(p=>[p[0]-x,p[1]-y,p[2]-x,p[3]-y,Math.round(o.low((p[0]+p[2])/2,(p[1]+p[3])/2)),Math.round(o.rock((p[0]+p[2])/2,(p[1]+p[3])/2)[0]),(p[7]+p[8])/2]),
    vents:Object.values(w.vents).filter(t=>inn(t)).map(t=>[t[0]-x,t[1]-y,Math.round(o.low(t[0],t[1])),t[2]*1.05,t[2]]),rivers:w.rivers.map(r=>{let q=r.p.map((p,i)=>inn(p,300)?[...put(p),i]:0).filter(Boolean);return q.length>1?{p:q,n:r.p.length,sea:r.sea}:0}).filter(Boolean),ways:w.ways.map(e=>e.pts.filter(p=>inn(p)).map(put)).filter(e=>e.length>1),bridges:w.bridges.filter(b=>inn(b)).map(b=>[...put(b),b[2]]),t:w.t.filter(t=>inn(t)).map(t=>[...put(t),t[2],t[3]]),o:w.o.filter(t=>inn(t)).map(t=>[...put(t),t[2],t[3]]),A:w.A.filter(t=>inn(t)).map(t=>[...put(t),t[2]]),
    own:Array.from({length:61*61},(_,i)=>own(x+(i%61-30)*40,y+((i/61|0)-30)*40)),places:out.filter(p=>inn([p[4],p[5]])).map(p=>({key:p[0],name:p[1],line:p[9],s:p[6],p:put([p[4],p[5]]),plan:place(p[0],p[9]).plan,w:p[7]}))})}});
-fs.writeFileSync('page/world.json','[\n'+isles.map(i=>JSON.stringify(i)).join(',\n')+'\n]\n');fs.writeFileSync('plans.json',JSON.stringify(plans));fs.writeFileSync('page/plans.json','[\n'+plans.map(p=>JSON.stringify({land:p.land,x:p.x+LANDS[p.isle].at[0],z:p.y+LANDS[p.isle].at[1]})).join(',\n')+'\n]\n');
-console.log(isles.map(i=>[i.name,i.places.length,i.places.map(p=>p[6]).sort((a,b)=>a-b).filter((_,k,l)=>k%(l.length>>2||1)===0)]),fs.statSync('page/world.json').size);for(const p of plans)console.log(p.land,p.x,p.y,'hills',p.hills.length,'tops',p.tops.length,'rivers',p.rivers.length,'places',p.places.length,'trees',p.t.length,'vents',p.vents.length,'sea',p.grid.filter(v=>v<0).length/p.grid.length);
+fs.writeFileSync('plans.json',JSON.stringify(plans));for(const p of plans)console.log(p.land,p.x,p.y,'hills',p.hills.length,'tops',p.tops.length,'rivers',p.rivers.length,'places',p.places.length,'trees',p.t.length,'vents',p.vents.length,'sea',p.grid.filter(v=>v<0).length/p.grid.length);

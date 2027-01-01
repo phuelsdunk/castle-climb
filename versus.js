@@ -93,7 +93,7 @@ export function versus(x){let B=null,H=null,F=null,W={},iv=0,sure=0;const{$}=x,o
  const rated=k=>Math.round(lim(level(k)+(seat?EVENTS[seat.e].d:gap(there)),400,2900));
  const event=i=>x.S().ev[i],comes=(ev,i)=>ev.b?foe({who:ev.b.who,elo:lives(x.S(),ev.b).now[SPEEDS[ev.sp]?.k||'no'],sp:ev.sp||'no',by:root(x.S(),ev.b)}):(g=>bot(g.who,g.elo,!!SPEEDS[ev.sp]?.t))(guest(ev,i));
  // who comes next in a tournament
- const next=i=>{const ev=event(i)||{...draft(i),l:rated('no'),me:level()};return comes(ev,stand(ev).next[0]?.[1]||1)},sits=i=>at(i)[0]&&foe(at(i)[0])?look(foe(at(i)[0]),x,true):event(i)?look(next(i),x,true):'';
+ const next=i=>{const ev=event(i)||{...draft(i),l:rated('no'),me:level()};return comes(ev,stand(ev).next[0]?.[1]||1)},sits=i=>at(i)[0]&&foe(at(i)[0])?look(foe(at(i)[0]),x):event(i)?look(next(i),x):'';
  // the bubble of a place. ev: an event that has just ended
  function hall(i,ev=event(i)){const S=x.S();mate=null;seat=null;there=i;if(!ev){load();fish.start()}
   if(!ev&&i!=='cup'){const pals=i==='random'?Object.keys(S.fr).filter(k=>friend(S,k)).sort((a,b)=>S.fr[b].t-S.fr[a].t):[];

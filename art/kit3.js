@@ -1,5 +1,5 @@
 // The drawing language of kit.js with bodies: the same words, colours and measures, but every shape is a solid. x to the right, z to the viewer, y as in the drawings: up is minus. A shape keeps one number (its ink line) and its box (its light and shade), and the shader in look.js does the rest
-import {ShapeUtils} from './three.js';
+import {ShapeUtils} from '../three.js';
 export const C={r:'#a8503a',b:'#54708a',g:'#6f8450',y:'#cf9d35',o:'#c67a48',w:'#f2e9d4',k:'#493a2d',s:'#b3a790',d:'#7d7263',p:'#85678f',t:'#6a9795',n:'#94683f',i:'#d49a90',l:'#a9bd7a',a:'#a3c0c0',c:'#dfc892',m:'#8b3b2b',e:'#d9d3c6',q:'#5b442f',v:'#3f5a45',skin:'#e5bd94',ink:'#3b2a1b'};
 const TEX={tile:1,brick:2,plank:3,log:4,straw:5,fur:6,wave:7,dot:8},rgb=c=>{const h=C[c]||c;return[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255)};
 const PI=Math.PI,{sin,cos,abs,max,min,hypot,sqrt}=Math,clamp=(x,a,b)=>max(a,min(b,x));

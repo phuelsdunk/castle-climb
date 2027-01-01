@@ -1,5 +1,5 @@
 // The look: pen and watercolour as two shader passes. The first paints every solid by the rules of the drawings: wash, a light patch up on the left, shade and hatching on the right of each shape as you see it now, and the marks of tiles, bricks and straw. It also notes the number of the shape, its fold and its distance. The second lays the ink line where these change, and lets everything tremble a little, as a hand does
-import * as T from './three.js';
+import * as T from '../three.js';
 export const TILT=18*Math.PI/180;
 export const NOISE=`float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}`;
@@ -25,8 +25,11 @@ void main(){int f=int(O.y+.5),t=int(O.w);float wt=fract(O.w);bool flt=(f&1)>0,ha
  if(t>0)c=mix(c,vec3(.231,.165,.106),.5*fade*marks(t,Q));
  // in the paper sketch what is black in the drawing stays open
  a=vec4(c,wt);float i=floor(O.x+.5);b=vec4(floor(i/256.)/255.,mod(i,256.)/255.,n.x*.5+.5,n.y*.5+.5);}`});
-export const finish=(world='')=>new T.ShaderMaterial({glslVersion:'300 es',depthTest:false,depthWrite:false,transparent:true,uniforms:{c:{value:null},d:{value:null},z:{value:null},unit:{value:1},off:{value:new T.Vector3},pale:{value:0}},vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:world+`
-precision highp float;precision highp sampler2D;uniform sampler2D c,d,z;uniform float unit,pale;uniform vec3 off;out vec4 o;${NOISE}
+export const finish=(world='')=>new T.ShaderMaterial({glslVersion:'300 es',depthTest:false,depthWrite:false,transparent:true,uniforms:{c:{value:null},d:{value:null},z:{value:null},unit:{value:1},ss:{value:1},off:{value:new T.Vector3},pale:{value:0},lie:{value:new T.Vector3(1,0,0)},ma:{value:new T.Vector3},mb:{value:new T.Vector3},mo:{value:new T.Vector3},boat:{value:new T.Vector3(-1e5,0,0)},veil:{value:null},wide:{value:new T.Vector3},misty:{value:0}},vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:world+`
+precision highp float;precision highp sampler2D;uniform sampler2D c,d,z;uniform float unit,pale,ss;uniform vec3 off;out vec4 o;${NOISE}
+#ifdef WORLD
+uniform vec3 lie,ma,mb,mo,boat;uniform sampler2D veil;uniform vec3 wide;uniform float misty;
+#endif
 ivec2 W;ivec2 K(vec2 p){return clamp(ivec2(p),ivec2(0),W-1);}
 float num(vec4 m){float i=floor(m.r*255.+.5)*256.+floor(m.g*255.+.5);
 #ifdef WORLD
@@ -49,12 +52,29 @@ float pen(vec2 p){vec4 m=texelFetch(d,K(p),0);float i=num(m),wm=texelFetch(c,K(p
   if(j!=i)best=1.;else if(GROUND){float z1=dep(p+e*r*unit),z2=dep(p-e*r*unit);vec4 q2=texelFetch(d,K(p-e*r*unit),0);float j2=num(q2);if(j2==i&&abs(z1+z2-2.*z0)>FAR)best=1.;
    if(mod(floor(i/16384.),2.)<.5){vec2 f=m.ba*2.-1.,g=q.ba*2.-1.;float u=dot(vec3(f,sqrt(max(0.,1.-dot(f,f)))),vec3(g,sqrt(max(0.,1.-dot(g,g)))));if(u<.72)best=max(best,.9);}}
   n+=best;}return smoothstep(.5,4.5,n);}
-void main(){W=textureSize(c,0);vec2 p=gl_FragCoord.xy,q=(p-off.xy)/unit,w=(vec2(vn(q*.05+3.),vn(q*.05+41.))-.5)*2.+(vec2(vn(q*.22+9.),vn(q*.22+77.))-.5)*.4;vec2 a=p+w*unit;vec4 t=texelFetch(c,K(a),0),m=texelFetch(d,K(a),0);float on=step(.5,m.r*65280.+m.g*255.),k=pen(a)
+#define TREMBLE(q) ((vec2(vn((q)*.05+3.),vn((q)*.05+41.))-.5)*2.+(vec2(vn((q)*.22+9.),vn((q)*.22+77.))-.5)*.4)
+void main(){W=textureSize(c,0);vec2 p=gl_FragCoord.xy*ss;
+#ifdef INKED
+// the trembling hand belongs to the land: it grows with it while you zoom and changes over to twice the size little by little (lie: dots for one step of the drawing, and how far the change is)
+vec2 q=(p-off.xy)/lie.x,w=mix(TREMBLE(q),TREMBLE(q*.5),lie.y),a=p+w*unit;
+#else
+vec2 q=(p-off.xy)/unit,w=TREMBLE(q),a=p+w*unit;
+#endif
+// the paint is the mean of the four dots around, so that its edges have no steps
+vec4 t=vec4(0);float on=0.;for(int j=0;j<4;j++){vec2 e=a+vec2(j&1,j>>1)-.5;vec4 m=texelFetch(d,K(e),0);float h=step(.5,m.r*65280.+m.g*255.);on+=h*.25;t+=texelFetch(c,K(e),0)*h*.25;}t/=max(on,.25);
+float k=pen(a)
 #ifdef INKED
 *soft
 #endif
 ;vec3 I=vec3(.231,.165,.106),v=mix(t.rgb,I,k);float al=max(on,k);
  if(pale>.5){vec2 w2=(vec2(vn(q*.06+13.),vn(q*.06+61.))-.5)*4.;float k2=pen(p+w2*unit)*.34*(1.-k);v=mix(v,I,k2);al=max(al,k2);}
+
+#ifdef INKED
+ // where you haven't been the map isn't painted yet: bare paper with a faint sketch of what lies there. The paint runs out with a soft edge
+ if(misty>.5){vec2 g=ma.xy*p.x+mb.xy*p.y+mo.xy,u=g/wide.xy;float s=u.x<0.||u.y<0.||u.x>1.||u.y>1.?0.:texture(veil,u).r;s=max(s,1.-smoothstep(250.,700.,distance(g,boat.xy)));
+  if(s<.97){float n=vn(g*.0045)*.5+vn(g*.011+7.)*.3+vn(g*.03+3.)*.2,e=s+(n-.5)*.55*(1.-s),f=1.-smoothstep(.36,.44,e),dark=1.-smoothstep(.22,.6,dot(v,vec3(.3,.59,.11)));
+   vec3 b=mix(vec3(.945,.905,.80),vec3(.965,.94,.875),n);b=mix(b,I,.3*dark);v=mix(v*(1.-.16*smoothstep(.56,.44,e)*(1.-f)),b,f);}}
+#endif
  o=vec4(v*al,al);}`});
 export class Look{
  constructor(canvas){this.gl=new T.WebGLRenderer({canvas,alpha:true,antialias:false,premultipliedAlpha:true,preserveDrawingBuffer:true});this.gl.setPixelRatio(1);this.gl.setClearColor(0,0);this.scene=new T.Scene;this.page=new T.Scene;this.cam=new T.OrthographicCamera(-1,1,1,-1,-1,1);this.p=paint();this.f=finish();this.mesh=new T.Mesh(new T.BufferGeometry,this.p);this.mesh.frustumCulled=false;this.scene.add(this.mesh);const s=new T.Mesh(new T.PlaneGeometry(2,2),this.f);s.frustumCulled=false;this.page.add(s)}

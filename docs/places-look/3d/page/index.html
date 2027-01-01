@@ -46,7 +46,7 @@ figcaption{grid-column:1/3;font-size:15px;color:var(--soft)}figure img,figure ca
 </div></main>
 <section><h2>Sketch and model</h2><p>At the top, the 2D drawing turns like paper cut-outs on a turntable: each thing moves and gets narrower as its model does, and changes to a sketch from that side if there is one. Here are the fixed views. Left the flat 2D sketch, right the 3D model from the same side. The sketches from behind and from the side are put together from the ground plan; the side is there only when every part of the place has a sketch from that side.</p><div class="pairs" id="pairs"></div></section>
 <section><h2>Sketched from other sides</h2><p>These were drawn flat, as single things, to check the models.</p><div class="pairs" id="parts"></div></section>
-<script src="places.js"></script><script src="kit.js"></script><script src="parts.js"></script><script src="things.js"></script><script src="angles.js"></script><script src="turntable.js"></script>
+<script src="places.js"></script><script src="draw.js"></script><script src="angles.js"></script><script src="turntable.js"></script>
 <script>
 // a 2D drawing as a picture; ground and filter as in the sketches
 const flat=(f,box,mode)=>{MODE=mode;const d=f();return'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="${box}"><defs><filter id="w" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="1" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.6" xChannelSelector="R" yChannelSelector="G"/></filter></defs><g filter="url(#w)">${d}</g></svg>`)};
@@ -56,7 +56,7 @@ const square=(f,pad=8)=>{MODE='sketch';const s=document.createElementNS('http://
 const sketchOf=A;
 </script>
 <script type="module">
-import{place,part}from'./things3.js';import{Look,TILT}from'./look.js';
+import{place,part}from'./art/things3.js';import{Look,TILT}from'./art/look.js';
 const $=i=>document.getElementById(i),cv=document.createElement('canvas');let L;
 try{L=new Look(cv)}catch{$('name').textContent='This browser can’t show 3D here.'}
 // what the camera must hold so that nothing leaves the picture while it turns
