@@ -100,6 +100,32 @@ Why a move was a mistake is told by fixed rules (`explain.js`), filled in from S
 
 **How sure is this?** Claude wrote the rules and graded them, and knew which were its own. Nobody else is known to have checked the grades. So 75% is a self-assessment, and it is from version 8.2. The scripts and the graded examples were not kept: next time they belong in `tools`.
 
+### Short films instead of texts (being tested, not in the app)
+
+Since 1 January 2027 we try showing the reason on the board. The scripts, examples and grades are in `tools/film`.
+
+**Before anything was changed.** 100 new examples of each kind, graded by separate Claude agents that saw only the written rules for grading and checked claims with Stockfish. Each number can be off by about 8 to 10:
+
+| | Good | Unclear | Wrong |
+|---|---|---|---|
+| Opening mistakes, the app's text | 25 | 60 | 15 |
+| Game mistakes, the app's text | 27 | 56 | 17 |
+| Puzzles, the first films (with the app's text for a wrong try) | 73 | 20 | 7 |
+
+That is far below the 75% above. The grader was somebody else and stricter, and the moves are real ones from players rated 800 to 1900, so the two can't be compared directly. The most common faults: an empty reason ("The trade helps them more"), a missed free piece that isn't named, an even trade told as a loss, and nothing about why the other move is better.
+
+**What the player taught us about the form**, by trying it. The short films have not been graded yet:
+
+- **Long lessons are too much.** The first films took about 19 seconds. Openings are played again and again, so a few seconds are enough. The rest can wait behind a button.
+- **Don't jump back in time.** Going back to before the mistake was hard to follow. Now the board only goes forward, and what could have been is an arrow.
+- **Nobody can read and watch at the same time.** One short sentence stays from start to end, and only the board moves.
+
+**Compared with people.** 285 moments from three old books, in which the author says why a move was bad. Our sentence names the same kind of reason in 55 of 273 (20%), and the same better move in 119 of 223 (53%). The kinds were matched roughly by words, so 20% is only a hint. People speak most often of lost time and development (76 of 285), then of lost pieces (56) and of the king (52). Our rules mostly see pieces and pawns falling, and miss the king most often (8 of 52).
+
+**Speed.** Half the films of openings and games are ready in 0.9 seconds in a browser here and in about 3.5 seconds when Stockfish is four times slower. So they should be made in the background as soon as a climb or game is over. Not measured on a real phone.
+
+**Where the examples come from:** games from the Lichess database of November 2026 (CC0, saved without names), our own puzzle files (Lichess, CC0), and for the comparison three books from Project Gutenberg, in the public domain in the USA: Edward Lasker, *Chess Strategy* (no. 5614), Capablanca, *Chess Fundamentals* (no. 33870), and Edward Lasker, *Chess and Checkers* (no. 4913). Only positions, moves and the reason in our own words are kept.
+
 ### The same way for the game's messages
 
 An idea, not done yet: grade what the game says after a win, a loss, a missed puzzle, a new road or a break.
