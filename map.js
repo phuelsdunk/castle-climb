@@ -2,7 +2,7 @@
 // Every continent is loaded when it comes near the screen.
 // Every place is a level: an opening, a puzzle place (TRICKS in land-data.js, played in app.js) or a place for games (GAMES, versus.js). Passing it is the only way on, as in Mario. One good climb finishes an opening, one win a place for games, and the roads to its next levels appear (order()), also the side road to a tunnel or magic gate: a stop of its own that brings you to another place, also one you haven't reached yet.
 // S.mp: at: the key of the place you are at, b: places you have been to, also the tunnels and gates you have used, s: places you have seen from far away (in chests, gone since 12.24), c: the colour of the first try, t: tries that didn't work, k: the puzzle places, v: the version of the roads. A place with a good climb counts as visited, so older saves open what they have.
-// Nothing here tells you which opening a place is: you find out by playing it. Its name stands on the map after your first good climb there.
+// Every place has one name (PLACES and ISLE in land-data.js), the same on the map, in the list and while you play it. It shows as soon as a road leads there.
 // Roads and crossings aren't saved: they follow from the levels that are finished.
 import {LANDS,REGIONS,PLACES,ISLE,MIXED,GAMES,spotName,TRICKS,THEMES,LEVELS} from './land-data.js';
 import {DR,near,SPOT} from './land.js';
@@ -97,7 +97,7 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
 
  /* what stands on the land: models for world.js, and letters and buttons that lie over the picture (tags) */
  const what=i=>door(i)?i[0]==='t'?'cave':'magic':stall(i)?i:PLACES[i][0],size=(i,o)=>o.K(G(i,o)[1])*.88;
- const said=i=>door(i)?`${i[0]==='t'?'A tunnel':'A magic gate'}${been(i)?` to ${REGIONS[all.doors[all.doors[i].to].r].name}`:', nobody knows where to'}`:stall(i)?spotName(i):hit(i)?NM(i)+(TRICKS[i]?`, ${THEMES[TRICKS[i].t][0]}`:''):TRICKS[i]?`${NM(i)}, ${LEVELS[TRICKS[i].lv].toLowerCase()} puzzles`:GAMES[i]?'A place for a game':'A level you haven\'t finished yet';
+ const said=i=>door(i)?`${i[0]==='t'?'A tunnel':'A magic gate'}${been(i)?` to ${REGIONS[all.doors[all.doors[i].to].r].name}`:', nobody knows where to'}`:stall(i)?spotName(i):NM(i)+(TRICKS[i]?', '+(hit(i)?THEMES[TRICKS[i].t][0]:LEVELS[TRICKS[i].lv].toLowerCase()+' puzzles'):hit(i)?'':', not finished yet');
  // a tag stays at x, y, z of its continent. y2: how far it lies below that spot on the screen, k: does it grow with the map? to: a spot it points at, wide: it stays when the map is far away
  const tag=(o,html,x,y,q={})=>{const e=document.createElement(q.go?'button':'div');e.className='tag '+(q.cls||'');e.innerHTML=html;if(q.go){e.setAttribute('aria-label',q.t);e.onclick=()=>busy||q.go()}$('mtags').append(e);const t={e,x:x+o.at[0],y:y+o.at[1],z:o.g.high(x,y),y2:0,...q};if(q.to)t.to=[q.to[0]+o.at[0],q.to[1]+o.at[1]];o.tags.push(t);return t};
  const ARROW='<svg viewBox="-20 -20 40 40"><path d="M-9 0H8M1-7l7 7-7 7" fill="none" stroke="currentColor" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -110,20 +110,20 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
  function draw(o=c,next){if(next)o.steps.shift();else{o.steps=calm||E.none?[]:growth(o.w.ways,o,o===c?last:o.hub);o.grow=[]}
   // late: the roads that aren't there yet. A place shows up when its road has reached it
   const w=o.w,me=o===c,now=o.steps[0]||[],late=new Set(o.steps.flat().map(q=>q.n)),near=new Set([...o.on].filter(n=>!late.has(n)).flatMap(n=>[w.ways[n].a,w.ways[n].b])),soon=new Set([...late.keys()].flatMap(n=>[w.ways[n].a,w.ways[n].b]).filter(i=>!near.has(i)&&i!==o.hub&&!been(i)&&!(lvl(i)&&S().s[key(i)]))),ids=Object.keys(w.at).filter(i=>!node(i)&&known(i,o)&&!soon.has(i)),th=[],high=o.g.high;clearTimeout(o.later);for(const t of o.tags)t.e.remove();o.tags=[];o.spots=ids;fog();
-  for(const i of ids){const[X,Y]=G(i,o),K=o.K(Y),k=size(i,o),z=high(X,Y),hub=i===o.hub,m=what(i);if(door(i)){th.push(['pad2',X,Y,K,{z}],[m,X,Y-36*K,k*1.6]);if(!been(i))th.push(['ring',X,Y,1,{z:z+2}]);continue}
+  for(const i of ids){const named=o.shown.has(i)||been(i),[X,Y]=G(i,o),K=o.K(Y),k=size(i,o),z=high(X,Y),hub=i===o.hub,m=what(i);if(door(i)){th.push(['pad2',X,Y,K,{z}],[m,X,Y-36*K,k*1.6]);if(!been(i))th.push(['ring',X,Y,1,{z:z+2}]);continue}
    th.push([stall(i)?'pad2':both(i)?'pad3':hit(i)?'pad':'pad0',X,Y,K,{z}]);if(hit(i)||S().w[i])th.push([both(i)?'gold':'won',X+21,Y-1,1,{z}]);if(lvl(i)&&!hit(i))th.push(['ring',X,Y,1,{z:z+2}]);
    if(hub){if(ships())th.push(['ship',X-92,Y+196,k,{z:0}],['pier',X,Y,1,{z:z-9}],['quay',X,Y+QUAY-8,1,{z:z-9}])}else{const v=w.vents[i];th.push(v?[m,v[0],v[1],v[2]/100]:[m,X,Y-(m==='city'?52:42)*K,k])} // the fire of a volcano, which is part of the land
-   if(stall(i)||GAMES[i]){const n=x.spots.left(i),who=x.spots.who(i),say=x.spots.sign(i),l=X-44*K,name=stall(i)||hit(i)?esc(spotName(i)):'';if(name||say)tag(o,`${name}${say?`<i>${esc(say)}</i>`:''}`,X,Y,{cls:'name',y2:20,near:1});
+   if(stall(i)||GAMES[i]){const n=x.spots.left(i),who=x.spots.who(i),say=x.spots.sign(i),l=X-44*K,name=esc(spotName(i));if(name&&named||say)tag(o,`${named?name:''}${say?`<i>${esc(say)}</i>`:''}`,X,Y,{cls:'name',y2:20,near:1});
     if(who)tag(o,who,X-48,Y+2,{cls:'who',k:1,near:1});if(say)tag(o,bubble(say==='Thinking…'?'think':'new'),l,Y,{cls:'say',k:1,y2:-62,near:1});if(n)tag(o,String(n),X+36,Y,{cls:'left',k:1,y2:-92,near:1})}
-   else if((hit(i)||TRICKS[i])&&!(hub&&me&&dock))tag(o,esc(NM(i)),hub?X-92:X,hub?Y+196:Y,{cls:'name',y2:20,near:1,...hub&&{z:0}})}
+   else if(named&&!(hub&&me&&dock)){const sea=hub&&ships();tag(o,esc(NM(i)),sea?X-92:X,sea?Y+196:Y,{cls:'name',y2:20,near:1,...sea&&{z:0}})}}
   for(const[X,Y,t]of w.names)tag(o,esc(t),X,Y,{cls:'lore',near:1});
   if(me){const[mx,my]=stand();enter('');
    if(dock){tag(o,ARROW,mx,my-150,{cls:'go',to:[mx,my-QUAY],near:1,t:'Back to the harbour',go:()=>pier(false)});
     // where ships go from here, one below the other. Each arrow points to its island
     lanes().filter(l=>l.a===o.n||l.b===o.n).forEach((l,i)=>{const{name}=LANDS[l.a===o.n?l.b:l.a],p=l.a===o.n?l.pts.at(-1):l.pts[0],X=mx-90,Y=my+100+i*76,a=Math.atan2(p[1]-l.pts[l.a===o.n?0:60][1],p[0]-l.pts[l.a===o.n?0:60][0]);tag(o,`${ARROW}<b>${name}</b>`,X,Y,{cls:'go sail',z:0,to:[X+99*Math.cos(a),Y+99*Math.sin(a)],near:1,t:`Set sail to ${name}`,go:()=>sail(l)})})}
-   else{const put=[],what=door(here)?'Go through':here==='champ'||node(here)?'':MIXED[here]||TRICKS[here]||here==='daily'||here==='fix'?'Solve':here==='see'?'Look':'Play'; // put: what an arrow must not cover: the other arrows
-    enter(what);
-    for(const a of exits(here)){if(late.has(w.ways.indexOf(a.e)))continue;let i=1;while(i<20&&(Math.hypot(a.l[i][0]-mx,a.l[i][1]-my)<76||put.some(([x,y])=>Math.hypot(a.l[i][0]-x,a.l[i][1]-y)<74)))i++;put.push(a.l[i]);const[X,Y]=a.l[i],to=a.l[i+1];
+   else{const put=[],what=door(here)?'Go through':here==='champ'||node(here)?'':MIXED[here]||TRICKS[here]||here==='daily'||here==='fix'?'Solve':here==='see'?'Look':'Play'; // put: what an arrow must not cover: the other arrows, and the name below you, which reaches so far to each side (wide)
+    enter(what);const wide=lvl(here)||stall(here)&&here!=='champ'?Math.min(13,(spotName(here)||NM(here)).length)*6.7+28:0;
+    for(const a of exits(here)){if(late.has(w.ways.indexOf(a.e)))continue;let i=1;while(i<20&&(Math.hypot(a.l[i][0]-mx,a.l[i][1]-my)<76||put.some(([x,y])=>Math.hypot(a.l[i][0]-x,a.l[i][1]-y)<74)||Math.abs(a.l[i][0]-mx)<wide&&Math.abs(a.l[i][1]-my-52)<42))i++;put.push(a.l[i]);const[X,Y]=a.l[i],to=a.l[i+1];
      const e=tag(o,ARROW+(a.mv?`<b>${esc(a.mv)}</b>`:''),X,Y,{cls:'go'+(a.seen?' seen':''),to,left:X<mx,near:1,t:a.t,go:()=>walk(on(a.e,here))}).e;if(X<mx)e.classList.add('left')}
     if(here===o.hub&&ships())tag(o,ARROW,mx,my+QUAY-20,{cls:'go',to:[mx,my+QUAY+60],near:1,t:'To the landing stage',go:()=>pier(true)});}}
   // roads that have just appeared grow one step after the other, and each step stays while the next one grows
@@ -164,7 +164,7 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
  const places=async()=>{if(busy||!c)return;busy=true;const mine=o=>o===c||Object.keys(all.lands[o.n].in).some(k=>S().b[k]);
   try{for(const o of L.filter(mine)){const nu=!o.w;await load(o);if(nu){links(o);draw(o)}}}catch{return x.toast('The map didn\'t load. Reopen the game to try again.')}finally{busy=false}
   $('trl').innerHTML=[c,...L.filter(o=>o!==c&&mine(o))].map(o=>{const l=[...o.reach].filter(i=>!node(i)&&!door(i)),of=i=>o.w.in[i]??LAST;
-   return[...new Set([...(o===c&&(lvl(here)||stall(here))?[of(here)]:[]),...l.map(of)])].map(r=>`<h3>${esc(REGIONS[r].name)}</h3><div class="trg">${l.filter(i=>of(i)===r).sort((a,b)=>!!x.spots.sign(b)-!!x.spots.sign(a)||stall(b)-stall(a)||(stall(a)?a>b?1:-1:hit(b)-hit(a))).map(i=>{const say=x.spots.sign(i),n=stall(i)||GAMES[i]?(stall(i)||hit(i)?spotName(i):'A game')+(say?', '+say:''):TRICKS[i]?hit(i)?THEMES[TRICKS[i].t][0]+': '+NM(i):LEVELS[TRICKS[i].lv]+' puzzles: '+NM(i):hit(i)?NM(i):'New level',k=what(i);return`<button data-o="${o.n}" data-i="${i}"${o===c&&i===here?' aria-current="true"':''}><svg viewBox="-64 -112 128 134" aria-hidden="true">${SPOT[k]?art(k,SPOT[k]):`<g transform="scale(${PLACES[i]?.[0]==='volcano'?.55:.8})">${art(PLACES[i][0],DR[PLACES[i][0]])}</g>`}</svg>${esc(n)}</button>`}).join('')}</div>`).join('')}).join('');
+   return[...new Set([...(o===c&&(lvl(here)||stall(here))?[of(here)]:[]),...l.map(of)])].map(r=>`<h3>${esc(REGIONS[r].name)}</h3><div class="trg">${l.filter(i=>of(i)===r).sort((a,b)=>!!x.spots.sign(b)-!!x.spots.sign(a)||stall(b)-stall(a)||(stall(a)?a>b?1:-1:hit(b)-hit(a))).map(i=>{const say=x.spots.sign(i),n=(stall(i)?spotName(i):NM(i))+(say?', '+say:''),k=what(i);return`<button data-o="${o.n}" data-i="${i}"${o===c&&i===here?' aria-current="true"':''}><svg viewBox="-64 -112 128 134" aria-hidden="true">${SPOT[k]?art(k,SPOT[k]):`<g transform="scale(${PLACES[i]?.[0]==='volcano'?.55:.8})">${art(PLACES[i][0],DR[PLACES[i][0]])}</g>`}</svg>${esc(n)}</button>`}).join('')}</div>`).join('')}).join('');
   $('trv').showModal();$('trv').scrollTop=0};
  $('mtrav').onclick=places;$('trv').onclick=e=>{const b=e.target.closest('button');if(!b&&e.target!==$('trv'))return;$('trv').close();if(!b?.dataset.i||busy)return;const o=L[b.dataset.o],i=b.dataset.i,from=c;if(o===c&&i===here&&!dock)return E.none?play():look();
   c=o;if(!lvl(i)&&o!==from)at(o.hub);at(i);links(o);rest();if(from!==o)draw(from);draw();x.save();look(true,NEAR);if(E.none)x.toast('You are there. Choose it once more to play.')};
