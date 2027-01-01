@@ -1,0 +1,26 @@
+# Films: showing why, on the board
+
+A prototype, not part of the app. After a puzzle (later: a mistake in an opening or a game) the board plays a short film: the moves, arrows, rings, a ghost for "what if", and what it wins. Rules and Stockfish write it, nothing by hand. `GOAL.md` has the questions a film must answer.
+
+- `sh ex.sh`, then `node film.mjs <seed> <how many> <out.json> [files with puzzles to leave out]` makes films. Needs `/usr/games/stockfish` (`apt-get install stockfish`). 300 take about 8 seconds. The same seed gives the same films.
+- `node read.mjs <from 0> <how many> <file.json>` prints them as text, which is what a grader reads, with `RUBRIC.md`.
+- `node promise.mjs` tries every reply against each "The rook comes next".
+- `rounds/`: the graded films of four rounds (`rN.json`, as they were when graded) and the grades with reasons.
+- `pages/try`: play a puzzle, then its film. `pages/slip`: an opening mistake and a game mistake, both written by hand. To run one, put `chess.js`, `taken.js` and `fredoka.woff2` of the app beside it, and for `try` the films as `puzzles.json`. The player is in `play.js`.
+
+## Results on new puzzles, graded by a separate Claude
+
+| Round | Good | Unclear | Wrong |
+|---|---|---|---|
+| 1 (100) | 69 | 27 | 4 |
+| 2 (94) | 75 (80%) | 18 | 1 |
+| 3 (94) | 77 (82%) | 13 | 4 |
+| 4 (100) | 83 | 12 | 5 |
+
+The faults of round 4 are fixed since, but nobody graded that. No person has graded any of it.
+
+## What we learned
+- Counting that a film says something is not enough: three of four wrong films in round 3 came from a sum that counted captures nobody saw.
+- One line of Stockfish is no proof. Check a promise against their second best answer, or all of them. Clear its memory before each question, or the same film comes out differently.
+- Never ask Stockfish about a position where the side that just moved stands in check: it crashes and the script hangs.
+- Still weak: king moves, pawn races, "That makes your idea possible" without a reason, and films over 30 seconds.

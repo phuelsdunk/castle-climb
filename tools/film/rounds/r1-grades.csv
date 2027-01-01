@@ -1,0 +1,100 @@
+1,GOOD,
+2,UNCLEAR,"only an even queen swap after losing a knight; the follow-up Bxb2 hitting the cornered rook is missing"
+3,UNCLEAR,"bishop counted as won but Kxe7 takes the knight back; not said"
+4,GOOD,
+5,GOOD,
+6,UNCLEAR,"why the pawn is given is missing: the king doesn't move; Rxg7 lets the f-pawn take with mate"
+7,GOOD,
+8,GOOD,
+9,UNCLEAR,"why check first is missing: the knight on b7 attacks the rook on d8 (Rxd1 at once Nxd8+)"
+10,GOOD,
+11,UNCLEAR,"Kxe1 takes the knight back; the text points at the bishop on g2 instead"
+12,UNCLEAR,"the new queen's fork of king and bishop is not said; the sentence about their rook attacking your bishop confuses"
+13,WRONG,"says a bishop won for nothing but bxc4 takes the knight back (bishop for knight); Qf1 is there to stop Qg2 mate which is never said"
+14,GOOD,
+15,GOOD,
+16,GOOD,
+17,GOOD,
+18,GOOD,
+19,UNCLEAR,"why swap and why Ke3: the king wins the cut-off d-pawn in a pawn ending; not said"
+20,GOOD,
+21,GOOD,
+22,GOOD,
+23,UNCLEAR,"Rc8+ has no reason: it saves rook and queen and drags defenders to d8"
+24,UNCLEAR,"Bb8 has no reason (it stops the a-pawn)"
+25,GOOD,
+26,GOOD,
+27,GOOD,
+28,GOOD,
+29,UNCLEAR,"both rooks are lost and Bxc1 follows; the gain needs Qc2+ and Qxc1 which is missing"
+30,GOOD,
+31,GOOD,
+32,GOOD,
+33,GOOD,
+34,GOOD,
+35,UNCLEAR,"why run instead of taking on a4: you queen first in the race; not said"
+36,UNCLEAR,"why it wins the knight is missing: the d6 pawn guarded it and had to leave"
+37,GOOD,
+38,GOOD,
+39,GOOD,
+40,UNCLEAR,"why the knight is given is missing: it pulls the g5 pawn off the g-file"
+41,GOOD,
+42,GOOD,
+43,GOOD,
+44,GOOD,
+45,UNCLEAR,"queen lands where the f2 pawn could take; the pin by the bishop on c5 is missing"
+46,GOOD,
+47,GOOD,
+48,GOOD,
+49,GOOD,
+50,GOOD,
+51,GOOD,
+52,GOOD,
+53,GOOD,
+54,GOOD,
+55,UNCLEAR,"the pin of the queen to the king by Be5 is missing; 'You win a rook' is only a swap"
+56,GOOD,
+57,GOOD,
+58,GOOD,
+59,WRONG,"'You win the queen' and 'won qp gave -' but Bxd5 takes your queen at once: queens are swapped and the real gain is the bishop on f6"
+60,WRONG,"first scene says the queen left and was guarding f2 but she stands on f2: she just took a pawn there"
+61,GOOD,
+62,GOOD,
+63,GOOD,
+64,GOOD,
+65,GOOD,
+66,UNCLEAR,"Kg5 has no reason (Kg6-g7 wins the rook)"
+67,UNCLEAR,"a plain bishop swap called giving up and winning; the won pawn ending is not explained"
+68,GOOD,
+69,GOOD,
+70,WRONG,"at f8 the text says the pawn still runs to the last row and can become a queen: it already is one"
+71,UNCLEAR,"their pawn queens and the text only says it moves; why that is fine is missing"
+72,GOOD,
+73,GOOD,
+74,GOOD,
+75,GOOD,
+76,GOOD,
+77,UNCLEAR,"why the queen can't run (pinned to the king on c1) is missing"
+78,GOOD,
+79,GOOD,
+80,UNCLEAR,"the reason for Qxf3 and for Nf6+ is missing: Qg2 mate is threatened"
+81,GOOD,
+82,UNCLEAR,"why the knight leaves is missing: it opens the bishop's line d3-h7 to back the queen"
+83,GOOD,
+84,GOOD,
+85,GOOD,
+86,GOOD,
+87,GOOD,
+88,UNCLEAR,"asks why not Qxd8 at once but never says the king on g8 then blocks the rook"
+89,GOOD,
+90,GOOD,
+91,GOOD,
+92,UNCLEAR,"key reason is buried: the pawn hits the queen on c2; text speaks only of a guard and a square"
+93,UNCLEAR,"why the queen can't run (pinned to the king on c1) is missing"
+94,UNCLEAR,"main idea missing: the d5 pawn guarded the rook on c6; Rxd5 removes it"
+95,GOOD,
+96,UNCLEAR,"Rc1 is called giving up a rook; it blocks the check and the queen on a3 backs it"
+97,GOOD,
+98,GOOD,
+99,GOOD,
+100,UNCLEAR,"why check first is missing: the queen comes to c5 with check and backs Bxe5 (Bxe5 at once is only equal)"
