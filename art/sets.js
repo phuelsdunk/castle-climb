@@ -59,7 +59,7 @@ export const sheet=set=>[...'wb'].map(c=>hatch(set,c)+[...'pnbrqk'].map(t=>`<g i
 export const piece=(t,c,edge)=>svg((edge?`<use href="#pe${c+t}"/>`:'')+`<use href="#pc${c+t}"/>`);
 
 // The boards, as names for the styles (lay() in app.js): colours for plain squares and the last move, for a chosen square, a good and a bad move, and one picture each for light and dark squares, as wide as the board so that neighbours differ
-const url=s=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400' fill='none'>${s}</svg>`).replaceAll("'",'%27')}")`;
+const url=s=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400' fill='none'>${s}</svg>`)}")`;
 let a=7;const rnd=()=>(a=a*16807%2147483647)/2147483647,rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
 const weave=c=>`<path d="${rep(200,i=>`M${f1(rnd()*400)} ${f1(rnd()*400)}q${f1(rnd()*8-4)} 5 ${f1(rnd()*16-8)} ${f1(rnd()*8)}`)}" stroke="${c}" stroke-linecap="round"/>`; // loose fibres
 // the grain of walnut: growth lines that flow around long eyes [x, y, half width, half height] without crossing, and rings in the eyes. The same lines for both colours, so they run on from square to square
