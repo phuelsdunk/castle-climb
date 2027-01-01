@@ -1,12 +1,21 @@
 // node shot.cjs out.png: the simple pieces from before 15.0, painted with the brush of the map (P in art/draw.js), next to the pieces of today. A mockup, not in the app. Needs Playwright
 const{chromium}=require('playwright'),fs=require('fs'),A=__dirname+'/../../../',TMP=require('os').tmpdir()+'/plain-draw.mjs';(async()=>{
-fs.writeFileSync(TMP,fs.readFileSync(A+'art/draw.js','utf8')+'\nexport{P,L,E,seed};');
-const{P,L,E,seed}=await import(TMP),{BOARD,drawn}=await import(A+'art/sets.js');
+fs.writeFileSync(TMP,fs.readFileSync(A+'art/draw.js','utf8').replace('function tex(','function old(')+`
+export{P,L,E,seed};export const mark={};
+// the marks of a material, a few and faint: loose fibres in felt, growth lines in wood, veins in marble
+function tex(t,x,y,w,h){let d='';if(h<14||w<14)return'';
+ if(t==='felt')for(let j=0;j<w*h/170;j++)d+=\`M\${f1(x+rnd()*w)} \${f1(y+rnd()*h)}q\${f1(rnd()*3-1.5)} 2 \${f1(rnd()*6-3)} \${f1(rnd()*3)}\`;
+ if(t==='wood'){const m=x+w*.44;for(let i=-3;i<4;i++){const a=m+i*6.2+rnd()*2,k=i*1.1;d+=\`M\${f1(a)} \${f1(y-2)}C\${f1(a+k+3)} \${f1(y+h*.3)} \${f1(a+k-3)} \${f1(y+h*.65)} \${f1(a+k*1.6)} \${f1(y+h+2)}\`}}
+ if(t==='marble'){const a=x+w*(.1+rnd()*.3),m=x+w*(.45+rnd()*.15),n=y+h*(.4+rnd()*.2);d=\`M\${f1(a)} \${f1(y-2)}C\${f1(a+w*.02)} \${f1(y+h*.25)} \${f1(m-w*.2)} \${f1(n-h*.1)} \${f1(m)} \${f1(n)}S\${f1(m+w*.12)} \${f1(y+h*.85)} \${f1(m+w*.3)} \${f1(y+h+2)}\`}
+ return\`<path d="\${d}" stroke="\${mark.c}" stroke-width="\${t==='marble'?2.6:1.1}" fill="none" opacity="\${mark.o}" stroke-linecap="round"/>\`}`);
+const{P,L,E,seed,mark}=await import(TMP),{BOARD,drawn}=await import(A+'art/sets.js');
 const f=n=>'data:font/woff2;base64,'+fs.readFileSync(A+n+'.woff2','base64');
 // shapes of the old pieces, one path for each part, twice as big so that hatching and shade have the measures of the places
 const up=d=>d.replace(/-?\d*\.?\d+/g,n=>+(n*2).toFixed(2)),W=3.2;
-const mk=(t,k)=>{seed(t+k);const c=k==='w'?'w':'k',thin=k==='w'?'#3b2a1b':'#dfc892',p=(d,o={})=>P(up(d),c,{w:W,...o}),e=(x,y,r,o)=>E(x*2,y*2,r*2,r*2,c,{w:W,nohatch:r<4,...o}),l=(d,w=2.4)=>L(up(d),w,thin);
- const foot=(a,b)=>p(`M${a} 36 C${a-1.6} 36.4 ${a-1.8} 41.2 ${a} 41.500 L${b} 41.500 C${b+1.800} 41.200 ${b+1.600} 36.400 ${b} 36 C28 35.300 17 35.300 ${a} 36Z`);
+// [white, its marks, black, its marks, how strong the marks are, what it is]
+const MAT={soft:['#f6edd8','#a08a62','#6b4a36','#c9a888',.4,'felt'],wood:['#f0cf94','#9a6430','#74361f','#c88a5c',.55,'wood'],clear:['#f4f5f1','#8fa2ab','#3f5060','#a9bcc8',.38,'marble']};
+const mk=(t,k,b)=>{const M=MAT[b],c=M[k==='w'?0:2],tx=M[5];mark.c=M[k==='w'?1:3];mark.o=M[4];seed(t+k+b);const thin=k==='w'?'#3b2a1b':'#f0dcb4',own={w:W,tex:tx,nohatch:tx==='wood'},p=(d,o={})=>P(up(d),c,{...own,...o}),e=(x,y,r,o)=>E(x*2,y*2,r*2,r*2,c,{...own,nohatch:tx==='wood'||r<4,...o}),l=(d,w=2.4)=>L(up(d),w,thin);
+ const foot=(a,b)=>p(`M${a} 36 C${a-1.6} 36.4 ${a-1.8} 41.2 ${a} 41.500 L${b} 41.500 C${b+1.800} 41.200 ${b+1.600} 36.400 ${b} 36 C28 35.300 17 35.300 ${a} 36Z`)+(tx==='felt'?l(`M${a+1.5} 38.700 L${b-1.5} 38.700`,1.6).replace('<path','<path stroke-dasharray="4 4.500"'):'');
  const s={
  p:()=>p('M19 20 C19 27 17 31 13 36 L32 36 C28 31 26 27 26 20Z')+foot(12,33)+e(22.5,13.3,6.7)+p('M16.600 19 C16.200 20 16.400 21.500 17 21.800 L28 21.800 C28.800 21.400 28.800 19.600 28.200 19 C25 18.400 20 18.400 16.600 19Z',{nohatch:1}),
  r:()=>p('M15.400 19 L29.600 19 L30.200 30 L33 36 L12 36 L14.800 30Z')+foot(11,34)+p('M11 6.500 L16.600 6.500 L16.800 10.200 L19.800 10.200 L20 6.500 L25 6.500 L25.200 10.200 L28.200 10.200 L28.400 6.500 L34 6.500 L33.600 15.600 L30 20 L15 20 L11.400 15.600Z'),
@@ -19,5 +28,5 @@ const c=(g,b,t,k,d,x,y,n,l)=>{const B=BOARD[b];return`<i style='background:${(d?
 const now=(t,k,b)=>drawn(b,t,k),fen='rn2kb1r/pp2qppp/2p2n2/4p1B1/2B1P3/1QN5/PPP2PPP/R3K2R'.split('/').map(r=>r.replace(/\d/g,d=>' '.repeat(d)));
 const row=(g,b)=>`<div class="r">${[...'wb'].map((k,j)=>[...'kqrbnp'].map((t,i)=>c(g,b,t,k,(i+j)%2,i,j,6)).join('')).join('')}</div>`,bd=(g,b)=>`<div class="b">${fen.map((r,y)=>[...r].map((q,x)=>c(g,b,q.trim().toLowerCase(),q<'a'?'w':'b',(x+y)%2,x,y,8,y===3&&x===6||x===2&&y===7)).join('')).join('')}</div>`;
 const B=['soft','wood','clear'],b=await chromium.launch(),p=await b.newPage({viewport:{width:1240,height:900},deviceScaleFactor:2});
-await p.setContent(`<style>@font-face{font-family:F;src:url(${f('fondamento')})}@font-face{font-family:G;src:url(${f('gelasio')})}body{margin:0;padding:28px 32px;background:#ecdcb6;color:#3b2a1b;font:20px/1.4 G}h2{font:400 34px F;margin:26px 0 0}h2:first-of-type{margin:0}p{margin:0 0 12px}i{display:block;aspect-ratio:1}svg{display:block;width:100%}.r,.b{display:grid;outline:2px solid #3b2a1b}.r{grid-template-columns:repeat(6,1fr)}.b{grid-template-columns:repeat(8,1fr);flex:1}.f{display:flex;gap:28px}</style><h2>New: the simple shapes, painted like the map</h2><p>One ink, a light wash from the left, shade and hatching on the right</p>${row(mk,'soft')}<h2>As big as on a phone: the same pieces on all three boards</h2><p>Soft, Wood and Clear keep their squares and their sound</p><div class="f">${B.map(x=>bd(mk,x)).join('')}</div><h2>Now</h2><p>Each board has pieces of its own</p><div class="f">${B.map(x=>bd(now,x)).join('')}</div>`);
+await p.setContent(`<style>@font-face{font-family:F;src:url(${f('fondamento')})}@font-face{font-family:G;src:url(${f('gelasio')})}body{margin:0;padding:28px 32px;background:#ecdcb6;color:#3b2a1b;font:20px/1.4 G}h2{font:400 34px F;margin:26px 0 0}h2:first-of-type{margin:0}p{margin:0 0 12px}i{display:block;aspect-ratio:1}svg{display:block;width:100%}.r,.b{display:grid;outline:2px solid #3b2a1b}.r{grid-template-columns:repeat(6,1fr)}.b{grid-template-columns:repeat(8,1fr);flex:1}.f{display:flex;gap:28px}</style>${[['soft','Soft: felt','Sewn along the foot, a few loose fibres, cream and brown'],['wood','Wood: carved wood','Growth lines, honey and red-brown, no hatching'],['clear','Clear: marble','One soft vein, white and slate blue']].map(([b,t,x])=>`<h2>${t}</h2><p>${x}</p>${row(mk,b)}`).join('')}<h2>As big as on a phone</h2><p>The same simple shapes and the same ink on all three</p><div class="f">${B.map(x=>bd(mk,x)).join('')}</div><h2>Now</h2><p>Each board has pieces of its own</p><div class="f">${B.map(x=>bd(now,x)).join('')}</div>`);
 await p.screenshot({path:process.argv[2],fullPage:true});await b.close()})()
