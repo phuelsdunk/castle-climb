@@ -101,10 +101,10 @@ What helped, with the same picture dot by dot (more than 99.99%):
 
 - **Sliding** (15.8): while the map moves, only the strip that comes in is painted, and a place whose model has just arrived. At 300x420 and three dots per point 85 ms in place of 476, at two dots about 105 in place of 300. What remains of that is mostly the corners of the models, which a graphics chip does much faster. `tools/map/pan.cjs` compares slid pictures with whole ones.
 
-- **The ink without detours** (15.12): the twenty spots around a dot are written out, so their sines aren't worked out again for every dot, and the flat sea no longer looks for steps in depth. Ink pass 79 ms before, 62 after (300x420 at two dots per point).
-- **Only what grows** (15.12): a growing road paints the land around its tip, and all of it once at the end. Lifting mist needs only the ink again. With two roads growing a frame took 302 ms before and 179 after in the normal view, 411 and 135 at zoom .3.
+- **The ink without detours** (15.14): the twenty spots around a dot are written out, so their sines aren't worked out again for every dot, and the flat sea no longer looks for steps in depth. Ink pass 79 ms before, 62 after (300x420 at two dots per point).
+- **Only what grows** (15.14): a growing road paints the land around its tip, and all of it once at the end. Lifting mist needs only the ink again. With two roads growing a frame took 302 ms before and 179 after in the normal view, 411 and 135 at zoom .3.
 
-Tried and left out (15.12): **coarser ground with the whole world on the screen.** About a quarter to two fifths faster, but 2 to 5% of the picture changed enough to see, mostly on the mountains.
+Tried and left out (15.14): **coarser ground with the whole world on the screen.** About a quarter to two fifths faster, but 2 to 5% of the picture changed enough to see, mostly on the mountains.
 
 Tried and left out (15.8), also measured without a graphics chip:
 - **The noise from a small picture**: no faster (paint pass 245 ms before, 265 after).

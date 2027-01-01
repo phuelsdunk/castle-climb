@@ -51,7 +51,8 @@ Never: how good the move is. That would be a hint.
 | New game | pieces being set up |
 | Mistake | one low knock, the same for every mistake |
 | Solved, fixed, climbed, a draw | three quick knocks, rising |
-| Won, or something to celebrate | four knocks rising, one more, then three together: a little ta-daa |
+| Won, or a new best in Rush | four knocks rising, one more, then three together: a little ta-daa |
+| New gear, also on the banner | a herald's call: one note three times, up, back, then three together. Not the tune for a win, because it often comes right after one (since 15.13) |
 | Lost | two calm knocks down, then the king falls over |
 
 The tunes are one recording with a clear note in it, played at different speeds, like a wooden bar.
