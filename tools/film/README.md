@@ -26,7 +26,9 @@ The faults of round 4 are fixed since, but nobody graded that. No person has gra
 - Still weak: king moves, pawn races, "That makes your idea possible" without a reason, and films over 30 seconds.
 
 ## The quick film
-The player's wish since the first long ones: a tiny analysis, a few seconds, for openings, games and puzzles alike. `quick.mjs` cuts it from the long film (`mistake.mjs`, `film.mjs`): their answer with one reason, then back and the better move with one reason; a solved puzzle shows only the key moment and what it brought. The long film stays for a later "Look deeper" in the explorer.
+The player's wish since the first long ones, in three steps: a tiny analysis of a few seconds, for openings, games and puzzles alike; one timeline, because jumping back to before the mistake was hard to follow; and one short sentence that stays from start to end, because nobody can read and watch at the same time.
+- After a mistake: the board as it stands, the better move as a green arrow, then their answer is played. After a missed puzzle: the try and its answer as arrows, then the solution is played. After a solved one: the solution.
+- `quick.mjs` cuts it from the long film (`mistake.mjs`, `film.mjs`), which stays for a later "Look deeper" in the explorer. `timeline()` makes the steps, `sayBad()` and `sayGood()` choose the sentence.
 - `node try.mjs cases.jsonl films.json` makes them and prints them, `node cut.mjs films.json > pages/quick/cases.json` is what the page needs.
 - `pages/quick`: play them, mark them, copy the marks. It also needs `chess.js`, `taken.js`, `explain.js` and `fish.js` from the app beside it.
 - Speed (`node speed.js cases.jsonl 12 4`, a real browser with the app's Stockfish in a worker): half the films are ready in 0.9 s here and in 3.5 s when Stockfish is four times slower, the slowest in 4.5 s (12 openings and 12 games, about 550 thousand positions a film). So on a slow phone 3 seconds aren't kept: begin the film in the background as soon as the climb or game is over, or ask for fewer positions. Not measured on a real phone. Only Stockfish is slowed here, not the page.
