@@ -30,10 +30,9 @@ export async function quickPuzzle(E,Q,o){const S=await film(Q,o),own=S.map((s,i)
  parts.push({p:upto(from,S.length-1),t:z.t,d:join(mate||pick!==last&&/^(You|And)/.test(z.d)===false&&!res?z.d:KEY.test(z.t)?z.d:'',res),...red(z)});
  if(!o.try)return{long:S,quick:once(parts)};
  const g=new Chess(o.fen);play(g,o.mv[0]);const T=await mistake(E,{fen:g.fen(),u:o.try,past:[]},true),q=trouble(T,T.tip);if(!q.d&&/chance|Not bad/.test(q.t))q.d=mate?'There was a checkmate here.':w.length?`You could win ${say(w)}.`:'';parts[0].back=1;return{long:[...T,...S],quick:once([q,...parts])}}
-// one timeline (the player's wish: jumping back in time was hard to follow): the board only goes forward, and what could have been is an arrow.
-// A mistake: the board after it, the better move as a green arrow, then their answer is played. A missed puzzle: the try and its answer as arrows, then the solution is played.
+// a loop (the player's wish): the mistake with their answer, then the same board again with the good move. A solved puzzle loops its solution
 // And one short sentence that stays from the start to the end: nobody can read and watch at the same time.
-// {start, say, steps: [{p: moves, a, r, w: arrows of what could have been, was: where the piece stood before the mistake}]}
+// {start, say, steps: [{k: 'bad' or 'good', each from the start again, p: moves, a, r, w: a move they threaten}]}
 const first=d=>/^[^.!?]*[.!?]/.exec(d||'')?.[0]||d||'',dot=t=>/[.!?]$/.test(t)?t:t+'.',EMPTY=/^(Why it isn't|What the pawn|Count the|That lets a chance|Not bad)/;
 // the one sentence after a mistake: why, or else what it costs, or else what the better move does. It names the piece, because nothing stands above it
 const REASON=/in danger|nothing guards|can take back|twice|times,|has to|safe square|standing in the way|was guarding|worth more|best square|can do less|taken first|^Your \w+ and \w+\.$/;
@@ -45,9 +44,8 @@ export function sayBad(bad,good){const L=`${dot(bad.t)} ${bad.d||''}`.match(/[^.
 export function sayGood(l){const k=l[0],z=l.at(-1),win=[z.t,z.d].map(x=>/You win [^.]*/.exec(x||'')?.[0]).find(Boolean),trick=/^(Fork|Skewer|Pin|Two threats|Surprise check)/.exec(k.t)?.[0],who=/^Your \w+/.exec(k.t)?.[0]||(k.p.length<2?'Your first move':'This move'),d=first(k.d).replace(/^It (?!')/,who+' ');if(trick)return`${trick}! ${d}`;if(WHY.test(k.d))return d;
  return/^Checkmate/.test(z.t)?l.length>1&&/stuck|pinned/.test(z.d)?first(z.d):l.length>1?'Every move forces the king into checkmate.':'Checkmate! '+first(z.d):win?win.length>55?'You win more than you give.':dot(win):d||dot(z.t)}
 const ar=(u,k)=>[u.slice(0,2),u.slice(2,4),k];
-export function timeline(o,q){const g=new Chess(o.fen);if(o.mv)play(g,o.mv[0]);const two=p=>p.filter((u,i)=>i%2===0).slice(0,2).map(u=>ar(u,'g')),rest=({want,p,a,r})=>({p,a,r,w:want?[ar(want,'r')]:[]});
- if(o.mv){const s=q.map(rest);if(!o.try)return{start:g.fen(),say:sayGood(q),steps:s};const[t,...l]=s;return{start:g.fen(),say:sayGood(q.slice(1)),steps:[{p:[],a:[],r:[],w:[ar(t.p[0],'y'),...(t.p[1]?[ar(t.p[1],'r')]:[])]},...l]}}
- const[bad,good]=q,u=bad.p[0],m=play(g,u),same=good.p[0].slice(0,2)===u.slice(0,2);
- return{start:g.fen(),last:u,say:sayBad(bad,good),steps:[{p:[],a:[],r:[],w:two(good.p),...(same&&{was:[m.piece,m.from]})},{...rest(bad),p:bad.p.slice(1)}]}}
+export function timeline(o,q){const g=new Chess(o.fen);if(o.mv)play(g,o.mv[0]);const rest=({want,p,a,r})=>({p,a,r,w:want?[ar(want,'r')]:[]});
+ if(o.mv){const s=q.map(rest);if(!o.try)return{start:g.fen(),say:sayGood(q),steps:s};const[t,...l]=s;return{start:g.fen(),say:sayGood(q.slice(1)),steps:[{k:'bad',...t,p:t.p.slice(0,2),a:[],r:[]},{k:'good',p:l.flatMap(x=>x.p),a:l.at(-1).a,r:l.at(-1).r,w:[]}]}}
+ const[bad,good]=q,x=rest(bad);return{start:g.fen(),say:sayBad(bad,good),steps:[{k:'bad',...x},{k:'good',p:good.p,a:good.a,r:[],w:[]}]}}
 // seconds: 0.6 for each move, then time to read
 export const quickTime=S=>S.reduce((a,s)=>a+(s.back?.5:0)+s.p.length*.6+.5+(s.t.length+s.d.length)*.032,0);

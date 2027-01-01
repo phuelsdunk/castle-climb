@@ -26,8 +26,8 @@ The faults of round 4 are fixed since, but nobody graded that. No person has gra
 - Still weak: king moves, pawn races, "That makes your idea possible" without a reason, and films over 30 seconds.
 
 ## The quick film
-The player's wish since the first long ones, in three steps: a tiny analysis of a few seconds, for openings, games and puzzles alike; one timeline, because jumping back to before the mistake was hard to follow; and one short sentence that stays from start to end, because nobody can read and watch at the same time.
-- After a mistake: the board as it stands, the better move as a green arrow, then their answer is played. After a missed puzzle: the try and its answer as arrows, then the solution is played. After a solved one: the solution.
+The player's wishes since the first long ones: a tiny analysis of a few seconds, for openings, games and puzzles alike; one short sentence that stays from start to end, because nobody can read and watch at the same time; and a loop that shows the mistake beside the good move. (A version in between never went back and showed the better move only as an arrow.)
+- After a mistake or a missed puzzle: the move with a cross and their answer, then the same board again with the good move and a tick, over and over. After a solved puzzle: the solution, over and over. Where motion is switched off it plays once.
 - `quick.mjs` cuts it from the long film (`mistake.mjs`, `film.mjs`), which stays for a later "Look deeper" in the explorer. `timeline()` makes the steps, `sayBad()` and `sayGood()` choose the sentence.
 - `node try.mjs cases.jsonl films.json` makes them and prints them, `node cut.mjs films.json > pages/quick/cases.json` is what the page needs.
 - `pages/quick`: play them, mark them, copy the marks. It also needs `chess.js`, `taken.js`, `explain.js` and `fish.js` from the app beside it.

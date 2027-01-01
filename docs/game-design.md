@@ -117,7 +117,7 @@ That is far below the 75% above. The grader was somebody else and stricter, and 
 **What the player taught us about the form**, by trying it. The short films have not been graded yet:
 
 - **Long lessons are too much.** The first films took about 19 seconds. Openings are played again and again, so a few seconds are enough. The rest can wait behind a button.
-- **Don't jump back in time.** Going back to before the mistake was hard to follow. Now the board only goes forward, and what could have been is an arrow.
+- **Jumping back needs a clear sign.** Going back to before the mistake in the middle of a film was hard to follow. A version that only went forward, with the better move as an arrow, came next. Now the film is a loop: the mistake with a cross and their answer, then the same board with the good move and a tick.
 - **Nobody can read and watch at the same time.** One short sentence stays from start to end, and only the board moves.
 
 **Compared with people.** 285 moments from three old books, in which the author says why a move was bad. Our sentence names the same kind of reason in 55 of 273 (20%), and the same better move in 119 of 223 (53%). The kinds were matched roughly by words, so 20% is only a hint. People speak most often of lost time and development (76 of 285), then of lost pieces (56) and of the king (52). Our rules mostly see pieces and pawns falling, and miss the king most often (8 of 52).

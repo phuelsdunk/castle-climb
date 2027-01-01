@@ -32,24 +32,21 @@ function tick(s){const[x,y]=xy(s),X=Math.min(x+.84,7.72),Z=Math.max(y+.16,.28);a
 function cross(s){const[x,y]=xy(s),l=`M${x+.33} ${y+.33}L${x+.67} ${y+.67}M${x+.67} ${y+.33}L${x+.33} ${y+.67}`;add('fx',`<g class="in"><path d="${l}" stroke="${I}" stroke-width=".17" stroke-linecap="round"/><path d="${l}" stroke="#ff5b3e" stroke-width=".1" stroke-linecap="round"/></g>`)}
 function frame(s){const[x,y]=xy(s);add('arr',`<rect class="in" x="${x+.06}" y="${y+.06}" width=".88" height=".88" rx=".16" fill="none" stroke="${I}" stroke-width=".07"/>`)}
 const marks=s=>{s.a?.forEach(a=>arrow(a));s.r?.forEach(ring);s.b?.forEach(([q])=>tick(q));s.x?.forEach(cross);s.o?.forEach(frame)};
-/* the quick film: one timeline. The board only goes forward, what could have been is an arrow, and one sentence stays all the time */
+/* the quick film: a loop. First the mistake (a cross) with their answer, then the same board with the good move (a tick). One sentence stays all the time */
 async function hold(ms,r){let t=performance.now();while(ms>0){await new Promise(requestAnimationFrame);const n=performance.now();if(!paused)ms-=n-t;t=n;if(r!==run)throw'stop'}}
-// the board as it stands when step k begins
 const bar=n=>$('film').firstChild.style.width=n*100+'%';
-function pos(k=0){clean();ch=new Chess(z.start);let u=z.last;for(const s of z.steps.slice(0,k))for(u of s.p)go(ch,u);draw(u)}
-// where the piece stood before the mistake, so that the arrow has a beginning
-function stood([t,s]){const e=document.createElement('div');e.className='ghost';e.innerHTML=piece(t,me);e.style.opacity=.45;put(e,s);$('pcs').append(e)}
-async function film(from=0){const r=++run;paused=false;$('marks').hidden=true;document.body.classList.remove('held');
- const pause=()=>{paused=!paused;document.body.classList.toggle('held',paused);$('act').firstChild.textContent=paused?'Play':'Pause'};buttons([['Pause',pause],['Skip',()=>done(++run)]]);pos(from);say(z.say);
- try{for(let k=from;k<z.steps.length;k++){const s=z.steps[k];bar(k/z.steps.length);await hold(k?300:900,r);clean();
-  for(const u of s.p){clean();move(u);await hold(650,r)}
-  await shown(s,r);await hold(1300,r)}
-  done(r)}catch(e){if(e!=='stop')throw e}}
-async function shown(s,r){if(s.was)stood(s.was);marks(s);for(const[i,a]of s.w.entries()){if(i&&r)await hold(600,r);arrow(a)}}
-function done(r){if(r!==run)return;paused=false;document.body.classList.remove('held');const k=z.steps.length-1,s=z.steps[k];pos(k+1);say(z.say);bar(1);shown(s);buttons([['Watch again',()=>film()],['Next one',()=>show(no+1),1]]);$('marks').hidden=false;paint()}
-function show(n){const l=P[kind];++run;no=(n+l.length)%l.length;z=l[no];const t=new Chess(z.start).turn();me=z.last?t==='w'?'b':'w':t;board();pos();bar(0);$('marks').hidden=true;paused=false;document.body.classList.remove('held');
+function pos(){clean();ch=new Chess(z.start);draw()}
+// back to the start, softly, so that it reads as "once more" and not as a move
+async function again(r){const b=$('pcs');if(!calm)await b.animate([{opacity:1},{opacity:0}],{duration:180,fill:'forwards'}).finished;if(r!==run)throw'stop';pos();b.getAnimations().forEach(a=>a.cancel());if(!calm)b.animate([{opacity:0},{opacity:1}],{duration:180})}
+async function film(){const r=++run;paused=false;document.body.classList.remove('held');say(z.say);$('marks').hidden=false;paint();
+ const pause=()=>{paused=!paused;document.body.classList.toggle('held',paused);$('act').firstChild.textContent=paused?'Play':'Pause'};buttons([['Pause',pause],['Next one',()=>show(no+1),1]]);pos();
+ try{do{for(const[k,s]of z.steps.entries()){if(s.k)await again(r);bar((k+1)/z.steps.length);await hold(450,r);
+   for(const[i,u]of s.p.entries()){clean();move(u);if(s.k&&!i){await hold(380,r);(s.k==='bad'?cross:tick)(u.slice(2,4))}await hold(650,r)}
+   marks(s);for(const a of s.w)arrow(a);await hold(s.k==='bad'?900:1500,r)}
+  if(!z.steps[0].k)await again(r)}while(!calm)}catch(e){if(e!=='stop')throw e}}
+function show(n){const l=P[kind];++run;no=(n+l.length)%l.length;z=l[no];me=new Chess(z.start).turn();board();pos();bar(0);$('marks').hidden=true;paused=false;document.body.classList.remove('held');
  $('pt').textContent=z.g?`To grade: ${no+1} of ${l.filter(o=>o.g).length}`:`More: ${no+1} of ${l.length}`;const miss=z.kind!=='solved';
- say(miss?(z.kind==='missed'?'Not this one':z.kind==='game'?'Your biggest mistake':'The climb ended here'):'Solved!',me==='w'?'You play White.':'You play Black.');buttons([[miss?'Show me why':'Why it works',()=>film(),1],['Next one',()=>show(no+1)]])}
+ say(miss?(z.kind==='missed'?'Not this one':z.kind==='game'?'Your biggest mistake':'The climb ended here'):'Solved!',me==='w'?'You play White.':'You play Black.');buttons([[miss?'Show me why':'Why it works',film,1],['Next one',()=>show(no+1)]])}
 /* marks: only on this phone, sent by copying them */
 let G={};try{G=JSON.parse(localStorage.getItem('quick-marks'))||{}}catch{}
 const paint=()=>document.querySelectorAll('#marks [data-g]').forEach(b=>{b.classList.toggle('on',G[z.id]===b.dataset.g);b.setAttribute('aria-pressed',G[z.id]===b.dataset.g)});
