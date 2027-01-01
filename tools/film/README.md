@@ -31,3 +31,14 @@ The player's wish since the first long ones: a tiny analysis, a few seconds, for
 - `pages/quick`: play them, mark them, copy the marks. It also needs `chess.js`, `taken.js`, `explain.js` and `fish.js` from the app beside it.
 - Speed (`node speed.js cases.jsonl 12 4`, a real browser with the app's Stockfish in a worker): half the films are ready in 0.9 s here and in 3.5 s when Stockfish is four times slower, the slowest in 4.5 s (12 openings and 12 games, about 550 thousand positions a film). So on a slow phone 3 seconds aren't kept: begin the film in the background as soon as the climb or game is over, or ask for fewer positions. Not measured on a real phone. Only Stockfish is slowed here, not the page.
 - `PLACES.md`: every place on the map, what stands there afterwards and which film fits.
+
+## Before anything was changed: 100 of each kind
+Graded by separate agents that saw only the rubric (`RUBRIC-MISTAKES.md`, for puzzles `RUBRIC.md` and `RUBRIC-MISSED.md`). Cases and grades: `rounds/o0`, `g0`, `p0`. Each number can be off by about 8 to 10.
+
+| | Good | Unclear | Wrong |
+|---|---|---|---|
+| Opening mistakes, the app's text | 25 | 60 | 15 |
+| Game mistakes, the app's text | 27 | 56 | 17 |
+| Puzzles, the film of the prototype (the app's text for a wrong try) | 73 | 20 | 7 |
+
+Why game mistakes fail today: an empty reason ("The trade helps them more", "You lose more than you get"), a free piece or a fork that was missed and isn't named, a trade told as a loss, and nothing about what the better move does.
