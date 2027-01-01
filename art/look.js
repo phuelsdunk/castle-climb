@@ -25,6 +25,8 @@ void main(){int f=int(O.y+.5),t=int(O.w);float wt=fract(O.w);bool flt=(f&1)>0,ha
  if(t>0)c=mix(c,vec3(.231,.165,.106),.5*fade*marks(t,Q));
  // in the paper sketch what is black in the drawing stays open
  a=vec4(c,wt);float i=floor(O.x+.5);b=vec4(floor(i/256.)/255.,mod(i,256.)/255.,n.x*.5+.5,n.y*.5+.5);}`});
+// the twenty spots around a dot where the ink looks, in ten pairs across from each other. Written out one by one: a loop would work out their sines again for every dot
+const RING=Array.from({length:10},(_,k)=>{const a=k*.6283+(k>4?.314-3.1415:0),r=k>4?.95:.5;return`PAIR(${(Math.cos(a)*r).toFixed(8)},${(Math.sin(a)*r).toFixed(8)},${(r*.72).toFixed(3)})`}).join('');
 export const finish=(world='')=>new T.ShaderMaterial({glslVersion:'300 es',depthTest:false,depthWrite:false,transparent:true,uniforms:{c:{value:null},d:{value:null},z:{value:null},unit:{value:1},ss:{value:1},off:{value:new T.Vector3},pale:{value:0},lie:{value:new T.Vector3(1,0,0)},ma:{value:new T.Vector3},mb:{value:new T.Vector3},mo:{value:new T.Vector3},boat:{value:new T.Vector3(-1e5,0,0)},veil:{value:null},wide:{value:new T.Vector3},misty:{value:0}},vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:world+`
 precision highp float;precision highp sampler2D;uniform sampler2D c,d,z;uniform float unit,pale,ss;uniform vec3 off;out vec4 o;${NOISE}
 #ifdef WORLD
@@ -41,20 +43,21 @@ return i>=49152.?0.:i;}
 #define FAR 7.
 #define GROUND !bg
 #else
-#define GROUND true
+#define GROUND !sea
 uniform float far,ground,soft;
 #define FAR (bg?ground:far)
 #endif
 float dep(vec2 p){return texelFetch(z,K(p),0).r*WORLD;}
 // how much ink lies here: looks around in two rings of ten, as wide as the line is, always at two spots across from each other
 float thick(vec4 m){return sqrt(max(0.,1.-dot(m.xy,m.xy)));}
-float pen(vec2 p){vec4 m=texelFetch(d,K(p),0);float i=num(m);if(mod(floor(i/32768.),2.)>.5)return 0.;bool bg=i<.5,same=mod(floor(i/16384.),2.)<.5;float wm=texelFetch(c,K(p),0).a*4.,z0=dep(p),n=0.;vec4 f=vec4(m.ba*2.-1.,0,0);vec3 N=vec3(f.xy,thick(f));
- for(int k=0;k<10;k++){float a=float(k)*.6283+(k>4?.314-3.1415:0.),r=k>4?.95:.5;vec2 e=vec2(cos(a),sin(a))*r*unit;ivec2 A=K(p+e),B=K(p-e);vec4 q=texelFetch(d,A,0),t=texelFetch(d,B,0);float j=num(q),l=num(t),u=0.,v=0.;
-  if(j!=i)u=mod(floor(j/32768.),2.)>.5?0.:1.;if(l!=i)v=mod(floor(l/32768.),2.)>.5?0.:1.;
-  if(GROUND&&j==i&&l==i&&abs(texelFetch(z,A,0).r*WORLD+texelFetch(z,B,0).r*WORLD-2.*z0)>FAR)u=v=1.;
-  if(GROUND&&same){if(j==i&&u==0.){vec4 g=vec4(q.ba*2.-1.,0,0);if(dot(N,vec3(g.xy,thick(g)))<.72)u=.9;}if(l==i&&v==0.){vec4 g=vec4(t.ba*2.-1.,0,0);if(dot(N,vec3(g.xy,thick(g)))<.72)v=.9;}}
-  // a thin line is only as wide as its shape says
-  if(u>0.&&(bg?texelFetch(c,A,0).a*4.:j<.5?wm:min(wm,texelFetch(c,A,0).a*4.))>=r*.72)n+=u;if(v>0.&&(bg?texelFetch(c,B,0).a*4.:l<.5?wm:min(wm,texelFetch(c,B,0).a*4.))>=r*.72)n+=v;}return smoothstep(.5,4.5,n);}
+float pen(vec2 p){vec4 m=texelFetch(d,K(p),0);float i=num(m);if(mod(floor(i/32768.),2.)>.5)return 0.;bool bg=i<.5,sea=i==16385.,same=mod(floor(i/16384.),2.)<.5;float wm=texelFetch(c,K(p),0).a*4.,z0=dep(p),n=0.;vec4 f=vec4(m.ba*2.-1.,0,0);vec3 N=vec3(f.xy,thick(f));
+// least: a thin line is only as wide as its shape says
+#define PAIR(x,y,least) {vec2 e=vec2(x,y)*unit;ivec2 A=K(p+e),B=K(p-e);vec4 q=texelFetch(d,A,0),t=texelFetch(d,B,0);float j=q.xy==m.xy?i:num(q),l=t.xy==m.xy?i:num(t),u=0.,v=0.;\\
+  if(j!=i)u=mod(floor(j/32768.),2.)>.5?0.:1.;if(l!=i)v=mod(floor(l/32768.),2.)>.5?0.:1.;\\
+  if(GROUND&&j==i&&l==i&&abs(texelFetch(z,A,0).r*WORLD+texelFetch(z,B,0).r*WORLD-2.*z0)>FAR)u=v=1.;\\
+  if(GROUND&&same){if(j==i&&u==0.){vec4 g=vec4(q.ba*2.-1.,0,0);if(dot(N,vec3(g.xy,thick(g)))<.72)u=.9;}if(l==i&&v==0.){vec4 g=vec4(t.ba*2.-1.,0,0);if(dot(N,vec3(g.xy,thick(g)))<.72)v=.9;}}\\
+  if(u>0.&&(bg?texelFetch(c,A,0).a*4.:j<.5?wm:min(wm,texelFetch(c,A,0).a*4.))>=least)n+=u;if(v>0.&&(bg?texelFetch(c,B,0).a*4.:l<.5?wm:min(wm,texelFetch(c,B,0).a*4.))>=least)n+=v;}
+ ${RING}return smoothstep(.5,4.5,n);}
 #define TREMBLE(q) ((vec2(vn((q)*.05+3.),vn((q)*.05+41.))-.5)*2.+(vec2(vn((q)*.22+9.),vn((q)*.22+77.))-.5)*.4)
 void main(){W=textureSize(c,0);vec2 p=gl_FragCoord.xy*ss;
 #ifdef INKED
