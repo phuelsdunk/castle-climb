@@ -4,7 +4,7 @@ How the 374 places and the land got their look (version 13.0), and how to change
 
 ## Change or add a place
 
-1. **Write its line** in `3d/places.txt`: the ground, then parts with their spot and size, for example `^c,90 keep@190,218*.75#o banner@116,230*1.35#r.y`. `^c,90` is the ground (`l` grass, `a` sand, `s` stone, `w` water …) and how wide it is, `@x,y` where (150,220 is the middle), `*` how big, `#` colours, `/` a variant.
+1. **Write its line** in `3d/places.txt`: the ground, then parts with their spot and size, for example `^c,90 keep@190,218*.75#o banner@116,230*1.35#r.y`. `^c,90` is the ground (`l` grass, `c` sand, `s` stone, `w` snow, `a` water …) and how wide it is, `@x,y` where (150,220 is the middle), `*` how big, `#` colours, `/` a variant.
 2. **Look at the sketch:** `node render.cjs sketch out.png 6 1 France` (ink only) or `colour`; a land or keys of places. It stops when a place has no drawing or two are the same. `places.txt` beside it holds the first 2D lines.
 3. **A new part** gets drawn flat in `art/draw.js` and built in `art/parts3.js` or `art/things3.js`, under the same name.
 4. **Compare both,** in `3d/`: `node run.mjs` (can every place be built?), `node sheet.cjs out.png 4 1 "0,45,90,180" 65` (one place from several sides), `node check.cjs front 0 30` (every 30th place: how much of the outline is shared with the sketch). `angles.js` holds flat sketches from other sides; `node check.cjs angle`, `turned 90` and `turned 180` compare with those. `node stat.mjs` sums up.
