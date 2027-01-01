@@ -70,7 +70,8 @@ const fine=(p,d)=>{const o=[];for(let i=1;i<p.length;i++){const[a,b]=[p[i-1],p[i
 
 /* box: the element the map fills, cv: its canvas. x.tap(X,Y): a tap on the land, x.frame(t): before every picture, x.live(): is the map on the screen? */
 export function world(box,cv,x){
-let DPR=min(3,devicePixelRatio||1),SS=2,smooth=true,need=true;const lands=[],V=(x,y,z)=>new T.Vector3(x,y,z);
+// FULL: the dots of the screen, for the picture that stands still. While the map moves, a slow phone paints fewer (rough): without averaging (plain) and then with low dots
+const FULL=min(3,devicePixelRatio||1);let DPR=FULL,low=FULL,plain=false,rough=false,SS=2,smooth=true,need=true;const lands=[],V=(x,y,z)=>new T.Vector3(x,y,z);
 const gl=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});gl.setPixelRatio(1);gl.setClearColor(0,0);
 const scene=new T.Scene(),page=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,-1,1),add=(g,m)=>{const o=new T.Mesh(g,m);o.frustumCulled=false;o.renderOrder=m===thing?0:1;scene.add(o);return o};
 // what every shader of the map knows: the three directions of the screen in the world, where you look and how big
@@ -94,10 +95,10 @@ const kinds=new Map(),kind=(part,col)=>{const id=part+'.'+(col||'');let t=kinds.
 const mesh=(t,i,n)=>{let m=t.mesh[i];if(!m||m.cap<n){m?.dispose();if(m)scene.remove(m);m=t.mesh[i]=new T.InstancedMesh(t.geo[i],thing,m?n*2:max(n,8));m.cap=m.instanceMatrix.count;m.frustumCulled=false;own(m,0,t.add);scene.add(m)}return m};
 const m4=new T.Matrix4();let got=null;
 // how the map gets simpler the further away it is, like a map on paper: fewer trees, but bigger ones, and bigger places and stops
-const many=()=>eye.Z*min(2,DPR)<.09?0:lim((eye.Z/WIDE)**1.1,.14,1),big=()=>lim((WIDE/eye.Z)**.55,1,1.7);
+const many=()=>eye.Z*min(2,FULL)<.09?0:lim((eye.Z/WIDE)**1.1,.14,1),big=()=>lim((WIDE/eye.Z)**.55,1,1.7);
 const DOTS=.04; // with the whole world on the screen a place would only be a dot of ink: then there is just land
 // Only what is on the screen or a little beside it. A new size always sets everything again: later, in the middle of a move, it would be seen
-const gather=()=>{const r=hypot(vw,vh)/2/eye.Z,far=r*.15;if(got&&got.Z===eye.Z&&abs(got.turn-turn)<2&&hypot(got.x-eye.x,got.y-eye.y)<far)return;got={x:eye.x,y:eye.y,Z:eye.Z,turn};const A=vw/2/eye.Z+far*1.3+160,B=vh/2/eye.Z/S+far*1.3+260,much=many(),grow=much?much**-.35:1,dots=eye.Z*min(2,DPR),near=dots>1.9,tiny=dots<.6; // trees are small: their finest lines show only from very near
+const gather=()=>{const r=hypot(vw,vh)/2/eye.Z,far=r*.15;if(got&&got.Z===eye.Z&&abs(got.turn-turn)<2&&hypot(got.x-eye.x,got.y-eye.y)<far)return;got={x:eye.x,y:eye.y,Z:eye.Z,turn};const A=vw/2/eye.Z+far*1.3+160,B=vh/2/eye.Z/S+far*1.3+260,much=many(),grow=much?much**-.35:1,dots=eye.Z*min(2,FULL),near=dots>1.9,tiny=dots<.6; // trees are small: their finest lines show only from very near
  for(const t of kinds.values())if(t.geo){const l=[];for(const[list,live]of[[t.still,0],...Object.values(t.live).map(l=>[l,1])])for(const e of list){const p=e.x-eye.x,q=e.y-eye.y;if(abs(p*co-q*si)>A||abs(p*si+q*co)>B)continue;const k=live?eye.Z<DOTS&&!e.dot?0:e.k*(e.dot?max(1,.34/eye.Z):e.big?big():1):e.k*grow*(e.r===undefined?+(much>0):lim((much-e.r)/.1+1));if(k>.01)l.push([e,k])}
   for(const m of t.mesh)if(m)m.visible=false;if(!l.length)continue;const m=mesh(t,near?1:0,l.length);l.forEach(([e,k],i)=>{const c=cos(e.a||0)*k,s=sin(e.a||0)*k;m.setMatrixAt(i,m4.set(c,0,s,e.x,0,k,0,e.z,-s,0,c,e.y,0,0,0,1))});if(!near)m.geometry.setDrawRange(0,tiny?m.geometry.userData.far:Infinity);m.count=l.length;m.visible=true;m.instanceMatrix.needsUpdate=true}};
 let ship=null,sailing=null;const SHIP={visible:false};
@@ -140,7 +141,7 @@ async function land(n,w){lines??=get('art/places.json').then(r=>r.json()).catch(
 
 /* the places: a small model of each for far away, and one with everything small for near. Only what has been on the screen is ever built */
 const places=[],stand=(q,d)=>{const e=own(add(geo(d.g[0]),thing),d.zc,q.n*523%16000);e.visible=false;return e};
-const houses=()=>{const near=.5*eye.Z*min(2,DPR)>.3,b=big(),tiny=eye.Z*min(2,DPR)<.3;let full=0;for(const q of places)if(q.full)full++;
+const houses=()=>{const near=.5*eye.Z*min(2,FULL)>.3,b=big(),tiny=eye.Z*min(2,FULL)<.3;let full=0;for(const q of places)if(q.full)full++;
  for(const q of places){const on=q.on&&eye.Z>DOTS&&see(q.x,q.y,q.z,q.r*1.3*b,q.s*280*b);if(on&&!q[near?'full':'lite']&&!q.busy){q.busy=true;ask({key:q.key,line:q.line,full:+near},d=>{q.busy=false;q[near?'full':'lite']=stand(q,d)},q)}
   if(q.full&&!on&&full>50){full--;q.full.geometry.dispose();scene.remove(q.full);q.full=null}const e=near?q.full||q.lite:q.lite||q.full;for(const m of[q.full,q.lite])if(m)m.visible=on&&m===e;if(on&&e){e.position.set(q.x,q.z,q.y);e.scale.setScalar(q.s*b);if(e===q.lite)e.geometry.setDrawRange(0,tiny?e.geometry.userData.far:Infinity)}}};
 
@@ -196,9 +197,9 @@ let lifting=false;const reveal=l=>{want.fill(0);for(const[x,y,r]of l){const k=Ma
 const thin=()=>{lifting=false;for(let i=0;i<want.length;i++)if(seen[i]!==want[i]){seen[i]=seen[i]<want[i]?Math.min(want[i],seen[i]+7):want[i];lifting=true}veil.needsUpdate=true};
 
 /* one picture */
-// The land is painted SS times as fine as the screen and then averaged, so that edges have no steps. Up to 21 million dots (250 MB): enough for every phone, for most tablets and for laptops. Whoever can't keep up or runs out of memory paints fewer
+// The land is painted SS times as fine as the screen and then averaged, so that edges have no steps. Up to 21 million dots (250 MB): enough for every phone, for most tablets and for laptops. Whoever can't keep up paints fewer while the map moves, whoever runs out of memory always
 cv.addEventListener('webglcontextrestored',()=>{smooth=false;got=null;need=true;stir()});
-let rt;const draw=()=>{const w=round(vw*DPR),h=round(vh*DPR);SS=smooth&&w*h*4<=21e6?2:1;const W=w*SS,H=h*SS,dot=eye.Z*DPR*SS;if(!rt||rt.width!==W||rt.height!==H){rt?.dispose();rt=new T.WebGLRenderTarget(W,H,{count:2,minFilter:1003,magFilter:1003,depthTexture:new T.DepthTexture(W,H,T.FloatType)});gl.setSize(w,h,false);cv.style.width=w/DPR+'px';cv.style.height=h/DPR+'px'} // never stretched, not even by half a dot
+let rt;const draw=()=>{const w=round(vw*DPR),h=round(vh*DPR);SS=smooth&&!(rough&&plain)&&w*h*4<=21e6?2:1;const W=w*SS,H=h*SS,dot=eye.Z*DPR*SS;if(!rt||rt.width!==W||rt.height!==H){rt?.dispose();rt=new T.WebGLRenderTarget(W,H,{count:2,minFilter:1003,magFilter:1003,depthTexture:new T.DepthTexture(W,H,T.FloatType)});gl.setSize(w,h,false);cv.style.width=w/DPR+'px';cv.style.height=h/DPR+'px'} // never stretched, not even by half a dot
  const[u,v]=snap(),d=v/S,x=WW/2+u*co+d*si,y=WH/2-u*si+d*co;
  U.X.set(co,0,-si);U.Y.set(-si*S,K,-co*S);U.Z.set(si*K,S,co*K);U.eye.set(x,MID,y);U.zoom.x=2*dot/W;U.zoom.y=2*dot/H;
  // pen: how wide one step of the drawing is on the land. Half a step of the land, as at the places, and twice that each time the lines would get too close
@@ -214,9 +215,11 @@ const frame=t=>{if(!x.live()){on9=false;return}requestAnimationFrame(frame);cons
  if(aim){const k=Math.log(aim.Z/eye.Z);if(calm||Math.abs(k)<.002){zoom(aim.Z,aim.X,aim.Y);aim=null}else zoom(eye.Z*Math.exp(k*(1-Math.exp(-dt*9))),aim.X,aim.Y)}
  if(goal){const s=1-Math.exp(-dt*(goal.k??4.5));eye.x+=(goal.x-eye.x)*s;eye.y+=(goal.y-eye.y)*s;eye.Z*=(goal.Z/eye.Z)**s;if(Math.hypot(goal.x-eye.x,goal.y-eye.y)<1&&Math.abs(goal.Z/eye.Z-1)<.004)goal=null}
  if(glide&&!hands.size){eye.x+=glide[0]*dt*1000;eye.y+=glide[1]*dt*1000;const k=Math.exp(-dt*3.5);glide=[glide[0]*k,glide[1]*k];if(Math.hypot(...glide)*eye.Z<.01)glide=null}
+ // standing still it is painted with all dots again, but not before all models are there: each one means a new picture
+ {const r=!!moving||rough&&due.size>0;if(r!==rough){rough=r;DPR=r?low:FULL;need||=plain||low<FULL}}
  place();x.frame(t);
- // a phone that can't keep up gets fewer dots, a very slow one after a second already (not while models are built: that only hitches), before the picture is drawn: a new size empties the canvas
- if(!moving||due.size)told=0;else if(!told){told=t;n9=0}else{n9++;if(t-told>1000){{const fps=n9*1000/(t-told);slow=fps<20?3:fps<40?slow+1:0}told=0;if(slow>2&&(SS>1||DPR>1)){if(SS>1)smooth=false;else DPR=Math.max(1,DPR-.5);slow=0;need=true}}}
+ // a phone that can't keep up gets fewer dots while the map moves, a very slow one after a second already (not while models are built: that only hitches), before the picture is drawn: a new size empties the canvas
+ if(!moving||due.size)told=0;else if(!told){told=t;n9=0}else{n9++;if(t-told>1000){{const fps=n9*1000/(t-told);slow=fps<20?3:fps<40?slow+1:0}told=0;if(slow>2&&(SS>1||DPR>1)){if(SS>1)plain=true;else DPR=low=Math.max(1,DPR-.5);slow=0;need=true}}}
  if(lifting)thin();if(moving||need){need=false;draw()}};
 const run=()=>{size();need=true;if(!on9){on9=true;was=0;requestAnimationFrame(frame)}};
 return{reveal,clearAt:(x,y)=>want[(y/FS|0)*FX+(x/FS|0)]>120,gl,eye,land,show,run,fly,follow,step,on,at,stir,least,lands,most:MOST,north:(d=0)=>{turn=d;place();stir()},
