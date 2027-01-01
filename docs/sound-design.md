@@ -10,9 +10,9 @@ All are from [Freesound](https://freesound.org), recorded by real people with re
 
 | Recording | By | Used for |
 |---|---|---|
-| [733927](https://freesound.org/s/733927/) | JJTaynos | moves on the Soft board, the tunes, the knock after a mistake |
+| [733927](https://freesound.org/s/733927/) | JJTaynos | moves on the Felt board, the tunes, the knock after a mistake |
 | [546119](https://freesound.org/s/546119/), [546120](https://freesound.org/s/546120/), [546121](https://freesound.org/s/546121/) | el_boss | the click of a firm move, a capture, setting up a new game |
-| [629181](https://freesound.org/s/629181/), [629182](https://freesound.org/s/629182/) | Amatsuuu | deep wood in games without a clock; captures and the Clear board |
+| [629181](https://freesound.org/s/629181/), [629182](https://freesound.org/s/629182/) | Amatsuuu | deep wood in games without a clock; captures and the Marble board |
 | [366065](https://freesound.org/s/366065/) | simone_ds | the Wood board |
 | [646781](https://freesound.org/s/646781/) | pbimal | the falling king |
 
@@ -34,7 +34,7 @@ All are from [Freesound](https://freesound.org), recorded by real people with re
 | **The clock** | The time left for whoever moves. The full sound from 10 minutes on, about three quarters at 3 minutes, half at 1 minute or less, gradually. So a long game that runs out of time sounds like bullet. Without a clock there is a little deep wood underneath |
 | **The opponent** | The same sounds as the player, with their own hand: quick people and fast answers are firmer, with some chance in it |
 | **Chance** | A few recordings take turns, never the same one twice in a row, each up to a fifth of a half tone higher or lower |
-| **The board** | Soft (standard), Wood or Clear, chosen on Me. Each is also a board to see, with its own pieces: felt, carved wood, marble. The pawn next to the note turns the pieces off and on |
+| **The board** | Felt (standard), Wood or Marble, chosen on Me. The material is seen and heard: felt is soft and a little dull, wood is warm, marble is bright and clear. Board, pieces and sound always change together. The pawn next to the note turns the pieces off and on |
 
 Never: how good the move is. That would be a hint.
 

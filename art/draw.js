@@ -13,7 +13,7 @@ function P(d,c='w',o={}){
    if(w>26)g+=`<path d="M${f1(x0+w*.4)} ${f1(y1+2)} Q${f1(x0+w*.45)} ${f1(y0+h*.6)} ${f1(x0+w*.62)} ${f1(y0+h*.64)} L${f1(x1+2)} ${f1(y0+h*.5)} L${f1(x1+2)} ${f1(y1+2)}Z" fill="#6b4a2e" opacity=".1"/>`;
    g+=`<path d="M${f1(sx)} ${f1(y0-3)} Q${f1(sx+w*.06)} ${f1(y0+h*.5)} ${f1(sx-w*.03)} ${f1(y1+3)} L${f1(x1+3)} ${f1(y1+3)} L${f1(x1+3)} ${f1(y0-3)}Z" fill="#4a3322" opacity=".2"/>`}
   if(w>11&&h>9&&!o.nohatch){let l='';for(let y=y0-4;y<y1+(x1-sx);y+=4.6)l+=`M${f1(sx+rnd()*2)} ${f1(y+rnd())} L${f1(x1+2)} ${f1(y-(x1-sx)*.8)} `;g+=`<path d="${l}" stroke="${INK}" stroke-width=".7" opacity="${pale?.6:.4}" fill="none"/>`}
-  if(o.tex)g+=tex(o.tex,x0,y0,w,h);
+  if(o.tex)g+=o.tex.call?o.tex(x0,y0,w,h,rnd):tex(o.tex,x0,y0,w,h);
   s+=`<clipPath id="${k}"><path d="${d}"/></clipPath><g clip-path="url(#${k})">${g}</g>`}
  return s+(o.n?'':`<path d="${d}" fill="none" stroke="${INK}" stroke-width="${o.w||1.7}" stroke-linejoin="round" stroke-linecap="round"/>`)}
 const L=(d,w=1.4,c=INK,o=1)=>`<path d="${d}" fill="none" stroke="${MODE==='sketch'?INK:col(c)}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${o}"/>`;
@@ -374,4 +374,6 @@ function draw(key,line,mode){
  let d='M',n=18;for(let i=0;i<=n;i++){const t=i/n*2*Math.PI,r=1+(rnd()-.5)*.1;d+=`${i?'L':''}${f1(150+w*r*Math.cos(t))} ${f1(G+4-up+(17+up)*r*Math.sin(t))} `}
  const ground=gr==='0'?'':(S?L(rep(9,i=>`M${f1(150-w+i*w/4.6+rnd()*8)} ${f1(G+6+rnd()*12)} h${f1(10+rnd()*18)} `),1.1):`<path d="${d}Z" fill="${gcol}" opacity=".85" stroke="${gcol}" stroke-width="8" stroke-linejoin="round"/>`+P(`M${150-w*.5} ${G+14} Q150 ${G+2} ${150+w*.86} ${G+1} Q${150+w*.7} ${G+19} ${150-w*.5} ${G+14}Z`,'#8d8760',{flat:1,n:1}).replace('/>',' opacity=".35"/>'))+(gr==='a'?'':L(rep(7,i=>{const x=150-w*.85+rnd()*w*1.7,y=G+9+rnd()*9;return`M${f1(x)} ${f1(y)} l-3 -6 m3 6 v-8 m0 8 l3 -6 `}),1.1,gr==='w'?'d':INK,.75));
  return ground+out}
-export {draw,C,T,INK,PIECE};
+// for drawings elsewhere that use the same brush (sets.js): colour, and dice of their own
+const brush=s=>{MODE='colour';seed(s)};
+export {draw,C,T,INK,PIECE,P,L,E,brush};

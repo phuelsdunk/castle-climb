@@ -4,9 +4,9 @@
 
 | Number | By | Used for |
 |---|---|---|
-| 733927 | JJTaynos | moves on the Soft board |
+| 733927 | JJTaynos | moves on the Felt board |
 | 546119, 546120, 546121 | el_boss | the click of a firm move, a capture, a new game |
-| 629181, 629182 | Amatsuuu | the deep wood without a clock, captures, moves on the Clear board |
+| 629181, 629182 | Amatsuuu | the deep wood without a clock, captures, moves on the Marble board |
 | 366065 | simone_ds | moves on the Wood board |
 | 646781 | pbimal | the falling king |
 
