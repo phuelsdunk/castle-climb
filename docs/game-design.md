@@ -20,6 +20,22 @@ What makes a game fun and what makes it hard to put down are largely different t
 
 **Never:** loot boxes, offers with a countdown, "your friend misses you" messages, or opponents that are secretly made easier or harder.
 
+## How the app scores
+
+Our own judgment from the code and these notes, not a measurement with players. First scored on 30 December 2026, before the map, and again on 1 January 2027 (version 12.26). The studies are in the tables above and under Learning. Feedback is left out, because it is being worked on.
+
+| Theme | 30 December | 12.26 | Why |
+|---|---|---|---|
+| Curiosity | Weak | Strong | Mist, secret openings and roads that grow. Little changes from day to day, mainly Today's three |
+| Challenge | Strong | Strong | Opponents within 100 points, puzzles at the player's level, and easy, medium or hard to choose |
+| Progress: almost there | Half there | Half there | Me shows the next piece or metal, a puzzle place says "2 of 3 solved" and a game can end with how close the best rating is. The map itself doesn't show what is nearly done |
+| Freedom and feeling capable | Strong | Good | The player chooses the road and mistakes are treated kindly, but places block it until they are passed or tried three times (the player's wish) |
+| Other people | Good | Good | Friends, rematches and tournaments, all with computer opponents |
+| Pressure (less is better) | Low | Low | A small streak, no loot boxes, no countdown offers |
+| Learning | Half there | Half there | Mistakes can be fixed, but a missed puzzle is gone after one clean solve, even a minute later |
+
+**The biggest gaps:** missed puzzles that come back after a few days, then showing on the map what is nearly done.
+
 ## The map: curiosity
 Curiosity predicted enjoyment best in the study above, so the openings became a map you explore. That this map makes people play more is our hope, not a finding.
 
