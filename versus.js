@@ -10,7 +10,7 @@ import {climbs,fam,wait} from './climb.js';
 import {playedTree,hunt} from './analysis.js';
 import {taken,takenRow} from './taken.js';
 import {thumb} from './thumb.js';
-import {metal,nameOf} from './gear.js';
+import {METAL,metal,nameOf} from './gear.js';
 import {features,chances,habits,mix,table,think,hopeOf} from './human.js';
 import {bot,look,about,favourites} from './bots.js';
 import {friend,last,score,plays,likes,befriend,leave,played,excuse,shy,root,games,lives} from './friends.js';
@@ -22,6 +22,7 @@ import {GAMES,REGIONS,RIVAL,GAP,spotName} from './land-data.js';
 import {TRIES} from './map.js';
 import {EVENTS,TWOFOLD,half,guest,stand,sideOf,draw} from './events.js';
 import {pieces} from './pieces.js';
+import {LINE,fit,ending,story} from './feedback.js';
 import {LIST} from './pieces-data.js';
 // k: which rating and which fit (Daily and No clock share theirs: both leave you all the time you want), s and l: the name, short and long, t: seconds for each player, inc: extra seconds per move, d: days for each move,
 // as: the clock whose thinking times it uses, by: how much longer or shorter they are (only where too few real games have this clock)
@@ -39,14 +40,7 @@ export function times(o){const p=SPEEDS[o.sp],n=o.mv.split(' ').length,l=o.tm;if
  return Array.from({length:n+1},(_,i)=>{const c=[at(i-1),at(i===n?i:i-2)].map(t=>show(t*100));if(i%2===0)c.reverse();
   return[...c,i&&!(i===1&&o.side==='b')?took(Math.max(0,at(i-3)+p.inc*10-at(i-1))):'']})} // their first move as White is free: the clocks start with it
 // a new opponent is about as strong as you, at most 100 points away and mostly closer
-const SHORT=10; // moves of both sides together: a game with fewer gives no XP for a loss and isn't looked through for mistakes
-// what the end of a game says: [title, text]. The winner is named, so that a loss is about their good game. After a loss comes one kind thing, only if it is true
-// above: how much higher they are rated, n: moves of both sides, now and best: your rating, last: your results in the last games, this one too
-export function ending({s,why,name,above,n,now,best,last}){const m=Math.ceil(n/2),won=last.filter(v=>v===1).length;
- if(s===1)return['You win!',why==='Checkmate'?`Checkmate in ${m} moves.`:why+'.'];
- if(s)return['A draw',why+(why.length>40?'.':'. Neither of you gave way.')];
- const kind=n<SHORT?'':above>=50?`Brave game! ${name} is ${above} points stronger.`:best>now&&best-now<=30?`Only ${best-now} points from your best rating.`:m>=40?`You held out for ${m} moves.`:last.length>4&&won>2?`You won ${won} of your last ${last.length} games.`:'';
- return[name+' wins',!kind?why+'.':['Checkmate','You gave up'].includes(why)?kind:`${why}. ${kind}`]}
+const SHORT=10; // moves of both sides together: a game with fewer isn't looked through for mistakes
 export const worst=l=>l.sort((a,b)=>b[0]-a[0]).slice(0,3).map(e=>e[1]).sort((a,b)=>a-b); // [[cost, move]]: the three biggest mistakes, in the order of the game
 const near=r=>Math.round(lim(r+(Math.random()-Math.random())*100,400,2900)/10)*10;
 const bare=(ch,c)=>{const l=ch.board().flat().filter(p=>p&&p.color===c&&p.type!=='k');return!l.length||l.length===1&&'nb'.includes(l[0].type)};
@@ -116,7 +110,7 @@ export function versus(x){let B=null,H=null,F=null,W={},iv=0,sure=0;const{$}=x,o
  function count(o,s,name){const S=x.S(),ev=event(o.pl);if(!o.ev||ev?.id!==o.ev)return null;ev.g[o.n]=s;const t=stand(ev,name);if(t.over){delete S.ev[o.pl];ev.say=t.say;if(t.won){S.mp.w[o.pl]=(S.mp.w[o.pl]||0)+1;t.say=`${t.say} The flag is yours!`.trim()}}return{...t,ev}}
  // the same for a game at a place on the road: a win passes it, and so do TRIES games without one, if they weren't given up at once. What to say about it
  function won(o,s){const S=x.S(),m=S.mp,i=o.pl;if(!GAMES[i]||o.ev||m.w[i])return'';const road=!(m.t[i]>=TRIES)&&x.leads(i);
-  if(s===1){m.w[i]=1;return`Your flag flies on ${spotName(i)}.${road?' A new road appears on the map.':''}`}if(o.mv.length<SHORT)return'';m.t[i]=(m.t[i]||0)+1;return m.t[i]===TRIES&&road?'Three good tries. A road appeared on the map.':''}
+  if(s===1){m.w[i]=1;return[`Your flag flies on ${spotName(i)}.`,road&&'A new road appears.']}if(o.mv.length<SHORT)return'';m.t[i]=(m.t[i]||0)+1;return m.t[i]===TRIES&&road?'Three good tries. A road appeared on the map.':''}
  function bubble(h){const d=$('pg');d.firstChild.innerHTML=h;if(!d.open)d.showModal();point();d.focus()}
  // in the middle of the screen
  function point(){const d=$('pg'),w=d.firstChild,c=getComputedStyle(d),top=parseFloat(c.paddingTop),end=innerHeight-parseFloat(c.paddingBottom),width=Math.min(innerWidth-32,420);
@@ -184,17 +178,16 @@ export function versus(x){let B=null,H=null,F=null,W={},iv=0,sure=0;const{$}=x,o
  function over(g){const c=g.ch;if(c.isCheckmate())return end(g,c.turn()===g.me0?0:1,'Checkmate');end(g,.5,c.isStalemate()?'Stalemate':c.isThreefoldRepetition()?'The same position came three times':c.isInsufficientMaterial()?'Too few pieces left to win':'Fifty quiet moves')}
  function end(g,s,why){if(g.done)return;g.on=false;g.done=true;x.stop();delete jobs[g.oid];const S=x.S(),p=SPEEDS[g.sp],old=level(p.k),n=p.k!=='no'?S.gs[p.k]?.n||0:S.gn,o=rec(g.oid);
   const luck=s-1/(1+10**((g.elo-old)/400)),now=Math.round(lim(old+(n<10?48:24)*luck,400,2900)),t=Date.now();played(S,g.seed,s,t,p.k,now-old);S.rh[p.k]=[...(S.rh[p.k]||[[t-1,old]]),[t,now]].slice(-5000);if(p.k!=='no')S.gs[p.k]={r:now,n:n+1};else{S.gr=now;S.gn++}
-  const was=metal(S.gp[p.k]);S.gp[p.k]=Math.max(S.gp[p.k]||0,now);const got=metal(S.gp[p.k]);if(got>was)x.gear(`Your piece now has a ${nameOf(p.k,got)}`.replace(/a (\w+ armour)/,'$1')+`, for your ${{bullet:'Bullet',blitz:'Blitz',rapid:'Rapid',no:'Daily and No clock'}[p.k]} games.`);
+  const best=S.gp[p.k],was=metal(best);S.gp[p.k]=Math.max(S.gp[p.k]||0,now);const got=metal(S.gp[p.k]);if(got>was)x.gear(`Your piece now has a ${nameOf(p.k,got)}`.replace(/a (\w+ armour)/,'$1')+(best?', because your':', for your first')+` ${{bullet:'Bullet',blitz:'Blitz',rapid:'Rapid',no:'Daily and No clock'}[p.k]} `+(best?`rating reached ${METAL[got][3]}.`:'game.'));
   if(p.t){const c=clock(o);paint(g,c);o.tm?.push(Math.max(0,Math.round((turnOf(o)===o.side?c.me:c.op)/100)))}else x.slot();S.games=S.games.filter(q=>q!==o);
   if(g.mv.length)S.pg=[...S.pg.filter(q=>q.id!==g.oid),{id:g.oid,t,sp:g.sp,mv:g.mv.join(' '),side:g.me0,elo:g.elo,who:g.seed,by:g.by,s,d:now-old,why,n:g.name||'',...(o.pl&&{pl:o.pl}),...(o.tm&&{tm:o.tm}),...(o.od&&{od:o.od}),...(g.mv.length>=SHORT&&{fx:null})}].slice(-200); // for the diary
   s===1?S.gw++:s?S.gd++:S.gl++;
   const f=g.name&&fam(g.name);if(f)S.gk[f]=(S.gk[f]||0)+1;const xp=g.mv.length<SHORT&&!s?0:s===1?40:s?20:8;x.tick();s===1?x.snd.up():s?x.snd.good():x.snd.fall();
-  const f1=foe(o),[title,text]=ending({s,why,name:f1?.name||'Stockfish',above:g.elo-old,n:g.mv.length,now,best:S.gp[p.k],last:S.pg.slice(-5).map(q=>q.s)});
-  const c=count(o,s,f1?.name),flag=won(o,s);
-  x.say(title,`${c?`${why}. ${c.say}`.trim():flag||text} Rating ${now} (${now>=old?'+':''}${now-old})${s&&xp?`, +${xp} XP`:''}.`);
+  const f1=foe(o),c=count(o,s,f1?.name),flag=won(o,s);
+  x.say(...ending({s,why,name:f1?.name||'Stockfish',above:g.elo-old,n:g.mv.length,now,old,best,last:S.pg.slice(-5).map(q=>q.s),met:g.seed>=0?S.pg.filter(q=>q.who===g.seed&&q.id!==g.oid).map(q=>q.s):[],t:story(g.ch.history({verbose:true}),g.me0,s),left:p.t?clock(o).me/1000:Infinity,first:!best&&(p.k==='no'?'slow':p.k),say:c?.say||flag,short:g.mv.length<SHORT}));
   const main=g.mv.slice(),tm=times({...o,mv:main.join(' ')}),go=()=>pick(g.sp,null,o.gap,o.pl),hal=c&&[c.over?'Result':'Next',()=>c.over?hall(o.pl,c.ev):at(o.pl)[0]?open(at(o.pl)[0]):hall(o.pl)],next=hal||(f1?again(o):['Play again',go]),bye=hal?[['Map',()=>x.show('openings')],[...hal,1]]:[...(f1?[['New opponent',go]]:[]),[f1?'Rematch':'Play again',f1?()=>rematch(o,t=>{turned(next,o);x.say(`${f1.name} says no`,`“${t}”`);const b=$('act').lastChild;b.disabled=true;b.textContent='No rematch'}):go,1]];x.acts(['Explore',()=>x.analyse({main,at:0,me:g.me0,hunt:true,next,times:tm,tree:playedTree(main,g.me0)})],...bye);
   // once Stockfish has looked through the game. The other buttons stay: Rematch may have been turned down meanwhile
-  g.found=r=>{const n=r.fx.length,b=$('act').firstChild;if(n){b.classList.add('fx');b.innerHTML=`Fix ${n} <small>mistake${n>1?'s':''}</small>`;b.onclick=()=>x.fix(steps(r),bye,next)}else if(!$('act').lastChild.disabled)$('s2').textContent+=' No big mistakes!'};
+  g.found=r=>{const n=r.fx.length,b=$('act').firstChild;if(n){b.classList.add('fx');b.innerHTML=`Fix ${n} <small>mistake${n>1?'s':''}</small>`;b.onclick=()=>x.fix(steps(r),bye,next)}else if(!$('act').lastChild.disabled)$('s2').textContent=fit(LINE,[$('s2').textContent,'No big mistakes!'])};
   x.gain(xp);if(s===1)x.confetti();x.save();badge();study()}
  // ---- Fix game mistakes. fx of a finished game in S.pg: null until Stockfish has looked through it, then the biggest mistakes that aren't fixed yet, as the number of moves played before each. Games from before 9.16 and very short ones have none
  const steps=o=>(o.fx||[]).map(i=>({o,i,who:foe(o)?.name||'Stockfish',times:times(o)})),waiting=()=>x.S().pg.flatMap(o=>o.fx||[]).length;

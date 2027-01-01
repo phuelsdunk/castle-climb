@@ -2,16 +2,17 @@
 
 puzzles.json            the first puzzles, for rated play and Rush. No new ones are added.
 puzzles/2027-01.json    Today's three of one month: for every day 3 puzzles for each of the 10 levels, in that order.
-puzzles/land-4.json     the puzzle places on the map in land 4, chosen once by tools/tricks. Only their ratings change.
+puzzles/land-4.json     the puzzle places on the map in land 4, chosen once by tools/tricks. Only ratings and labels change.
 puzzles/index.json      {file: [start of its SHA-256, [the rating of each puzzle today]]}. Phones look only at this one.
 
-A month that is there is never chosen again: only a corrected puzzle is replaced, in its place. Every new month is
-chosen by a hash of the month and the puzzle's ID, so the same database always gives the same puzzles.
+A month that is there is never chosen again: only a corrected puzzle is replaced, in its place, and
+themes that Lichess or THEMES added are filled in. Every new month is chosen by a hash of the month and the puzzle's ID,
+so the same database always gives the same puzzles.
 
 Usage: python3 tools/update_puzzles.py [path to lichess_db_puzzle.csv.zst]
 Without a path it downloads the database (about 300 MB). Needs: chess, zstandard.
 """
-import calendar, csv, datetime, hashlib, io, json, pathlib, sys, urllib.request
+import calendar, collections, csv, datetime, hashlib, io, json, pathlib, sys, urllib.request
 import chess, zstandard
 
 AHEAD = BACK = 12  # months
@@ -19,12 +20,13 @@ LEVELS = 10        # under 800, steps of 200, 2400 and up: level() in puzzles.js
 PER_DAY = 3        # for each level
 URL = "https://database.lichess.org/lichess_db_puzzle.csv.zst"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-THEMES = ("mateIn1 mateIn2 mateIn3 fork pin skewer discoveredAttack sacrifice deflection hangingPiece "
-          "trappedPiece backRankMate smotheredMate promotion endgame quietMove "
-          # only for the puzzle places on the map (THEMES in land-data.js)
-          "advancedPawn discoveredCheck capturingDefender attraction anastasiaMate arabianMate bodenMate "
-          "blindSwineMate cornerMate doubleBishopMate dovetailMate epauletteMate hookMate killBoxMate morphysMate "
-          "operaMate pillsburysMate swallowstailMate triangleMate vukovicMate balestraMate").split()
+# the themes of THEMES in land-data.js, quick checkmates first: that is what you notice most in a puzzle
+KINDS = [set(k.split()) for k in (
+    "mateIn1 mateIn2", "fork", "hangingPiece", "promotion advancedPawn", "pin",
+    "backRankMate smotheredMate anastasiaMate arabianMate bodenMate blindSwineMate cornerMate doubleBishopMate dovetailMate "
+    "epauletteMate hookMate killBoxMate morphysMate operaMate pillsburysMate swallowstailMate triangleMate vukovicMate balestraMate",
+    "discoveredAttack discoveredCheck", "trappedPiece", "skewer", "sacrifice", "deflection capturingDefender", "attraction")]
+THEMES = set().union(*KINDS, ["mateIn3", "endgame", "quietMove"])
 
 
 def rows(src):
@@ -52,29 +54,39 @@ def level(rating):
     return min(LEVELS - 1, max(0, rating // 200 - 3))
 
 
+def kind(p):
+    """The place of its main theme in KINDS, or len(KINDS) without one."""
+    return next((i for i, k in enumerate(KINDS) if k & set(p[4].split())), len(KINDS))
+
+
 def choose(month, days, pool, used):
-    """The puzzles of one month. pool: a list for each level."""
+    """The puzzles of one month. pool: a list for each level. The three of a day have different main themes, if there are enough."""
     need, chosen = days * PER_DAY, []
     order = lambda p: hashlib.sha256(f"{month} {p[0]}".encode()).digest()
     for n in range(LEVELS):
-        mine = []
+        mine, count = [], collections.Counter()
 
-        def take(puzzles):
+        def take(puzzles, most=need):
             for p in puzzles:
                 if len(mine) == need:
                     return
-                if p[0] not in used and valid(p):
+                k = kind(p)
+                if p[0] not in used and (k == len(KINDS) or count[k] < most) and valid(p):
                     used.add(p[0])
+                    count[k] += 1
                     mine.append(p)
 
-        take(sorted(pool[n], key=order))
+        near = sorted(pool[n], key=order)
+        take(near, days)                                       # at most one of a theme for each day
+        take(near)
         if len(mine) < need:                                   # too few: the closest ones from the levels around it
             middle = 700 + 200 * n
             take(sorted((p for q in pool for p in q), key=lambda p: (abs(p[3] - middle), order(p))))
         if len(mine) < need:
             sys.exit(f"Not enough puzzles for level {n} of {month}. Nothing changed.")
-        chosen.append(mine)
-    return [p for d in range(days) for mine in chosen for p in mine[d * PER_DAY:(d + 1) * PER_DAY]]
+        mine.sort(key=lambda p: (kind(p), order(p)))           # dealt out like cards, so the same theme lands on different days
+        chosen.append(sorted((mine[d::days] for d in range(days)), key=lambda l: order(l[0])))
+    return [p for d in range(days) for mine in chosen for p in mine[d]]
 
 
 def write_index(ratings=None):
@@ -113,8 +125,9 @@ def main(src, today):
                 f, i = where[q[0]]
                 ratings[f][i] = r
                 moved += f[8:9] == "2" and level(r) != i % (LEVELS * PER_DAY) // PER_DAY
-                if q[1:3] != files[f][i][1:3] and valid(q):
-                    files[f][i] = q
+                old = files[f][i]
+                if (q[1:3] != old[1:3] or set(q[4].split()) > set(old[4].split())) and valid(q):
+                    files[f][i] = q[:3] + [old[3], q[4]]        # its place was chosen by the old rating; today's is in the index
                     fixed.add(f)
             elif (400 <= r < 2800 and int(p["Popularity"]) >= 90 and int(p["NbPlays"]) >= 800
                     and int(p["RatingDeviation"]) <= 85):

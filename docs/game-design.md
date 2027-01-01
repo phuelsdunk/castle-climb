@@ -20,6 +20,22 @@ What makes a game fun and what makes it hard to put down are largely different t
 
 **Never:** loot boxes, offers with a countdown, "your friend misses you" messages, or opponents that are secretly made easier or harder.
 
+## How the app scores
+
+Our own judgment from the code and these notes, not a measurement with players. First scored on 30 December 2026, before the map, and again on 1 January 2027 (version 12.26). The studies are in the tables above and under Learning. Feedback is left out, because it is being worked on.
+
+| Theme | 30 December | 12.26 | Why |
+|---|---|---|---|
+| Curiosity | Weak | Strong | Mist, secret openings and roads that grow. Little changes from day to day, mainly Today's three |
+| Challenge | Strong | Strong | Opponents within 100 points, puzzles at the player's level, and easy, medium or hard to choose |
+| Progress: almost there | Half there | Half there | Me shows the next piece or metal, a puzzle place says "2 of 3 solved" and a game can end with how close the best rating is. The map itself doesn't show what is nearly done |
+| Freedom and feeling capable | Strong | Good | The player chooses the road and mistakes are treated kindly, but places block it until they are passed or tried three times (the player's wish) |
+| Other people | Good | Good | Friends, rematches and tournaments, all with computer opponents |
+| Pressure (less is better) | Low | Low | A small streak, no loot boxes, no countdown offers |
+| Learning | Half there | Half there | Mistakes can be fixed, but a missed puzzle was gone after one clean solve, even a minute later. Since 12.28 it comes back |
+
+**The biggest gaps:** missed puzzles that come back after a few days (done in 12.28), then showing on the map what is nearly done.
+
 ## The map: curiosity
 Curiosity predicted enjoyment best in the study above, so the openings became a map you explore. That this map makes people play more is our hope, not a finding.
 
@@ -50,7 +66,7 @@ Tried and not taken: a map as finely made as the pieces (the hard corners are wh
 | Finding | What it means for us |
 |---|---|
 | Practice with feedback went with much more progress per hour than playing: about 3.6 times in a study of more than 40,000 chess players, who spent over 90% of their time on games ([study](https://www.psychologicalscience.org/journals/psychological-science/09567976261452568/)). It shows a link, not a cause | Fix game mistakes right after a game. Practice has to be as close by as the next game |
-| Spread out beats all at once: a clear effect for recalling things again after a while (29 studies, [meta-analysis](https://link.springer.com/10.1007/s10648-020-09572-8)). The gaps don't need to grow | Not done yet: a missed puzzle is gone for good after one clean solve, even a minute later |
+| Spread out beats all at once: a clear effect for recalling things again after a while (29 studies, [meta-analysis](https://link.springer.com/10.1007/s10648-020-09572-8)). The gaps don't need to grow | A missed puzzle that was solved in the repair shop comes back there once, 3 days later (since 12.28). The 3 days are our own choice. Missed again, it starts over. Opening and game mistakes don't come back yet |
 | Mixing kinds of exercises often beats one kind at a time, most of all for things you look at (59 studies, [meta-analysis](https://pubmed.ncbi.nlm.nih.gov/31556629/)). The results differ a lot | Puzzles stay mixed, and the theme is told only afterwards |
 
 ## Mistakes and losing
@@ -100,14 +116,36 @@ Why a move was a mistake is told by fixed rules (`explain.js`), filled in from S
 
 **How sure is this?** Claude wrote the rules and graded them, and knew which were its own. Nobody else is known to have checked the grades. So 75% is a self-assessment, and it is from version 8.2. The scripts and the graded examples were not kept: next time they belong in `tools`.
 
-### The same way for the game's messages
+### The game's messages
 
-An idea, not done yet: grade what the game says after a win, a loss, a missed puzzle, a new road or a break.
+The same way, for what the game says after a win, a draw, a loss, a puzzle, a climb, Rush, a tournament game, a new road, a new best rating or a break (1 January 2027, version 12.27). The texts are in `feedback.js`, everything that was drawn and graded in `tools/feedback`.
 
-- **Labels:** good is true, kind and useful. Unclear is true but empty. Wrong is false, pushy or discouraging.
-- **Count it on the opposite moment too:** "+40 XP" fits almost any win and says little, "New best rating!" would fit only one.
-- **Somebody else grades:** not whoever wrote the texts, and without knowing which version is new. The player grades a part, and if they see it differently, the player is right.
-- **What it can't tell:** whether the game is fun. Only players can.
+**The labels:** good is true, kind, and says something that matters about this moment. Unclear is true, but empty or fits almost any moment. Wrong is false, pushy or discouraging. When in doubt, the lower one.
+
+**One round:** a script draws 100 new moments and plays them in the real app. Somebody who didn't write the texts grades them next to the facts. Then we fix the rule behind a weak text, never the single case, and a sentence about a game is counted on the opposite result too (`opposite.mjs`). "NN led from move 20 to the end" fits 63% of lost games and 13% of won ones and stayed; "You were never far behind in pieces" fitted 47% of its own and 86% of the opposite and went.
+
+| Sample | Good | Unclear | Wrong |
+|---|---|---|---|
+| Before, 100 | 51% | 44% | 5% |
+| Round 1, 100 | 77% | 10% | 13% |
+| Round 2, 100 | 85% | 11% | 4% |
+| Round 3, 100 | 93% | 5% | 2% |
+| Round 4, 100 | 93% | 6% | 1% |
+| Round 5, 100 | 93% | 7% | 0% |
+| Last check, old texts, 150 | 53% | 43% | 5% |
+| Last check, new texts, the same 150 | **91%** | 7% | 2% |
+
+The goal, 80% good and none wrong in a round, was reached in round 5. The last check still found 3 wrong texts in 150, so "none wrong" did not hold on a bigger sample. They had two causes, both fixed afterwards and not graded again: "came back to even" counted a moment in the middle of a trade, and the simul promised points that couldn't be won any more.
+
+**What we learned:**
+
+- **Points and stock praise say nothing.** "+40 XP", "Brilliant!" and "Neither of you gave way" fitted almost any moment. What helps is one fact about this one: who led and until when, which move was right, how much harder the puzzle was.
+- **More facts make more mistakes at first.** Round 1 had more wrong texts than before. Most were claims about who was ahead that a reader of the points next to the board would count differently. So a claim has to hold against that plain list.
+- **"Only 9 points from your best rating" is empty** when 9 points are just what this game cost.
+- **Two lines at most:** the new best rating, a flag and a new road together pushed the buttons off a small phone. The most important part comes first and the rest is left out. In the last check 10 of 150 texts had three lines or more, before it was 38.
+- **Still weak:** a second wrong try, an answer that was shown, and a Rush far below the player's level.
+
+**How sure is this?** Two graders, both Claude: one for all rounds, another for the last check. Neither was told what had changed, but the first knew the sheets were a series, and the second may have seen a line about these texts in `CLAUDE.md` and noticed two styles of wording. One sheet of 100 can be off by about 5 to 10 points either way. Some wrong grades in rounds 1 and 2 came from contradictions in the made-up facts and were left as they were. The moments are made up too: whether the texts feel good, only players can tell, and if they see it differently, the player is right.
 
 ## Sound
 
