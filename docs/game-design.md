@@ -116,14 +116,36 @@ Why a move was a mistake is told by fixed rules (`explain.js`), filled in from S
 
 **How sure is this?** Claude wrote the rules and graded them, and knew which were its own. Nobody else is known to have checked the grades. So 75% is a self-assessment, and it is from version 8.2. The scripts and the graded examples were not kept: next time they belong in `tools`.
 
-### The same way for the game's messages
+### The game's messages
 
-An idea, not done yet: grade what the game says after a win, a loss, a missed puzzle, a new road or a break.
+The same way, for what the game says after a win, a draw, a loss, a puzzle, a climb, Rush, a tournament game, a new road, a new best rating or a break (1 January 2027, version 12.27). The texts are in `feedback.js`, everything that was drawn and graded in `tools/feedback`.
 
-- **Labels:** good is true, kind and useful. Unclear is true but empty. Wrong is false, pushy or discouraging.
-- **Count it on the opposite moment too:** "+40 XP" fits almost any win and says little, "New best rating!" would fit only one.
-- **Somebody else grades:** not whoever wrote the texts, and without knowing which version is new. The player grades a part, and if they see it differently, the player is right.
-- **What it can't tell:** whether the game is fun. Only players can.
+**The labels:** good is true, kind, and says something that matters about this moment. Unclear is true, but empty or fits almost any moment. Wrong is false, pushy or discouraging. When in doubt, the lower one.
+
+**One round:** a script draws 100 new moments and plays them in the real app. Somebody who didn't write the texts grades them next to the facts. Then we fix the rule behind a weak text, never the single case, and a sentence about a game is counted on the opposite result too (`opposite.mjs`). "NN led from move 20 to the end" fits 63% of lost games and 13% of won ones and stayed; "You were never far behind in pieces" fitted 47% of its own and 86% of the opposite and went.
+
+| Sample | Good | Unclear | Wrong |
+|---|---|---|---|
+| Before, 100 | 51% | 44% | 5% |
+| Round 1, 100 | 77% | 10% | 13% |
+| Round 2, 100 | 85% | 11% | 4% |
+| Round 3, 100 | 93% | 5% | 2% |
+| Round 4, 100 | 93% | 6% | 1% |
+| Round 5, 100 | 93% | 7% | 0% |
+| Last check, old texts, 150 | 53% | 43% | 5% |
+| Last check, new texts, the same 150 | **91%** | 7% | 2% |
+
+The goal, 80% good and none wrong in a round, was reached in round 5. The last check still found 3 wrong texts in 150, so "none wrong" did not hold on a bigger sample. They had two causes, both fixed afterwards and not graded again: "came back to even" counted a moment in the middle of a trade, and the simul promised points that couldn't be won any more.
+
+**What we learned:**
+
+- **Points and stock praise say nothing.** "+40 XP", "Brilliant!" and "Neither of you gave way" fitted almost any moment. What helps is one fact about this one: who led and until when, which move was right, how much harder the puzzle was.
+- **More facts make more mistakes at first.** Round 1 had more wrong texts than before. Most were claims about who was ahead that a reader of the points next to the board would count differently. So a claim has to hold against that plain list.
+- **"Only 9 points from your best rating" is empty** when 9 points are just what this game cost.
+- **Two lines at most:** the new best rating, a flag and a new road together pushed the buttons off a small phone. The most important part comes first and the rest is left out. In the last check 10 of 150 texts had three lines or more, before it was 38.
+- **Still weak:** a second wrong try, an answer that was shown, and a Rush far below the player's level.
+
+**How sure is this?** Two graders, both Claude: one for all rounds, another for the last check. Neither was told what had changed, but the first knew the sheets were a series, and the second may have seen a line about these texts in `CLAUDE.md` and noticed two styles of wording. One sheet of 100 can be off by about 5 to 10 points either way. Some wrong grades in rounds 1 and 2 came from contradictions in the made-up facts and were left as they were. The moments are made up too: whether the texts feel good, only players can tell, and if they see it differently, the player is right.
 
 ## Sound
 

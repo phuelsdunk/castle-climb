@@ -1,0 +1,2496 @@
+[
+ {
+  "id": "round5-1",
+  "kind": "solved",
+  "facts": [
+   "Puzzle. Champions' Isle, Easy puzzles. The puzzle is rated 862, the solution has 2 moves by the player. Lichess's themes: discoveredAttack, endgame.",
+   "The player just solved it at the first try, without help.",
+   "Puzzle rating before: 1010, best ever 1110. Now: 1022.",
+   "Solved in a row before this one: 2. Now: 3.",
+   "Days in a row on which the player finished something, today too: 8."
+  ],
+  "screen": {
+   "title": "Discovered attack!",
+   "text": "Move one piece to unleash another behind it. Rating 1022 (+12).",
+   "lines": 2,
+   "fits": true,
+   "banner": "",
+   "popup": "",
+   "toasts": [
+    "8-day streak!"
+   ],
+   "buttons": [
+    "Explore",
+    "Next"
+   ]
+  }
+ },
+ {
+  "id": "round5-2",
+  "kind": "climb",
+  "facts": [
+   "A climb: the player learns an opening by playing it, here as Black. The first 8 moves are shown, then the player goes on. The opening is Italian Game: Giuoco Pianissimo, Normal.",
+   "Moves: e4 e5 Nf3 Nc6 Bc4 Bc5 d3 Nf6 c3 d6 O-O O-O Bg5 h6 Bh4 Bb4",
+   "Good climbs here before: 2 as White, 0 as Black. (The first one finishes the place and opens the road, one with each colour gives the gold flag.) Climbs that failed before the first good one: 0.",
+   "The last move was a mistake and ended the climb, after 3 good moves. (The app also says why the move was worse. Whether that explanation is right is not part of this.)",
+   "Would a first good climb open a new road? No. Variations met here for the first time: Italian Game: Giuoco Pianissimo, Normal; Italian Game: Classical Variation, Giuoco Pianissimo."
+  ],
+  "screen": {
+   "title": "3 good moves!",
+   "text": "Their pawn is watching b4, so it can take your bishop. Better was pawn to g5.",
+   "lines": 3,
+   "fits": false,
+   "banner": "Italian Game: Giuoco Pianissimo, Normal, as Black: This line is kept for you",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Explore",
+    "Map",
+    "Try again"
+   ]
+  }
+ },
+ {
+  "id": "round5-3",
+  "kind": "rush",
+  "facts": [
+   "Puzzle Rush is over: 3 minutes, 3 lives, the puzzles get harder. It ended because the third life was lost.",
+   "Solved: 15. Best before: 19. The hardest puzzle solved was rated 1369, the player's own puzzle rating is 1295."
+  ],
+  "screen": {
+   "banner": "",
+   "popup": "15 solved / The hardest one was rated 1369, 74 points above you. Your best is 19.",
+   "toasts": [],
+   "buttons": []
+  }
+ },
+ {
+  "id": "round5-4",
+  "kind": "found",
+  "facts": [
+   "Puzzle. Today's three (three puzzles a day, the same for everybody of a level). The puzzle is rated 1139, the solution has 1 move by the player. Lichess's themes: mateIn1.",
+   "Done of today's three, this one too: 2.",
+   "The player just solved it, after 2 wrong tries (Qxg6+, Qg7+).",
+   "Puzzle rating before: 1088, best ever 1168. Now: 1081.",
+   "Solved in a row before this one: 3. Now: 0.",
+   "Days in a row on which the player finished something, today too: 4."
+  ],
+  "screen": {
+   "title": "You kept looking and found it!",
+   "text": "Mate in 1: One move ends the game. Rating 1081 (-7).",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [
+    "4-day streak!"
+   ],
+   "buttons": [
+    "Explore",
+    "Next"
+   ]
+  }
+ },
+ {
+  "id": "round5-5",
+  "kind": "found",
+  "facts": [
+   "Puzzle. Repair shop: a puzzle the player got wrong before. The puzzle is rated 2024, the solution has 4 moves by the player. Lichess's themes: endgame, sacrifice.",
+   "It was got wrong 3 calendar days ago. Mistakes left in the repair shop now: 3.",
+   "The player just solved it, with 2 hints.",
+   "Puzzle rating before: 849, best ever 912. Now: 849.",
+   "Solved in a row before this one: 0. Now: 0."
+  ],
+  "screen": {
+   "title": "Solved with hints",
+   "text": "Sacrifice: Give up material to get more back.",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Explore",
+    "Next"
+   ]
+  }
+ },
+ {
+  "id": "round5-6",
+  "kind": "draw",
+  "facts": [
+   "A game is over. Blitz 5 min. The player (White) against Tariq, rated 1320.",
+   "Result for the player: draw. How it ended: Too few pieces left to win. 111 moves of both sides together, so 56 moves.",
+   "The player's rating (blitz) before: 1306, best ever before this game: 1334. Now: 1307.",
+   "No other game before this one is known.",
+   "This opponent: nobody met before.",
+   "Left on the clock at the end: the player 97 s, the opponent 65 s.",
+   "Material after each move, seen by the player (pawn 1, knight and bishop 3, rook 5, queen 9; plus is ahead): 0 0 0 0 0 -3 0 0 0 0 0 0 0 0 0 -1 0 0 0 -1 0 0 0 0 0 0 0 -1 -1 -1 -1 -4 -6 -1 -1 -1 -1 -1 -1 0 0 0 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -9 0",
+   "Stockfish's check for big mistakes by the player: 3 found (the button offers to fix them)."
+  ],
+  "screen": {
+   "title": "A draw",
+   "text": "Too few pieces left to win. You came back from behind. Rating 1307 (+1).",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Fix 3 mistakes",
+    "New opponent",
+    "Rematch"
+   ]
+  }
+ },
+ {
+  "id": "round5-7",
+  "kind": "win",
+  "facts": [
+   "A game is over. Blitz 3 min. The player (Black) against Elvira, rated 1190.",
+   "Result for the player: win. How it ended: They ran out of time. 44 moves of both sides together, so 22 moves.",
+   "The player's rating (blitz) before: 1160, best ever before this game: 1188. Now: 1173.",
+   "Results before this one, the newest last: win, win, loss.",
+   "This opponent: nobody met before.",
+   "Left on the clock at the end: the player 91 s, the opponent 0 s.",
+   "Material after each move, seen by the player (pawn 1, knight and bishop 3, rook 5, queen 9; plus is ahead): 0 0 0 0 0 0 0 0 0 0 0 0 0 3 1 1 1 1 1 1 3 12",
+   "Stockfish's check for big mistakes by the player: 2 found (the button offers to fix them)."
+  ],
+  "screen": {
+   "title": "You win!",
+   "text": "They ran out of time. You led from move 14 to the end. Rating 1173 (+13).",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Fix 2 mistakes",
+    "New opponent",
+    "Rematch"
+   ]
+  }
+ },
+ {
+  "id": "round5-8",
+  "kind": "loss",
+  "facts": [
+   "A game is over. Blitz 5 min. The player (Black) against Denag, rated 1740.",
+   "Result for the player: loss. How it ended: Checkmate. 45 moves of both sides together, so 23 moves.",
+   "The player's rating (blitz) before: 1722, best ever before this game: none, this is the first game of this kind. Now: 1699.",
+   "No other game before this one is known.",
+   "This opponent: nobody met before.",
+   "Left on the clock at the end: the player 50 s, the opponent 141 s.",
+   "Material after each move, seen by the player (pawn 1, knight and bishop 3, rook 5, queen 9; plus is ahead): 0 0 0 0 0 0 0 0 0 0 1 0 0 0 1 1 0 0 0 -3 -3 -3 -3",
+   "Stockfish's check for big mistakes by the player: 3 found (the button offers to fix them)."
+  ],
+  "screen": {
+   "title": "Denag wins",
+   "text": "It was close until Denag got ahead for good on move 20. Rating 1699 (-23).",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "New gear! / Your piece now has a gold shield, for your first Blitz game.",
+   "toasts": [],
+   "buttons": [
+    "Fix 3 mistakes",
+    "New opponent",
+    "Rematch"
+   ]
+  }
+ },
+ {
+  "id": "round5-9",
+  "kind": "back",
+  "facts": [
+   "The player opens the app after a break of 75 days. The map shows. Their piece stands at English Opening: King's English, Reversed Sicilian, which is finished.",
+   "On the last day they were here: 0 puzzles solved, 4 games (draw, draw, loss, win).",
+   "No game is unfinished.",
+   "Puzzle rating 1066. Places finished on the map: 16."
+  ],
+  "screen": {
+   "banner": "",
+   "popup": "",
+   "toasts": [
+    "Welcome back! In your last game you beat Khosrow."
+   ],
+   "buttons": []
+  }
+ },
+ {
+  "id": "round5-10",
+  "kind": "missed",
+  "facts": [
+   "Puzzle. Repair shop: a puzzle the player got wrong before. The puzzle is rated 2173, the solution has 3 moves by the player. Lichess's themes: quietMove, trappedPiece.",
+   "It was got wrong 6 calendar days ago. Mistakes left in the repair shop now: 3.",
+   "The player just played a wrong move (Nxg3), wrong try number 1, at move 2 of the solution. The puzzle goes on: it can be tried again.",
+   "Puzzle rating before: 1701, best ever 1807. Now: 1701.",
+   "Solved in a row before this one: 1. Now: 0."
+  ],
+  "screen": {
+   "title": "Knight takes g3 isn't it",
+   "text": "Your first move was right. More tries cost nothing.",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Why not?",
+    "Hint",
+    "Show answer"
+   ]
+  }
+ },
+ {
+  "id": "round5-11",
+  "kind": "climb",
+  "facts": [
+   "A climb: the player learns an opening by playing it, here as Black. The first 6 moves are shown, then the player goes on. The opening is Italian Game: Giuoco Piano. Its name is a secret until the first good climb.",
+   "Moves: e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O a6 Bb3 Ba7 h3 O-O Re1 Ng4",
+   "Good climbs here before: 0 as White, 0 as Black. (The first one finishes the place and opens the road, one with each colour gives the gold flag.) Climbs that failed before the first good one: 1.",
+   "The last move was a mistake and ended the climb, after 5 good moves. (The app also says why the move was worse. Whether that explanation is right is not part of this.)",
+   "Would a first good climb open a new road? Yes. Variations met here for the first time: Italian Game: Giuoco Piano; Italian Game: Classical Variation; Italian Game: Classical Variation, Giuoco Pianissimo; Italian Game: Classical Variation, Giuoco Pianissimo, Main Line.",
+   "The player has lost a line here before, after 9 moves of both sides."
+  ],
+  "screen": {
+   "title": "Further than last time!",
+   "text": "Their pawn is watching g4, so it can take your knight. You take back a pawn, but you gave up more. Better was pawn to h6.",
+   "lines": 4,
+   "fits": false,
+   "banner": "A secret opening, as Black: This line is kept for you",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Explore",
+    "Map",
+    "Try again"
+   ]
+  }
+ },
+ {
+  "id": "round5-12",
+  "kind": "solved",
+  "facts": [
+   "Puzzle. Today's three (three puzzles a day, the same for everybody of a level). The puzzle is rated 1757, the solution has 3 moves by the player. Lichess's themes: fork, pin, sacrifice.",
+   "Done of today's three, this one too: 3.",
+   "The player just solved it at the first try, without help.",
+   "Puzzle rating before: 1670, best ever 1700. Now: 1715.",
+   "Solved in a row before this one: 4. Now: 5.",
+   "Days in a row on which the player finished something, today too: 3."
+  ],
+  "screen": {
+   "title": "Fork!",
+   "text": "That was the last of today's three. New best rating: 1715 (+45)!",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [
+    "3-day streak!"
+   ],
+   "buttons": [
+    "Explore",
+    "Next"
+   ]
+  }
+ },
+ {
+  "id": "round5-13",
+  "kind": "solved",
+  "facts": [
+   "Puzzle. Champions' Isle, Easy puzzles. The puzzle is rated 1235, the solution has 3 moves by the player. Lichess's themes: endgame, sacrifice, skewer.",
+   "The player just solved it at the first try, without help.",
+   "Puzzle rating before: 1388, best ever 1388. Now: 1421.",
+   "Solved in a row before this one: 5. Now: 6."
+  ],
+  "screen": {
+   "title": "Sacrifice!",
+   "text": "Give up material to get more back. New best rating: 1421 (+33)!",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Explore",
+    "Next"
+   ]
+  }
+ },
+ {
+  "id": "round5-14",
+  "kind": "solved",
+  "facts": [
+   "Puzzle. Today's three (three puzzles a day, the same for everybody of a level). The puzzle is rated 2134, the solution has 2 moves by the player. Lichess's themes: discoveredAttack, endgame.",
+   "Done of today's three, this one too: 3.",
+   "The player just solved it at the first try, without help.",
+   "Puzzle rating before: 2003, best ever 2096. Now: 2020.",
+   "Solved in a row before this one: 1. Now: 2."
+  ],
+  "screen": {
+   "title": "Discovered attack!",
+   "text": "That was the last of today's three. Rating 2020 (+17).",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Explore",
+    "Next"
+   ]
+  }
+ },
+ {
+  "id": "round5-15",
+  "kind": "solved",
+  "facts": [
+   "Puzzle. Champions' Isle, Easy puzzles. The puzzle is rated 939, the solution has 2 moves by the player. Lichess's themes: mateIn2, pin.",
+   "The player just solved it at the first try, without help.",
+   "Puzzle rating before: 1092, best ever 1092. Now: 1125.",
+   "Solved in a row before this one: 5. Now: 6.",
+   "Days in a row on which the player finished something, today too: 8."
+  ],
+  "screen": {
+   "title": "Mate in 2!",
+   "text": "Force checkmate in two moves. New best rating: 1125 (+33)!",
+   "lines": 2,
+   "fits": true,
+   "banner": "",
+   "popup": "",
+   "toasts": [
+    "8-day streak!"
+   ],
+   "buttons": [
+    "Explore",
+    "Next"
+   ]
+  }
+ },
+ {
+  "id": "round5-16",
+  "kind": "solved",
+  "facts": [
+   "Puzzle. Champions' Isle, Easy puzzles. The puzzle is rated 1339, the solution has 3 moves by the player. Lichess's themes: endgame, promotion.",
+   "The player just solved it at the first try, without help.",
+   "Puzzle rating before: 1492, best ever 1564. Now: 1514.",
+   "Solved in a row before this one: 4. Now: 5.",
+   "Days in a row on which the player finished something, today too: 2."
+  ],
+  "screen": {
+   "title": "Promotion!",
+   "text": "Get a pawn to the far end. 5 in a row. Rating 1514 (+22).",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [
+    "2-day streak!"
+   ],
+   "buttons": [
+    "Explore",
+    "Next"
+   ]
+  }
+ },
+ {
+  "id": "round5-17",
+  "kind": "rush",
+  "facts": [
+   "Puzzle Rush is over: 3 minutes, 3 lives, the puzzles get harder. It ended because the time ran out.",
+   "Solved: 16. Best before: 25. The hardest puzzle solved was rated 1424, the player's own puzzle rating is 1731.",
+   "Days in a row on which the player finished something, today too: 12."
+  ],
+  "screen": {
+   "banner": "",
+   "popup": "16 solved / The hardest one was rated 1424. Your best is 25.",
+   "toasts": [
+    "12-day streak!"
+   ],
+   "buttons": []
+  }
+ },
+ {
+  "id": "round5-18",
+  "kind": "climb",
+  "facts": [
+   "A climb: the player learns an opening by playing it, here as White. The first 3 moves are shown, then the player goes on. The opening is English Opening: King's English, Reversed Sicilian. Its name is a secret until the first good climb.",
+   "Moves: c4 e5 Nc3 f5 g3 Nf6 Bg2 d6 d3 c6 e4 Be7 Nge2 O-O O-O Qe8",
+   "Good climbs here before: 0 as White, 0 as Black. (The first one finishes the place and opens the road, one with each colour gives the gold flag.) Climbs that failed before the first good one: 2.",
+   "The climb went all the way: 6 good moves.",
+   "Would a first good climb open a new road? Yes. Variations met here for the first time: English Opening: King's English Variation, Reversed Sicilian."
+  ],
+  "screen": {
+   "title": "You made it, on try 3!",
+   "text": "A new road appears on the map. New to you: Reversed Sicilian.",
+   "lines": 2,
+   "fits": false,
+   "banner": "You found: English Opening: King's English, Reversed Sicilian",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Explore",
+    "Play as Black",
+    "Map"
+   ]
+  }
+ },
+ {
+  "id": "round5-19",
+  "kind": "solved",
+  "facts": [
+   "Puzzle. Champions' Isle, Easy puzzles. The puzzle is rated 1450, the solution has 2 moves by the player. Lichess's themes: endgame, hangingPiece.",
+   "The player just solved it at the first try, without help.",
+   "Puzzle rating before: 1602, best ever 1648. Now: 1610.",
+   "Solved in a row before this one: 1. Now: 2."
+  ],
+  "screen": {
+   "title": "Hanging piece!",
+   "text": "Something is undefended. Take it. Rating 1610 (+8).",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Explore",
+    "Next"
+   ]
+  }
+ },
+ {
+  "id": "round5-20",
+  "kind": "draw",
+  "facts": [
+   "A game is over. Blitz 3+2. The player (Black) against Ziryab, rated 1120.",
+   "Result for the player: draw. How it ended: Stalemate. 82 moves of both sides together, so 41 moves.",
+   "The player's rating (blitz) before: 1135, best ever before this game: 1203. Now: 1134.",
+   "Results before this one, the newest last: win, loss, win, win, win, win.",
+   "This opponent: nobody met before.",
+   "Left on the clock at the end: the player 75 s, the opponent 95 s.",
+   "Material after each move, seen by the player (pawn 1, knight and bishop 3, rook 5, queen 9; plus is ahead): 0 0 0 0 0 0 1 0 0 3 0 0 0 0 0 1 0 0 -1 -1 -1 -5 0 -3 0 3 4 4 4 4 13 8 9 9 10 10 11 11 11 11 11",
+   "Stockfish's check for big mistakes by the player: 3 found (the button offers to fix them)."
+  ],
+  "screen": {
+   "title": "A draw",
+   "text": "Stalemate: no move left. You were 11 points ahead. Rating 1134 (-1).",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Fix 3 mistakes",
+    "New opponent",
+    "Rematch"
+   ]
+  }
+ },
+ {
+  "id": "round5-21",
+  "kind": "draw",
+  "facts": [
+   "A game is over. Blitz 3+2. The player (White) against Hilda, rated 1020.",
+   "Result for the player: draw. How it ended: Stalemate. 98 moves of both sides together, so 49 moves.",
+   "The player's rating (blitz) before: 1066, best ever before this game: 1071. Now: 1064.",
+   "Results before this one, the newest last: loss, win, draw, win, draw, loss.",
+   "This opponent: met before, results for the player: draw, loss.",
+   "Left on the clock at the end: the player 11 s, the opponent 160 s.",
+   "Material after each move, seen by the player (pawn 1, knight and bishop 3, rook 5, queen 9; plus is ahead): 0 0 0 0 0 0 -1 0 -1 -1 -2 -2 -5 -2 -3 -3 -2 -2 -2 -2 -2 -2 -2 -2 -2 -2 -2 -2 -2 -5 -2 -2 -7 -4 -4 -4 -4 -5 -5 -4 -4 -6 -6 -6 -7 -7 -7 -7 -12",
+   "Stockfish's check for big mistakes by the player: 3 found (the button offers to fix them)."
+  ],
+  "screen": {
+   "title": "A draw",
+   "text": "Stalemate: no move left. You saved it from 12 points behind. Rating 1064 (-2).",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Fix 3 mistakes",
+    "New opponent",
+    "Rematch"
+   ]
+  }
+ },
+ {
+  "id": "round5-22",
+  "kind": "back",
+  "facts": [
+   "The player opens the app after a break of 14 days. The map shows. Their piece stands at Queen's Gambit Declined, which is finished.",
+   "On the last day they were here: 0 puzzles solved, 0 games (none).",
+   "No game is unfinished.",
+   "Puzzle rating 1770. Places finished on the map: 4."
+  ],
+  "screen": {
+   "banner": "",
+   "popup": "",
+   "toasts": [
+    "Welcome back! You have finished 4 places so far."
+   ],
+   "buttons": []
+  }
+ },
+ {
+  "id": "round5-23",
+  "kind": "back",
+  "facts": [
+   "The player opens the app after a break of 75 days. The map shows. Their piece stands at Scotch Game, which is finished.",
+   "On the last day they were here: 0 puzzles solved, 3 games (draw, draw, win).",
+   "One game without a clock is unfinished; the map also has a small sign with it.",
+   "Puzzle rating 880. Places finished on the map: 5."
+  ],
+  "screen": {
+   "banner": "",
+   "popup": "",
+   "toasts": [
+    "Welcome back! Your game with Walid is as you left it."
+   ],
+   "buttons": []
+  }
+ },
+ {
+  "id": "round5-24",
+  "kind": "found",
+  "facts": [
+   "Puzzle. Today's three (three puzzles a day, the same for everybody of a level). The puzzle is rated 863, the solution has 2 moves by the player. Lichess's themes: fork.",
+   "Done of today's three, this one too: 1.",
+   "The player just solved it, after 2 wrong tries (Nxe1, Qxa5).",
+   "Puzzle rating before: 935, best ever 935. Now: 901.",
+   "Solved in a row before this one: 0. Now: 0."
+  ],
+  "screen": {
+   "title": "You kept looking and found it!",
+   "text": "Fork: One piece attacks two targets at once. Rating 901 (-34).",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Explore",
+    "Next"
+   ]
+  }
+ },
+ {
+  "id": "round5-25",
+  "kind": "place",
+  "facts": [
+   "Puzzle. A puzzle place on the road. The puzzle is rated 1199, the solution has 3 moves by the player. Lichess's themes: deflection, fork.",
+   "The place is called The Siren's Hut, its theme is Luring a defender away (Easy). Finished, with the gold flag. Solved before this one: 0. Now: 0. Tries that failed before: 0. (After 3 the road opens anyway.)",
+   "The player just played a wrong move (Qc1+), wrong try number 1, at move 3 of the solution. The puzzle goes on: it can be tried again.",
+   "Puzzle rating before: 1359, best ever 1359. Now: 1343.",
+   "Solved in a row before this one: 0. Now: 0."
+  ],
+  "screen": {
+   "title": "Queen to c1 isn't it",
+   "text": "The first 2 moves were right. Rating 1343 (-16).",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Why not?",
+    "Hint",
+    "Show answer"
+   ]
+  }
+ },
+ {
+  "id": "round5-26",
+  "kind": "loss",
+  "facts": [
+   "A game is over. Blitz 3 min. The player (White) against Adela, rated 1550.",
+   "Result for the player: loss. How it ended: Checkmate. 76 moves of both sides together, so 38 moves.",
+   "The player's rating (blitz) before: 1558, best ever before this game: 1575. Now: 1546.",
+   "Results before this one, the newest last: win, draw, loss, loss, loss.",
+   "This opponent: nobody met before.",
+   "Left on the clock at the end: the player 6 s, the opponent 19 s.",
+   "Material after each move, seen by the player (pawn 1, knight and bishop 3, rook 5, queen 9; plus is ahead): 0 0 0 0 0 0 -3 -9 -1 0 0 0 0 1 1 1 1 1 1 1 1 1 1 2 2 2 3 7 6 6 3 8 8 9 9 9 9 1",
+   "Stockfish's check for big mistakes by the player: 3 found (the button offers to fix them)."
+  ],
+  "screen": {
+   "title": "Adela wins",
+   "text": "You were behind and came back to even. Rating 1546 (-12).",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Fix 3 mistakes",
+    "New opponent",
+    "Rematch"
+   ]
+  }
+ },
+ {
+  "id": "round5-27",
+  "kind": "place",
+  "facts": [
+   "Puzzle. A puzzle place on the road. The puzzle is rated 1453, the solution has 2 moves by the player. Lichess's themes: skewer.",
+   "The place is called The Long Lance, its theme is Skewer (Hard). Not finished yet, so name and theme are still a secret. 3 puzzles solved without help finish it. Solved before this one: 0. Now: 0. Tries that failed before: 0. (After 3 the road opens anyway.)",
+   "The player just solved it, after 1 wrong try (Nxe6).",
+   "Puzzle rating before: 1299, best ever 1352. Now: 1291.",
+   "Solved in a row before this one: 4. Now: 0.",
+   "Days in a row on which the player finished something, today too: 9."
+  ],
+  "screen": {
+   "title": "Found at the second try!",
+   "text": "Still 0 of 3: only puzzles without help count. Rating 1291 (-8).",
+   "lines": 2,
+   "fits": true,
+   "banner": "",
+   "popup": "",
+   "toasts": [
+    "9-day streak!"
+   ],
+   "buttons": [
+    "Explore",
+    "Next"
+   ]
+  }
+ },
+ {
+  "id": "round5-28",
+  "kind": "loss",
+  "facts": [
+   "A game is over. Blitz 3 min. The player (Black) against Shirin, rated 640.",
+   "Result for the player: loss. How it ended: You gave up. 70 moves of both sides together, so 35 moves.",
+   "The player's rating (blitz) before: 612, best ever before this game: 704. Now: 601.",
+   "Results before this one, the newest last: draw.",
+   "This opponent: nobody met before.",
+   "Left on the clock at the end: the player 89 s, the opponent 141 s.",
+   "The game stood at Swan Lawn, a place on the road that was not passed yet. Tries there before without a win: 1. (After 3 the road opens anyway.)",
+   "Material after each move, seen by the player (pawn 1, knight and bishop 3, rook 5, queen 9; plus is ahead): 0 0 0 2 1 1 1 1 1 1 1 1 1 1 1 3 0 0 0 0 3 0 0 0 0 0 0 0 -1 -1 -1 -1 0 0 -8",
+   "Stockfish's check for big mistakes by the player: 3 found (the button offers to fix them)."
+  ],
+  "screen": {
+   "title": "Shirin wins",
+   "text": "Shirin led from move 35 to the end. Rating 601 (-11).",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Fix 3 mistakes",
+    "New opponent",
+    "Rematch"
+   ]
+  }
+ },
+ {
+  "id": "round5-29",
+  "kind": "event",
+  "facts": [
+   "A tournament game is over. Bullet 1 min. The player (White) against Walid, rated 1410.",
+   "Result for the player: loss. How it ended: You gave up. 42 moves of both sides together, so 21 moves.",
+   "The player's rating (bullet) before: 1353, best ever before this game: none, this is the first game of this kind. Now: 1333.",
+   "No other game before this one is known.",
+   "Left on the clock at the end: the player 40 s, the opponent 18 s.",
+   "Tournament: Armageddon. One game against the opponent, and it can't end level: White has more time, but a draw is a win for Black. The player's results in it before this game: none, this was the first. Now 0 points from 1 games. The tournament is over, and the player did not win it.",
+   "Material after each move, seen by the player (pawn 1, knight and bishop 3, rook 5, queen 9; plus is ahead): 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 1",
+   "Stockfish's check for big mistakes by the player: 1 found (the button offers to fix them)."
+  ],
+  "screen": {
+   "title": "Walid wins",
+   "text": "The pieces were almost even when it ended. Rating 1333 (-20).",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "New gear! / Your piece now has a silver sword, for your first Bullet game.",
+   "toasts": [],
+   "buttons": [
+    "Fix 1 mistake",
+    "Map",
+    "Result"
+   ]
+  }
+ },
+ {
+  "id": "round5-30",
+  "kind": "rush",
+  "facts": [
+   "Puzzle Rush is over: 3 minutes, 3 lives, the puzzles get harder. It ended because the third life was lost.",
+   "Solved: 16. Best before: 14. The hardest puzzle solved was rated 1422, the player's own puzzle rating is 2075.",
+   "Days in a row on which the player finished something, today too: 10."
+  ],
+  "screen": {
+   "banner": "",
+   "popup": "16 solved / New best! 2 more than before.",
+   "toasts": [
+    "10-day streak!"
+   ],
+   "buttons": []
+  }
+ },
+ {
+  "id": "round5-31",
+  "kind": "found",
+  "facts": [
+   "Puzzle. Repair shop: a puzzle the player got wrong before. The puzzle is rated 1981, the solution has 3 moves by the player. Lichess's themes: fork.",
+   "It was got wrong 8 calendar days ago. Mistakes left in the repair shop now: 3.",
+   "The player just solved it, with 3 hints.",
+   "Puzzle rating before: 1460, best ever 1486. Now: 1460.",
+   "Solved in a row before this one: 4. Now: 0.",
+   "Days in a row on which the player finished something, today too: 7."
+  ],
+  "screen": {
+   "title": "Solved with hints",
+   "text": "Fork: One piece attacks two targets at once.",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [
+    "7-day streak!"
+   ],
+   "buttons": [
+    "Explore",
+    "Next"
+   ]
+  }
+ },
+ {
+  "id": "round5-32",
+  "kind": "rush",
+  "facts": [
+   "Puzzle Rush is over: 3 minutes, 3 lives, the puzzles get harder. It ended because the third life was lost.",
+   "Solved: 16. Best before: 21. The hardest puzzle solved was rated 1422, the player's own puzzle rating is 1527.",
+   "Days in a row on which the player finished something, today too: 4."
+  ],
+  "screen": {
+   "banner": "",
+   "popup": "16 solved / The hardest one was rated 1422. Your best is 21.",
+   "toasts": [
+    "4-day streak!"
+   ],
+   "buttons": []
+  }
+ },
+ {
+  "id": "round5-33",
+  "kind": "rush",
+  "facts": [
+   "Puzzle Rush is over: 3 minutes, 3 lives, the puzzles get harder. It ended because the third life was lost.",
+   "Solved: 0. Best before: none, this was the first Rush with a result. The hardest puzzle solved was rated (none solved), the player's own puzzle rating is 1822."
+  ],
+  "screen": {
+   "banner": "",
+   "popup": "Rush is over / None this time. Your puzzle rating stays as it is.",
+   "toasts": [],
+   "buttons": []
+  }
+ },
+ {
+  "id": "round5-34",
+  "kind": "solved",
+  "facts": [
+   "Puzzle. Repair shop: a puzzle the player got wrong before. The puzzle is rated 2413, the solution has 3 moves by the player. Lichess's themes: endgame, hangingPiece.",
+   "It was got wrong 9 calendar days ago. Mistakes left in the repair shop now: 2.",
+   "The player just solved it at the first try, without help.",
+   "Puzzle rating before: 1320, best ever 1325. Now: 1320.",
+   "Solved in a row before this one: 2. Now: 3."
+  ],
+  "screen": {
+   "title": "Mistake fixed!",
+   "text": "9 days ago you got it wrong. 3 in a row.",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Explore",
+    "Next"
+   ]
+  }
+ },
+ {
+  "id": "round5-35",
+  "kind": "win",
+  "facts": [
+   "A game is over. Bullet 2+1. The player (White) against Urraca, rated 1330.",
+   "Result for the player: win. How it ended: They ran out of time. 101 moves of both sides together, so 51 moves.",
+   "The player's rating (bullet) before: 1351, best ever before this game: 1439. Now: 1362.",
+   "Results before this one, the newest last: draw, draw.",
+   "This opponent: nobody met before.",
+   "Left on the clock at the end: the player 2 s, the opponent 0 s.",
+   "Material after each move, seen by the player (pawn 1, knight and bishop 3, rook 5, queen 9; plus is ahead): 0 0 0 -3 0 0 0 -1 0 0 0 0 0 -3 0 0 0 0 0 -3 0 -5 0 0 0 0 0 0 0 0 0 0 -9 0 0 0 0 0 0 0 0 0 0 0 0 0 -3 0 -1 -1 -1",
+   "Stockfish's check for big mistakes by the player: 3 found (the button offers to fix them)."
+  ],
+  "screen": {
+   "title": "You win!",
+   "text": "They ran out of time. You had 2 seconds left. Rating 1362 (+11).",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Fix 3 mistakes",
+    "New opponent",
+    "Rematch"
+   ]
+  }
+ },
+ {
+  "id": "round5-36",
+  "kind": "place",
+  "facts": [
+   "Puzzle. A puzzle place on the road. The puzzle is rated 1306, the solution has 5 moves by the player. Lichess's themes: capturingDefender, pin.",
+   "The place is called The False Alarm, its theme is Luring a defender away (Medium). Not finished yet, so name and theme are still a secret. 3 puzzles solved without help finish it. Solved before this one: 1. Now: 2. Tries that failed before: 0. (After 3 the road opens anyway.)",
+   "The player just solved it at the first try, without help.",
+   "Puzzle rating before: 1340, best ever 1340. Now: 1373.",
+   "Solved in a row before this one: 4. Now: 5."
+  ],
+  "screen": {
+   "title": "5 in a row!",
+   "text": "2 of 3 solved. New best rating: 1373 (+33)!",
+   "lines": 2,
+   "fits": true,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Explore",
+    "Next"
+   ]
+  }
+ },
+ {
+  "id": "round5-37",
+  "kind": "climb",
+  "facts": [
+   "A climb: the player learns an opening by playing it, here as White. The first 2 moves are shown, then the player goes on. The opening is Open Games.",
+   "Moves: e4 e5 Nf3 Nc6 Bc4 Bc5 Ba6",
+   "Good climbs here before: 0 as White, 1 as Black. (The first one finishes the place and opens the road, one with each colour gives the gold flag.) Climbs that failed before the first good one: 0.",
+   "The last move was a mistake and ended the climb, after 2 good moves. (The app also says why the move was worse. Whether that explanation is right is not part of this.)",
+   "Would a first good climb open a new road? No. Variations met here for the first time: Italian Game; Italian Game: Giuoco Piano."
+  ],
+  "screen": {
+   "title": "2 good moves, then a slip",
+   "text": "Your bishop isn't safe on a6. Their pawn can take it. Better was pawn to c3.",
+   "lines": 3,
+   "fits": false,
+   "banner": "Open Games, as White: This line is kept for you",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Explore",
+    "Map",
+    "Try again"
+   ]
+  }
+ },
+ {
+  "id": "round5-38",
+  "kind": "rush",
+  "facts": [
+   "Puzzle Rush is over: 3 minutes, 3 lives, the puzzles get harder. It ended because the third life was lost.",
+   "Solved: 0. Best before: none, this was the first Rush with a result. The hardest puzzle solved was rated (none solved), the player's own puzzle rating is 725."
+  ],
+  "screen": {
+   "banner": "",
+   "popup": "Rush is over / None this time. Your puzzle rating stays as it is.",
+   "toasts": [],
+   "buttons": []
+  }
+ },
+ {
+  "id": "round5-39",
+  "kind": "climb",
+  "facts": [
+   "A climb: the player learns an opening by playing it, here as Black. The first 6 moves are shown, then the player goes on. The opening is Ruy Lopez: Berlin Defense.",
+   "Moves: e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4 d4 Qh4",
+   "Good climbs here before: 2 as White, 0 as Black. (The first one finishes the place and opens the road, one with each colour gives the gold flag.) Climbs that failed before the first good one: 0.",
+   "The last move was a mistake and ended the climb, after 1 good moves. (The app also says why the move was worse. Whether that explanation is right is not part of this.)",
+   "Would a first good climb open a new road? No. Variations met here for the first time: Ruy Lopez: Berlin Defense; Ruy Lopez: Berlin Defense, Rio Gambit Accepted."
+  ],
+  "screen": {
+   "title": "1 good move, then a slip",
+   "text": "Their knight is watching h4, so it can take your queen. Better was knight to d6.",
+   "lines": 3,
+   "fits": false,
+   "banner": "Ruy Lopez: Berlin Defense, as Black: This line is kept for you",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Explore",
+    "Map",
+    "Try again"
+   ]
+  }
+ },
+ {
+  "id": "round5-40",
+  "kind": "draw",
+  "facts": [
+   "A game is over. Rapid 15+10. The player (Black) against Jimena, rated 970.",
+   "Result for the player: draw. How it ended: The same position came three times. 115 moves of both sides together, so 58 moves.",
+   "The player's rating (rapid) before: 929, best ever before this game: none, this is the first game of this kind. Now: 932.",
+   "No other game before this one is known.",
+   "This opponent: nobody met before.",
+   "Left on the clock at the end: the player 231 s, the opponent 49 s.",
+   "The game stood at Mango Court, a place on the road that was not passed yet. Tries there before without a win: 0. (After 3 the road opens anyway.)",
+   "Material after each move, seen by the player (pawn 1, knight and bishop 3, rook 5, queen 9; plus is ahead): 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3 0 0 0 0 0 3 0 1 0 1 10 1 1 1 2 0 0 0 0 0 0 0 0 0 0 0 -1 -1 4 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1",
+   "Stockfish's check for big mistakes by the player: 3 found (the button offers to fix them)."
+  ],
+  "screen": {
+   "title": "A draw",
+   "text": "Same position 3 times. It ended almost even in pieces. Rating 932 (+3).",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "New gear! / Your piece now has a bronze cape, for your first Rapid game.",
+   "toasts": [],
+   "buttons": [
+    "Fix 3 mistakes",
+    "New opponent",
+    "Rematch"
+   ]
+  }
+ },
+ {
+  "id": "round5-41",
+  "kind": "rush",
+  "facts": [
+   "Puzzle Rush is over: 3 minutes, 3 lives, the puzzles get harder. It ended because the third life was lost.",
+   "Solved: 16. Best before: 21. The hardest puzzle solved was rated 1423, the player's own puzzle rating is 1316."
+  ],
+  "screen": {
+   "banner": "",
+   "popup": "16 solved / The hardest one was rated 1423, 107 points above you. Your best is 21.",
+   "toasts": [],
+   "buttons": []
+  }
+ },
+ {
+  "id": "round5-42",
+  "kind": "found",
+  "facts": [
+   "Puzzle. Champions' Isle, Easy puzzles. The puzzle is rated 981, the solution has 2 moves by the player. Lichess's themes: pin.",
+   "The player just solved it, with 2 hints.",
+   "Puzzle rating before: 1129, best ever 1129. Now: 1111.",
+   "Solved in a row before this one: 4. Now: 0."
+  ],
+  "screen": {
+   "title": "Solved with hints",
+   "text": "Pin: A piece can't move without exposing something better behind it. Rating 1111 (-18).",
+   "lines": 3,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Explore",
+    "Next"
+   ]
+  }
+ },
+ {
+  "id": "round5-43",
+  "kind": "found",
+  "facts": [
+   "Puzzle. Champions' Isle, Medium puzzles. The puzzle is rated 1020, the solution has 1 move by the player. Lichess's themes: endgame, mateIn1.",
+   "The player just solved it, after 1 wrong try (Qc6+).",
+   "Puzzle rating before: 1024, best ever 1059. Now: 1009.",
+   "Solved in a row before this one: 2. Now: 0.",
+   "Days in a row on which the player finished something, today too: 13."
+  ],
+  "screen": {
+   "title": "Found at the second try!",
+   "text": "Mate in 1: One move ends the game. Rating 1009 (-15).",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [
+    "13-day streak!"
+   ],
+   "buttons": [
+    "Explore",
+    "Next"
+   ]
+  }
+ },
+ {
+  "id": "round5-44",
+  "kind": "solved",
+  "facts": [
+   "Puzzle. Today's three (three puzzles a day, the same for everybody of a level). The puzzle is rated 1409, the solution has 2 moves by the player. Lichess's themes: deflection, endgame.",
+   "Done of today's three, this one too: 1.",
+   "The player just solved it at the first try, without help.",
+   "Puzzle rating before: 1448, best ever 1448. Now: 1460.",
+   "Solved in a row before this one: 2. Now: 3.",
+   "Days in a row on which the player finished something, today too: 3."
+  ],
+  "screen": {
+   "title": "Deflection!",
+   "text": "Drag a defender away from its job. New best rating: 1460 (+12)!",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [
+    "3-day streak!"
+   ],
+   "buttons": [
+    "Explore",
+    "Next"
+   ]
+  }
+ },
+ {
+  "id": "round5-45",
+  "kind": "missed",
+  "facts": [
+   "Puzzle. Champions' Isle, Hard puzzles. The puzzle is rated 920, the solution has 2 moves by the player. Lichess's themes: endgame.",
+   "The player just played a wrong move (Nxd5), wrong try number 1, at move 2 of the solution. The puzzle goes on: it can be tried again.",
+   "Puzzle rating before: 767 (only 8 puzzles rated so far, so it moves in big steps). Now: 714.",
+   "Solved in a row before this one: 0. Now: 0."
+  ],
+  "screen": {
+   "title": "Knight takes d5 isn't it",
+   "text": "Your first move was right. Rating 714 (-53).",
+   "lines": 2,
+   "fits": true,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Why not?",
+    "Hint",
+    "Show answer"
+   ]
+  }
+ },
+ {
+  "id": "round5-46",
+  "kind": "win",
+  "facts": [
+   "A game is over. Rapid 10+5. The player (Black) against Hilda, rated 410.",
+   "Result for the player: win. How it ended: Checkmate. 70 moves of both sides together, so 35 moves.",
+   "The player's rating (rapid) before: 418, best ever before this game: 503. Now: 441.",
+   "Results before this one, the newest last: win, draw, loss, win, draw.",
+   "This opponent: met before, results for the player: loss, win, draw.",
+   "Left on the clock at the end: the player 168 s, the opponent 289 s.",
+   "Material after each move, seen by the player (pawn 1, knight and bishop 3, rook 5, queen 9; plus is ahead): 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 2 2 3 3 3 13 4 4 4 4 4 4",
+   "Stockfish's check for big mistakes by the player: 3 found (the button offers to fix them)."
+  ],
+  "screen": {
+   "title": "You win!",
+   "text": "It was close until you got ahead for good on move 22. Rating 441 (+23).",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Fix 3 mistakes",
+    "New opponent",
+    "Rematch"
+   ]
+  }
+ },
+ {
+  "id": "round5-47",
+  "kind": "solved",
+  "facts": [
+   "Puzzle. Repair shop: a puzzle the player got wrong before. The puzzle is rated 1038, the solution has 2 moves by the player. Lichess's themes: hangingPiece.",
+   "It was got wrong 1 calendar days ago. Mistakes left in the repair shop now: 2.",
+   "The player just solved it at the first try, without help.",
+   "Puzzle rating before: 1179, best ever 1298. Now: 1179.",
+   "Solved in a row before this one: 0. Now: 1."
+  ],
+  "screen": {
+   "title": "Mistake fixed!",
+   "text": "Yesterday you got it wrong. It began with pawn takes g5.",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Explore",
+    "Next"
+   ]
+  }
+ },
+ {
+  "id": "round5-48",
+  "kind": "event",
+  "facts": [
+   "A tournament game is over. Bullet 1 min. The player (White) against Odo, rated 750.",
+   "Result for the player: win. How it ended: They ran out of time. 61 moves of both sides together, so 31 moves.",
+   "The player's rating (bullet) before: 830, best ever before this game: 886. Now: 839.",
+   "Results before this one, the newest last: loss, win, win, win, loss, win.",
+   "Left on the clock at the end: the player 7 s, the opponent 0 s.",
+   "Tournament: Lightning. Up to five very fast games, each against somebody new. Score 3 points. The player's results in it before this game: loss, draw. Now 1.5 points from 3 games. The tournament goes on.",
+   "Material after each move, seen by the player (pawn 1, knight and bishop 3, rook 5, queen 9; plus is ahead): 0 0 0 0 0 0 0 0 0 0 0 0 3 3 6 6 6 4 7 7 3 8 7 4 4 4 3 3 3 4 13",
+   "Stockfish's check for big mistakes by the player: 3 found (the button offers to fix them)."
+  ],
+  "screen": {
+   "title": "You win!",
+   "text": "1½ of 3 points so far. They ran out of time. Rating 839 (+9).",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Fix 3 mistakes",
+    "Map",
+    "Next"
+   ]
+  }
+ },
+ {
+  "id": "round5-49",
+  "kind": "climb",
+  "facts": [
+   "A climb: the player learns an opening by playing it, here as White. The first 5 moves are shown, then the player goes on. The opening is Petrov's: Three Knights Game. Its name is a secret until the first good climb.",
+   "Moves: e4 e5 Nf3 Nf6 Nc3 d6 g3 c5 d3 Nc6 Bg2 g6 O-O",
+   "Good climbs here before: 0 as White, 0 as Black. (The first one finishes the place and opens the road, one with each colour gives the gold flag.) Climbs that failed before the first good one: 1.",
+   "The climb went all the way: 4 good moves, some of them not from the opening book.",
+   "Would a first good climb open a new road? No. Variations met here for the first time: Petrov's Defense: Three Knights Game."
+  ],
+  "screen": {
+   "title": "You made it, on try 2!",
+   "text": "One good climb as Black is left for the gold flag.",
+   "lines": 2,
+   "fits": false,
+   "banner": "You found: Petrov's: Three Knights Game",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Explore",
+    "Play as Black",
+    "Map"
+   ]
+  }
+ },
+ {
+  "id": "round5-50",
+  "kind": "solved",
+  "facts": [
+   "Puzzle. Champions' Isle, Easy puzzles. The puzzle is rated 1284, the solution has 2 moves by the player. Lichess's themes: trappedPiece.",
+   "The player just solved it at the first try, without help.",
+   "Puzzle rating before: 1433, best ever 1433. Now: 1441.",
+   "Solved in a row before this one: 0. Now: 1."
+  ],
+  "screen": {
+   "title": "Trapped piece!",
+   "text": "Catch a piece that has no safe square. New best rating: 1441 (+8)!",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Explore",
+    "Next"
+   ]
+  }
+ },
+ {
+  "id": "round5-51",
+  "kind": "draw",
+  "facts": [
+   "A game is over. Blitz 3+2. The player (Black) against Bahram, rated 600.",
+   "Result for the player: draw. How it ended: The same position came three times. 108 moves of both sides together, so 54 moves.",
+   "The player's rating (blitz) before: 565, best ever before this game: none, this is the first game of this kind. Now: 567.",
+   "No other game before this one is known.",
+   "This opponent: nobody met before.",
+   "Left on the clock at the end: the player 17 s, the opponent 7 s.",
+   "The game stood at Barley Green, a place on the road that was not passed yet. Tries there before without a win: 2. (After 3 the road opens anyway.)",
+   "Material after each move, seen by the player (pawn 1, knight and bishop 3, rook 5, queen 9; plus is ahead): 0 -1 0 0 0 0 3 0 0 0 0 0 0 0 0 0 0 0 -1 -1 0 0 0 0 0 0 0 0 0 1 0 0 0 5 0 0 0 3 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 1",
+   "Stockfish's check for big mistakes by the player: 3 found (the button offers to fix them).",
+   "Days in a row on which the player finished something, today too: 9."
+  ],
+  "screen": {
+   "title": "A draw",
+   "text": "Same position 3 times. It ended almost even in pieces. Rating 567 (+2).",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "New gear! / Your piece now has a bronze shield, for your first Blitz game.",
+   "toasts": [
+    "9-day streak!"
+   ],
+   "buttons": [
+    "Fix 3 mistakes",
+    "New opponent",
+    "Rematch"
+   ]
+  }
+ },
+ {
+  "id": "round5-52",
+  "kind": "place",
+  "facts": [
+   "Puzzle. A puzzle place on the road. The puzzle is rated 1280, the solution has 3 moves by the player. Lichess's themes: skewer.",
+   "The place is called The Burnt Bridge, its theme is Sacrifice (Medium). Not finished yet, so name and theme are still a secret. 3 puzzles solved without help finish it. Solved before this one: 2. Now: finished. Tries that failed before: 0. (After 3 the road opens anyway.)",
+   "The player just solved it at the first try, without help.",
+   "Puzzle rating before: 1235, best ever 1330. Now: 1245.",
+   "Solved in a row before this one: 1. Now: 2."
+  ],
+  "screen": {
+   "title": "The secret: sacrifice!",
+   "text": "Most puzzles here had it, but not this one. A new road appears. Rating 1245 (+10).",
+   "lines": 3,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Explore",
+    "Map"
+   ]
+  }
+ },
+ {
+  "id": "round5-53",
+  "kind": "win",
+  "facts": [
+   "A game is over. Rapid 15+10. The player (White) against Bhaskara, rated 760.",
+   "Result for the player: win. How it ended: Checkmate. 87 moves of both sides together, so 44 moves.",
+   "The player's rating (rapid) before: 715, best ever before this game: none, this is the first game of this kind. Now: 742.",
+   "No other game before this one is known.",
+   "This opponent: nobody met before.",
+   "Left on the clock at the end: the player 370 s, the opponent 1275 s.",
+   "The game stood at Hollow Oak, a place on the road that was not passed yet. Tries there before without a win: 1. (After 3 the road opens anyway.)",
+   "Material after each move, seen by the player (pawn 1, knight and bishop 3, rook 5, queen 9; plus is ahead): 0 0 0 -2 1 0 0 0 0 0 0 0 0 1 3 3 3 3 4 4 5 6 6 5 7 7 7 7 7 7 8 8 4 9 9 10 10 10 10 10 9 16 16 16",
+   "Stockfish's check for big mistakes by the player: none found."
+  ],
+  "screen": {
+   "title": "You win!",
+   "text": "Your flag flies on Hollow Oak, and a new road appears. Rating 742 (+27).",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "New gear! / Your piece now has a bronze cape, for your first Rapid game.",
+   "toasts": [],
+   "buttons": [
+    "Explore",
+    "New opponent",
+    "Rematch"
+   ]
+  }
+ },
+ {
+  "id": "round5-54",
+  "kind": "solved",
+  "facts": [
+   "Puzzle. Repair shop: a puzzle the player got wrong before. The puzzle is rated 957, the solution has 1 move by the player. Lichess's themes: mateIn1.",
+   "It was got wrong 0 calendar days ago. Mistakes left in the repair shop now: 2.",
+   "The player just solved it at the first try, without help.",
+   "Puzzle rating before: 1559, best ever 1668. Now: 1559.",
+   "Solved in a row before this one: 3. Now: 4.",
+   "Days in a row on which the player finished something, today too: 2."
+  ],
+  "screen": {
+   "title": "Mistake fixed!",
+   "text": "Earlier today you got it wrong. 4 in a row.",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [
+    "2-day streak!"
+   ],
+   "buttons": [
+    "Explore",
+    "Next"
+   ]
+  }
+ },
+ {
+  "id": "round5-55",
+  "kind": "event",
+  "facts": [
+   "A tournament game is over. Blitz 5 min. The player (White) against Godfrey, rated 660.",
+   "Result for the player: win. How it ended: Checkmate. 55 moves of both sides together, so 28 moves.",
+   "The player's rating (blitz) before: 792, best ever before this game: 866. Now: 800.",
+   "No other game before this one is known.",
+   "Left on the clock at the end: the player 89 s, the opponent 112 s.",
+   "Tournament: Swiss. Eight players, four rounds. You always meet somebody with about as many points as you. Come first. The player's results in it before this game: win. Now 2 points, and 0 of the other 7 have more. The tournament goes on.",
+   "Material after each move, seen by the player (pawn 1, knight and bishop 3, rook 5, queen 9; plus is ahead): 0 0 0 0 -1 0 0 0 0 -3 0 -9 0 0 0 0 -3 0 0 0 0 0 0 0 0 0 0 0",
+   "Stockfish's check for big mistakes by the player: 1 found (the button offers to fix them)."
+  ],
+  "screen": {
+   "title": "You win!",
+   "text": "You are 1st after round 2. Rating 800 (+8).",
+   "lines": 1,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Fix 1 mistake",
+    "Map",
+    "Next"
+   ]
+  }
+ },
+ {
+  "id": "round5-56",
+  "kind": "event",
+  "facts": [
+   "A tournament game is over. Blitz 3+2. The player (Black) against Godfrey, rated 490.",
+   "Result for the player: win. How it ended: They ran out of time. 90 moves of both sides together, so 45 moves.",
+   "The player's rating (blitz) before: 495, best ever before this game: 495. Now: 507.",
+   "Results before this one, the newest last: loss, draw, win, loss, win, draw.",
+   "Left on the clock at the end: the player 6 s, the opponent 0 s.",
+   "Tournament: Best of three. Up to three games against the opponent. Who scores more? The player's results in it before this game: none, this was the first. Now 1 points from 1 games. The tournament goes on.",
+   "Material after each move, seen by the player (pawn 1, knight and bishop 3, rook 5, queen 9; plus is ahead): 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 0 0 0 0 0 0 0",
+   "Stockfish's check for big mistakes by the player: 3 found (the button offers to fix them)."
+  ],
+  "screen": {
+   "title": "You win!",
+   "text": "It stands 1 to 0. They ran out of time. New best rating: 507 (+12)!",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Fix 3 mistakes",
+    "Map",
+    "Next"
+   ]
+  }
+ },
+ {
+  "id": "round5-57",
+  "kind": "back",
+  "facts": [
+   "The player opens the app after a break of 8 days. The map shows. Their piece stands at Réti Opening, which is finished.",
+   "On the last day they were here: 1 puzzles solved, 0 games (none).",
+   "No game is unfinished.",
+   "Puzzle rating 1480. Places finished on the map: 21."
+  ],
+  "screen": {
+   "banner": "",
+   "popup": "",
+   "toasts": [
+    "Welcome back! Last time you solved 1 puzzle."
+   ],
+   "buttons": []
+  }
+ },
+ {
+  "id": "round5-58",
+  "kind": "rush",
+  "facts": [
+   "Puzzle Rush is over: 3 minutes, 3 lives, the puzzles get harder. It ended because the time ran out.",
+   "Solved: 10. Best before: 9. The hardest puzzle solved was rated 1096, the player's own puzzle rating is 1220."
+  ],
+  "screen": {
+   "banner": "",
+   "popup": "10 solved / New best! 1 more than before.",
+   "toasts": [],
+   "buttons": []
+  }
+ },
+ {
+  "id": "round5-59",
+  "kind": "place",
+  "facts": [
+   "Puzzle. A puzzle place on the road. The puzzle is rated 1329, the solution has 1 move by the player. Lichess's themes: mateIn1, pin.",
+   "The place is called Tomb of Seven Kings, its theme is Checkmate pattern (Hard). Not finished yet, so name and theme are still a secret. 3 puzzles solved without help finish it. Solved before this one: 2. Now: 2. Tries that failed before: 1. (After 3 the road opens anyway.)",
+   "The player just played a wrong move (Qxh7), wrong try number 1, at move 1 of the solution. The puzzle goes on: it can be tried again.",
+   "Puzzle rating before: 1177, best ever 1230. Now: 1171.",
+   "Solved in a row before this one: 0. Now: 0."
+  ],
+  "screen": {
+   "title": "Queen takes h7 isn't it",
+   "text": "This one is rated 152 points above you. Rating 1171 (-6).",
+   "lines": 2,
+   "fits": true,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Why not?",
+    "Hint",
+    "Show answer"
+   ]
+  }
+ },
+ {
+  "id": "round5-60",
+  "kind": "solved",
+  "facts": [
+   "Puzzle. Today's three (three puzzles a day, the same for everybody of a level). The puzzle is rated 1281, the solution has 2 moves by the player. Lichess's themes: endgame.",
+   "Done of today's three, this one too: 2.",
+   "The player just solved it at the first try, without help.",
+   "Puzzle rating before: 1348, best ever 1348. Now: 1392.",
+   "Solved in a row before this one: 5. Now: 6.",
+   "Days in a row on which the player finished something, today too: 10."
+  ],
+  "screen": {
+   "title": "Endgame!",
+   "text": "Few pieces left, every move counts. New best rating: 1392 (+44)!",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [
+    "10-day streak!"
+   ],
+   "buttons": [
+    "Explore",
+    "Next"
+   ]
+  }
+ },
+ {
+  "id": "round5-61",
+  "kind": "solved",
+  "facts": [
+   "Puzzle. Champions' Isle, Medium puzzles. The puzzle is rated 1054, the solution has 2 moves by the player. Lichess's themes: pin.",
+   "The player just solved it at the first try, without help.",
+   "Puzzle rating before: 1057, best ever 1057. Now: 1078.",
+   "Solved in a row before this one: 1. Now: 2."
+  ],
+  "screen": {
+   "title": "Pin!",
+   "text": "A piece can't move without exposing something better behind it. New best rating: 1078 (+21)!",
+   "lines": 3,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Explore",
+    "Next"
+   ]
+  }
+ },
+ {
+  "id": "round5-62",
+  "kind": "place",
+  "facts": [
+   "Puzzle. A puzzle place on the road. The puzzle is rated 756, the solution has 2 moves by the player. Lichess's themes: backRankMate, mateIn2, sacrifice.",
+   "The place is called The Spice Offering, its theme is Sacrifice (Easy). Not finished yet, so name and theme are still a secret. 3 puzzles solved without help finish it. Solved before this one: 1. Now: 2. Tries that failed before: 0. (After 3 the road opens anyway.)",
+   "The player just solved it at the first try, without help.",
+   "Puzzle rating before: 884, best ever 947. Now: 891.",
+   "Solved in a row before this one: 0. Now: 1.",
+   "Days in a row on which the player finished something, today too: 13."
+  ],
+  "screen": {
+   "title": "Checkmate!",
+   "text": "2 of 3 solved. It began with queen to d1. Rating 891 (+7).",
+   "lines": 2,
+   "fits": true,
+   "banner": "",
+   "popup": "",
+   "toasts": [
+    "13-day streak!"
+   ],
+   "buttons": [
+    "Explore",
+    "Next"
+   ]
+  }
+ },
+ {
+  "id": "round5-63",
+  "kind": "place",
+  "facts": [
+   "Puzzle. A puzzle place on the road. The puzzle is rated 1193, the solution has 3 moves by the player. Lichess's themes: attraction, sacrifice.",
+   "The place is called The Fox's Errand, its theme is Luring a defender away (Medium). Finished, with the gold flag. Solved before this one: 0. Now: 0. Tries that failed before: 0. (After 3 the road opens anyway.)",
+   "The player just solved it, after 1 wrong try (Qh8+).",
+   "Puzzle rating before: 1153, best ever 1153. Now: 1144.",
+   "Solved in a row before this one: 0. Now: 0."
+  ],
+  "screen": {
+   "title": "Found at the second try!",
+   "text": "Knight to g5 was the right move. Rating 1144 (-9).",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Explore",
+    "Next"
+   ]
+  }
+ },
+ {
+  "id": "round5-64",
+  "kind": "draw",
+  "facts": [
+   "A game is over. Rapid 10 min. The player (White) against Shirin, rated 510.",
+   "Result for the player: draw. How it ended: The same position came three times. 108 moves of both sides together, so 54 moves.",
+   "The player's rating (rapid) before: 546, best ever before this game: 546. Now: 545.",
+   "Results before this one, the newest last: win, loss, draw, loss, loss, loss.",
+   "This opponent: met before, results for the player: loss, loss, loss.",
+   "Left on the clock at the end: the player 244 s, the opponent 115 s.",
+   "Material after each move, seen by the player (pawn 1, knight and bishop 3, rook 5, queen 9; plus is ahead): 0 0 0 0 -3 -1 -1 -1 -1 -1 -1 -2 -5 -14 -8 -5 -5 -5 -5 -5 -2 -2 -1 2 2 3 3 3 4 3 2 2 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1",
+   "Stockfish's check for big mistakes by the player: 3 found (the button offers to fix them).",
+   "Days in a row on which the player finished something, today too: 9."
+  ],
+  "screen": {
+   "title": "A draw",
+   "text": "Same position 3 times. You came back from far behind. Rating 545 (-1).",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [
+    "9-day streak!"
+   ],
+   "buttons": [
+    "Fix 3 mistakes",
+    "New opponent",
+    "Rematch"
+   ]
+  }
+ },
+ {
+  "id": "round5-65",
+  "kind": "found",
+  "facts": [
+   "Puzzle. Champions' Isle, Hard puzzles. The puzzle is rated 1055, the solution has 1 move by the player. Lichess's themes: mateIn1.",
+   "The player just solved it, after 2 wrong tries (Nxd5, Nxd5).",
+   "Puzzle rating before: 906, best ever 906. Now: 899.",
+   "Solved in a row before this one: 0. Now: 0."
+  ],
+  "screen": {
+   "title": "You kept looking and found it!",
+   "text": "Mate in 1: One move ends the game. Rating 899 (-7).",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Explore",
+    "Next"
+   ]
+  }
+ },
+ {
+  "id": "round5-66",
+  "kind": "event",
+  "facts": [
+   "A tournament game is over. Rapid 10 min. The player (Black) against Jamila, rated 980.",
+   "Result for the player: loss. How it ended: You gave up. 13 moves of both sides together, so 7 moves.",
+   "The player's rating (rapid) before: 1150, best ever before this game: 1159. Now: 1115.",
+   "Results before this one, the newest last: loss.",
+   "Left on the clock at the end: the player 1689 s, the opponent 1690 s.",
+   "Tournament: Arena. Eight players, five rounds. A win gives 2 points, a draw 1. After two wins in a row the next win counts double. Come first. The player's results in it before this game: none, this was the first. Now 0 points, and 5 of the other 7 have more. The tournament goes on.",
+   "Material after each move, seen by the player (pawn 1, knight and bishop 3, rook 5, queen 9; plus is ahead): 0 0 1 1 1 1 1",
+   "Stockfish's check for big mistakes by the player: 1 found (the button offers to fix them)."
+  ],
+  "screen": {
+   "title": "Jamila wins",
+   "text": "You are 6th after round 1. The pieces were almost even. Rating 1115 (-35).",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Fix 1 mistake",
+    "Map",
+    "Next"
+   ]
+  }
+ },
+ {
+  "id": "round5-67",
+  "kind": "missed",
+  "facts": [
+   "Puzzle. Champions' Isle, Hard puzzles. The puzzle is rated 1146, the solution has 2 moves by the player. Lichess's themes: endgame, mateIn2.",
+   "The player just played a wrong move (Rxf7), wrong try number 1, at move 1 of the solution. The puzzle goes on: it can be tried again.",
+   "Puzzle rating before: 998, best ever 998. Now: 992.",
+   "Solved in a row before this one: 2. Now: 0."
+  ],
+  "screen": {
+   "title": "Rook takes f7 isn't it",
+   "text": "This one is rated 148 points above you. Rating 992 (-6).",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Why not?",
+    "Hint",
+    "Show answer"
+   ]
+  }
+ },
+ {
+  "id": "round5-68",
+  "kind": "draw",
+  "facts": [
+   "A game is over. Blitz 3+2. The player (Black) against Khosrow, rated 1130.",
+   "Result for the player: draw. How it ended: Too few pieces left to win. 111 moves of both sides together, so 56 moves.",
+   "The player's rating (blitz) before: 1143, best ever before this game: 1222. Now: 1143.",
+   "Results before this one, the newest last: loss, loss, loss, win, draw, draw.",
+   "This opponent: met before, results for the player: draw, draw.",
+   "Left on the clock at the end: the player 35 s, the opponent 34 s.",
+   "The game stood at Hopfield Court, a place on the road that was not passed yet. Tries there before without a win: 0. (After 3 the road opens anyway.)",
+   "Material after each move, seen by the player (pawn 1, knight and bishop 3, rook 5, queen 9; plus is ahead): 0 0 0 0 0 0 0 0 0 0 0 0 0 2 -1 -1 -1 -1 -1 -1 8 0 0 0 0 0 0 0 0 0 1 1 1 1 1 1 0 0 0 0 0 0 0 5 0 0 0 0 0 1 -2 -2 -2 -2 -2 -3",
+   "Stockfish's check for big mistakes by the player: 3 found (the button offers to fix them)."
+  ],
+  "screen": {
+   "title": "A draw",
+   "text": "Too few pieces left to win. You saved it from 3 points behind. Rating 1143 (+0).",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Fix 3 mistakes",
+    "New opponent",
+    "Rematch"
+   ]
+  }
+ },
+ {
+  "id": "round5-69",
+  "kind": "win",
+  "facts": [
+   "A game is over. Rapid 10+5. The player (White) against Denag, rated 640.",
+   "Result for the player: win. How it ended: They ran out of time. 35 moves of both sides together, so 18 moves.",
+   "The player's rating (rapid) before: 617, best ever before this game: 686. Now: 630.",
+   "Results before this one, the newest last: draw, loss, loss, win, loss, draw.",
+   "This opponent: nobody met before.",
+   "Left on the clock at the end: the player 895 s, the opponent 0 s.",
+   "Material after each move, seen by the player (pawn 1, knight and bishop 3, rook 5, queen 9; plus is ahead): 0 0 1 1 1 1 1 1 1 1 1 1 0 0 -3 0 0 0",
+   "Stockfish's check for big mistakes by the player: 3 found (the button offers to fix them)."
+  ],
+  "screen": {
+   "title": "You win!",
+   "text": "They ran out of time. It was close, and your clock decided it. Rating 630 (+13).",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Fix 3 mistakes",
+    "New opponent",
+    "Rematch"
+   ]
+  }
+ },
+ {
+  "id": "round5-70",
+  "kind": "win",
+  "facts": [
+   "A game is over. Rapid 10 min. The player (Black) against Ziryab, rated 610.",
+   "Result for the player: win. How it ended: They ran out of time. 46 moves of both sides together, so 23 moves.",
+   "The player's rating (rapid) before: 653, best ever before this game: 742. Now: 674.",
+   "Results before this one, the newest last: win.",
+   "This opponent: nobody met before.",
+   "Left on the clock at the end: the player 372 s, the opponent 0 s.",
+   "The game stood at Corsair's Landing, a place on the road that was not passed yet. Tries there before without a win: 1. (After 3 the road opens anyway.)",
+   "Material after each move, seen by the player (pawn 1, knight and bishop 3, rook 5, queen 9; plus is ahead): 0 0 0 0 0 0 0 0 0 0 0 0 0 2 2 3 2 2 2 2 2 3 3",
+   "Stockfish's check for big mistakes by the player: 3 found (the button offers to fix them)."
+  ],
+  "screen": {
+   "title": "You win!",
+   "text": "Your flag flies on Corsair's Landing, and a new road appears. Rating 674 (+21).",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Fix 3 mistakes",
+    "New opponent",
+    "Rematch"
+   ]
+  }
+ },
+ {
+  "id": "round5-71",
+  "kind": "win",
+  "facts": [
+   "A game is over. Blitz 5 min. The player (White) against Mahin, rated 1620.",
+   "Result for the player: win. How it ended: They ran out of time. 73 moves of both sides together, so 37 moves.",
+   "The player's rating (blitz) before: 1670, best ever before this game: 1785. Now: 1691.",
+   "Results before this one, the newest last: win, win.",
+   "This opponent: nobody met before.",
+   "Left on the clock at the end: the player 104 s, the opponent 0 s.",
+   "Material after each move, seen by the player (pawn 1, knight and bishop 3, rook 5, queen 9; plus is ahead): 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 1 1 2 3 3 4 4 4 4 4 3 5 5 1 4 4 4 4 4 1 4",
+   "Stockfish's check for big mistakes by the player: 3 found (the button offers to fix them).",
+   "Days in a row on which the player finished something, today too: 8."
+  ],
+  "screen": {
+   "title": "You win!",
+   "text": "They ran out of time. That's 3 wins in a row. Rating 1691 (+21).",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [
+    "8-day streak!"
+   ],
+   "buttons": [
+    "Fix 3 mistakes",
+    "New opponent",
+    "Rematch"
+   ]
+  }
+ },
+ {
+  "id": "round5-72",
+  "kind": "found",
+  "facts": [
+   "Puzzle. Champions' Isle, Easy puzzles. The puzzle is rated 1048, the solution has 3 moves by the player. Lichess's themes: pin.",
+   "The player just solved it, after 2 wrong tries (Qxe5+, Qxh2).",
+   "Puzzle rating before: 1199, best ever 1308. Now: 1185.",
+   "Solved in a row before this one: 0. Now: 0.",
+   "Days in a row on which the player finished something, today too: 3."
+  ],
+  "screen": {
+   "title": "You kept looking and found it!",
+   "text": "Pin: A piece can't move without exposing something better behind it. Rating 1185 (-14).",
+   "lines": 3,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [
+    "3-day streak!"
+   ],
+   "buttons": [
+    "Explore",
+    "Next"
+   ]
+  }
+ },
+ {
+  "id": "round5-73",
+  "kind": "win",
+  "facts": [
+   "A game is over. Blitz 3+2. The player (Black) against Harsha, rated 1360.",
+   "Result for the player: win. How it ended: Checkmate. 40 moves of both sides together, so 20 moves.",
+   "The player's rating (blitz) before: 1355, best ever before this game: 1355. Now: 1367.",
+   "Results before this one, the newest last: loss, loss, loss.",
+   "This opponent: nobody met before.",
+   "Left on the clock at the end: the player 9 s, the opponent 92 s.",
+   "The game stood at Temple Steps, a place on the road that was not passed yet. Tries there before without a win: 2. (After 3 the road opens anyway.)",
+   "Material after each move, seen by the player (pawn 1, knight and bishop 3, rook 5, queen 9; plus is ahead): 0 0 0 0 -1 -1 -1 -1 -1 -1 -1 -1 2 -1 -1 -1 -1 -1 -1 4",
+   "Stockfish's check for big mistakes by the player: 3 found (the button offers to fix them)."
+  ],
+  "screen": {
+   "title": "You win!",
+   "text": "Your flag flies on Temple Steps, and a new road appears. New best rating: 1367 (+12)!",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Fix 3 mistakes",
+    "New opponent",
+    "Rematch"
+   ]
+  }
+ },
+ {
+  "id": "round5-74",
+  "kind": "climb",
+  "facts": [
+   "A climb: the player learns an opening by playing it, here as White. The first 4 moves are shown, then the player goes on. The opening is Slav Defense. Its name is a secret until the first good climb.",
+   "Moves: d4 d5 c4 c6 Nc3 Nf6 Nf3 h6 Bf4 dxc4 a4 Bf5 e3 e6 Bxc4 Bd6 Bg3 O-O Qb3 Bxg3 hxg3",
+   "Good climbs here before: 0 as White, 0 as Black. (The first one finishes the place and opens the road, one with each colour gives the gold flag.) Climbs that failed before the first good one: 1.",
+   "The climb went all the way: 9 good moves, some of them not from the opening book.",
+   "Would a first good climb open a new road? Yes. Variations met here for the first time: Slav Defense; Slav Defense: Three Knights Variation.",
+   "Days in a row on which the player finished something, today too: 11."
+  ],
+  "screen": {
+   "title": "You made it, on try 2!",
+   "text": "A new road appears on the map. 9 good moves.",
+   "lines": 2,
+   "fits": false,
+   "banner": "You found: Slav Defense",
+   "popup": "",
+   "toasts": [
+    "11-day streak!"
+   ],
+   "buttons": [
+    "Explore",
+    "Play as Black",
+    "Map"
+   ]
+  }
+ },
+ {
+  "id": "round5-75",
+  "kind": "event",
+  "facts": [
+   "A tournament game is over. Daily 3 days a move. The player (Black) against Urraca, rated 970.",
+   "Result for the player: win. How it ended: Checkmate. 74 moves of both sides together, so 37 moves.",
+   "The player's rating (games without a clock or with days to think) before: 1044, best ever before this game: 1157. Now: 1053.",
+   "Results before this one, the newest last: win, draw, loss, draw, loss, win.",
+   "Tournament: Round robin. Four players, and everybody plays everybody once. Come first. The player's results in it before this game: loss, loss. Now 1 points, and 2 of the other 3 have more. The tournament is over, and the player did not win it.",
+   "Material after each move, seen by the player (pawn 1, knight and bishop 3, rook 5, queen 9; plus is ahead): 0 0 0 0 0 3 3 3 3 3 3 3 4 5 6 8 8 8 8 9 9 10 12 9 9 8 8 8 8 8 8 9 14 13 17 17 17",
+   "Stockfish's check for big mistakes by the player: 2 found (the button offers to fix them)."
+  ],
+  "screen": {
+   "title": "You win!",
+   "text": "You came 3rd of 4. You led from move 6 to the end. Rating 1053 (+9).",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Fix 2 mistakes",
+    "Map",
+    "Result"
+   ]
+  }
+ },
+ {
+  "id": "round5-76",
+  "kind": "rush",
+  "facts": [
+   "Puzzle Rush is over: 3 minutes, 3 lives, the puzzles get harder. It ended because the third life was lost.",
+   "Solved: 8. Best before: 7. The hardest puzzle solved was rated 985, the player's own puzzle rating is 1309."
+  ],
+  "screen": {
+   "banner": "",
+   "popup": "8 solved / New best! 1 more than before.",
+   "toasts": [],
+   "buttons": []
+  }
+ },
+ {
+  "id": "round5-77",
+  "kind": "win",
+  "facts": [
+   "A game is over. Blitz 5 min. The player (White) against Mahin, rated 680.",
+   "Result for the player: win. How it ended: They ran out of time. 43 moves of both sides together, so 22 moves.",
+   "The player's rating (blitz) before: 701, best ever before this game: none, this is the first game of this kind. Now: 724.",
+   "No other game before this one is known.",
+   "This opponent: nobody met before.",
+   "Left on the clock at the end: the player 144 s, the opponent 0 s.",
+   "The game stood at Foxglove Lists, a place on the road that was not passed yet. Tries there before without a win: 0. (After 3 the road opens anyway.)",
+   "Material after each move, seen by the player (pawn 1, knight and bishop 3, rook 5, queen 9; plus is ahead): 0 0 -1 0 0 0 0 0 0 0 0 0 -1 0 0 0 0 0 0 0 0 0",
+   "Stockfish's check for big mistakes by the player: none found.",
+   "Days in a row on which the player finished something, today too: 7."
+  ],
+  "screen": {
+   "title": "You win!",
+   "text": "Your flag flies on Foxglove Lists. They ran out of time. Rating 724 (+23).",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "New gear! / Your piece now has a bronze shield, for your first Blitz game.",
+   "toasts": [
+    "7-day streak!"
+   ],
+   "buttons": [
+    "Explore",
+    "New opponent",
+    "Rematch"
+   ]
+  }
+ },
+ {
+  "id": "round5-78",
+  "kind": "event",
+  "facts": [
+   "A tournament game is over. Bullet 1 min. The player (White) against Burzoy, rated 560.",
+   "Result for the player: loss. How it ended: Checkmate. 68 moves of both sides together, so 34 moves.",
+   "The player's rating (bullet) before: 568, best ever before this game: none, this is the first game of this kind. Now: 543.",
+   "No other game before this one is known.",
+   "Left on the clock at the end: the player 8 s, the opponent 10 s.",
+   "Tournament: Best of three. Up to three games against the opponent. Who scores more? The player's results in it before this game: win. Now 1 points from 2 games. The tournament goes on.",
+   "Material after each move, seen by the player (pawn 1, knight and bishop 3, rook 5, queen 9; plus is ahead): 0 0 0 0 0 0 0 0 0 -1 0 0 -3 0 0 -3 0 0 0 0 0 0 0 0 0 0 0 0 0 -2 -7 -7 -7 -8",
+   "Stockfish's check for big mistakes by the player: 3 found (the button offers to fix them)."
+  ],
+  "screen": {
+   "title": "Burzoy wins",
+   "text": "It is level so far. Burzoy led from move 30 to the end. Rating 543 (-25).",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "New gear! / Your piece now has a bronze sword, for your first Bullet game.",
+   "toasts": [],
+   "buttons": [
+    "Fix 3 mistakes",
+    "Map",
+    "Next"
+   ]
+  }
+ },
+ {
+  "id": "round5-79",
+  "kind": "solved",
+  "facts": [
+   "Puzzle. Repair shop: a puzzle the player got wrong before. The puzzle is rated 804, the solution has 1 move by the player. Lichess's themes: discoveredCheck, epauletteMate, mateIn1, pillsburysMate.",
+   "It was got wrong 3 calendar days ago. Mistakes left in the repair shop now: 2.",
+   "The player just solved it at the first try, without help.",
+   "Puzzle rating before: 1451, best ever 1540. Now: 1451.",
+   "Solved in a row before this one: 3. Now: 4."
+  ],
+  "screen": {
+   "title": "Mistake fixed!",
+   "text": "3 days ago you got it wrong. 4 in a row.",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Explore",
+    "Next"
+   ]
+  }
+ },
+ {
+  "id": "round5-80",
+  "kind": "solved",
+  "facts": [
+   "Puzzle. Champions' Isle, Hard puzzles. The puzzle is rated 1590, the solution has 2 moves by the player. Lichess's themes: endgame.",
+   "The player just solved it at the first try, without help.",
+   "Puzzle rating before: 1442, best ever 1485. Now: 1468.",
+   "Solved in a row before this one: 2. Now: 3."
+  ],
+  "screen": {
+   "title": "Endgame!",
+   "text": "It was rated 148 points above you. Rating 1468 (+26).",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Explore",
+    "Next"
+   ]
+  }
+ },
+ {
+  "id": "round5-81",
+  "kind": "climb",
+  "facts": [
+   "A climb: the player learns an opening by playing it, here as Black. The first 11 moves are shown, then the player goes on. The opening is Sicilian: Richter-Rauzer.",
+   "Moves: e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 Nc6 Bg5 e6 Qd2 a6 O-O-O Bd7 f3 Nxd4 Qxd4 Be7 h4 b5 Kb1 Qc7 Qd2 h6 Be3 h5 Bd3 b4 Ne2 a5 Rc1 Qb7 Bg5 a4 c3 bxc3 Rxc3 O-O",
+   "Good climbs here before: 2 as White, 0 as Black. (The first one finishes the place and opens the road, one with each colour gives the gold flag.) Climbs that failed before the first good one: 0.",
+   "The climb went all the way: 15 good moves, some of them not from the opening book.",
+   "Would a first good climb open a new road? No. Variations met here for the first time: Sicilian Defense: Richter-Rauzer Variation; Sicilian Defense: Richter-Rauzer Variation, Traditional Variation; Sicilian Defense: Richter-Rauzer Variation, Neo-Modern Variation, Early Deviations; Sicilian Defense: Richter-Rauzer Variation, Neo-Modern Variation.",
+   "Days in a row on which the player finished something, today too: 5."
+  ],
+  "screen": {
+   "title": "Now you know both sides!",
+   "text": "New to you: Richter-Rauzer Variation and Traditional Variation.",
+   "lines": 2,
+   "fits": false,
+   "banner": "Sicilian: Richter-Rauzer, as Black: Gold flag!",
+   "popup": "",
+   "toasts": [
+    "5-day streak!"
+   ],
+   "buttons": [
+    "Explore",
+    "Play again",
+    "Map"
+   ]
+  }
+ },
+ {
+  "id": "round5-82",
+  "kind": "climb",
+  "facts": [
+   "A climb: the player learns an opening by playing it, here as White. The first 6 moves are shown, then the player goes on. The opening is Sicilian: Alapin, Barmen Defense. Its name is a secret until the first good climb.",
+   "Moves: e4 c5 c3 d5 exd5 Qxd5 d4 Nc6 Nf3 Bg4 Be2 e6 O-O Nf6 Be3 cxd4 Nxd4 Bxe2 Nxe2 Qxd1 Re1",
+   "Good climbs here before: 0 as White, 0 as Black. (The first one finishes the place and opens the road, one with each colour gives the gold flag.) Climbs that failed before the first good one: 0.",
+   "The last move was a mistake and ended the climb, after 7 good moves. (The app also says why the move was worse. Whether that explanation is right is not part of this.)",
+   "Would a first good climb open a new road? Yes. Variations met here for the first time: Sicilian Defense: Alapin Variation, Barmen Defense."
+  ],
+  "screen": {
+   "title": "7 good moves!",
+   "text": "Their queen lands on e1, and that's checkmate. Your king is stuck behind its own pieces. Better was rook takes d1.",
+   "lines": 4,
+   "fits": false,
+   "banner": "A secret opening, as White: This line is kept for you",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Explore",
+    "Map",
+    "Try again"
+   ]
+  }
+ },
+ {
+  "id": "round5-83",
+  "kind": "place",
+  "facts": [
+   "Puzzle. A puzzle place on the road. The puzzle is rated 1323, the solution has 2 moves by the player. Lichess's themes: discoveredAttack.",
+   "The place is called The Parted Hedge, its theme is Discovered attack (Easy). Not finished yet, so name and theme are still a secret. 3 puzzles solved without help finish it. Solved before this one: 2. Now: finished. Tries that failed before: 0. (After 3 the road opens anyway.)",
+   "The player just solved it at the first try, without help.",
+   "Puzzle rating before: 1485, best ever 1578. Now: 1517.",
+   "Solved in a row before this one: 5. Now: 6."
+  ],
+  "screen": {
+   "title": "The secret: discovered attack!",
+   "text": "One piece steps aside, and the one behind it attacks. A new road appears. Rating 1517 (+32).",
+   "lines": 3,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Explore",
+    "Map"
+   ]
+  }
+ },
+ {
+  "id": "round5-84",
+  "kind": "draw",
+  "facts": [
+   "A game is over. Blitz 3+2. The player (White) against Didda, rated 1300.",
+   "Result for the player: draw. How it ended: The same position came three times. 69 moves of both sides together, so 35 moves.",
+   "The player's rating (blitz) before: 1331, best ever before this game: none, this is the first game of this kind. Now: 1329.",
+   "No other game before this one is known.",
+   "This opponent: nobody met before.",
+   "Left on the clock at the end: the player 26 s, the opponent 37 s.",
+   "The game stood at Gauntlet Field, a place on the road that was not passed yet. Tries there before without a win: 2. (After 3 the road opens anyway.)",
+   "Material after each move, seen by the player (pawn 1, knight and bishop 3, rook 5, queen 9; plus is ahead): 0 0 0 0 0 0 0 0 0 0 0 0 -1 0 0 0 0 0 0 0 -3 -2 -1 -1 -1 -1 -2 -1 -3 -4 -4 -4 -4 -4 -4",
+   "Stockfish's check for big mistakes by the player: 3 found (the button offers to fix them).",
+   "Days in a row on which the player finished something, today too: 8."
+  ],
+  "screen": {
+   "title": "A draw",
+   "text": "Three good tries. A road appeared on the map. Rating 1329 (-2).",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "New gear! / Your piece now has a silver shield, for your first Blitz game.",
+   "toasts": [
+    "8-day streak!"
+   ],
+   "buttons": [
+    "Fix 3 mistakes",
+    "New opponent",
+    "Rematch"
+   ]
+  }
+ },
+ {
+  "id": "round5-85",
+  "kind": "win",
+  "facts": [
+   "A game is over. Rapid 15+10. The player (White) against Denag, rated 940.",
+   "Result for the player: win. How it ended: Checkmate. 41 moves of both sides together, so 21 moves.",
+   "The player's rating (rapid) before: 1008, best ever before this game: 1008. Now: 1018.",
+   "Results before this one, the newest last: loss, loss, loss, win, win, loss.",
+   "This opponent: met before, results for the player: win, loss.",
+   "Left on the clock at the end: the player 504 s, the opponent 537 s.",
+   "Material after each move, seen by the player (pawn 1, knight and bishop 3, rook 5, queen 9; plus is ahead): 0 0 0 0 0 1 2 1 1 3 0 3 3 0 3 3 2 3 3 3 4",
+   "Stockfish's check for big mistakes by the player: 1 found (the button offers to fix them)."
+  ],
+  "screen": {
+   "title": "You win!",
+   "text": "Last time Denag won, this time you. New best rating: 1018 (+10)!",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Fix 1 mistake",
+    "New opponent",
+    "Rematch"
+   ]
+  }
+ },
+ {
+  "id": "round5-86",
+  "kind": "found",
+  "facts": [
+   "Puzzle. Repair shop: a puzzle the player got wrong before. The puzzle is rated 1393, the solution has 2 moves by the player. Lichess's themes: discoveredAttack.",
+   "It was got wrong 4 calendar days ago. Mistakes left in the repair shop now: 3.",
+   "The player just solved it, after 1 wrong try (Nxc6).",
+   "Puzzle rating before: 1741, best ever 1741. Now: 1741.",
+   "Solved in a row before this one: 1. Now: 0.",
+   "Days in a row on which the player finished something, today too: 4."
+  ],
+  "screen": {
+   "title": "Found at the second try!",
+   "text": "Discovered attack: Move one piece to unleash another behind it.",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [
+    "4-day streak!"
+   ],
+   "buttons": [
+    "Explore",
+    "Next"
+   ]
+  }
+ },
+ {
+  "id": "round5-87",
+  "kind": "loss",
+  "facts": [
+   "A game is over. Rapid 10+5. The player (White) against Jamila, rated 760.",
+   "Result for the player: loss. How it ended: You gave up. 54 moves of both sides together, so 27 moves.",
+   "The player's rating (rapid) before: 855, best ever before this game: 858. Now: 825.",
+   "No other game before this one is known.",
+   "This opponent: nobody met before.",
+   "Left on the clock at the end: the player 336 s, the opponent 493 s.",
+   "The game stood at Lotus Court, a place on the road that was not passed yet. Tries there before without a win: 0. (After 3 the road opens anyway.)",
+   "Material after each move, seen by the player (pawn 1, knight and bishop 3, rook 5, queen 9; plus is ahead): 0 1 0 0 0 0 0 0 0 0 0 0 -2 -1 -1 -2 -2 -2 -2 -2 -3 -3 -3 -3 -4 -4 -4",
+   "Stockfish's check for big mistakes by the player: 2 found (the button offers to fix them)."
+  ],
+  "screen": {
+   "title": "Jamila wins",
+   "text": "It was close until Jamila got ahead for good on move 13. Rating 825 (-30).",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Fix 2 mistakes",
+    "New opponent",
+    "Rematch"
+   ]
+  }
+ },
+ {
+  "id": "round5-88",
+  "kind": "solved",
+  "facts": [
+   "Puzzle. Today's three (three puzzles a day, the same for everybody of a level). The puzzle is rated 1531, the solution has 3 moves by the player. Lichess's themes: endgame.",
+   "Done of today's three, this one too: 2.",
+   "The player just solved it at the first try, without help.",
+   "Puzzle rating before: 1540, best ever 1633. Now: 1552.",
+   "Solved in a row before this one: 0. Now: 1.",
+   "Days in a row on which the player finished something, today too: 3."
+  ],
+  "screen": {
+   "title": "Endgame!",
+   "text": "Few pieces left, every move counts. Rating 1552 (+12).",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [
+    "3-day streak!"
+   ],
+   "buttons": [
+    "Explore",
+    "Next"
+   ]
+  }
+ },
+ {
+  "id": "round5-89",
+  "kind": "climb",
+  "facts": [
+   "A climb: the player learns an opening by playing it, here as Black. The first 10 moves are shown, then the player goes on. The opening is Ruy Lopez: Closed.",
+   "Moves: e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 d3 d6 c3 O-O Re1 b5 Bb3 Na5 Bc2 c5 Nbd2 Qc7 Nf1 Re8 Ng3",
+   "Good climbs here before: 1 as White, 0 as Black. (The first one finishes the place and opens the road, one with each colour gives the gold flag.) Climbs that failed before the first good one: 0.",
+   "The climb went all the way: 7 good moves.",
+   "Would a first good climb open a new road? No. Variations met here for the first time: Ruy Lopez: Closed; Ruy Lopez: Closed, Martinez Variation; Ruy Lopez: Closed, Pilnik Variation.",
+   "The player has lost a line here before, after 11 moves of both sides, and has now got past that mistake.",
+   "Days in a row on which the player finished something, today too: 5."
+  ],
+  "screen": {
+   "title": "You got past your old mistake!",
+   "text": "New to you: Closed and Martinez Variation. 7 good moves.",
+   "lines": 2,
+   "fits": false,
+   "banner": "Ruy Lopez: Closed, as Black: Gold flag!",
+   "popup": "",
+   "toasts": [
+    "5-day streak!"
+   ],
+   "buttons": [
+    "Explore",
+    "Play again",
+    "Map"
+   ]
+  }
+ },
+ {
+  "id": "round5-90",
+  "kind": "place",
+  "facts": [
+   "Puzzle. A puzzle place on the road. The puzzle is rated 1735, the solution has 2 moves by the player. Lichess's themes: discoveredAttack, mateIn2, pin, sacrifice.",
+   "The place is called The Monsoon Flash, its theme is Quick checkmate (Medium). Not finished yet, so name and theme are still a secret. 3 puzzles solved without help finish it. Solved before this one: 0. Now: 1. Tries that failed before: 0. (After 3 the road opens anyway.)",
+   "The player just solved it at the first try, without help.",
+   "Puzzle rating before: 1754, best ever 1823. Now: 1763.",
+   "Solved in a row before this one: 0. Now: 1."
+  ],
+  "screen": {
+   "title": "Checkmate!",
+   "text": "1 of 3 solved. It began with knight to b3. Rating 1763 (+9).",
+   "lines": 2,
+   "fits": true,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Explore",
+    "Next"
+   ]
+  }
+ },
+ {
+  "id": "round5-91",
+  "kind": "draw",
+  "facts": [
+   "A game is over. Rapid 10+5. The player (White) against Mahin, rated 1280.",
+   "Result for the player: draw. How it ended: Too few pieces left to win. 123 moves of both sides together, so 62 moves.",
+   "The player's rating (rapid) before: 1281, best ever before this game: 1363. Now: 1281.",
+   "Results before this one, the newest last: loss.",
+   "This opponent: nobody met before.",
+   "Left on the clock at the end: the player 197 s, the opponent 225 s.",
+   "The game stood at Almond Terrace, a place on the road that was not passed yet. Tries there before without a win: 0. (After 3 the road opens anyway.)",
+   "Material after each move, seen by the player (pawn 1, knight and bishop 3, rook 5, queen 9; plus is ahead): 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1 -1 -9 0 1 0 0 0 0 0 0 -1 1 1 1 1 1 1 1 1 1 1 1 1 1 2 2 2 2 3 3 4 -4 0 0 0 0 0 0 0 1 1 1 0 0 -1 -2 3",
+   "Stockfish's check for big mistakes by the player: 3 found (the button offers to fix them).",
+   "Days in a row on which the player finished something, today too: 13."
+  ],
+  "screen": {
+   "title": "A draw",
+   "text": "Too few pieces left to win. You were 3 points ahead. Rating 1281 (+0).",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [
+    "13-day streak!"
+   ],
+   "buttons": [
+    "Fix 3 mistakes",
+    "New opponent",
+    "Rematch"
+   ]
+  }
+ },
+ {
+  "id": "round5-92",
+  "kind": "solved",
+  "facts": [
+   "Puzzle. Today's three (three puzzles a day, the same for everybody of a level). The puzzle is rated 1233, the solution has 2 moves by the player. Lichess's themes: .",
+   "Done of today's three, this one too: 1.",
+   "The player just solved it at the first try, without help.",
+   "Puzzle rating before: 1344, best ever 1344. Now: 1356.",
+   "Solved in a row before this one: 0. Now: 1."
+  ],
+  "screen": {
+   "title": "Solved at the first try!",
+   "text": "It began with knight takes d5. New best rating: 1356 (+12)!",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Explore",
+    "Next"
+   ]
+  }
+ },
+ {
+  "id": "round5-93",
+  "kind": "rush",
+  "facts": [
+   "Puzzle Rush is over: 3 minutes, 3 lives, the puzzles get harder. It ended because the third life was lost.",
+   "Solved: 16. Best before: 13. The hardest puzzle solved was rated 1425, the player's own puzzle rating is 1511."
+  ],
+  "screen": {
+   "banner": "",
+   "popup": "16 solved / New best! 3 more than before.",
+   "toasts": [],
+   "buttons": []
+  }
+ },
+ {
+  "id": "round5-94",
+  "kind": "win",
+  "facts": [
+   "A game is over. Blitz 3 min. The player (Black) against Matilda, rated 1410.",
+   "Result for the player: win. How it ended: They ran out of time. 78 moves of both sides together, so 39 moves.",
+   "The player's rating (blitz) before: 1458, best ever before this game: 1472. Now: 1468.",
+   "Results before this one, the newest last: win, draw.",
+   "This opponent: nobody met before.",
+   "Left on the clock at the end: the player 54 s, the opponent 0 s.",
+   "The game stood at Swan Lawn, a place on the road that was not passed yet. Tries there before without a win: 0. (After 3 the road opens anyway.)",
+   "Material after each move, seen by the player (pawn 1, knight and bishop 3, rook 5, queen 9; plus is ahead): 0 0 0 0 0 0 0 0 0 0 0 -1 -1 -2 -2 -2 -2 -1 -1 -1 0 -1 -4 -4 -4 1 -4 5 2 2 2 2 2 -7 -12 -12 -12 -15 -15",
+   "Stockfish's check for big mistakes by the player: 3 found (the button offers to fix them)."
+  ],
+  "screen": {
+   "title": "You win!",
+   "text": "Your flag flies on Swan Lawn, and a new road appears. Rating 1468 (+10).",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Fix 3 mistakes",
+    "New opponent",
+    "Rematch"
+   ]
+  }
+ },
+ {
+  "id": "round5-95",
+  "kind": "climb",
+  "facts": [
+   "A climb: the player learns an opening by playing it, here as White. The first 4 moves are shown, then the player goes on. The opening is Queen's Gambit Declined.",
+   "Moves: d4 d5 c4 e6 Nf3 Nf6 g3 Bb4+ Bd2 Be7 Bg2 Nbd7 O-O c6 Qe1",
+   "Good climbs here before: 2 as White, 2 as Black. (The first one finishes the place and opens the road, one with each colour gives the gold flag.) Climbs that failed before the first good one: 0.",
+   "The climb went all the way: 6 good moves, some of them not from the opening book.",
+   "Would a first good climb open a new road? No. Variations met here for the first time: Queen's Gambit Declined; Bogo-Indian Defense: Retreat Variation."
+  ],
+  "screen": {
+   "title": "Climb 3 here as White!",
+   "text": "New to you: Queen's Gambit Declined and Retreat Variation.",
+   "lines": 2,
+   "fits": false,
+   "banner": "Queen's Gambit Declined, as White: You did it again",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Explore",
+    "Map",
+    "Play again"
+   ]
+  }
+ },
+ {
+  "id": "round5-96",
+  "kind": "event",
+  "facts": [
+   "A tournament game is over. Blitz 3 min. The player (White) against Elvira, rated 820.",
+   "Result for the player: win. How it ended: Checkmate. 59 moves of both sides together, so 30 moves.",
+   "The player's rating (blitz) before: 974, best ever before this game: 986. Now: 981.",
+   "Results before this one, the newest last: loss, win, loss, win, loss, win.",
+   "Left on the clock at the end: the player 67 s, the opponent 29 s.",
+   "Tournament: Round robin. Four players, and everybody plays everybody once. Come first. The player's results in it before this game: loss, draw. Now 1.5 points, and 1 of the other 3 have more. The tournament is over, and the player did not win it.",
+   "Material after each move, seen by the player (pawn 1, knight and bishop 3, rook 5, queen 9; plus is ahead): 0 -1 -2 -1 -1 -1 -1 -2 -2 -2 -2 -5 -2 -2 -2 -2 -2 1 7 7 7 7 7 10 10 10 10 10 10 10",
+   "Stockfish's check for big mistakes by the player: 3 found (the button offers to fix them)."
+  ],
+  "screen": {
+   "title": "You win!",
+   "text": "You came 2nd of 4. You led from move 18 to the end. Rating 981 (+7).",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Fix 3 mistakes",
+    "Map",
+    "Result"
+   ]
+  }
+ },
+ {
+  "id": "round5-97",
+  "kind": "draw",
+  "facts": [
+   "A game is over. No clock . The player (Black) against Elvira, rated 950.",
+   "Result for the player: draw. How it ended: Stalemate. 81 moves of both sides together, so 41 moves.",
+   "The player's rating (games without a clock or with days to think) before: 944, best ever before this game: 1041. Now: 944.",
+   "Results before this one, the newest last: draw, loss, win, win, win.",
+   "This opponent: nobody met before.",
+   "The game stood at Vintners' Yard, a place on the road that was not passed yet. Tries there before without a win: 0. (After 3 the road opens anyway.)",
+   "Material after each move, seen by the player (pawn 1, knight and bishop 3, rook 5, queen 9; plus is ahead): 0 0 0 0 0 0 2 1 1 1 1 0 -1 2 2 -2 3 -6 -6 -6 -8 -8 -8 -11 -11 -12 -13 -13 -14 -14 -14 -14 -14 -5 -13 -13 -13 -16 -19 -19 -19",
+   "Stockfish's check for big mistakes by the player: 3 found (the button offers to fix them)."
+  ],
+  "screen": {
+   "title": "A draw",
+   "text": "Stalemate: no move left. You saved it from 19 points behind. Rating 944 (+0).",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Fix 3 mistakes",
+    "New opponent",
+    "Rematch"
+   ]
+  }
+ },
+ {
+  "id": "round5-98",
+  "kind": "missed",
+  "facts": [
+   "Puzzle. Champions' Isle, Hard puzzles. The puzzle is rated 1032, the solution has 1 move by the player. Lichess's themes: mateIn1.",
+   "The player just played a wrong move (Ne7+), wrong try number 1, at move 1 of the solution. The puzzle goes on: it can be tried again.",
+   "Puzzle rating before: 883, best ever 883. Now: 877.",
+   "Solved in a row before this one: 2. Now: 0."
+  ],
+  "screen": {
+   "title": "Knight to e7 isn't it",
+   "text": "This one is rated 149 points above you. Rating 877 (-6).",
+   "lines": 2,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Why not?",
+    "Hint",
+    "Show answer"
+   ]
+  }
+ },
+ {
+  "id": "round5-99",
+  "kind": "place",
+  "facts": [
+   "Puzzle. A puzzle place on the road. The puzzle is rated 1541, the solution has 3 moves by the player. Lichess's themes: advancedPawn, discoveredCheck.",
+   "The place is called Coronation Tower, its theme is Pawn promotion (Hard). Not finished yet, so name and theme are still a secret. 3 puzzles solved without help finish it. Solved before this one: 2. Now: finished. Tries that failed before: 0. (After 3 the road opens anyway.)",
+   "The player just solved it at the first try, without help.",
+   "Puzzle rating before: 1397, best ever 1462. Now: 1473.",
+   "Solved in a row before this one: 5. Now: 6."
+  ],
+  "screen": {
+   "title": "The secret: pawn promotion!",
+   "text": "A pawn that gets to the far end becomes a queen. A new road appears. New best rating: 1473 (+76)!",
+   "lines": 3,
+   "fits": false,
+   "banner": "",
+   "popup": "",
+   "toasts": [],
+   "buttons": [
+    "Explore",
+    "Map"
+   ]
+  }
+ },
+ {
+  "id": "round5-100",
+  "kind": "rush",
+  "facts": [
+   "Puzzle Rush is over: 3 minutes, 3 lives, the puzzles get harder. It ended because the third life was lost.",
+   "Solved: 1. Best before: none, this was the first Rush with a result. The hardest puzzle solved was rated 599, the player's own puzzle rating is 781."
+  ],
+  "screen": {
+   "banner": "",
+   "popup": "1 solved / Your first result in Rush.",
+   "toasts": [],
+   "buttons": []
+  }
+ }
+]
