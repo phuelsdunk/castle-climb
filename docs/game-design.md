@@ -79,7 +79,7 @@ How to do each step: `docs/places-look/README.md`.
 | The whole world | Only land, sea and mountains, and the names of the lands |
 
 - Hatching, grain and the tremble of the pen belong to the land and grow with it. When they would get too fine or too coarse, the next size fades in slowly. Anything that kept its size on the screen raced over the land while zooming.
-- Lines need more dots than the screen has: drawn dot by dot they had steps. So the picture is painted twice as fine in both directions and then averaged (supersampling), on every screen up to 21 million painted dots: all phones, most tablets and laptops. A device that can't keep up paints fewer.
+- Lines need more dots than the screen has: drawn dot by dot they had steps. So the picture is painted twice as fine in both directions and then averaged (supersampling), on every screen up to 21 million painted dots: all phones, most tablets and laptops. A device that can't keep up paints fewer while the map moves, and all of them again as soon as it stands still (since 15.6).
 - Speed (audit for 13.0, `docs/opening-map/README.md` says how it was measured): nearly all the time goes into the dots, not into the models or the script. So think twice before a shader gets more noise or reads more pictures, and keep lists out of shaders: they made the ink more than twice as slow. All of it was measured without a graphics chip, not yet on a real phone.
 - What is thinner than its own ink line doesn't belong on the map. Small fences were only black bars, so they are gone.
 

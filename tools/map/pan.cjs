@@ -11,4 +11,11 @@ const{chromium}=require('playwright'),{serve}=require('../../docs/places-look/3d
    for(const[x,y]of[[3.3,1.7],[-17.2,8.9],[90.7,-61.1]]){E.fly(s.x+x/Z,s.y+y/Z,Z,true);await ready();const B=grab(),[dx,dy]=E.on(s.x,s.y,40).map((v,i)=>v-P[i]),X=Math.round(dx),Y=Math.round(dy);let n=0,ok=0;
     for(let v=4;v<H-4;v++)for(let u=4;u<W-4;u++){const q=u+X,r=v+Y;if(q<4||r<4||q>W-5||r>H-5)continue;n++;const i=(v*W+u)*4,j=(r*W+q)*4;ok+=[0,1,2].every(k=>Math.abs(A.data[i+k]-B.data[j+k])<9)}
     out.push([Math.hypot(dx-X,dy-Y),ok/n])}return out},[turn,Z])){const fine=off<1e-3&&same>.998;if(!fine)bad++;console.log(a,fine?'fine':'MOVES',(same*100).toFixed(3)+'% the same, names off by',off.toFixed(4))}}
+ // too slow: fewer dots while it moves, all of them again when it stands still. Every frame is held up here, so that every computer is slow
+ const q=await b.newPage({viewport:{width:200,height:300},deviceScaleFactor:2});q.on('pageerror',e=>{bad++;console.log(e.message)});
+ await q.goto(`http://localhost:${sv.address().port}/docs/opening-map/3d.html`);await q.waitForFunction('globalThis.map',null,{timeout:90000});
+ const[full,least,after]=await q.evaluate(async()=>{const E=map.E,c=document.getElementById('c'),wait=ms=>new Promise(r=>setTimeout(r,ms)),still=async()=>{do await wait(1500);while(E.left())};await still();const full=c.width;let least=full,on=true;
+  const hold=()=>{const t=performance.now();while(performance.now()-t<60);least=Math.min(least,c.width);if(on)requestAnimationFrame(hold)};hold();
+  for(const end=performance.now()+40000;performance.now()<end&&least===full;await wait(200))E.stir();on=false;await still();return[full,least,c.width]});
+ const sharp=least<full&&after===full;if(!sharp)bad++;console.log('slow',sharp?'fine':'NOT SHARP AGAIN',`${full} dots wide, ${least} while moving, ${after} after`);
  await b.close();sv.close();process.exit(bad?1:0)})();
