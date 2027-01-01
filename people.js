@@ -30,6 +30,15 @@ async function work(){if(busy||!paint)return;busy=true;for(let q;await new Promi
 // o: the free things, gear, think and wear, or who it is and find() for clothes that have to be worked out first. full: from head to foot, otherwise only the head
 export function picture(o,full,find){const k=esc(JSON.stringify(o));if(made.has(k)){const u=made.get(k);made.delete(k);made.set(k,u)}else{due.set(k,[o,find]);work()}
  return`<svg viewBox="${full?'-64 -200 146 210':'-43 -172 86 86'}" aria-hidden="true"><g data-who="${k}">${inside(k,o)}</g></svg>`}
+// you, walking on the map: POSES pictures of two steps and one standing, from TURNS sides. Each is painted once, when it is needed for the first time, and kept until you look different
+const POSES=8,TURNS=12;let film,shape,shot;
+const reel=o=>{const k=JSON.stringify(o);if(film?.k!==k){film?.shapes.forEach(g=>g.dispose());film={k,shapes:[],shots:new Map}}return film};
+// the models ahead, one at a time, so that the first steps don't wait for them
+export async function warm(o){if(!shape||!o)return;const f=reel(o);for(let i=0;i<=POSES&&f===film;i++){f.shapes[i]??=shape(o,i);await new Promise(r=>setTimeout(r,60))}}
+// gait: how far the two steps are, 0 to 1, or null for standing. yaw: where you look, in degrees, 0 is out of the picture. Nothing while the painter isn't there yet
+export function moving(o,gait,yaw){if(!shape)return;const f=reel(o),i=gait===null?POSES:Math.floor(gait*POSES)%POSES,a=(Math.round(yaw/360*TURNS)%TURNS+TURNS)%TURNS,k=i*TURNS+a;if(!f.shots.has(k))f.shots.set(k,shot(f.shapes[i]??=shape(o,i),a*360/TURNS));return f.shots.get(k)}
 // gl: the renderer of the map, so that the phone needs only one
 export async function painter(gl){const[{person},{Look}]=await Promise.all([import('./art/people3.js'),import('./art/look.js')]),L=new Look(gl);
- paint=o=>{const g=Look.geometry(person(o)),c=L.draw(g,{w:438,h:630,unit:3,cx:9,cy:97,tilt:.25}),s=document.createElement('canvas');g.dispose();s.width=438;s.height=630;const x=s.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,0,438,630);return s.toDataURL()};work()}
+ paint=o=>{const g=Look.geometry(person(o)),c=L.draw(g,{w:438,h:630,unit:3,cx:9,cy:97,tilt:.25}),s=document.createElement('canvas');g.dispose();s.width=438;s.height=630;const x=s.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,0,438,630);return s.toDataURL()};
+ shape=(o,i)=>Look.geometry(person(i<POSES?{...o,walk:i/POSES}:o));
+ shot=(g,yaw)=>{const c=L.draw(g,{w:264,h:315,unit:1.5,cx:0,cy:97,tilt:.25,yaw}),s=document.createElement('canvas');s.width=264;s.height=315;s.getContext('2d').drawImage(c,0,0,264,315);return s};work()}

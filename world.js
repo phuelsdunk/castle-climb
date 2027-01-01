@@ -166,7 +166,8 @@ const zoom=(Z,X,Y)=>{const a=at(X,Y);eye.Z=Z;place();const b=at(X,Y);eye.x+=a[0]
 // go somewhere. now: at once
 const fly=(x,y,Z=eye.Z,now=calm)=>{aim=glide=back=null;led=true;if(now){Object.assign(eye,{x,y,Z});goal=null;place()}else goal={x,y,Z};stir()};
 // go along with your piece while it walks. The zoom stays yours, and whoever drags the map (led) isn't pulled back
-const follow=(x,y)=>{if(!led||hands.size)return;goal={Z:aim?.Z??goal?.Z??eye.Z,x,y};if(back)back={x,y}};
+// v: how fast that is (land in one ms): on a long way the view keeps up
+const follow=(x,y,v=0)=>{if(!led||hands.size)return;goal={Z:aim?.Z??goal?.Z??eye.Z,x,y,k:max(4.5,v*7)};if(back)back={x,y}};
 // one step closer or further away, and the whole world as the last one. From there one step leads back to where you were
 const step=n=>{const Z=aim?.Z??goal?.Z??eye.Z,l=n>0?STEPS.find(z=>z>Z*1.05):STEPS.findLast(z=>z<Z/1.05&&z>least()*1.05)??0;if(l===undefined)return;if(n<0)back??={x:eye.x,y:eye.y};const b=back;fly(n>0&&b?b.x:eye.x,n>0&&b?b.y:eye.y,Math.max(least(),l));back=n<0||l<WIDE?b:null};
 /* fingers, mouse and wheel. Buttons on the map keep their click, unless the finger moved */
@@ -208,7 +209,7 @@ let rt;const draw=()=>{const w=round(vw*DPR),h=round(vh*DPR);SS=smooth&&w*h*4<=2
 let was=0,drew=0,on9=false,told=0,n9=0,slow=0;
 const frame=t=>{if(!x.live()){on9=false;return}requestAnimationFrame(frame);const dt=Math.min(.05,(t-was)/1000||0);was=t;const moving=t<busy||lifting||hands.size||aim||goal||glide||growing(t)||SHIP.visible;if(!moving&&!need&&t-drew<40){told=0;return}drew=t;
  if(aim){const k=Math.log(aim.Z/eye.Z);if(calm||Math.abs(k)<.002){zoom(aim.Z,aim.X,aim.Y);aim=null}else zoom(eye.Z*Math.exp(k*(1-Math.exp(-dt*9))),aim.X,aim.Y)}
- if(goal){const s=1-Math.exp(-dt*4.5);eye.x+=(goal.x-eye.x)*s;eye.y+=(goal.y-eye.y)*s;eye.Z*=(goal.Z/eye.Z)**s;if(Math.hypot(goal.x-eye.x,goal.y-eye.y)<1&&Math.abs(goal.Z/eye.Z-1)<.004)goal=null}
+ if(goal){const s=1-Math.exp(-dt*(goal.k??4.5));eye.x+=(goal.x-eye.x)*s;eye.y+=(goal.y-eye.y)*s;eye.Z*=(goal.Z/eye.Z)**s;if(Math.hypot(goal.x-eye.x,goal.y-eye.y)<1&&Math.abs(goal.Z/eye.Z-1)<.004)goal=null}
  if(glide&&!hands.size){eye.x+=glide[0]*dt*1000;eye.y+=glide[1]*dt*1000;const k=Math.exp(-dt*3.5);glide=[glide[0]*k,glide[1]*k];if(Math.hypot(...glide)*eye.Z<.01)glide=null}
  place();x.frame(t);
  // a phone that can't keep up gets fewer dots, a very slow one after a second already (not while models are built: that only hitches), before the picture is drawn: a new size empties the canvas

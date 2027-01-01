@@ -2,6 +2,8 @@
 const{chromium}=require('playwright'),{serve}=require('../../docs/places-look/3d/sheet.cjs');
 (async()=>{const sv=await serve(),b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});let bad=0;
  const p=await b.newPage({viewport:{width:390,height:600}});p.on('pageerror',e=>{bad++;console.log(e.message)});
+ // on a slow computer the map would draw with fewer dots halfway through, and then nothing is the same
+ await p.route('**/world.js',async r=>{const a=await r.fetch(),t=await a.text();if(!t.includes('slow>2'))throw Error('world.js: slow>2 is gone');await r.fulfill({response:a,body:t.replace('slow>2','false')})});
  await p.goto(`http://localhost:${sv.address().port}/docs/opening-map/3d.html`);await p.waitForFunction('globalThis.map',null,{timeout:90000});
  for(const a of process.argv[2]?process.argv.slice(2):['0:.645','30:.25','180:1.3']){const[turn,Z]=a.split(':').map(Number);for(const[off,same]of await p.evaluate(async([turn,Z])=>{const E=map.E,c=document.getElementById('c'),s=map.spots.find(s=>s.p.name==='Ruy Lopez')??map.spots[20],out=[],ready=async()=>{do await new Promise(r=>setTimeout(r,500));while(E.left())},
    grab=()=>{E.mask();const k=new OffscreenCanvas(c.width,c.height),g=k.getContext('2d');g.drawImage(c,0,0);return g.getImageData(0,0,c.width,c.height)};

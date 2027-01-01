@@ -7,7 +7,7 @@
 import {LANDS,REGIONS,PLACES,ISLE,MIXED,GAMES,spotName,TRICKS,THEMES,LEVELS} from './land-data.js';
 import {draw as sketch} from './art/draw.js';
 import {esc} from './explain.js';
-import {painter} from './people.js';
+import {painter,warm,moving} from './people.js';
 const calm=globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches,wait=t=>new Promise(r=>setTimeout(r,t));
 const got={},json=f=>got[f]??=fetch('land/'+f+'.json').then(r=>{if(!r.ok)throw Error(f);return r.json()}).catch(e=>{delete got[f];throw e});
 const node=i=>i[0]==='J',stall=i=>i in ISLE,door=i=>'tg'.includes(i[0]),lvl=i=>!node(i)&&!stall(i)&&!door(i),other=(e,i)=>e.a===i?e.b:e.a,back=l=>[...l].reverse(),NM=i=>PLACES[i][1];
@@ -44,6 +44,8 @@ export function roads({w:{at,ways},trails,home,hub},free,been){const on=new Set(
  let reach=walk();for(const i in at)if(been(i)&&!reach.has(i)){for(let j=i;j in home;j=ways[home[j]].a)add(home[j]);reach=walk()}
  return{on,shown,reach}}
 const PACE=700; // how long one step of new roads grows, in ms
+// how long a walk over d of the land takes, in ms: a road about a second, and no way more than 2.5
+export const trip=d=>Math.min(2500,300+d*1.6);
 const NEAR=.645,WIDE=.42,QUAY=176; // sizes on the screen as in world.js. QUAY: how far the landing stage is from its harbour
 // the sketches for the list of places: each is made once and kept as a picture, and only when it comes near the screen. line: its words in art/places.json
 const kept={},art=(i,line)=>kept[i]??=URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="270" viewBox="0 0 300 270">${sketch(i,line,'colour')}</svg>`],{type:'image/svg+xml'}));
@@ -72,7 +74,7 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
  /* the page. The place in the save decides where you are; at the start that is the place with the most good climbs, or else the first harbour */
  const page=()=>arrive().catch(e=>{console.error(e);x.toast('The map didn\'t load. Reopen the game to try again.')});
  let made=null;const make=async()=>{const l=await json('all');
-  try{E=(await import('./world.js')).world(view,$('mcv'),{tap,frame,live:()=>!$('openings').hidden});view.classList.add('on');globalThis.MAP=E;painter(E.gl)} // MAP: for tools/map/shot.cjs
+  try{E=(await import('./world.js')).world(view,$('mcv'),{tap,frame,live:()=>!$('openings').hidden});view.classList.add('on');globalThis.MAP=E;painter(E.gl).then(()=>warm(who))} // MAP: for tools/map/shot.cjs
   // without 3D graphics the list of places still works: choosing the place where you are starts it
   catch(e){console.error(e);E=new Proxy({none:true,eye:{x:0,y:0,Z:NEAR},land:async()=>({high:()=>0})},{get:(t,k)=>t[k]??(()=>{})});x.toast('This browser can\'t draw the map. The list of places at the top still works.')}
   all=l};
@@ -91,7 +93,7 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
   mv=n?m[0].slice(Math.min(k,n-1),n).at(-1):'';return{e,j,l,mv,t:mv||`Road to the ${wind(l)}`,seen:!fresher(j,i)}}).map((o,i,l)=>o.mv&&l.some(q=>q!==o&&q.mv===o.mv)?{...o,mv:'',t:`Road to the ${wind(o.l)}`}:o)};
 
  /* what stands on the land: models for world.js, and letters and buttons that lie over the picture (tags) */
- const said=i=>door(i)?`${i[0]==='t'?'A tunnel':'A magic gate'}${been(i)?` to ${REGIONS[all.doors[all.doors[i].to].r].name}`:', nobody knows where to'}`:stall(i)?spotName(i):NM(i)+(TRICKS[i]?', '+(hit(i)?THEMES[TRICKS[i].t][0]:LEVELS[TRICKS[i].lv].toLowerCase()+' puzzles'):hit(i)?'':', not finished yet');
+ const said=i=>node(i)?'A crossing':door(i)?`${i[0]==='t'?'A tunnel':'A magic gate'}${been(i)?` to ${REGIONS[all.doors[all.doors[i].to].r].name}`:', nobody knows where to'}`:stall(i)?spotName(i):NM(i)+(TRICKS[i]?', '+(hit(i)?THEMES[TRICKS[i].t][0]:LEVELS[TRICKS[i].lv].toLowerCase()+' puzzles'):hit(i)?'':', not finished yet');
  // a tag stays at x, y, z of its continent. y2: how far it lies below that spot on the screen, k: does it grow with the map? to: a spot it points at, wide: it stays when the map is far away
  const tag=(o,html,x,y,q={})=>{const e=document.createElement(q.go?'button':'div');e.className='tag '+(q.cls||'');e.innerHTML=html;if(q.go){e.setAttribute('aria-label',q.t);e.onclick=()=>busy||q.go()}$('mtags').append(e);const t={e,x:x+o.at[0],y:y+o.at[1],z:o.g.high(x,y),y2:0,...q};if(q.to)t.to=[q.to[0]+o.at[0],q.to[1]+o.at[1]];o.tags.push(t);return t};
  const ARROW='<svg viewBox="-20 -20 40 40"><path d="M-9 0H8M1-7l7 7-7 7" fill="none" stroke="currentColor" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -128,28 +130,34 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
  // zoomed out: the lands you have been to, each name in the middle of the places you know there
  let far=[];const lands=()=>{for(const t of far)t.e.remove();far=[];const f={at:[0,0],g:{high:()=>30},tags:far};for(const o of L)if(o.w)for(const r of new Set(Object.values(o.w.in))){const l=Object.keys(o.w.in).filter(i=>o.w.in[i]===r),b=l.filter(been),mid=k=>b.reduce((s,i)=>s+G(i,o)[k],0)/b.length+o.at[k];if(b.length)tag(f,esc(REGIONS[r].name)+(l.length>1?`<i>${b.length} of ${l.length}</i>`:''),mid(0),mid(1),{cls:'name land',wide:1})}};
  const drawAll=()=>{for(const o of L)if(o.g&&o!==c)draw(o);draw()};
- // your piece. pos: where it is in the world, hop: how far it is in the air
- let pos=[0,0,0],hop=0;const me=$('mme'),hero=()=>{me.innerHTML=x.hero(1,1);me.setAttribute('aria-label',dock?'The landing stage':here?said(here)+(node(here)||here==='champ'?'':door(here)?'. Go through':'. Play it'):'You')},rest=()=>{const[a,b]=stand();pos=[a+c.at[0],b+c.at[1],c.g.high(...dock?G(here):[a,b])+2]};
+ // you. pos: where you are in the world, gait: how far your two steps are, 0 to 1, null while you stand, road: which way the road goes, yaw: where you look, 0 is at the player
+ let pos=[0,0,0],gait=null,road=0,yaw=0,who,turned=0;const me=$('mme'),film=Object.assign(document.createElement('canvas'),{width:264,height:315}),hero=()=>{me.innerHTML=x.hero(1,1);me.append(film);who=x.mine();warm(who);me.setAttribute('aria-label',dock?'The landing stage':here?said(here)+(node(here)||here==='champ'?'':door(here)?'. Go through':'. Play it'):'You')},rest=()=>{const[a,b]=stand();pos=[a+c.at[0],b+c.at[1],c.g.high(...dock?G(here):[a,b])+2]};
  // every frame: everything over the picture goes to its spot. Of two names that would lie on top of each other the one nearer to you stays
  const css=(e,X,Y,k)=>e.style.transform=`translate(${X.toFixed(3)}px,${Y.toFixed(3)}px)`+(k===1?'':` scale(${k.toFixed(3)})`),W=()=>view.clientWidth,H=()=>view.clientHeight;
  let ticks=0;const frame=t=>{if(!c)return;const Z=E.eye.Z,close=Z>=WIDE,names=[],w=W(),h=H();if(++ticks%10===1){seen();$('mmore').disabled=Z>=E.most-.01;$('mless').disabled=Z<=E.least()*1.02;}
   for(const o of[...L,{tags:far}])for(const q of o.tags){if(!(q.near?close:!close)||!E.clearAt(q.x,q.y)){q.e.style.visibility='hidden';continue}const[X,Y0]=E.on(q.x,q.y,q.z),k=q.k?Z*1.5:q.near?Math.min(1.15,.72+Z*.43):1,Y=Y0+q.y2*(q.wide?1:Z*1.34),out=X<-120||X>w+120||Y<-60||Y>h+100;q.e.style.visibility=out?'hidden':'';if(out)continue;
    if(q.cls.startsWith('name'))names.push([q,X,Y,k]);else css(q.e,X,Y,k);if(q.to){const[a,b]=E.on(q.to[0],q.to[1],q.z);q.e.firstElementChild.style.transform=`rotate(${(Math.atan2(b-Y0,a-X)*180/Math.PI).toFixed(0)}deg)`}}
   const put=[];for(const n of names.sort((a,b)=>b[2]-a[2])){const[q,X,Y,k]=n,l=q.len??=Math.min(13,q.e.textContent.length)*(q.wide?6.6:4.3);if(put.some(p=>Math.abs(p[1]-X)<p[0].len+l&&Math.abs(p[2]-Y)<(q.wide?46:26)))q.e.style.visibility='hidden';else{put.push(n);css(q.e,X,Y,k)}}
-  const[X,Y]=E.on(...pos),up=hop||(calm?0:Math.abs(Math.sin(t/520))*4),k=Math.max(.7,Z*1.5);css(me,X,Y-up*Z*1.34,k);};
+  turn(t);const[X,Y]=E.on(...pos),up=me.className||calm?0:Math.abs(Math.sin(t/520))*4,k=Math.max(.7,Z*1.5);css(me,X,Y-up*Z*1.34,k);};
+ // on the road you look where it goes, and as soon as you are there you turn back to the player
+ const turn=t=>{const d=Math.min(.1,(t-turned)/1000),to=gait===null?0:road;turned=t;yaw=to-((((to-yaw)%360+540)%360)-180)*Math.exp(-d*14);if(gait===null&&Math.abs(yaw)<8){yaw=0;me.className='';return}
+  const p=moving(who,gait,yaw);if(!p)return;const g=film.getContext('2d');g.clearRect(0,0,264,315);g.drawImage(p,0,0);me.className='going';E.stir()};
+ // q: how far along a road that takes T ms, x, y: the way it goes. Two steps take about a third of a second, and every road ends with both feet together
+ const step=(q,T,x,y)=>{gait=q*Math.max(1,Math.round(T/170))/2%1;road=Math.atan2(-x,y)*180/Math.PI};
  // where your piece stands: at a place or on the landing stage
  const stand=()=>dock?[G(here)[0],G(here)[1]+QUAY]:G(here);
- const look=(now,Z)=>{const[X,Y]=stand();E.fly(c.at[0]+X,c.at[1]+Y-50,Z??Math.max(E.eye.Z,WIDE),now||calm)},along=()=>E.follow(pos[0],pos[1]-50);
+ const look=(now,Z)=>{const[X,Y]=stand();E.fly(c.at[0]+X,c.at[1]+Y-50,Z??Math.max(E.eye.Z,WIDE),now||calm)},along=v=>E.follow(pos[0],pos[1]-50,v);
  $('mmore').onclick=()=>E.step(1);$('mless').onclick=()=>E.step(-1);
 
  /* walking */
  const run=(T,f)=>Promise.race([wait(T+500),new Promise(ok=>{const t0=performance.now(),go=t=>{const q=Math.max(0,Math.min(1,(t-t0)/T));f(q,t);E.stir();q<1&&!$('openings').hidden?requestAnimationFrame(go):ok()};requestAnimationFrame(go)})]); // a hidden page draws no frames: then it ends by itself
- const ride=async(e,i)=>{if(calm||E.none)return;const[ox,oy]=c.at;
-  const f=c.g.ways[c.w.ways.indexOf(e)].l,l=e.a===i?f:back(f),n=l.length-1,d=n*9,N=Math.max(2,Math.round(d/42));
-  await run(320+d*2.2,q=>{const j=q*n,k=Math.min(n-1,j|0),u=j-k,m=v=>l[k][v]+(l[k+1][v]-l[k][v])*u;pos=[m(0)+ox,m(1)+oy,m(2)+2];hop=q<1?Math.abs(Math.sin(q*N*Math.PI))*16+.01:0;along()})};
- const walk=async l=>{if(busy||!l.length)return;if(dock)await pier(false);busy=true;look();view.classList.add('walk');let hi='';try{for(const e of l){const j=other(e,here),was=been(j);await ride(e,here);if($('openings').hidden)break;if(!was&&lvl(j)){const r=c.w.in[j];hi=Object.keys(c.w.in).some(i=>c.w.in[i]===r&&been(i))?'':`Welcome to ${REGIONS[r].name}!`;delete S().s[key(j)]}at(j);links(c);rest()}}finally{busy=false;view.classList.remove('walk')}rest();draw();x.save();calm?look():along();if(hi)x.toast(hi)};
+ const ride=async(e,i,v)=>{if(calm||E.none)return;const[ox,oy]=c.at;
+  const f=c.g.ways[c.w.ways.indexOf(e)].l,l=e.a===i?f:back(f),n=l.length-1,T=n*9/v;
+  await run(T,q=>{const j=q*n,k=Math.min(n-1,j|0),u=j-k,m=v=>l[k][v]+(l[k+1][v]-l[k][v])*u,a=l[Math.max(0,k-1)],b=l[Math.min(n,k+3)];pos=[m(0)+ox,m(1)+oy,m(2)+2];step(q,T,b[0]-a[0],b[1]-a[1]);along(v)})};
+ const size=e=>(c.g.ways[c.w.ways.indexOf(e)].l.length-1)*9;
+ const walk=async l=>{if(busy||!l.length)return;if(dock)await pier(false);busy=true;look();view.classList.add('walk');let hi='';try{const d=E.none?1:l.reduce((s,e)=>s+size(e),0),v=d/trip(d);for(const e of l){const j=other(e,here),was=been(j);await ride(e,here,v);if($('openings').hidden)break;if(!was&&lvl(j)){const r=c.w.in[j];hi=Object.keys(c.w.in).some(i=>c.w.in[i]===r&&been(i))?'':`Welcome to ${REGIONS[r].name}!`;delete S().s[key(j)]}at(j);links(c);rest()}}finally{busy=false;gait=null;view.classList.remove('walk')}rest();draw();x.save();calm?look():along();if(hi)x.toast(hi)};
  // along the pier, out to the landing stage or back to the harbour
- const pier=async out=>{if(busy||dock===out)return;busy=true;dock=out;view.classList.add('walk');try{const[a,b]=G(c.hub),z=c.g.high(a,b)+2;look();if(!calm&&!E.none)await run(800,q=>{pos=[a+c.at[0],b+c.at[1]+QUAY*(out?q:1-q),z];hop=q<1?Math.abs(Math.sin(q*4*Math.PI))*16+.01:0;along()})}finally{busy=false;view.classList.remove('walk')}rest();draw();along()};
+ const pier=async out=>{if(busy||dock===out)return;busy=true;dock=out;view.classList.add('walk');try{const[a,b]=G(c.hub),z=c.g.high(a,b)+2;look();if(!calm&&!E.none)await run(trip(QUAY),q=>{pos=[a+c.at[0],b+c.at[1]+QUAY*(out?q:1-q),z];step(q,trip(QUAY),0,out?1:-1);along()})}finally{busy=false;gait=null;view.classList.remove('walk')}rest();draw();along()};
  const play=()=>door(here)?through():here==='champ'?pier(true):stall(here)||GAMES[here]?x.spots.go(here):TRICKS[here]?x.trick(here):lvl(here)&&climb(+here);
  me.onclick=()=>busy||(dock?look():play());
  // fast travel: every place you can get to, in all the lands you have been to. First the puzzles and games of a land, then its levels
