@@ -24,6 +24,7 @@ import {EVENTS,TWOFOLD,half,guest,stand,sideOf,draw} from './events.js';
 import {pieces} from './pieces.js';
 import {LINE,fit,ending,story} from './feedback.js';
 import {LIST} from './pieces-data.js';
+import {urgent} from './band.js';
 // k: which rating and which fit (Daily and No clock share theirs: both leave you all the time you want), s and l: the name, short and long, t: seconds for each player, inc: extra seconds per move, d: days for each move,
 // as: the clock whose thinking times it uses, by: how much longer or shorter they are (only where too few real games have this clock)
 const live=(k,n,l)=>Object.fromEntries(l.map(([id,s,l,t,inc=0,as,by=1])=>[id,{k,n,s,l,t,inc,as:as||t+'+'+inc,by}]));
@@ -33,6 +34,8 @@ export const SPEEDS={...live('bullet','Bullet',[['b0','30 s','30 sec',30],['b01'
  ...Object.fromEntries([1,2,3,5,7,14].map(d=>['d'+d,{k:'no',n:'Daily',s:''+d,l:d>1?d+' days a move':'1 day a move',d}])),no:{k:'no',n:'No clock',s:'∞',l:''}};
 const FIRST=['b1','b3','r10','no'],DAY=864e5,span=ms=>{const h=ms/36e5;return h>=47?Math.round(h/24)+' days':h>=1?(h=>h+(h>1?' hours':' hour'))(Math.round(h)):Math.max(1,Math.round(h*60))+' min'};
 const show=ms=>{ms=Math.max(0,ms);if(ms<10000)return'0:0'+(Math.floor(ms/100)/10).toFixed(1);const s=Math.ceil(ms/1000);return`${s/60|0}:${String(s%60).padStart(2,'0')}`};
+// how urgent a game is for the music: the clock that is closer to losing counts, each measured by what it started with (o.od: Black began with less). c: milliseconds left
+export const heatOf=(o,c)=>{const p=SPEEDS[o.sp],of=(ms,side)=>urgent(ms/1000,p.t*(side==='b'&&o.od||1),p.inc);return Math.max(of(c.me,o.side),of(c.op,other(o.side)))};
 // both clocks for the explorer, for every position of a finished game: White's, Black's and how long the last move took. Nothing for games without a clock or from before they were saved
 // o.tm: tenths of a second left for the player who moved, after each move, and at the end what the other one had left
 export function times(o){const p=SPEEDS[o.sp],n=o.mv.split(' ').length,l=o.tm;if(!p.t||!Array.isArray(l)||l.length!==n+1||!l.every(Number.isFinite))return;
@@ -231,4 +234,4 @@ export function versus(x){let B=null,H=null,F=null,W={},iv=0,sure=0;const{$}=x,o
  $('rows').addEventListener('click',e=>{const o=rec(+e.target.closest('button')?.dataset.id);if(o)open(o)});
  // what a place waits for, short
  const sign=i=>at(i)[0]?tells(at(i)[0]).replace(/^./,c=>c.toUpperCase()):event(i)?stand(event(i)).step:'';
- return{sits,meet:i=>!RIVAL[i]&&at(i).length>1?bubble(list(shown=i)):!RIVAL[i]&&at(i)[0]?open(at(i)[0]):hall(i),sign,study,fixes,waiting,cards:()=>x.S().games.length?`<h3 class="yg">Your games</h3>${cards(x.S().games)}`:'',badge:()=>{was=states();badge();if(timed().length){load();fish.start();run()}},level,again,left:g=>{const o=g.tc&&!g.done&&rec(g.oid);if(!o)return;const c=clock(o);return Math.max(0,Math.min(c.me,c.op))/1000},page:async o=>{await load();page(o)},weights:async k=>{await load();return W[k]||W.no}}}
+ return{sits,meet:i=>!RIVAL[i]&&at(i).length>1?bubble(list(shown=i)):!RIVAL[i]&&at(i)[0]?open(at(i)[0]):hall(i),sign,study,fixes,waiting,cards:()=>x.S().games.length?`<h3 class="yg">Your games</h3>${cards(x.S().games)}`:'',badge:()=>{was=states();badge();if(timed().length){load();fish.start();run()}},level,again,heat:g=>{const o=g.tc&&!g.done&&rec(g.oid);return o?heatOf(o,clock(o)):0},page:async o=>{await load();page(o)},weights:async k=>{await load();return W[k]||W.no}}}
