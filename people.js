@@ -37,8 +37,8 @@ const POSES=8,TURNS=12;let film,shape,shot;
 const reel=o=>{const k=JSON.stringify(o);if(film?.k!==k){film?.shapes.forEach(g=>g.dispose());film={k,shapes:[],shots:new Map}}return film};
 // the models ahead, one at a time, so that the first steps don't wait for them
 export async function warm(o){if(!shape||!o)return;const f=reel(o);for(let i=0;i<=POSES&&f===film;i++){f.shapes[i]??=shape(o,i);await new Promise(r=>setTimeout(r,60))}}
-// gait: how far the two steps are, 0 to 1, or null for standing. yaw: where you look, in degrees, 0 is out of the picture. Nothing while the painter isn't there yet
-export function moving(o,gait,yaw){if(!shape)return;const f=reel(o),i=gait===null?POSES:Math.floor(gait*POSES)%POSES,a=(Math.round(yaw/360*TURNS)%TURNS+TURNS)%TURNS,k=i*TURNS+a;if(!f.shots.has(k))f.shots.set(k,shot(f.shapes[i]??=shape(o,i),a*360/TURNS));return f.shots.get(k)}
+// gait: how far the two steps are, 0 to 1, or null for standing. yaw: where you look, in degrees, 0 is out of the picture. near: twice as sharp, with finer lines. Nothing while the painter isn't there yet
+export function moving(o,gait,yaw,near){if(!shape)return;const f=reel(o),i=gait===null?POSES:Math.floor(gait*POSES)%POSES,a=(Math.round(yaw/360*TURNS)%TURNS+TURNS)%TURNS,k=(near?'n':'')+(i*TURNS+a);if(!f.shots.has(k))f.shots.set(k,shot(f.shapes[i]??=shape(o,i),a*360/TURNS,near));return f.shots.get(k)}
 // one piece of the gear of o by itself, a white outline if it isn't there yet
 export const gearPicture=({wear,tint,gear},item)=>picture({wear,tint,item,gear:{[item]:gear[item]}});
 // from which side each piece of gear looks best, in degrees, and how big the biggest is: a better one stays bigger
@@ -50,4 +50,5 @@ export async function painter(gl){const[{person,piece},{Look}]=await Promise.all
   const size=Math.max(q[1]-q[0],q[3]-q[2]),g=Look.geometry(b),e=L.draw(g,{w:186,h:186,unit:186/Math.max((size*1.1+most)/2,size*1.05),cx:(q[0]+q[1])/2,cy:(q[2]+q[3])/2,tilt:TIP,yaw,pale:o.gear[k]<0?1:0}),t=document.createElement('canvas');g.dispose();t.width=t.height=186;t.getContext('2d').drawImage(e,0,0,186,186);return t.toDataURL()};
  paint=o=>{if(o.item)return alone(o);const g=Look.geometry(person(o)),c=L.draw(g,{w:438,h:630,unit:3,cx:9,cy:97,tilt:TIP}),s=document.createElement('canvas');g.dispose();s.width=438;s.height=630;const x=s.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,0,438,630);return s.toDataURL()};
  shape=(o,i)=>Look.geometry(person(i<POSES?{...o,walk:i/POSES}:o));
- shot=(g,yaw)=>{const c=L.draw(g,{w:264,h:315,unit:1.5,cx:0,cy:97,tilt:TIP,yaw}),s=document.createElement('canvas');s.width=264;s.height=315;s.getContext('2d').drawImage(c,0,0,264,315);return s};work()}
+ // near: the same number of dots to paint, but none are averaged away. pen .79: the lines of the land at that size
+ shot=(g,yaw,near)=>{const c=L.draw(g,{w:near?528:264,h:near?630:315,unit:near?3:1.5,ss:near?1:2,pen:near?.79:1,cx:0,cy:97,tilt:TIP,yaw});if(near)return c;const s=document.createElement('canvas');s.width=264;s.height=315;s.getContext('2d').drawImage(c,0,0,264,315);return s};work()}
