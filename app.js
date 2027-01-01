@@ -1,11 +1,11 @@
 import {Chess} from './chess.js';
 import {graph} from './graph.js';
-import {PLACE,START,update,settling,rest,jump} from './elo.js';
+import {BACK,PLACE,START,update,settling,rest,jump} from './elo.js';
 import {openings} from './openings.js';
 import {castles} from './climb.js';
 import {puzzles as getPuzzles,level} from './puzzles.js';
 import * as stored from './history.js';
-import {FRESH,adopt,merge} from './save.js';
+import {FRESH,adopt,merge,toFix,repair} from './save.js';
 import {versus,foe} from './versus.js';
 import {board} from './board.js';
 import {LEVEL} from './music.js';
@@ -62,7 +62,7 @@ const streak=()=>S.day>=today(-1)?S.days:0;
 /* ---------- puzzles ---------- */
 let P=[],BY={},ALL=[]; // P: free for the roads and Rush, without those of the puzzle places. The puzzles of a day join them when that day is over. BY has the boards of dropped months too
 const fetched=async()=>{ALL=await getPuzzles(l=>stored.keepBoards(l.filter(p=>S.seen[p.id])));for(const p of[...await stored.boards().catch(()=>[]),...ALL])BY[p.id]=p;const d=today();P=ALL.filter(p=>!p.s&&(!p.d||p.d<d))};
-const missed=()=>S.miss.filter(i=>BY[i]); // a mistake from another phone can be in a puzzle that hasn't arrived here yet: it stays in the save
+const missed=()=>toFix(S,today(),today(BACK)).filter(i=>BY[i]); // a mistake from another phone can be in a puzzle that hasn't arrived here yet: it stays in the save
 function near(target,ok=()=>1,rnd=Math.random){
  let pool=P.filter(p=>ok(p)&&!S.seen[p.id]);if(pool.length<5)pool=P.filter(ok);
  return pool.map(p=>[Math.abs(p.r-target),p]).sort((a,b)=>a[0]-b[0]).slice(0,40).map(x=>x[1])[rnd()*Math.min(40,pool.length)|0]}
@@ -163,8 +163,10 @@ function attempt(u){const f=u.slice(0,2),t=u.slice(2,4),g=G,m=put1(G.ch,u);sync(
  say(...oops({move:cap(spoken(m)),right:G.i>>1,again,above:above(),run,ago,wrong:G.tries.filter(t=>t.i===G.i).length,easier:G.mode==='trick'&&!again,tail:moved()}),'think');
  const fen=G.ch.fen();G.wrong={u,r:G.ch.isGameOver()?Promise.resolve(null):fish.sure(fen,1500)};base();
  later(550,()=>{if(g!==G)return;G.ch.undo();clr('bad');sync({from:t,to:f});G.on=true})}
+// a puzzle that came back to the repair shop after you had solved it there
+const cameBack=()=>G.mode==='review'&&G.p.id in S.due;
 // how many days ago you got the puzzle from the repair shop wrong, or -1. Before jot(), which notes the new time
-const wrongAgo=()=>G.mode==='review'?Math.round((Date.parse(today())-Date.parse(dayOf(new Date(S.pp.find(o=>o.i===G.p.id)?.t||0))))/864e5):-1;
+const wrongAgo=()=>G.mode==='review'&&!cameBack()?Math.round((Date.parse(today())-Date.parse(dayOf(new Date(S.pp.find(o=>o.i===G.p.id)?.t||0))))/864e5):-1;
 // G.old and G.best: the rating and the best one before the puzzle, for what it says afterwards
 const moved=()=>G.d?rating(S.r,G.old,G.best):'',above=()=>G.p.r-(G.old||S.r);
 function rate(win){const was=rank(),old=G.old=S.r,t=today();if(S.last&&S.last<t)S.rd=rest(S.rd,Math.round((Date.parse(t)-Date.parse(S.last))/864e5));S.last=t;
@@ -172,13 +174,14 @@ function rate(win){const was=rank(),old=G.old=S.r,t=today();if(S.last&&S.last<t)
 const rated=()=>G.mode==='daily'||G.mode==='mixed'||G.mode==='trick'&&G.first||G.mode==='rush'&&S.n<PLACE-1; // Rush only helps to find the level. A puzzle without a clock has the last word
 // note the puzzle for the diary, with the wrong tries
 function jot(){const i=G.p.id,w=(G.tries||[]).map(t=>[t.i,t.u]),old=S.pp.find(o=>o.i===i);S.pp=[...S.pp.filter(o=>o!==old),{i,t:Date.now(),...((w.length||old?.w)&&{w:w.length?w:old.w})}].slice(-1500);}
-function fail(){jot();if(G.miss){save();return}G.miss=true;if(G.mode==='trick'){const k=S.mp.k[G.T]??={n:0};k.m=(k.m||0)+1}if(G.mode==='trick'&&G.secret){const t=S.mp.t;t[G.T]=(t[G.T]||0)+1;if(t[G.T]===TRIES&&CB.leads(G.T))toast('Three good tries. A road appeared on the map.')}S.run=0;S.seen[G.p.id]=1;if(!S.miss.includes(G.p.id))S.miss.push(G.p.id);
+function fail(){jot();if(G.miss){save();return}G.miss=true;if(G.mode==='trick'){const k=S.mp.k[G.T]??={n:0};k.m=(k.m||0)+1}if(G.mode==='trick'&&G.secret){const t=S.mp.t;t[G.T]=(t[G.T]||0)+1;if(t[G.T]===TRIES&&CB.leads(G.T))toast('Three good tries. A road appeared on the map.')}S.run=0;S.seen[G.p.id]=1;delete S.due[G.p.id];if(!S.miss.includes(G.p.id))S.miss.push(G.p.id);
  if(!G.help&&rated())G.d=rate(false);if(G.mode==='rush'){R.lives--;hud()}save()}
 // flying west can put the date back a day: that is no new day. A day further ahead was a wrong clock
 function tick(){const y=today();if(S.day<y||S.day>today(1)){S.days=S.day===today(-1)?S.days+1:1;S.day=y;S.bestDay=Math.max(S.bestDay,S.days);if(S.days>1)toast(`${S.days}-day streak!`)}}
-function solved(){G.over=true;const clean=!G.miss&&!G.help,p=G.p,ago=clean?wrongAgo():-1;S.seen[p.id]=1;S.ok++;jot();
+function solved(){G.over=true;const clean=!G.miss&&!G.help,p=G.p,ago=clean?wrongAgo():-1,back=clean&&cameBack();S.seen[p.id]=1;S.ok++;jot();
  tick();
- if(clean){S.run++;S.bestRun=Math.max(S.bestRun,S.run);for(const t of p.t)S.th[t]=(S.th[t]||0)+1;if(G.mode==='review'){S.miss=S.miss.filter(i=>i!==p.id);S.fixed++}}
+ if(clean){S.run++;S.bestRun=Math.max(S.bestRun,S.run);for(const t of p.t)S.th[t]=(S.th[t]||0)+1}
+ if(G.mode==='review')repair(S,p.id,clean,today(BACK));
  snd.good();
  if(clean&&rated())G.d=rate(true);
  if(G.mode==='rush'){R.score++;R.top=Math.max(R.top||0,p.r);hud();save();const g=G;later(320,()=>{if(g===G&&R)next('rush')});return}
@@ -186,7 +189,7 @@ function solved(){G.over=true;const clean=!G.miss&&!G.help,p=G.p,ago=clean?wrong
  if(G.mode==='daily'){const D=S.daily;if(!D.done.includes(p.id))D.done.push(p.id);if(D.done.length===3){x+=30;confetti();place='That was the last of today\'s three.'}}
  gain(x);save();
  let title='';if(G.mode==='trick'){[title,place]=found(clean);save()}
- const[a,b]=praise({clean,wrong:G.no||0,help:G.help,mate:G.ch.isCheckmate(),theme:title?null:themeOf(p),above:above(),run:S.run,key:!clean||p.mv.length>2?cap(spoken(G.ch.history({verbose:true})[G.tries?.at(-1)?.i??1])):'',ago,kept:G.mode==='review',place,tail:moved()});say(title||a,b);
+ const[a,b]=praise({clean,wrong:G.no||0,help:G.help,mate:G.ch.isCheckmate(),theme:title?null:themeOf(p),above:above(),run:S.run,key:!clean||p.mv.length>2?cap(spoken(G.ch.history({verbose:true})[G.tries?.at(-1)?.i??1])):'',ago,back,kept:G.mode==='review',place,tail:moved()});say(title||a,b);
  const{mode,T}=G;G.won?finish(G,()=>show('openings')):finish(G,()=>next(mode,T));$('act').lastChild.focus({preventScroll:true})}
 const now=()=>({sol:G.p.mv.slice(G.i),themes:G.p.t,first:G.i===1});
 // three hints for every move: the idea, the piece, the move. The first is free; from the second on the puzzle counts as a miss

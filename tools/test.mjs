@@ -31,7 +31,7 @@ assert.equal(one.best,'a2a3');assert.equal(two.best,'d2d4');assert.equal(two.cp,
 globalThis.setTimeout=later;
 
 // saves
-const {FRESH,adopt,merge}=await import('../save.js');
+const {FRESH,adopt,merge,toFix,repair}=await import('../save.js');
 const old={r:1500,rd:80,peak:1500,n:50,xp:900,ok:40,lv:6,cv:1,own:2,seen:{a:1},at:1};
 assert.deepEqual(adopt(null),FRESH());
 assert.equal(adopt(old).xp,900);
@@ -42,6 +42,10 @@ const e=adopt({...old,games:[{id:2,sp:'no',mv:[],side:'w',elo:evil},{id:evil,sp:
 assert.ok(!JSON.stringify(e).includes('<img'));
 const now=adopt({...old,at:5,seen:{a:1,b:1},ok:41}),was=adopt({...old,at:2,ok:1,peak:900,r:900,n:11,seen:{c:1}});
 for(const m of[merge(now,was),merge(was,now)]){assert.equal(m.ok,41);assert.equal(m.peak,1500);assert.equal(m.r,1500);assert.deepEqual(Object.keys(m.seen).sort(),['a','b','c'])}
+{const S=adopt({...old,miss:['a','b'],due:undefined}),is=(d,l)=>assert.deepEqual(toFix(S,d,d.slice(0,8)+String(+d.slice(8)+3).padStart(2,'0')).sort(),l); // missed puzzles come back once, a few days after they were solved
+ repair(S,'a',true,'2027-01-04');is('2027-01-01',['b']);is('2027-01-03',['b']);is('2027-01-04',['a','b']);is('2027-01-09',['a','b']);is('2026-12-20',['a','b']);assert.deepEqual(adopt(JSON.parse(JSON.stringify(S))).due,S.due);
+ const one={...structuredClone(S),seen:{a:1,b:1},at:9},two=adopt({...old,miss:['a','b'],seen:{a:1,b:1}});for(const m of[merge(one,two),merge(two,one)]){assert.deepEqual(m.miss,['b']);assert.deepEqual(m.due,S.due)}assert.deepEqual(merge(one,FRESH()).due,S.due);assert.deepEqual(merge({...one,at:1},{...FRESH(),r:900,at:9}).due,S.due);
+ const q=structuredClone(S);repair(q,'a',false);assert.deepEqual([q.miss,q.due],[['b','a'],{}]);repair(S,'a',true,'2027-01-07');assert.deepEqual([S.miss,S.due,S.fixed],[['b'],{},2])}
 assert.equal(merge(now,{...FRESH(),era:1,at:6}).ok,0); // erased on purpose stays erased
 {const g=(id,...mv)=>({id,sp:'no',mv,side:'w',elo:1000}),l=(...m)=>({w:'w',m}),d=(...done)=>({d:'2026-12-29',ids:['x','y','z'],done}); // a progress code brings what isn't finished, whichever copy is newer
  const here=adopt({...old,at:9,games:[g(1,'e2e4'),g(2)],pg:[{...g(3),mv:''}],om:[l('e2e4')],lo:[l('e2e4')],ln:{wd2d4d7d5c2c4:1},daily:d('x')}),code=adopt({...old,at:5,games:[g(1,'e2e4','e7e5'),g(3),g(4),g(5)],om:[l('e2e4'),l('c2c4'),l('d2d4','d7d5')],lo:[l('c2c4'),l('d2d4','d7d5')],daily:d('y')});
@@ -377,7 +381,7 @@ const sha=t=>createHash('sha256').update(t).digest('hex').slice(0,8);
  for(const s of[0,.5,1])for(const since of[0,5,40])for(const say of['','You are 3rd after round 1.'])for(const why of['Checkmate','They ran out of time','The same position came three times'])assert.ok(e({s,why,say,best:s?1100:1300,now:1212,old:1200,t:{...even,since,end:since?s?9:-9:0,low:-12,led:20,high:4}}).length<=LINE);
  // puzzles: what was hard is said, a secret stays one, and a repaired mistake says so
  const ok=o=>F.solved({clean:true,wrong:0,above:0,run:1,ago:-1,tail:'Rating 1200 (+8).',...o});
- assert.deepEqual(ok({theme:['Fork','Two at once.']}),['Fork!','Two at once. Rating 1200 (+8).']);assert.match(ok({clean:false,wrong:2,key:'Rook to d8'})[1],/^Rook to d8 was the right move/);assert.match(ok({key:'Rook to d8'})[1],/began with rook to d8/);assert.doesNotMatch(ok({run:5})[1],/row/);assert.match(ok({above:120})[1],/rated 120 points above you/);assert.deepEqual(ok({ago:1,tail:''}),['Mistake fixed!','Yesterday you got it wrong.']);assert.equal(ok({run:4})[0],'4 in a row!');
+ assert.deepEqual(ok({theme:['Fork','Two at once.']}),['Fork!','Two at once. Rating 1200 (+8).']);assert.match(ok({clean:false,wrong:2,key:'Rook to d8'})[1],/^Rook to d8 was the right move/);assert.match(ok({key:'Rook to d8'})[1],/began with rook to d8/);assert.doesNotMatch(ok({run:5})[1],/row/);assert.match(ok({above:120})[1],/rated 120 points above you/);assert.deepEqual(ok({ago:1,tail:''}),['Mistake fixed!','Yesterday you got it wrong. It comes back in 3 days.']);assert.deepEqual(ok({back:true,tail:''}),['Fixed for good!','You still knew it days later. It leaves the repair shop now.']);assert.equal(ok({run:4})[0],'4 in a row!');
  assert.equal(ok({clean:false,wrong:1})[0],'Found at the second try!');assert.equal(ok({clean:false,wrong:1,help:1})[0],'Solved with hints');assert.match(ok({clean:false,wrong:1,kept:true,tail:''})[1],/stays in the repair shop/);
  const no=o=>F.missed({move:'Queen to h5',right:0,above:0,run:0,tail:'Rating 1190 (-10).',...o});assert.match(no({right:1})[1],/^Your first move was right/);assert.match(no({right:1})[1],/1190/);assert.doesNotMatch(no({again:true})[1],/1190/);assert.match(no({again:true,wrong:2})[1],/^You have ruled out 2 moves/);assert.match(no({ago:0})[1],/earlier today it got you too/);
  // Rush, climbs and coming back

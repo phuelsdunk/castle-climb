@@ -1,5 +1,6 @@
 // What the game says when something is over: a game, a puzzle, a climb, Rush, a break. No page here, only facts in and texts out, so tools/test.mjs can check them.
 // Every sentence is a fact about this one moment, and rarely true of the opposite one (docs/game-design.md, "The game's messages"). No praise that isn't earned, no call to play on.
+import {BACK} from './elo.js';
 export const num=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 const signed=d=>(d>=0?'+':'')+d;
 export const LINE=78,NARROW=64; // characters that make two lines on a small phone: after a game, and in the bigger letters after a puzzle
@@ -33,14 +34,14 @@ export function ending({s,why,name,n,now,old=now,best,say,short,...o}){const mat
  return[s===1?'You win!':s?'A draw':name+' wins',fit(LINE,[].concat(say||[],how,facts),rating(now,old,best))]}
 
 const since=d=>d>1?`${d} days ago`:d?'Yesterday':'Earlier today';
-/* a solved puzzle: [title, text]. clean: without a wrong try or a hint, wrong: wrong tries, help: hints that gave something away, mate: it ended in checkmate, theme: [name, sentence] or nothing while it is a secret, above: how much harder it was than your rating, run: solved in a row, key: the move that was hard to find, in words, or the first of several, ago: days since you got it wrong, kept: it is still in the repair shop,
+/* a solved puzzle: [title, text]. clean: without a wrong try or a hint, wrong: wrong tries, help: hints that gave something away, mate: it ended in checkmate, theme: [name, sentence] or nothing while it is a secret, above: how much harder it was than your rating, run: solved in a row, key: the move that was hard to find, in words, or the first of several, ago: days since you got it wrong, back: it came back after it was solved once, kept: it is still in the repair shop,
  place: what it did for its place, tail: the rating, if it changed */
-export function solved({clean,wrong,help,mate,theme,above,run,key,ago,kept,place='',tail=''}){
- const hard=above>=80&&`It was rated ${above} points above you.`,what=theme&&(clean&&!(ago>=0)?theme[1]:`${theme[0]}: ${theme[1]}`);
+export function solved({clean,wrong,help,mate,theme,above,run,key,ago,back,kept,place='',tail=''}){
+ const hard=above>=80&&`It was rated ${above} points above you.`,what=theme&&(clean&&!(ago>=0||back)?theme[1]:`${theme[0]}: ${theme[1]}`);
  if(!clean)return[help?'Solved with hints':wrong>1?'You kept looking and found it!':'Found at the second try!',fit(NARROW,[place,what||key&&`${key} was the right move.`,kept&&'It stays in the repair shop until you solve it without help.',hard],tail)];
  const fixed=ago>=0,row=run>2&&`${run} in a row`;
- const title=fixed?'Mistake fixed!':theme?theme[0]+'!':above>=80?'That was a hard one!':mate?'Checkmate!':row?row+'!':'Solved at the first try!';return[title,
-  fit(NARROW,[place,fixed&&`${since(ago)} you got it wrong.`,hard,what,row&&title!==row+'!'&&row+'.',key&&`It began with ${key[0].toLowerCase()+key.slice(1)}.`],tail)]}
+ const title=back?'Fixed for good!':fixed?'Mistake fixed!':theme?theme[0]+'!':above>=80?'That was a hard one!':mate?'Checkmate!':row?row+'!':'Solved at the first try!';return[title,
+  fit(NARROW,[place,fixed&&`${since(ago)} you got it wrong.`,fixed&&`It comes back in ${BACK} days.`,back&&'You still knew it days later. It leaves the repair shop now.',hard,what,row&&title!==row+'!'&&row+'.',key&&`It began with ${key[0].toLowerCase()+key.slice(1)}.`],tail)]}
 // a wrong try. move: in words, right: how many moves were right before it, again: not the first wrong try, run: solved in a row before it, ago: days since you got the same puzzle wrong, wrong: how many different moves were wrong so far, easier: its place makes up for it, tail: the rating
 export const missed=({move,right,again,above,run,easier,ago,wrong,tail})=>[`${move} isn't it`,fit(NARROW,[right>0&&(right>1?`The first ${right} moves were right.`:'Your first move was right.'),again&&wrong>1&&`You have ruled out ${wrong} moves now.`,ago>=0&&!again&&`A stubborn one: ${since(ago).toLowerCase()} it got you too.`,above>=50&&!again&&`This one is rated ${above} points above you.`,run>2&&`You had ${run} right in a row before this.`,easier&&'The next one here will be easier.','More tries cost nothing.','Why not? shows what goes wrong.'],again?'':tail)];
 

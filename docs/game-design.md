@@ -32,9 +32,9 @@ Our own judgment from the code and these notes, not a measurement with players. 
 | Freedom and feeling capable | Strong | Good | The player chooses the road and mistakes are treated kindly, but places block it until they are passed or tried three times (the player's wish) |
 | Other people | Good | Good | Friends, rematches and tournaments, all with computer opponents |
 | Pressure (less is better) | Low | Low | A small streak, no loot boxes, no countdown offers |
-| Learning | Half there | Half there | Mistakes can be fixed, but a missed puzzle is gone after one clean solve, even a minute later |
+| Learning | Half there | Half there | Mistakes can be fixed, but a missed puzzle was gone after one clean solve, even a minute later. Since 12.28 it comes back |
 
-**The biggest gaps:** missed puzzles that come back after a few days, then showing on the map what is nearly done.
+**The biggest gaps:** missed puzzles that come back after a few days (done in 12.28), then showing on the map what is nearly done.
 
 ## The map: curiosity
 Curiosity predicted enjoyment best in the study above, so the openings became a map you explore. That this map makes people play more is our hope, not a finding.
@@ -66,7 +66,7 @@ Tried and not taken: a map as finely made as the pieces (the hard corners are wh
 | Finding | What it means for us |
 |---|---|
 | Practice with feedback went with much more progress per hour than playing: about 3.6 times in a study of more than 40,000 chess players, who spent over 90% of their time on games ([study](https://www.psychologicalscience.org/journals/psychological-science/09567976261452568/)). It shows a link, not a cause | Fix game mistakes right after a game. Practice has to be as close by as the next game |
-| Spread out beats all at once: a clear effect for recalling things again after a while (29 studies, [meta-analysis](https://link.springer.com/10.1007/s10648-020-09572-8)). The gaps don't need to grow | Not done yet: a missed puzzle is gone for good after one clean solve, even a minute later |
+| Spread out beats all at once: a clear effect for recalling things again after a while (29 studies, [meta-analysis](https://link.springer.com/10.1007/s10648-020-09572-8)). The gaps don't need to grow | A missed puzzle that was solved in the repair shop comes back there once, 3 days later (since 12.28). The 3 days are our own choice. Missed again, it starts over. Opening and game mistakes don't come back yet |
 | Mixing kinds of exercises often beats one kind at a time, most of all for things you look at (59 studies, [meta-analysis](https://pubmed.ncbi.nlm.nih.gov/31556629/)). The results differ a lot | Puzzles stay mixed, and the theme is told only afterwards |
 
 ## Mistakes and losing
