@@ -219,12 +219,12 @@ function trick(T){if(!ALL.some(p=>p.s===T))return void toast('The puzzles are st
  const k=spotOf(T),{r,lv}=TRICKS[T],again=k.d&&!k.g&&k.d<today(),mix=Object.keys(TRICKS).filter(i=>i!==T&&TRICKS[i].r===r&&TRICKS[i].lv===lv),s=Math.random()<(again?.5:.2)?pick(mix):T,goal=S.r+GAP[lv]+jump(S)-EASE*(k.m||0),far=p=>Math.abs(p.r-goal)+(p.s[1]===T[1]?0:100); // a few others are always among them, so that you have to look
  const free=l=>l.filter(p=>!S.seen[p.id]),all=ALL.filter(p=>TRICKS[p.s]?.t===TRICKS[s].t), // the theme from all lands, sooner from this one
   l=free(all).length?free(all):all.filter(p=>p.id!==G?.p?.id),p=pick(l.sort((a,b)=>far(a)-far(b)).slice(0,8)),first=!S.seen[p.id];
- load(p,'trick');Object.assign(G,{T,first,secret:!k.d,again});$('pt').textContent=k.d?TRICKS[T].name:'Puzzle';base();if(!k.d||again)say($('s1').textContent,`${Math.min(k.n,NEED-1)} of ${NEED} solved${again?' for the gold flag. Other tricks are mixed in.':'.'}`)}
+ load(p,'trick');Object.assign(G,{T,first,secret:!k.d,again});$('pt').innerHTML=`<span>${TRICKS[T].name}</span>`;base();if(!k.d||again)say($('s1').textContent,`${Math.min(k.n,NEED-1)} of ${NEED} solved${again?' for the gold flag. Other tricks are mixed in.':'.'}`)}
 // what a solved puzzle does for its place: [title, text]
-function found(clean){const T=G.T,k=S.mp.k[T]??={n:0},n=NEED,{t,name}=TRICKS[T],[th,what]=THEMES[t];if(clean)k.m=Math.max(0,(k.m||0)-1);
+function found(clean){const T=G.T,k=S.mp.k[T]??={n:0},n=NEED,{t}=TRICKS[T],[th,what]=THEMES[t];if(clean)k.m=Math.max(0,(k.m||0)-1);
  if(k.d&&!G.again)return['',k.g?'':'Come back another day for the gold flag.'];if(!clean)return['',`${k.n} of ${n} solved. This one doesn't count, but the next one can.`];
  if(++k.n<n)return['',`${k.n} of ${n} solved.`];
- const road=CB.leads(T);k.n=0;G.won=true;confetti();$('pt').textContent=name;if(k.d){k.g=1;return['Gold flag!',`You know the ${th.toLowerCase()} by heart.`]}
+ const road=CB.leads(T);k.n=0;G.won=true;confetti();if(k.d){k.g=1;return['Gold flag!',`You know the ${th.toLowerCase()} by heart.`]}
  k.d=today();G.secret=false;return[`You found the ${th}!`,what+(road?' A new road appears on the map.':'')]}
 const OP=openings({analyse:o=>AN.open(o),$,S:()=>S,G:()=>G,save,say,acts,sync,last,mark,clr,snd,gain,tick,show,toast,draw,begin});
 const CB=castles({$,tune:()=>tune(),S:()=>S,G:()=>G,begin,sync,last,mark,clr,draw,snd,say,acts,show,save,gain,tick,confetti,pop,toast,trick,spots,hero,bare,analyse:o=>AN.open(o)});
