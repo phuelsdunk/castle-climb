@@ -27,12 +27,11 @@ function body(set,t,c,plain){
   b:()=>stem(8,52)+S('M50 17C60 24 67 33 66 41C65.5 46 62 49 60 52H40C38 49 34.5 46 34 41C33 33 40 24 50 17Z',34,66)+L('M59 30L50 40',3.4)+ball(50,12,5)+bar(34,66,51,7),
   q:()=>stem(11,52)+S('M20 22L34 34L37 15L50 31L63 15L66 34L80 22L70 52H30Z',20,80)+[[20,20],[37,13],[63,13],[80,20]].map(([x,y])=>ball(x,y,4.5)).join('')+bar(30,70,51,7),
   k:()=>stem(11,52)+S('M46.5 5H53.5V11H60V18H53.5V28H46.5V18H40V11H46.5Z',40,60)+S('M50 31C57 23 76 22 76 34C76 42 70 46 69 52H31C30 46 24 42 24 34C24 22 43 23 50 31Z',24,76)+bar(30,70,51,7)}[t]();
- // a thin light edge, so that a dark piece stands out on a dark square
- return plain?all.join(''):`<g fill="none" stroke="#fff6e0" stroke-width="6" stroke-linejoin="round" opacity="${dark?.6:.35}">${all.join('')}</g>${s}`}
+ return plain?all.join(''):s}
 const svg=s=>`<svg viewBox="0 0 100 100" aria-hidden="true">${s}</svg>`;
 // one piece of any set, drawn in full
 export const drawn=(set,t,c)=>svg(body(set,t,c));
-// the pieces of the chosen board are in the page once (sheet), and every board shows them from there. So a new choice changes all of them at once. edge: a wider light edge around it, drawn, because iPhones leave out a shadow here
+// the pieces of the chosen board are in the page once (sheet), and every board shows them from there. So a new choice changes all of them at once. edge: a light edge around it, for the captured pieces on paper, drawn, because iPhones leave out a shadow here
 export const sheet=set=>[...'wb'].map(c=>[...'pnbrqk'].map(t=>`<g id="pc${c+t}">${body(set,t,c)}</g><g id="pe${c+t}" class="eg">${body(set,t,c,true)}</g>`).join('')).join('');
 export const piece=(t,c,edge)=>svg((edge?`<use href="#pe${c+t}"/>`:'')+`<use href="#pc${c+t}"/>`);
 
