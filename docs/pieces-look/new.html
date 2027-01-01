@@ -1,0 +1,17 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Castle Climb: inlaid boards</title><base href="../../"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Fondamento;src:url(fondamento.woff2)}@font-face{font-family:Gelasio;src:url(gelasio.woff2);font-weight:400 700}
+*{box-sizing:border-box;min-width:0}body{margin:0;padding:32px;background:#ecdcb6;color:#3b2a1b;font:17px/1.4 Gelasio,Georgia,serif}
+h2{font:400 34px/1.1 Fondamento,Georgia,serif;margin:0}p{margin:2px 0 12px}svg{display:block;width:100%;outline:2px solid #3b2a1b}
+#boards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px}#sets section{margin-top:30px}
+</style></head><body><svg width="0" height="0" style="position:absolute;outline:0"><filter id="wash" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".012" numOctaves="5" seed="8"/><feColorMatrix values="0 0 0 0 .25 0 0 0 0 .14 0 0 0 0 .06 .5 .2 0 0 -.25"/></filter></svg><div id="boards"></div><div id="sets"></div>
+<script type="module">
+import {MAT,board,piece} from './docs/pieces-look/new.js';
+const FEN='r3kb1r/p2nqppp/5n2/1B2p1B1/4P3/1Q6/PPP2PPP/2KR3R',K=Object.keys(MAT),$=i=>document.getElementById(i);
+const all=k=>[...'wb'].flatMap(c=>[...'kqrbnp'].map(t=>`<g id="${k+c+t}">${piece(k,t,c)}</g>`)).join('');
+const put=(k,f)=>f.split('/').flatMap((r,y)=>{let x=0;return[...r].map(q=>{if(+q){x+=+q;return''}return`<use href="#${k}${q<'a'?'w':'b'}${q.toLowerCase()}" x="${x++*100}" y="${y*100}"/>`})}).join('');
+// the rows first, they hold the drawings. Each piece stands once on a light and once on a dark square
+$('sets').innerHTML=K.map(k=>`<section><h2>${MAT[k].name}</h2><p>${MAT[k].pair}</p><svg viewBox="0 0 800 400" id="s-${k}"><defs>${all(k)}</defs>${board(k)}${put(k,'KQRBNPP1/1KQRBNPP/kqrbnpp1/1kqrbnpp')}</svg></section>`).join('');
+$('boards').innerHTML=K.map(k=>`<section><h2>${MAT[k].name}</h2><p>${MAT[k].pair}</p><svg viewBox="0 0 800 800" id="b-${k}">${board(k)}<rect width="800" height="800" filter="url(#wash)" opacity="${k==='marble'?.4:.9}"/>${put(k,FEN)}</svg></section>`).join('');
+window.ready=1;
+</script></body></html>
