@@ -1,13 +1,13 @@
 // The look: pen and watercolour as two shader passes. The first paints every solid by the rules of the drawings: wash, a light patch up on the left, shade and hatching on the right of each shape as you see it now, and the marks of tiles, bricks and straw. It also notes the number of the shape, its fold and its distance. The second lays the ink line where these change, and lets everything tremble a little, as a hand does
 import * as T from './three.js';
 export const TILT=18*Math.PI/180;
-const NOISE=`float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+export const NOISE=`float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}`;
-const paint=()=>new T.ShaderMaterial({glslVersion:'300 es',side:T.DoubleSide,uniforms:{X:{value:new T.Vector3},Y:{value:new T.Vector3},Z:{value:new T.Vector3},zoom:{value:new T.Vector4},zc:{value:0},pale:{value:0}},vertexShader:`in vec3 col,mid,half3;in vec2 tuv;in vec4 opt;uniform vec3 X,Y,Z;uniform vec4 zoom;uniform float zc;out vec3 C;out vec2 S,Q,D;out vec3 N;flat out vec4 O;
+export const paint=()=>new T.ShaderMaterial({glslVersion:'300 es',side:T.DoubleSide,uniforms:{X:{value:new T.Vector3},Y:{value:new T.Vector3},Z:{value:new T.Vector3},zoom:{value:new T.Vector4},zc:{value:0},pale:{value:0},fade:{value:1}},vertexShader:`in vec3 col,mid,half3;in vec2 tuv;in vec4 opt;uniform vec3 X,Y,Z;uniform vec4 zoom;uniform float zc;out vec3 C;out vec2 S,Q,D;out vec3 N;flat out vec4 O;
 void main(){vec3 v=position-mid,g=position-vec3(0,0,zc);bool r=mod(floor(opt.y/16.),2.)>.5;vec3 h=half3;if(r)h.x=h.z=max(h.x*.0+max(h.x,h.z),.01);
  // the shape's box as it looks from here: -1 to 1 from left to right and from below to above
  float w=r?length(vec2(X.x*half3.x,X.z*half3.z)):dot(abs(X),h),t=r?length(vec3(Y.x*half3.x,Y.y*half3.y,Y.z*half3.z)):dot(abs(Y),h);D=vec2(dot(v,X),dot(v,Y));S=D/vec2(max(w,.01),max(t,.01));Q=tuv;C=col;O=opt;N=vec3(dot(normal,X),dot(normal,Y),dot(normal,Z));
- gl_Position=vec4((dot(g,X)-zoom.x)*zoom.z,(dot(g,Y)-zoom.y)*zoom.w,-dot(g,Z)/2000.,1.);}`,fragmentShader:`precision highp float;in vec3 C,N;in vec2 S,Q,D;flat in vec4 O;uniform float pale;layout(location=0) out vec4 a;layout(location=1) out vec4 b;${NOISE}
+ gl_Position=vec4((dot(g,X)-zoom.x)*zoom.z,(dot(g,Y)-zoom.y)*zoom.w,-dot(g,Z)/2000.,1.);}`,fragmentShader:`precision highp float;in vec3 C,N;in vec2 S,Q,D;flat in vec4 O;uniform float pale,fade;layout(location=0) out vec4 a;layout(location=1) out vec4 b;${NOISE}
 float ln(float d,float w){float f=fwidth(d)*.75+.0001;return 1.-smoothstep(w*.5-f,w*.5+f,d);}
 float seg(vec2 p,vec2 a,vec2 b){vec2 q=p-a,e=b-a;return length(q-e*clamp(dot(q,e)/dot(e,e),0.,1.));}
 // the marks of a surface, in the measures of the drawings
@@ -21,21 +21,39 @@ void main(){int f=int(O.y+.5),t=int(O.w);float wt=fract(O.w);bool flt=(f&1)>0,ha
  if(!flt){float k=vn(D*.045+O.x)*.1-.05,e=1.5*fwidth(u.x),side=smoothstep(.42,.5,n.x),x=O.z+.05*sin(u.y*3.1)+k*.5,shade=max(smoothstep(x-e,x+e,u.x),r?0.:side);shade*=1.-.8*smoothstep(.75,.9,n.y);
   if(pale<.5){float li=mix(.42,.2,smoothstep(0.,.3,u.y));li=mix(li,.34,smoothstep(.3,.55,u.y));li=mix(li,.12,smoothstep(.55,.68,u.y));c=mix(c,vec3(1.,.965,.867),.26*(1.-smoothstep(li-e+k,li+e+k,u.x))*(1.-side));c=mix(c,vec3(1.,.965,.867),.16*smoothstep(.75,.9,n.y));
    float low=.64-.14*smoothstep(.62,1.,u.x)+k;c=mix(c,vec3(.42,.29,.18),.1*smoothstep(low-.01,low+.01,u.y)*smoothstep(.43,.45,u.x+k));c=mix(c,vec3(.29,.2,.133),.2*shade);}
-  if(hat){float g=mod(D.y*-1.+D.x*.8+.8*vn(D*.2),4.6);c=mix(c,vec3(.231,.165,.106),(pale>.5?.6:.4)*ln(abs(g-2.3),.75)*shade);}}
- if(t>0)c=mix(c,vec3(.231,.165,.106),.5*marks(t,Q));
+  if(hat){float g=mod(D.y*-1.+D.x*.8+.8*vn(D*.2),4.6);c=mix(c,vec3(.231,.165,.106),(pale>.5?.6:.4)*ln(abs(g-2.3),.75)*shade*fade);}}
+ if(t>0)c=mix(c,vec3(.231,.165,.106),.5*fade*marks(t,Q));
  // in the paper sketch what is black in the drawing stays open
  a=vec4(c,wt);float i=floor(O.x+.5);b=vec4(floor(i/256.)/255.,mod(i,256.)/255.,n.x*.5+.5,n.y*.5+.5);}`});
-const finish=()=>new T.ShaderMaterial({glslVersion:'300 es',depthTest:false,depthWrite:false,transparent:true,uniforms:{c:{value:null},d:{value:null},z:{value:null},unit:{value:1},off:{value:new T.Vector3},pale:{value:0}},vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`precision highp float;precision highp sampler2D;uniform sampler2D c,d,z;uniform float unit,pale;uniform vec3 off;out vec4 o;${NOISE}
+export const finish=(world='')=>new T.ShaderMaterial({glslVersion:'300 es',depthTest:false,depthWrite:false,transparent:true,uniforms:{c:{value:null},d:{value:null},z:{value:null},unit:{value:1},off:{value:new T.Vector3},pale:{value:0}},vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:world+`
+precision highp float;precision highp sampler2D;uniform sampler2D c,d,z;uniform float unit,pale;uniform vec3 off;out vec4 o;${NOISE}
 ivec2 W;ivec2 K(vec2 p){return clamp(ivec2(p),ivec2(0),W-1);}
-float num(vec4 m){float i=floor(m.r*255.+.5)*256.+floor(m.g*255.+.5);return i>=49152.?0.:i;}
-float dep(vec2 p){return texelFetch(z,K(p),0).r*4000.;}
+float num(vec4 m){float i=floor(m.r*255.+.5)*256.+floor(m.g*255.+.5);
+#ifdef WORLD
+if(i==16386.||i==16388.)return 0.;
+#endif
+return i>=49152.?0.:i;}
+#ifndef WORLD
+#define WORLD 4000.
+#define FAR 7.
+#define GROUND !bg
+#else
+#define GROUND true
+uniform float far,ground,soft;
+#define FAR (bg?ground:far)
+#endif
+float dep(vec2 p){return texelFetch(z,K(p),0).r*WORLD;}
 // how much ink lies here: looks around in rings, as wide as the line is
 float pen(vec2 p){vec4 m=texelFetch(d,K(p),0);float i=num(m),wm=texelFetch(c,K(p),0).a*4.,z0=dep(p),s=0.;bool no=mod(floor(i/32768.),2.)>.5,bg=i<.5;if(no)return 0.;float n=0.;
  for(int k=0;k<20;k++){float a=float(k)*.6283+(k>9?.314:0.),r=(k>9?.95:.5);vec2 e=vec2(cos(a),sin(a));float best=0.;vec4 q=texelFetch(d,K(p+e*r*unit),0);float j=num(q);if(mod(floor(j/32768.),2.)>.5)continue;float w=bg?texelFetch(c,K(p+e*r*unit),0).a*4.:j<.5?wm:min(wm,texelFetch(c,K(p+e*r*unit),0).a*4.);if(w<r*.72)continue;
-  if(j!=i)best=1.;else if(!bg){float z1=dep(p+e*r*unit),z2=dep(p-e*r*unit);vec4 q2=texelFetch(d,K(p-e*r*unit),0);float j2=num(q2);if(j2==i&&abs(z1+z2-2.*z0)>7.)best=1.;
+  if(j!=i)best=1.;else if(GROUND){float z1=dep(p+e*r*unit),z2=dep(p-e*r*unit);vec4 q2=texelFetch(d,K(p-e*r*unit),0);float j2=num(q2);if(j2==i&&abs(z1+z2-2.*z0)>FAR)best=1.;
    if(mod(floor(i/16384.),2.)<.5){vec2 f=m.ba*2.-1.,g=q.ba*2.-1.;float u=dot(vec3(f,sqrt(max(0.,1.-dot(f,f)))),vec3(g,sqrt(max(0.,1.-dot(g,g)))));if(u<.72)best=max(best,.9);}}
   n+=best;}return smoothstep(.5,4.5,n);}
-void main(){W=textureSize(c,0);vec2 p=gl_FragCoord.xy,q=(p-off.xy)/unit,w=(vec2(vn(q*.05+3.),vn(q*.05+41.))-.5)*2.+(vec2(vn(q*.22+9.),vn(q*.22+77.))-.5)*.4;vec2 a=p+w*unit;vec4 t=texelFetch(c,K(a),0),m=texelFetch(d,K(a),0);float on=step(.5,m.r*65280.+m.g*255.),k=pen(a);vec3 I=vec3(.231,.165,.106),v=mix(t.rgb,I,k);float al=max(on,k);
+void main(){W=textureSize(c,0);vec2 p=gl_FragCoord.xy,q=(p-off.xy)/unit,w=(vec2(vn(q*.05+3.),vn(q*.05+41.))-.5)*2.+(vec2(vn(q*.22+9.),vn(q*.22+77.))-.5)*.4;vec2 a=p+w*unit;vec4 t=texelFetch(c,K(a),0),m=texelFetch(d,K(a),0);float on=step(.5,m.r*65280.+m.g*255.),k=pen(a)
+#ifdef INKED
+*soft
+#endif
+;vec3 I=vec3(.231,.165,.106),v=mix(t.rgb,I,k);float al=max(on,k);
  if(pale>.5){vec2 w2=(vec2(vn(q*.06+13.),vn(q*.06+61.))-.5)*4.;float k2=pen(p+w2*unit)*.34*(1.-k);v=mix(v,I,k2);al=max(al,k2);}
  o=vec4(v*al,al);}`});
 export class Look{

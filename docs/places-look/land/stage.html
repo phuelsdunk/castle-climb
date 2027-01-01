@@ -1,0 +1,4 @@
+<!doctype html><meta charset=utf8><style>body{margin:0;background:#ecdcb6}</style><canvas id=c></canvas><script type=module>
+import {Map3} from './world.js';const M=window.M=new Map3(c,()=>{});const t=performance.now();M.load('./').then(()=>{window.took=performance.now()-t;window.ready=1}).catch(e=>console.error(e.stack));
+window.shot=async(v,w,h,r=1)=>{Object.assign(M.view,v);M.draw(w,h,r);while(M.left)await new Promise(r=>setTimeout(r,50));const t=performance.now();M.draw(w,h,r);while(M.left)await new Promise(r=>setTimeout(r,50));M.draw(w,h,r);M.gl.getContext().finish();return performance.now()-t}
+</script>

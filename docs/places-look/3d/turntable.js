@@ -7,7 +7,7 @@ function turntable(svg,line,model,mode){
   const seen=new Map;for(const[x,y,z]of p.sk){const k=Math.round(x/3)+','+Math.round(z/3);const q=seen.get(k);if(!q||y<q[2])seen.set(k,[x,z,y])}const sk=[...seen.values()],low=sk.filter(a=>a[2]<6);
   const flat=/^(lake|pond|snow)$/.test(n),turn=m[5]?`rotate(${m[5]}) `:'',views=[[0,flat?'':g(`${turn}scale(${s} ${Math.abs(s)})`,T[n](m[6],m[7],o)),0]];
   // a sketch from another side: in the colours of this place; not when the place has the thing in a special shape
-  if(!flat&&!m[5]&&!ROUND.test(n)&&(n==='gate'||!m[8]))for(const[k,y,key]of OWN)if(k===n){let h=A[key](...(n==='gate'?[m[6],m[7],o]:[]));if(n!=='gate'&&mode==='colour'){const d=[...(T[n].toString().split('=>')[0].matchAll(/=\s*'(\w)'/g))].map(x=>x[1]);[m[6],m[7]].forEach((c,j)=>{if(c&&C[d[j]])h=h.replaceAll(C[d[j]],'@'+j)});[m[6],m[7]].forEach((c,j)=>{h=h.replaceAll('@'+j,C[c]||c)})}views.push([y,g(`scale(${s} ${Math.abs(s)})`,h),1])}
+  if(!flat&&!m[5]&&!ROUND.test(n)&&(n==='gate'||!m[8]))for(const[k,y,key]of OWN)if(k===n){let h=A[key](...(n==='gate'?[m[6],m[7],o]:[]));if(n!=='gate')h=dyed(n,h,m[6],m[7]);views.push([y,g(`scale(${s} ${Math.abs(s)})`,h),1])}
   return{x:p.x,y:p.y,z:p.z,sk,low:low.length?low:sk,i,flat,round:ROUND.test(n),c:col(m[6]||(n==='snow'?'w':'a')),views:views.map(v=>({a:v[0],own:v[2],el:mk(v[1])})),el:mk(''),now:null}});
  const root=mk(''),gr=mk('');root.setAttribute('filter','url(#hand)');root.append(gr);svg.querySelector('#paper').replaceChildren(root);
  const wide=(p,c,s)=>{let l=1e9,r=-1e9;for(const[x,z]of p){const u=x*c+z*s;l=Math.min(l,u);r=Math.max(r,u)}return[l,r]};

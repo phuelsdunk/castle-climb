@@ -51,9 +51,11 @@ const A={
 // What looks the same from every side: things turned on a wheel, trees and hills. A tower only loses its door
 const ROUND=/^(tower|pine|pawn|palm|fruit|cypress|bishop|barrel|hut|tent|queen|king|bush|tree|toadstool|birch|mountain|volcano|hill|oak|light|keep|clock|crown|lake|flowers|reeds|jar|pot|amphora|haystack)$/,TILT=.309;
 // A whole place from another side, put together from its ground plan: for every thing how far to the front its middle is, how high it stands and how deep it reaches (half). From behind every outline comes back the other way round; from the side only places whose things are all ROUND or sketched above
+// a sketch of angles.js in the colours of this place instead of the usual ones of the thing
+function dyed(n,h,...to){const d=[...T[n].toString().split('=>')[0].matchAll(/=\s*'(\w)'/g)].map(x=>x[1]);to.forEach((c,j)=>{if(c&&C[d[j]])h=h.replaceAll(C[d[j]],'@'+j)});to.forEach((c,j)=>{h=h.replaceAll('@'+j,C[c]||c)});return h}
 function turned(key,line,yaw,plan){const l=[];let I=0;seed(key);for(const tok of line.trim().split(/\s+/)){if(tok[0]==='^')continue;const m=tok.match(/^([a-z]\w*)(?:@(-?[\d.]+)(?:,(-?[\d.]+))?)?(?:\*(-?[\d.]+))?(?:~(-?[\d.]+))?(?:#(\w)(?:\.(\w))?)?((?:\/\w+)*)$/),n=m[1]==='timber'?'house':m[1],o={};for(const k of m[8].split('/'))if(k)o[k]=1;
   const x=+(m[2]||150)-150,s=+(m[4]||1),[z,h,half]=plan[I++],flat=/^(lake|pond|snow)$/.test(n),own=A[n+'@'+yaw];if(yaw===90&&(m[5]||!own&&!ROUND.test(n)))return null;
-  const d=flat?E(0,0,yaw===90?half/s:n==='lake'?132:n==='pond'?73:84,(yaw===90?(n==='lake'?132:n==='pond'?73:84)*s:half)*TILT/s,m[6]||'a'):own&&!ROUND.test(n)?own():T[m[1]](m[6],m[7],o),flip=yaw===180&&!own?-1:1,X=yaw===90?-z:-x,Z=yaw===90?x:-z;
+  const d=flat?E(0,0,yaw===90?half/s:n==='lake'?132:n==='pond'?73:84,(yaw===90?(n==='lake'?132:n==='pond'?73:84)*s:half)*TILT/s,m[6]||'a'):own&&!ROUND.test(n)?n==='gate'?own(m[6],m[7],o):dyed(n,own(),m[6],m[7]):T[m[1]](m[6],m[7],o),flip=yaw===180&&!own?-1:1,X=yaw===90?-z:-x,Z=yaw===90?x:-z;
   // a thing stands on the paper with its nearest edge
   l.push([flat?-1e4:Z+(h?1:0),g(`translate(${f1(X)} ${f1((Z+(flat||yaw===90?0:half))*TILT-h*.95)}) ${m[5]?`rotate(${-m[5]})`:''} scale(${f1(s*flip*100)/100} ${Math.abs(s)})`,d)])}
  return l.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('')}
