@@ -90,7 +90,7 @@ How a tale is told (our own idea):
 - **One engine for every change** (`engine.js`, since 12.10, the player's wish). Before, the board had its rules, the map others, and some places none. Now all of them follow the same: the old tune comes home, softer and slower, the new strings play a bar and swell, the old instrument begins the new tune and passes it on, and the others join in little by little. Every land rests on the note of the board, so one drone lies below everything and never stops, only in the quiet between two tales.
   - A land sings at least 8 bars before it hands over to another, so whoever only walks through hears no change. A game or a puzzle begins to change at the next bar.
   - The first move, a tale after the quiet and coming home again: the tune grows over four bars.
-  - Time runs out: see the lower clock below. While the tension grows nothing comes home or slows down; another opening waits only for the end of the line.
+  - Time runs out: see "The music feels the clock" below. From an urgency of 25 % on nothing comes home or slows down; another opening waits only for the end of the line.
   - Solved, won and lost: the music steps back for two seconds, because these tunes have a key of their own.
   - The music button, leaving the app and coming back: half a second to two seconds.
 - All lands are about equally loud. It is off for whoever had the sounds off.
@@ -104,7 +104,7 @@ How a tale is told (our own idea):
 |---|---|
 | The opening, or the theme of a puzzle | the melody |
 | Opening, middlegame, endgame | who plays: few, everybody with a drum, one alone and slower |
-| The lower clock | the speed, from a minute down to ten seconds up to a third faster. From 20 seconds on the tension grows (`tense()`): the tune sinks away in three bars, low strings, a fiddle and a drum on every beat grow out of the quiet, everything gets faster, up to two thirds faster than normal, and after about 15 bars the tune comes back on top. With more than 25 seconds it goes back step by step |
+| The clock, yours or theirs, whichever is more urgent | how many play and a little of the speed: see "The music feels the clock" below |
 | A puzzle much harder or easier than your rating | low, with a horn and a slow drum, or light |
 
 - **No end and no gap:** there is only the next bar. The drone of home and fifth leans over every bar line, and all melodies rest on the same note, so it goes on from one to the next.
@@ -112,12 +112,12 @@ How a tale is told (our own idea):
 - **Never the same twice:** small turns, a word from another instrument while a last note rings, and who tells the tune first are drawn anew for every game (`seed`).
 - **The way of chess** decides the instruments: from India (about the 6th century) through Persia and the Arab world to Spain and Sicily, and by about 1000 through much of Europe ([history of chess](https://en.wikipedia.org/wiki/History_of_chess)). Harp and flute for India, whose [old veena](https://en.wikipedia.org/wiki/Ancient_veena) had open strings, zither, flute and [oud](https://en.wikipedia.org/wiki/Barbat_(lute)) for Persia, oud, bowed strings and horn for Sicily, harp, bowed strings and horn for Europe, and a frame drum everywhere. Which one stands for which opening is our choice, not history.
 - **The melodies are new.** We found no dance tunes from that way and time to use, and those on the map are from the 12th to the 14th century. So ours are made from old means: few leaps (77 % are steps or repeats), an open and a closed ending, and a second voice in fifths as in [Musica enchiriadis](https://en.wikipedia.org/wiki/Musica_enchiriadis) (9th century).
-- **A change is handed over** by `engine.js`, which now does the same on the map (since 12.8; the player chose it from four ways): cutting in at the next bar was abrupt, because melody, speed and instruments changed together. Now the old tune comes home and slows down a little, the new strings play one bar alone, the old instrument begins the new tune and passes it on, and the speed goes over step by step. Relatives wait only while the middle bars are played. The middlegame joins in at the end of a line, little by little. With puzzles in a row a tune lasted only two or three seconds, so there each one first sings its verse of 8 bars (about 10 to 17 seconds), and whoever solves faster skips a theme. While time runs out nothing slows down: another opening begins at the end of the line.
+- **A change is handed over** by `engine.js`, which now does the same on the map (since 12.8; the player chose it from four ways): cutting in at the next bar was abrupt, because melody, speed and instruments changed together. Now the old tune comes home and slows down a little, the new strings play one bar alone, the old instrument begins the new tune and passes it on, and the speed goes over step by step. Relatives wait only while the middle bars are played. The middlegame joins in at the end of a line, little by little. With puzzles in a row a tune lasted only two or three seconds, so there each one first sings its verse of 8 bars (about 10 to 17 seconds), and whoever solves faster skips a theme. When it is urgent nothing slows down: another opening begins at the end of the line.
 - **The drone stays** (the player's wish). Held notes are old: bagpipes and hurdy-gurdies have them built in, and Musica enchiriadis describes a voice that stays on one note. How often dances had one isn't known.
 
-### Planned: the music feels the clock
+### The music feels the clock
 
-Chosen by the player on 1 January 2027 from a mockup, **not in the app yet**. It takes the place of the 20 seconds in the table above: getting quiet and coming back faster was too noticeable and broke the immersion, and the same 20 seconds can't suit both bullet and long games. Now the music plays as normal, and one value, the urgency from 0 to 1, shapes it all the time. There is no moment where it switches.
+Since 15.2, chosen by the player from a mockup. Until then the tune sank away at 20 seconds and came back up to two thirds faster: that was too noticeable and broke the immersion, and the same 20 seconds can't suit both bullet and long games. Now the music plays as normal, and one value, the urgency from 0 to 1, shapes it all the time. There is no moment where it switches.
 
 **How urgent it is** means how much likelier a loss on time has become than at the start of the game:
 
@@ -134,20 +134,20 @@ Chosen by the player on 1 January 2027 from a mockup, **not in the app yet**. It
 | 5 minutes | 86 s | 24 s |
 | 10 minutes | 2:30 | 41 s |
 
-Measured in about 46,000 rated games from the start of the [Lichess database](https://database.lichess.org/) of June 2025 (CC0): for each speed, how often a player with that much time left went on to lose on time. The formula is typically about 6 points of 100 off. It also holds for longer games as far as they could be counted: 10 minutes (29,743 games), 10 + 5 (5,918), 15 + 10 (1,882, with half a minute or more left) and 30 minutes (952, with 10 minutes or more left). With 5 or 10 extra seconds a move the real risk rises less in the last 20 seconds than the formula says. Rush has no such numbers: it counts as a game of 3 minutes.
+Measured in about 46,000 rated games from the start of the [Lichess database](https://database.lichess.org/) of June 2025 (CC0): for each speed, how often a player with that much time left went on to lose on time. The formula is typically about 6 points of 100 off. It also holds for longer games as far as they could be counted: 10 minutes (29,743 games), 10 + 5 (5,918), 15 + 10 (1,882, with half a minute or more left) and 30 minutes (952, with 10 minutes or more left). With 5 or 10 extra seconds a move the real risk rises less in the last 20 seconds than the formula says. `urgent()` in `band.js` works it out. Puzzles are never urgent, not even in Rush with its 3 minutes (the player's wish).
 
 **What it changes**, in the strength **Soft** (of Soft, Medium and Strong, which were 12, 25 and 40 % faster at most):
 
 | Part | From | At 100 % |
 |---|---|---|
 | Melody | always | the same notes, just as loud |
-| Speed | 0 % | 12 % faster, gliding, never in a step |
+| Speed | 0 % | 12 % faster, from bar to bar |
 | Low strings (lute and a low fiddle) and a drum on every beat | 0 % | quiet: notes of 0.25 (lute), 0.17 (fiddle) and 0.2 (drum) at most, where a melody has about 0.6 |
 | Harp in between the beats, or the zither if the tune has a harp already | 30 % | notes of 0.17 |
 | Extra drum beats in between | 50 % | notes of 0.04 |
 | Horn, long low notes | 75 % | notes of 0.22 |
 
-Each part grows from silence, from its own starting point up to 100 %, and leaves in the opposite order when time is gained. All of them are recordings that are in `band/` already, so nothing new has to be downloaded.
+Each part grows from silence, from its own starting point up to 100 %, and leaves in the opposite order when time is gained. `tense()` in `engine.js` lets the urgency rise by at most a quarter from bar to bar and fall by at most a tenth, so that it doesn't flicker. When the game is over it is gone within four bars. All of them are recordings that are in `band/` already, so nothing new has to be downloaded.
 
 ## The instruments
 

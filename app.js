@@ -70,11 +70,11 @@ const STILL={tune:'',still:true};let names,heard=STILL,unheard=true; // unheard:
 const what=()=>{const g=G;if(!g)return unheard?STILL:heard; // the board is only just being set up: what was there goes on
  unheard=false;
  const m=g.mu??={seed:Math.random()*2**32>>>0};
- if(g.p?.mv){m.tune??=themeTune(g.p);m.diff??=g.p.r-(S.r||900);return heard={...m,left:R?Math.max(0,R.end-Date.now())/1000:undefined}}
- if(g.an&&!g.an.book)return{...heard,left:undefined}; // a puzzle in the explorer
+ if(g.p?.mv){m.tune??=themeTune(g.p);m.diff??=g.p.r-(S.r||900);return heard=m} // puzzles are never urgent, not even in Rush
+ if(g.an&&!g.an.book)return{...heard,heat:0}; // a puzzle in the explorer
  names??=import('./pieces.js').then(m=>names=m,()=>names={});if(!names.opening)return heard=STILL;const f=g.ch.fen();
  if(m.fen!==f){const l=g.ch.history({verbose:true}).map(m=>m.from+m.to),o=names.opening(l);Object.assign(m,{fen:f,tune:o.key,still:!l.length,stage:g.ch.board().flat().filter(p=>p&&!'pk'.includes(p.type)).length<5?2:+o.left})}
- return heard={...m,left:VS.left(g)}};
+ return heard={...m,heat:VS.heat(g)}};
 const mus=music(()=>S.mu,what),tune=()=>{if(view!=='play')unheard=true;mus.play(view==='play'?undefined:land())};
 const notes=()=>{for(const i of['mmus','pmus']){const b=$(i);b.dataset.l=S.mu;b.setAttribute('aria-label',`Music: ${LEVEL[S.mu].toLowerCase()}`)}
  $('psnd').dataset.l=S.snd?2:0;$('psnd').setAttribute('aria-label',`Pieces: ${S.snd?'on':'off'}`)};
