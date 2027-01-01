@@ -15,13 +15,16 @@ const VIEW='uniform vec3 X,Y,Z,eye;uniform vec2 zoom;',OUT=`gl_Position=vec4(dot
 // light and hatching on the ground, in the measures of the drawings. W: a spot on the paper
 const INKS=`${NOISE}const vec3 INK=vec3(.231,.165,.106);uniform float pen,pale,turn2;
 // a mark in two sizes, one twice as big: while you zoom one fades into the other, so nothing jumps and nothing slides over the land
-#define TWO(f) (turn2<=0.?f(W):turn2>=1.?f(W*.5):mix(f(W),f(W*.5),turn2))
-#define TUFT(p) tuft(p,much)
+#define TWO(f) (turn2<=0.?f(W,1.):turn2>=1.?f(W*.5,.5):mix(f(W,1.),f(W*.5,.5),turn2))
+#define HATCH(p,s) hatch(p)
+#define TUFT(p,s) tuft(p,s,much)
 float ln(float d,float w){float f=fwidth(d)*.75+.0001;return 1.-smoothstep(w*.5-f,w*.5+f,d);}
+// for marks that stand in boxes: how soft the edge is comes from the zoom (s: 1 or .5, as in TWO), never from fwidth(), which jumps where two boxes meet and drew their edges as a grid on iPhones
+float ln(float d,float w,float s){float f=.95*s/(px*pen);return 1.-smoothstep(w*.5-f,w*.5+f,d);}
 float seg(vec2 p,vec2 a,vec2 b){vec2 q=p-a,e=b-a;return length(q-e*clamp(dot(q,e)/dot(e,e),0.,1.));}
 float hatch(vec2 p){float g=mod(p.x*.8-p.y+.9*vn(p*.16),5.6);return ln(abs(g-2.8),.85);}
-float tuft(vec2 p,float much){vec2 s=vec2(44.,34.),i=floor(p/s),q=p-i*s;if(h1(i)>much)return 0.;q-=vec2(10.+h1(i+2.)*24.,8.+h1(i+4.)*10.);return max(ln(seg(q,vec2(0),vec2(0,9)),1.3),max(ln(seg(q,vec2(0),vec2(-3.5,7)),1.3),ln(seg(q,vec2(0),vec2(3.5,7)),1.3)));}
-float wave(vec2 p){vec2 s=vec2(74.,46.),i=floor(p/s),q=p-i*s;if(h1(i)>.5)return 0.;q-=vec2(8.+h1(i+2.)*30.,12.+h1(i+4.)*22.);if(q.x<0.||q.x>24.)return 0.;return ln(abs(q.y-3.*sin(q.x*.5236)),1.3);}
+float tuft(vec2 p,float s0,float much){vec2 s=vec2(44.,34.),i=floor(p/s),q=p-i*s;if(h1(i)>much)return 0.;q-=vec2(10.+h1(i+2.)*24.,8.+h1(i+4.)*10.);return max(ln(seg(q,vec2(0),vec2(0,9)),1.3,s0),max(ln(seg(q,vec2(0),vec2(-3.5,7)),1.3,s0),ln(seg(q,vec2(0),vec2(3.5,7)),1.3,s0)));}
+float wave(vec2 p,float s0){vec2 s=vec2(74.,46.),i=floor(p/s),q=p-i*s;if(h1(i)>.5)return 0.;q-=vec2(8.+h1(i+2.)*30.,12.+h1(i+4.)*22.);if(q.x<0.||q.x>24.)return 0.;return ln(abs(q.y-3.*sin(q.x*.5236)),1.3,s0);}
 `;
 const soil=()=>new T.ShaderMaterial({glslVersion:'300 es',side:T.DoubleSide,uniforms:{X:{value:0},Y:{value:0},Z:{value:0},eye:{value:0},zoom:{value:0},pen:{value:0},turn2:{value:0},grow:{value:0},way:{value:null},pale:{value:0},px:{value:1},sd:{value:null},tint:{value:null},high:{value:null},stone:{value:null},size:{value:new T.Vector3}},vertexShader:VIEW+`in vec4 rock;uniform vec3 size;out vec3 P,M;out vec2 D,uv0;out vec3 R;void main(){vec3 g=(modelMatrix*vec4(position,1.)).xyz,wp=g-eye;P=g;M=normal;R=rock.xyz;uv0=position.xz/size.xy;D=vec2(dot(g-vec3(9560.,0.,9816.),X),dot(g-vec3(9560.,0.,9816.),Y));${OUT}}`,fragmentShader:`precision highp float;layout(location=0) out vec4 a;layout(location=1) out vec4 b;in vec3 P,M,R;in vec2 D,uv0;uniform vec3 X,Y,Z;uniform float px;uniform float grow;uniform sampler2D way,sd,tint,high,stone;${INKS}
 void main(){vec4 s=texture(sd,uv0),r2=texture(way,uv0);float coast=s.r*255.-128.;if(coast<0.)discard;vec3 m=normalize(M),n=vec3(dot(m,X),dot(m,Y),dot(m,Z));vec2 W=D/pen;
@@ -29,7 +32,7 @@ void main(){vec4 s=texture(sd,uv0),r2=texture(way,uv0);float coast=s.r*255.-128.
  // the wash of the land, stronger on the hills, with patches where the brush was wetter
  vec3 w=texture(tint,uv0).rgb,hi=texture(high,uv0).rgb,c=mix(w,hi,.85*smoothstep(26.,74.,elev+k*26.));float p=vn(P.xz*.0065+7.)+.12*k;c=mix(c,hi,.2*smoothstep(.66,.672,p));c=mix(c,vec3(1.,.965,.867),.2*(1.-smoothstep(.27,.282,p)));
  c=mix(vec3(.902,.827,.627),c,smoothstep(8.5,9.5,coast+k*3.));if(pale>.5)c=vec3(.98,.965,.918);
- float steep=1.-m.y,dark=smoothstep(.2,.235,n.x+k*.16)*smoothstep(.015,.05,steep),lit=(1.-smoothstep(-.235,-.2,n.x+k*.16))*smoothstep(.015,.05,steep),h=TWO(hatch),ink=0.,much=.16+.3*smoothstep(.05,.2,steep);
+ float steep=1.-m.y,dark=smoothstep(.2,.235,n.x+k*.16)*smoothstep(.015,.05,steep),lit=(1.-smoothstep(-.235,-.2,n.x+k*.16))*smoothstep(.015,.05,steep),h=TWO(HATCH),ink=0.,much=.16+.3*smoothstep(.05,.2,steep);
  // the line over a hill, where the ground turns away from you
  ink=.85*(1.-smoothstep(.13,.21,n.z))*step(.05,steep)*(1.-smoothstep(-16.,-6.,river))*smoothstep(3.,9.,coast);
  bool wet=river>0.&&rk<12.;
