@@ -425,5 +425,7 @@ const sha=t=>createHash('sha256').update(t).digest('hex').slice(0,8);
 {const{BOARD,sheet,piece}=await import('../art/sets.js'),{BOARDS}=await import('../sound.js'),page=read('index.html').toString();assert.deepEqual(Object.keys(BOARD),Object.keys(BOARDS));
  for(const k in BOARD){const s=sheet(k),ids=[...s.matchAll(/id="(\w+)"/g)].map(m=>m[1]);assert(!/NaN|undefined/.test(s+Object.values(BOARD[k])),k);assert.equal(new Set(ids).size,ids.length,k+': a name twice');
   for(const c of'wb')for(const t of'pnbrqk')for(const[,id]of(s+piece(t,c,true)).matchAll(/(?:href="|url\()#(\w+)/g))assert(ids.includes(id),`${k}: ${id} is missing`);
+  // every square has a cut of its own colour
+  for(const[n,d]of[['lt',0],['dk',1]]){const at=[...decodeURIComponent(BOARD[k][n]).matchAll(/<svg x="(\d+)" y="(\d+)"/g)].map(m=>[m[1]/100,m[2]/100]);assert.equal(new Set(at.map(String)).size,32,`${k} ${n}: 32 squares`);assert(at.every(([x,y])=>x<8&&y<8&&(x+y)%2===d),`${k} ${n}: the wrong squares`)}
   for(const n in BOARD[k])assert(!page.includes(`--${n}:`),`--${n} is a name of the page, and the board would change it`)}}
 console.log('All good');process.exit();

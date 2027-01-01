@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Castle Climb boards and pieces</title>
-<meta name="claude:search" content="Mockup for the chess game Castle Climb: three chess boards drawn in ink and watercolour, felt, carved wood and marble. Each has chess pieces of its own material and its own recorded sound, and changing the board changes the sound. Play through a short famous game on each board, hear every move, and compare the pieces large and at phone size.">
+<meta name="claude:search" content="Three chess boards drawn in ink and watercolour: walnut, mahogany and marble. Squares and pieces are made of the same two materials, and each board has its own recorded sound. Play through a short famous game, hear every move, and compare the pieces large and at phone size.">
 <base href="../../">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -22,11 +22,11 @@ button{font:600 16px/1.2 Gelasio,serif;color:inherit;background:var(--card);bord
 <div id="try"><div class="bd" id="bd" role="img" aria-label="Chess board"></div><div><h2 id="nm"></h2><p id="tx"></p>
 <div class="pick" id="pick"></div><button id="snd" aria-pressed="true">Sound on</button>
 <p id="mv" role="status"></p><div class="go"><button id="next">Next move</button><button id="back">Back</button></div></div></div></div></section>
-<section class="b"><div><h2>The pieces</h2><p>The same simple shapes on every board, in felt, wood and marble.</p><div id="all"></div></div></section>
+<section class="b"><div><h2>The pieces</h2><p>The same simple shapes on every board, made of the same material as the squares.</p><div id="all"></div></div></section>
 <section><div><h2>As big as on a phone</h2><div id="three"></div></div></section>
 <script type="module">
 import {BOARD,drawn as piece} from './art/sets.js';import {BOARDS,sounds} from './sound.js';import {Chess} from './chess.js';
-const $=i=>document.getElementById(i),TEXT={soft:'Felt pieces, sewn along the foot, on a cloth board. They land softly.',wood:'Honey and red-brown wood with its grain, on walnut. You hear wood on wood.',clear:'White and slate blue marble with a soft vein. Every move rings bright and clear.'};
+const $=i=>document.getElementById(i),TEXT={soft:'Walnut and maple. The pieces land deep and soft.',wood:'Mahogany and honey-coloured oak. You hear warm wood on wood.',clear:'White and slate grey marble. Every move rings bright and clear.'};
 // Paul Morphy at the opera in Paris, 1858: it has captures, a long castling and checks
 const GAME='e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3 c6 Bg5 b5 Nxb5 cxb5 Bxb5+ Nbd7 O-O-O Rd8 Rxd7 Rxd7 Rd1 Qe6 Bxd7+ Nxd7 Qb8+ Nxb8 Rd8#'.split(' ');
 let set='soft',on=true,ch=new Chess(),n=0;const snd=sounds(()=>({on,board:set}));

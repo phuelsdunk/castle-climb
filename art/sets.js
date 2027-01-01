@@ -1,47 +1,49 @@
-// Three boards, each with pieces of its own material and its own sound: felt (soft), wood (on walnut) and marble (clear). The shapes are the same on all of them, and the brush is the one of the map (P in draw.js): one ink, light from the left, shade and hatching on the right
-import {P,L,E,INK,brush} from './draw.js';
-const f1=n=>+n.toFixed(2);
-// the marks of a material, few and faint: loose fibres in felt, growth lines in wood, one soft vein in marble. They get the box of a shape and the dice
-const felt=(x,y,w,h,r)=>rep(w*h/170,()=>`M${f1(x+r()*w)} ${f1(y+r()*h)}q${f1(r()*3-1.5)} 2 ${f1(r()*6-3)} ${f1(r()*3)}`);
-const wood=(x,y,w,h,r)=>rep(7,i=>{const a=x+w*.44+(i-3)*6.2+r()*2,k=(i-3)*1.1;return`M${f1(a)} ${f1(y-2)}C${f1(a+k+3)} ${f1(y+h*.3)} ${f1(a+k-3)} ${f1(y+h*.65)} ${f1(a+k*1.6)} ${f1(y+h+2)}`});
-const marble=(x,y,w,h,r)=>{const a=x+w*(.1+r()*.3),m=x+w*(.45+r()*.15),n=y+h*(.4+r()*.2);return`M${f1(a)} ${f1(y-2)}C${f1(a+w*.02)} ${f1(y+h*.25)} ${f1(m-w*.2)} ${f1(n-h*.1)} ${f1(m)} ${f1(n)}S${f1(m+w*.12)} ${f1(y+h*.85)} ${f1(m+w*.3)} ${f1(y+h+2)}`};
-// each side as [its colour, the colour of its marks], then the marks: how wide and how strong. Wood has no hatching: together with the growth lines it looked untidy
+// Three boards, each glued together from a light and a dark material, with pieces of the same two and its own sound: walnut (soft), mahogany (wood) and marble (clear). Flat and simple, in the ink of the map, light from the left
+import {L,INK} from './draw.js';
+const f1=n=>+n.toFixed(1),rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+let a=1;const rnd=()=>(a=a*16807%2147483647)/2147483647,dice=s=>{a=[...s].reduce((h,c)=>h*31+c.charCodeAt(0)|0,7)>>>1||1;for(let i=0;i<5;i++)rnd()};
+// one cut of a material on 100 x 100, c: the colour of its marks, o: how strong. Wood: growth lines that flow around an eye, which may lie outside the cut, and pores. Marble: a cloud, a vein with a side arm, a hair
+const wood=(c,o)=>{const ex=rnd()*160-30,ey=rnd()*140-20,w=45+rnd()*40,h=7+rnd()*10,p=rnd()*6,s=rnd()*.1-.05,t=5.2+rnd()*2.6;
+ return rep(Math.ceil(150/t),i=>{const y=i*t-25+rnd()*2;let d='';for(let x=-4;x<=104;x+=12){const q=y-ey;d+=(d?'L':'M')+x+' '+f1(y+s*x+Math.sin(x/26+p+y/40)*1.3+(q<0?-1:1)*h*Math.exp(-Math.abs(q)/(h*1.9)-((x-ex)/w)**2))}return L(d,f1(.5+rnd()*1.1),c,f1(o*(.5+rnd()*.7)))})
+ +L(rep(14,()=>`M${f1(rnd()*100)} ${f1(rnd()*100)}h${f1(2+rnd()*5)}`),.8,c,o)};
+const marble=(c,o)=>{const go=(x,y,dx,dy,n)=>{let d=`M${f1(x)} ${f1(y)}`;for(let i=0;i<n;i++){const u=x+dx*(.3+rnd()*.5)+rnd()*8-4,v=y+dy*(.3+rnd()*.5);x+=dx*(.7+rnd()*.6);y+=dy*(.7+rnd()*.6);d+=`Q${f1(u)} ${f1(v)} ${f1(x)} ${f1(y)}`}return d},m=rnd()<.5?1:-1,x=m>0?rnd()*60-20:60+rnd()*50,v=go(x,-8,m*16,23,6);
+ return L(go(x,-10,m*17,24,6),13,c,o*.3)+L(v,4.5,c,o*.45)+L(v,1.3,c,o)+L(go(x+m*18,24,-m*12,19,5),.9,c,o*.9)+L(go(rnd()*100,-5,m*9,25,5),.7,c,o*.7)};
+// light and dark as [its colour, the colour of its marks], the same for squares and pieces. The dark one is light enough for the ink to show on it. on: how strong the marks are on the board, where they must stay behind the pieces
 const MAT={
- soft:{w:['#f6edd8','#a08a62'],b:['#6b4a36','#c9a888'],marks:felt,wide:1.1,o:.4},
- wood:{w:['#f0cf94','#9a6430'],b:['#74361f','#c88a5c'],marks:wood,wide:1.1,o:.55,nohatch:1},
- clear:{w:['#f4f5f1','#8fa2ab'],b:['#3f5060','#a9bcc8'],marks:marble,wide:2.6,o:.38}};
-// one piece on a box of 45 x 45, every part a shape of its own. They are drawn twice as big, so that hatching and shade have the measures of the map. plain: only the outlines, for the light edge
+ soft:{cut:wood,w:['#ead9b6','#a8875a'],b:['#8a6446','#4b301e'],on:.4},
+ wood:{cut:wood,w:['#e9c484','#a8763a'],b:['#8e4c36','#51241a'],on:.4},
+ clear:{cut:marble,w:['#eceae3','#8d9a9f'],b:['#74858c','#dfe7e8'],on:.28}};
+let id=0;
+// one piece on a box of 100 x 100, three to eight flat shapes. plain: only the outlines, for a light edge
 function body(set,t,c,plain){
- const M=MAT[set],[k,mc]=M[c],thin=c==='w'?INK:'#f0dcb4',up=d=>d.replace(/\d*\.?\d+/g,n=>f1(n*2));brush(t+c+set);
- const tex=(x,y,w,h,r)=>w<14||h<14?'':L(M.marks(x,y,w,h,r),M.wide,mc,M.o),own={w:3.2,nohatch:M.nohatch,tex,flat:plain};
- const p=(d,o)=>P(up(d),k,{...own,...o}),e=(x,y,r)=>E(x*2,y*2,r*2,r*2,k,r<4?{...own,nohatch:1}:own),l=(d,w=2.4)=>plain?'':L(up(d),w,thin);
- // the foot; felt is sewn along it
- const foot=(a,b)=>p(`M${a} 36 C${a-1.6} 36.4 ${a-1.8} 41.2 ${a} 41.5 L${b} 41.5 C${b+1.8} 41.2 ${b+1.6} 36.4 ${b} 36 C28 35.3 17 35.3 ${a} 36Z`)+(set==='soft'?l(`M${a+1.5} 38.7 L${b-1.5} 38.7`,1.6).replace('<path','<path stroke-dasharray="4 4.5"'):'');
- return`<g transform="scale(.5)">${{
- p:()=>p('M19 20 C19 27 17 31 13 36 L32 36 C28 31 26 27 26 20Z')+foot(12,33)+e(22.5,13.3,6.7)+p('M16.6 19 C16.2 20 16.4 21.5 17 21.8 L28 21.8 C28.8 21.4 28.8 19.6 28.2 19 C25 18.4 20 18.4 16.6 19Z',{nohatch:1}),
- r:()=>p('M15.4 19 L29.6 19 L30.2 30 L33 36 L12 36 L14.8 30Z')+foot(11,34)+p('M11 6.5 L16.6 6.5 L16.8 10.2 L19.8 10.2 L20 6.5 L25 6.5 L25.2 10.2 L28.2 10.2 L28.4 6.5 L34 6.5 L33.6 15.6 L30 20 L15 20 L11.4 15.600Z'),
- b:()=>p('M19 27 C19 31 17 33 14.5 36 L30.5 36 C28 33 26 31 26 27Z')+foot(12,33)+p('M22.5 8 C30 13 32.5 19 30.5 24 C29.7 26 28 27 27 28 L18 28 C17 27 15.3 26 14.5 24 C12.5 19 15 13 22.5 8Z')+e(22.5,6.2,2.6)+l('M26 13.8 L22.4 19.6',3),
- n:()=>p('M13.8 36 C13.6 28 19.4 26 20 20.5 C17 22 15.5 25 12 25.5 C9 25.8 7 23 8 20.2 C9.5 16.5 13 14 14.5 10 L14.8 4.3 L20.5 8 C29.5 8.8 35 16 34.5 27 C34.4 31 33.6 33 33 36Z')+foot(12,34)+l('M25.5 12.5 C29.5 16 30.6 21 30 28')+`<circle cx="35.4" cy="28" r="3" fill="${thin}"/>`,
- q:()=>p('M15.5 30 L29.5 30 L32 36 L13 36Z')+foot(11,34)+p('M8 14 L14.5 21.5 L17 9 L22.5 20 L28 9 L30.5 21.5 L37 14 L32.6 31 C27 29.8 18 29.8 12.4 31Z')+[[7.5,12.3],[17,7.5],[28,7.5],[37.5,12.3]].map(([x,y])=>e(x,y,2.5)).join(''),
- k:()=>p('M15.5 30 L29.5 30 L32 36 L13 36Z')+foot(11,34)+p('M21 2.3 L24 2.3 L24 5.6 L27.4 5.6 L27.4 8.8 L24 8.8 L24 14 L21 14 L21 8.8 L17.6 8.8 L17.6 5.6 L21 5.600Z',{flat:1})+p('M22.5 16.5 C26 11.5 38.6 11.6 37.5 20 C36.8 24.5 33.5 27 32.6 31 C27 29.8 18 29.8 12.4 31 C11.5 27 8.2 24.5 7.5 20 C6.4 11.6 19 11.5 22.5 16.500Z')+l('M22.5 17 L22.5 25')}[t]()}</g>`}
-const svg=s=>`<svg viewBox="0 0 45 45" aria-hidden="true">${s}</svg>`;
+ dice(set+t+c);const M=MAT[set],[col,mc]=M[c],dark=c==='b',all=[],g='pg'+id++,marks=`<g id="${g}"${M.cut===wood?' transform="rotate(90 50 50)"':''}>${M.cut(mc,.5)}</g>`; // the grain is there once and runs through all shapes
+ const S=(d,x0,x1)=>{const w=x1-x0,k='pz'+id++;all.push(`<path d="${d}"/>`);return`<path d="${d}" fill="${col}"/><clipPath id="${k}"><path d="${d}"/></clipPath><g clip-path="url(#${k})">${all.length<2?marks:`<use href="#${g}"/>`}<path d="M0 0H${f1(x0+w*.3)}V100H0Z" fill="#fff8e6" opacity="${dark?.16:.35}"/><path d="M${f1(x0+w*.68)} 0H100V100H${f1(x0+w*.68)}Z" fill="#2e1a10" opacity="${dark?.24:.16}"/></g>${L(d,3.4)}`};
+ const bar=(a,b,y,h)=>S(`M${a+3} ${y}H${b-3}Q${b} ${y} ${b} ${y+h/2}T${b-3} ${y+h}H${a+3}Q${a} ${y+h} ${a} ${y+h/2}T${a+3} ${y}Z`,a,b),ball=(x,y,r)=>S(`M${x-r} ${y}a${r} ${r} 0 1 1 ${r*2} 0a${r} ${r} 0 1 1 ${-r*2} 0Z`,x-r,x+r);
+ const stem=(a,y)=>S(`M${50-a} ${y}C${50-a} ${y+20} ${46-a} 73 29 81H71C${54+a} 73 ${50+a} ${y+20} ${50+a} ${y}Z`,29,71)+foot(),foot=()=>bar(22,78,81,11);
+ const s={
+  p:()=>stem(8,44)+ball(50,31,14.5)+bar(35,65,44,7),
+  r:()=>stem(14,40)+S('M25 15H37V23H44V15H56V23H63V15H75V34L67 43H33L25 34Z',25,75),
+  n:()=>S('M31 81C30 66 44 62 45 49C39 52 35 51 32 56C28 61 21 60 19 55C17 50 20 46 23 42C27 36 28 31 32 25L35 9L47 17C64 17 76 32 76 54C76 65 74 73 71 81Z',19,76)+foot()+L('M58 28C67 35 70 47 68 64',3)+L('M37 33h.01',6),
+  b:()=>stem(8,52)+S('M50 17C60 24 67 33 66 41C65.5 46 62 49 60 52H40C38 49 34.5 46 34 41C33 33 40 24 50 17Z',34,66)+L('M59 30L50 40',3.4)+ball(50,12,5)+bar(34,66,51,7),
+  q:()=>stem(11,52)+S('M20 22L34 34L37 15L50 31L63 15L66 34L80 22L70 52H30Z',20,80)+[[20,20],[37,13],[63,13],[80,20]].map(([x,y])=>ball(x,y,4.5)).join('')+bar(30,70,51,7),
+  k:()=>stem(11,52)+S('M46.5 5H53.5V11H60V18H53.5V28H46.5V18H40V11H46.5Z',40,60)+S('M50 31C57 23 76 22 76 34C76 42 70 46 69 52H31C30 46 24 42 24 34C24 22 43 23 50 31Z',24,76)+bar(30,70,51,7)}[t]();
+ // a thin light edge, so that a dark piece stands out on a dark square
+ return plain?all.join(''):`<g fill="none" stroke="#fff6e0" stroke-width="6" stroke-linejoin="round" opacity="${dark?.6:.35}">${all.join('')}</g>${s}`}
+const svg=s=>`<svg viewBox="0 0 100 100" aria-hidden="true">${s}</svg>`;
 // one piece of any set, drawn in full
 export const drawn=(set,t,c)=>svg(body(set,t,c));
-// the pieces of the chosen board are in the page once (sheet), and every board shows them from there. So a new choice changes all of them at once. edge: a light edge around it, drawn, because iPhones leave out a shadow here
+// the pieces of the chosen board are in the page once (sheet), and every board shows them from there. So a new choice changes all of them at once. edge: a wider light edge around it, drawn, because iPhones leave out a shadow here
 export const sheet=set=>[...'wb'].map(c=>[...'pnbrqk'].map(t=>`<g id="pc${c+t}">${body(set,t,c)}</g><g id="pe${c+t}" class="eg">${body(set,t,c,true)}</g>`).join('')).join('');
 export const piece=(t,c,edge)=>svg((edge?`<use href="#pe${c+t}"/>`:'')+`<use href="#pc${c+t}"/>`);
 
-// The boards, as names for the styles (lay() in app.js): colours for plain squares and the last move, for a chosen square, a good and a bad move, and one picture each for light and dark squares, as wide as the board so that neighbours differ
-const url=s=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400' fill='none'>${s}</svg>`)}")`;
-let a=7;const rnd=()=>(a=a*16807%2147483647)/2147483647,rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
-const weave=c=>`<path d="${rep(200,i=>`M${f1(rnd()*400)} ${f1(rnd()*400)}q${f1(rnd()*8-4)} 5 ${f1(rnd()*16-8)} ${f1(rnd()*8)}`)}" stroke="${c}" stroke-linecap="round"/>`; // loose fibres
-// the grain of walnut: growth lines that flow around long eyes [x, y, half width, half height] without crossing, and rings in the eyes. The same lines for both colours, so they run on from square to square
-const EYES=[[95,70,105,19],[330,148,110,20],[120,238,115,20],[310,332,105,19]];
-const grain=c=>{a=7;return`<g stroke="${c}" stroke-linejoin="round" opacity=".36">${rep(41,i=>{const y=i*10+rnd()*4,p=rnd()*1.8;let d='';
- for(let x=0;x<=400;x+=10){let v=y+Math.sin(x/70+p+y/90)*1.6;for(const[ex,ey,w,h]of EYES){const q=y-ey;v+=(q<0?-1:1)*h*Math.exp(-Math.abs(q)/(h*2.2)-((x-ex)/w)**2)}d+=`${x?'L':'M'}${x} ${f1(v)}`}
- return`<path d="${d}" stroke-width="${f1(.7+rnd()*.6)}"/>`})}${EYES.map(([x,y,w,h])=>rep(3,i=>{const k=(i+.6)*.8/3,l=f1(x-w*k),r=f1(x+w*k),b=h*k*1.7;return`<path d="M${l} ${y}Q${x} ${f1(y-b)} ${r} ${y}Q${x} ${f1(y+b)} ${l} ${y}z"/>`})).join('')}</g>`};
-const vein=(c,o)=>`<g stroke="${c}" opacity="${o}">${rep(7,i=>{let x=i*75-90,y=-10,d=`M${f1(x)} ${y}`;while(y<410){const u=x+rnd()*50,v=y+20+rnd()*30;x+=10+rnd()*40;y=v+20+rnd()*30;d+=`Q${f1(u)} ${f1(v)} ${f1(x)} ${f1(y)}`}return`<path d="${d}" stroke-width="${f1(.6+rnd()*2)}"/>`})}</g>`;
+// The grain of the 32 light or dark squares, one picture as wide as the board: every square is a cut of its own, edge on edge, without a line between. 8 cuts, each turned over in 4 ways, and each square a touch lighter or darker, with a soft stain as on paper
+const cuts=(set,c)=>{dice(set+c);const M=MAT[set],mc=M[c][1];
+ const all=`<defs><radialGradient id="g"><stop stop-color="#3a2210" stop-opacity=".08"/><stop offset="1" stop-color="#3a2210" stop-opacity="0"/></radialGradient>${rep(8,i=>`<g id="c${i}">${M.cut(mc,M.on)}<circle cx="${f1(rnd()*100)}" cy="${f1(rnd()*100)}" r="${f1(50+rnd()*40)}" fill="url(#g)"/></g>`)}</defs>`;
+ return`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='800' height='800'>${all}${rep(32,i=>{const y=i>>2,x=i%4*2+(c==='w'?y%2:1-y%2),t=rnd()*.13-.065,n=i*5%8,w=i>>3;
+  return`<svg x="${x*100}" y="${y*100}" width="100" height="100"><use href="#c${n}" transform="translate(${w&1?100:0} ${w&2?100:0})scale(${w&1?-1:1} ${w&2?-1:1})"/><path d="M0 0H100V100H0Z" fill="${t<0?'#2b170a':'#fffaf0'}" opacity="${Math.abs(t).toFixed(2)}"/></svg>`})}</svg>`)}")`};
+// The boards, as names for the styles (lay() in app.js): plain squares, the last move, a chosen square, a good and a bad move, the letters on dark squares, and the grain for light and dark squares
+const board=(k,o)=>({ls:MAT[k].w[0],ds:MAT[k].b[0],...o,lt:cuts(k,'w'),dk:cuts(k,'b')});
 export const BOARD={
- soft:{ls:'#f0e4c3',ds:'#9bb07c',ll:'#f2d37a',dl:'#d0b04a',sel:'#e0a067',right:'#a9c47c',wrong:'#d27a5e',lt:url(weave('#3b2a1b12')),dk:url(weave('#2c3f1a22'))},
- wood:{ls:'#dcc39a',ds:'#906b4a',ll:'#d9d27a',dl:'#a3a04a',sel:'#f2a13a',right:'#8fbf5f',wrong:'#d8503a',lt:url(grain('#80603c')),dk:url(grain('#3f2815'))},
- clear:{ls:'#edf0ec',ds:'#93aab5',ll:'#f0dc8c',dl:'#cbb65e',sel:'#e0a067',right:'#a9c47c',wrong:'#d27a5e',lt:(a=2001549499,url(vein('#7e949e',.2))),dk:url(vein('#f2f8fa',.25))}};
+ soft:board('soft',{ll:'#e6cf6c',dl:'#b39a45',sel:'#e89a4c',right:'#9dbb66',wrong:'#d0593f',dc:'#f6e9cd'}),
+ wood:board('wood',{ll:'#ddd07a',dl:'#a8954a',sel:'#ee8f3c',right:'#93b45c',wrong:'#dd5b40',dc:'#f6e9cd'}),
+ clear:board('clear',{ll:'#f0dc8c',dl:'#c4b05c',sel:'#e5a468',right:'#a3c178',wrong:'#d5725a',dc:'#22180f'})};

@@ -3,8 +3,8 @@
 import {lim} from './life.js';
 // where each recording is in sounds.wav: [start, length] in seconds
 const TAKES={soft:[[.02,.245],[.285,.245],[.55,.245],[.815,.245],[1.08,.245]],click:[[1.345,.112]],take:[[1.477,.236],[1.733,.325],[2.078,.325]],wood:[[2.423,.205],[2.648,.205],[2.873,.205],[3.098,.205],[3.323,.205]],clear:[[3.548,.205],[3.773,.205],[3.998,.205],[4.223,.205]],deep:[[4.448,.225],[4.693,.225]],king:[[4.938,.275]],start:[[5.233,.612]]};
-export const BOARDS={soft:'Felt',wood:'Wood',clear:'Marble'};
-// the weight of a piece: [half tones up, loudness, its recordings on the Felt board: the bright ones for light pieces]
+export const BOARDS={soft:'Walnut',wood:'Mahogany',clear:'Marble'};
+// the weight of a piece: [half tones up, loudness, its recordings on the Walnut board: the bright ones for light pieces]
 const WEIGHT={p:[2.5,.92,[1,4]],n:[1,.92,[1,3]],b:[.5,.92,[1,3,4]],r:[-1,1.04,[0,3]],q:[-2.2,1.1,[0,2]],k:[-3,1.14,[0,2]]};
 // how much of a recording is heard: half with a minute left or less, all of it from ten minutes on, and in between it changes gradually
 const part=left=>lim(.5+.5*Math.log10(Math.max(left,1)/60),.5,1);

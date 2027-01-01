@@ -68,7 +68,7 @@ textarea{width:100%;min-height:80px;border-radius:var(--hand);border:var(--edge)
 <section id="badges" class="wrap" hidden><div class="mh"><button id="mback" aria-label="Back to the map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg></button><h2>Me</h2><span id="mst"></span></div><div id="mart"></div>
   <section id="tip" hidden style="margin:14px 0;background:var(--sun);border:var(--edge);border-radius:var(--hand);padding:14px 16px"><b id="tipt" style="font-size:18px;font-weight:600">Saving the game to your phone</b><p>iPhone: tap Share, then Add to Home Screen. Android: open the browser menu, then Add to Home screen or Install. Do this before you start, because progress stays with the icon.</p></section>
  <div id="rows"></div><div id="you"></div><h3 class="rh">Your ratings</h3><div id="rts"></div><h3 class="rh">Change your look</h3><div id="ed"></div><div id="rgh" hidden><h3 class="rh">Your rating over time</h3><div class="rg" id="rgr"></div></div><div id="hyp"></div>
- <h3 class="rh">Board and sound</h3><div id="snd" role="group" aria-label="Board and sound"></div><p class="soft" id="sndt">You see and hear the material: felt is soft, wood is warm, marble is clear. The faster you drag, the firmer it sounds.</p>
+ <h3 class="rh">Board and sound</h3><div id="snd" role="group" aria-label="Board and sound"></div><p class="soft" id="sndt">You see and hear the material: walnut is deep and soft, mahogany is warm, marble is clear. The faster you drag, the firmer it sounds.</p>
  <h3 class="rh">Settings</h3><p class="soft">Your progress is saved on this device only. Copy your progress code now and then to keep it safe.</p><div class="set"><button class="pill" id="copy">Copy my progress code</button>
  <label class="soft" for="code">Moving from another copy of this game? Paste its code here.</label><textarea id="code" autocomplete="off" spellcheck="false"></textarea>
  <button class="pill" id="restore">Restore from code</button><button class="pill" id="reset">Erase all progress</button><p class="soft" id="setmsg" role="status"></p>
@@ -86,11 +86,11 @@ textarea{width:100%;min-height:80px;border-radius:var(--hand);border:var(--edge)
 #board{position:relative;aspect-ratio:1;outline:2px solid var(--ink);touch-action:none;user-select:none;-webkit-user-select:none}
 #sq{display:grid;grid-template-columns:repeat(8,1fr);height:100%}
 #sq button{min-height:0;background:var(--lt) 0 0/800% var(--ls);position:relative;color:#5b4a38;aspect-ratio:1}
-#sq .d{background-color:var(--ds);background-image:var(--dk);color:#33261a}
+#sq .d{background-color:var(--ds);background-image:var(--dk);color:var(--dc)}
 #sq button:focus-visible{outline-offset:-3px;z-index:1}
 #sq small{position:absolute;font-size:10px;line-height:1;right:3px;bottom:2px;font-weight:600}#sq small.r{left:3px;top:3px;right:auto;bottom:auto}
 #sq .last{background-color:var(--ll)}#sq .last:where(.d){background-color:var(--dl)}
-#sq .sel,#sq .hint{background-color:var(--sel)}#sq .good{background-color:var(--right)}#sq .bad{background-color:var(--wrong)}#sq .chk{background-image:radial-gradient(#b8452c 30%,transparent 75%);background-size:100%}
+#sq :is(.last,.sel,.hint,.good,.bad){color:#22180f}#sq .sel,#sq .hint{background-color:var(--sel)}#sq .good{background-color:var(--right)}#sq .bad{background-color:var(--wrong)}#sq .chk{background-image:radial-gradient(#b8452c 30%,transparent 75%);background-size:100%}
 #sq .to::after{content:"";position:absolute;inset:34%;border-radius:50%;background:#3b2a1b55}
 #sq .cap::after{inset:4%;background:none;border:5px solid #3b2a1b55}
 #pcs{position:absolute;inset:0;pointer-events:none}
@@ -119,7 +119,7 @@ textarea{width:100%;min-height:80px;border-radius:var(--hand);border:var(--edge)
 @media(max-width:400px){#act .big{font-size:20px}#play:not(.ex) #pt:not(:has(span)){font-size:20px;line-height:1.1;text-wrap:balance}}
 /* captured pieces */
 #xt i{font-style:normal;color:var(--soft)}
-.tk{display:flex;align-items:center;gap:5px;height:21px}.tk span{display:inline-flex;align-items:center}.tk i{width:21px;height:21px;flex:none}.tk i+i{margin-left:-11px}.tk svg{width:100%;height:100%;display:block;overflow:visible}.eg *{fill:none;stroke:var(--card);stroke-width:11.2;stroke-linejoin:round;stroke-linecap:round}.tk b,.pl .tk b,.g .tk b{font-size:14px;line-height:1;font-weight:600;flex:none}.tk em,.g .tk em{font-style:normal;font-weight:600;font-size:14px;line-height:1;color:var(--acc)}.g .tk em.no{color:var(--bad)}
+.tk{display:flex;align-items:center;gap:5px;height:21px}.tk span{display:inline-flex;align-items:center}.tk i{width:21px;height:21px;flex:none}.tk i+i{margin-left:-11px}.tk svg{width:100%;height:100%;display:block;overflow:visible}.eg *{fill:none;stroke:var(--card);stroke-width:12.4;stroke-linejoin:round;stroke-linecap:round}.tk b,.pl .tk b,.g .tk b{font-size:14px;line-height:1;font-weight:600;flex:none}.tk em,.g .tk em{font-style:normal;font-weight:600;font-size:14px;line-height:1;color:var(--acc)}.g .tk em.no{color:var(--bad)}
 @media(max-width:400px){.pl .tk{gap:3px}.pl .tk i{width:19px;height:19px}}@media(max-width:350px){.pl .a{display:none}}
 /* the rows of board.js: the captured pieces (.ts), or the players with them (.pl). .tw holds the captured pieces, .ck the clock or whose move it is */
 .ts{display:flex;align-items:center;justify-content:space-between;height:38px;flex:none;padding:8px 16px 9px}:is(.ts,.pl):empty{display:none}.tw .tk{margin-left:-3px}.ts .ck{font-size:17px;line-height:21px;padding:0 8px;border-radius:7px;min-width:0}
