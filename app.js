@@ -12,9 +12,9 @@ import {board} from './board.js';
 import {LEVEL} from './music.js';
 import {music} from './engine.js';
 import {sounds,touch,BOARDS} from './sound.js';
-import {item,goal,metal} from './gear.js';
+import {goal} from './gear.js';
 import {RATINGS} from './life.js';
-import {picture,anybody,gearOf,clothes,editor,FREE,CLOTHES} from './people.js';
+import {picture,gearPicture,anybody,gearOf,clothes,editor,FREE,CLOTHES} from './people.js';
 import {diary,dayOf} from './diary.js';
 import {mystyle} from './mystyle.js';
 import * as fish from './fish.js';
@@ -115,8 +115,9 @@ $('mart').innerHTML=sketch('^l,300 mountain@-60,214*.8 mountain@352,212*.9 mill@
 // you, the same on the map and in a game. S.me: the free things, drawn by chance the first time, and the clothes you wear. full: from head to foot, mood: 'think' for the thinking face
 const mine=mood=>{S.me??=anybody();S.me.wear=clothes(S.pg,S.me.wear);return{...S.me,gear:gearOf(S.n<PLACE?-1:RANK.indexOf(rank()),RATINGS.map(k=>S.gp[k])),think:mood==='think'}},hero=(mood,full)=>picture(mine(mood),full);
 // on Me: your picture, where the clothes come from, and everything you can change
-function mirror(){const art=hero(1,1),[o,k]=CLOTHES[S.me.wear],n=10-S.pg.length;$('you').innerHTML=`<div>${art}</div><h3>${k}</h3><p class="soft">${n>0?`After ${n} more game${n>1?'s':''} your favourite opening gives you new clothes.`:o?`Your clothes come from your favourite opening: ${o}.`:'Your clothes come from your favourite opening, once it has a name.'} Your ratings give you the gear.</p><div class="ed">${editor(S.me)}</div><button class="pill" data-any>Surprise me</button>`}
-$('you').onclick=e=>{const d=e.target.closest('button')?.dataset;if(!d)return;if(d.k)S.me[d.k]=(S.me[d.k]+ +d.d+FREE[d.k])%FREE[d.k];else Object.assign(S.me,anybody());save();mirror();$('you').querySelector(d.k?`[data-k=${d.k}][data-d="${d.d}"]`:'[data-any]').focus({focusVisible:false})};
+function mirror(){const art=hero(1,1),[o,k]=CLOTHES[S.me.wear],n=10-S.pg.length;$('you').innerHTML=`<div>${art}</div><h3>${k}</h3><p class="soft">${n>0?`After ${n} more game${n>1?'s':''} your favourite opening gives you new clothes.`:o?`Your clothes come from your favourite opening: ${o}.`:'Your clothes come from your favourite opening, once it has a name.'} Your ratings give you the gear.</p>`;
+ const m=mine();$('rts').innerHTML=ratings().map(o=>`<div>${gearPicture(m,o.i)}<span><b>${o.n}</b><small>${o.t}</small></span><em>${o.r||'–'}</em></div>`).join('');$('ed').innerHTML=`<div>${art}</div><div class="ed">${editor(S.me)}</div><button class="pill" data-any>Surprise me</button>`}
+$('ed').onclick=e=>{const d=e.target.closest('button')?.dataset;if(!d)return;if(d.k)S.me[d.k]=(S.me[d.k]+ +d.d+FREE[d.k])%FREE[d.k];else Object.assign(S.me,anybody());save();mirror();$('ed').querySelector(d.k?`[data-k=${d.k}][data-d="${d.d}"]`:'[data-any]').focus({focusVisible:false})};
 // on Me: the games that aren't finished, and the diary
 function rows(){$('rows').innerHTML=VS.cards()+row('diary',sketch('^0 book@150,222*1.1','100 138 100 100'),'Diary',DI.today(),'›')}
 const row=(g,i,b,s,e)=>`<button class="row" data-g="${g}">${i}<span><b>${b}</b><span class="soft">${s}</span></span><em>${e}</em></button>`;
@@ -126,11 +127,11 @@ const spots={left:k=>!P.length?0:k==='daily'?3-daily().done.length:k==='fix'?VS.
   // the repair shop: moments from your games first, then openings, then puzzles
   VS.waiting()?VS.fixes():S.om.length?OP.fix():missed().length?next('review'):toast('Nothing to repair. Well done!')}};
 // all five ratings: puzzles, and one for each group of games
-const ratings=()=>{const k=rank(),nx=RANK.find(r=>r[0]>k[0]);return[{n:'Puzzles',r:S.n?S.r:0,i:piece(k[1],'w').replace('0 0 45 45','4 3 37 39'),t:S.n<PLACE?'Still finding your level':nx?`${k[2]} banner. ${nx[2]} at ${nx[0]}`:'King banner, the highest'},
- ...[['bullet','Bullet'],['blitz','Blitz'],['rapid','Rapid'],['no','Daily and No clock','Daily']].map(([g,n,s])=>({n,s,r:!S.gp[g]?0:g==='no'?S.gr:S.gs[g]?.r||0,i:item(g,metal(S.gp[g])),t:goal(g,S.gp[g])}))]};
+const ratings=()=>{const k=rank(),nx=RANK.find(r=>r[0]>k[0]);return[{n:'Puzzles',r:S.n?S.r:0,i:'banner',t:S.n<PLACE?'Still finding your level':nx?`${k[2]} banner. ${nx[2]} at ${nx[0]}`:'King banner, the highest'},
+ ...[['bullet','Bullet'],['blitz','Blitz'],['rapid','Rapid'],['no','Daily and No clock']].map(([g,n],i)=>({n,r:!S.gp[g]?0:g==='no'?S.gr:S.gs[g]?.r||0,i:['sword','shield','cape','armour'][i],t:goal(g,S.gp[g])}))]};
 // your rating over time, first for the speed you played last
 function past(){const now=Date.now(),l=Object.entries(S.rh).filter(([,p])=>p.length),of=k=>k==='no'?S.gr:S.gs[k]?.r;$('rgh').hidden=!l.length;if(l.length)graph($('rgr'),{lines:Object.fromEntries(l.map(([k,p])=>[k,[...p,[now,of(k)||p.at(-1)[1]]]])),k:l.reduce((a,b)=>b[1].at(-1)[0]>a[1].at(-1)[0]?b:a)[0]},now)}
-function me(){rows();mirror();$('mst').textContent=streak()?`${streak()}-day streak`:'';MY.show();past();$('rts').innerHTML=ratings().map(o=>`<div${o.r?'':' class="no"'}>${o.i}<span><b>${o.n}</b><small>${o.t}</small></span><em>${o.r||'–'}</em></div>`).join('');
+function me(){rows();mirror();$('mst').textContent=streak()?`${streak()}-day streak`:'';MY.show();past();
  const now=S.snd?BOARDS[S.sb]?S.sb:'soft':'';for(const b of $('snd').children)b.setAttribute('aria-pressed',b.dataset.b===now)}
 
 /* ---------- board ---------- */
