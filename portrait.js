@@ -6,13 +6,9 @@ const NEAR=.645,TILT=42*Math.PI/180,[WW,WH]=WORLD;
 const V=(x,y,z)=>new T.Vector3(x,y,z),PAD=26,GRID=Object.fromEntries(['gx','gy','gz','go','gs'].map(k=>[k,{value:V(1,1,1)}])),
  SPOT=`uniform vec3 gx,gy,gz,go,gs;vec4 spot(vec3 w){w-=vec3(${WORLD[0]/2}.,-${WORLD[1]/2}.,0.);vec2 p=floor(vec2(dot(gx,w),dot(gy,w))*256.+.5)/256.;return vec4((p+go.xy)/gs.xy,-dot(gz,w)/40000.,1.);}`;
 const TONE='vec3 tone(vec3 c,vec3 n,float k){vec3 q=n*n;k*=q.x*(n.x>0.?.7:.9)+q.y*(n.y<0.?1.:.8)+q.z*(n.z>0.?1.07:.6);k=k>.93?1.06:k>.78?.9:.72;return c*k*mix(vec3(.93,.95,1.12),vec3(1.),smoothstep(.68,.98,k));}';
-const drawn=({alpha=1,mark=1}={})=>new T.ShaderMaterial({side:T.DoubleSide,transparent:alpha<1,depthWrite:alpha===1,uniforms:{...GRID,alpha:{value:alpha*mark}},vertexShader:`${SPOT}attribute vec3 color;varying vec3 tint,q;
-void main(){mat4 m=modelMatrix;
-#ifdef USE_INSTANCING
-m=m*instanceMatrix;
-#endif
-vec4 w=m*vec4(position,1.);tint=color;q=mat3(m)*position;gl_Position=spot(w.xyz);}`,fragmentShader:`uniform vec3 gz;varying vec3 tint,q;uniform float alpha;${TONE}
-void main(){vec3 n=normalize(cross(dFdx(q),dFdy(q)));if(dot(n,gz)<0.)n=-n;gl_FragColor=vec4(tone(tint,n,1.),alpha);}`});
+const drawn=()=>new T.ShaderMaterial({side:T.DoubleSide,uniforms:{...GRID},vertexShader:`${SPOT}attribute vec3 color;varying vec3 tint,q;
+void main(){mat4 m=modelMatrix;vec4 w=m*vec4(position,1.);tint=color;q=mat3(m)*position;gl_Position=spot(w.xyz);}`,fragmentShader:`uniform vec3 gz;varying vec3 tint,q;${TONE}
+void main(){vec3 n=normalize(cross(dFdx(q),dFdy(q)));if(dot(n,gz)<0.)n=-n;gl_FragColor=vec4(tone(tint,n,1.),1.);}`});
 const NOISE='uniform float ft;float fh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float fn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(fh(i),fh(i+vec2(1,0)),f.x),mix(fh(i+vec2(0,1)),fh(i+vec2(1,1)),f.x),f.y);}';
 const geo=o=>{const g=new T.BufferGeometry();for(const k in o)g.setAttribute(k,new T.BufferAttribute(new Float32Array(o[k]),3));return g},canvas=(a,b)=>{const c=document.createElement('canvas');c.width=a;c.height=b;return c};
 // gl: the renderer of the map, so that the phone needs only one. Returns what makes a picture of one figure

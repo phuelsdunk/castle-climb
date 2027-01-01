@@ -174,7 +174,7 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
  // the shortest way over what you know, or over any road when there is none
  const way=(to,any)=>{const from={[here]:null},q=[here];for(const i of q){if(i===to){const l=[];for(let j=to;from[j];j=other(from[j],j))l.unshift(from[j]);return l}for(const e of of(i))if(any||open(e)){const j=other(e,i);if(!(j in from)&&(any||c.shown.has(j)||been(j))){from[j]=e;q.push(j)}}}};
  // a tap on the land: the place whose building is there or nearly there. Far away it brings you closer
- function tap(X,Y){if(busy||!c)return;if(E.eye.Z<WIDE){const[a,b]=E.at(X,Y);return E.fly(a,b,NEAR)}let best=null,d=26;for(const o of L)if(o.w&&o.spots)for(const[i,[x,y]]of o.spots.flatMap(i=>[G(i,o),o.w.vents[i]].flatMap(p=>p?[[i,p]]:[]))){const k=E.eye.Z,[a,q]=E.on(x+o.at[0],y+o.at[1],o.g.high(x,y)),s=Math.max(0,Math.abs(a-X)-44*k)+Math.max(0,Y-q-22*k,q-115*k-Y);if(s<d){d=s;best=[o,i]}}
+ function tap(X,Y){if(busy||!c)return;if(E.eye.Z<WIDE){const[a,b]=E.at(X,Y);return E.fly(a,b,NEAR)}let best=null,d=26;for(const o of L)if(o.g&&o.spots)for(const[i,[x,y]]of o.spots.flatMap(i=>[G(i,o),o.w.vents[i]].flatMap(p=>p?[[i,p]]:[]))){const k=E.eye.Z,[a,q]=E.on(x+o.at[0],y+o.at[1],o.g.high(x,y)),s=Math.max(0,Math.abs(a-X)-44*k)+Math.max(0,Y-q-22*k,q-115*k-Y);if(s<d){d=s;best=[o,i]}}
   {const[x,y]=G(c.hub),k=E.eye.Z*1.34,[a,q]=E.on(x+c.at[0],y+c.at[1]+QUAY,c.g.high(x,y));if(!best&&ships()&&Math.abs(a-X)<56*k&&Math.abs(q-15*k-Y)<40*k)return moor()}
   if(!best)return;const[o,i]=best;if(o!==c)return port();if(i===here)return dock?pier(false):play();go(i)}
  // to any place you tap, or as far as the roads go: then you stand at the level that opens the way (blocker())

@@ -1,28 +1,29 @@
-# All 374 places, drawn from their names
+# From a 2D sketch into the game
 
-A mockup, not part of the app and not approved yet: every place on the map as a sketch and in pen and watercolour.
+How the 374 places and the land got their look (version 13.0), and how to change or add a drawing. Why we do it this way is in `docs/game-design.md`, "One hand draws everything". The drawings themselves are part of the app, in `art/`; here are the words they are made from and the checks.
 
-- `places.json`: the places with their land and kind. `places.txt`: one line per place says what is drawn.
-- `kit.js`, `parts.js`, `things.js`: the shapes, buildings, things and people the drawings are put together from.
-- `node render.cjs colour out.png 6 1 France` draws one sheet (`sketch` for ink only; a land or keys of places). It stops when a place has no drawing or two are the same.
-- `node all.cjs` makes the pictures of every land in `out/`. Both need Playwright, `all.cjs` also Pillow.
+## Change or add a place
 
-## In 3D (`3d/`)
+1. **Write its line** in `3d/places.txt`: the ground, then parts with their spot and size, for example `^c,90 keep@190,218*.75#o banner@116,230*1.35#r.y`. `^c,90` is the ground (`l` grass, `a` sand, `s` stone, `w` water …) and how wide it is, `@x,y` where (150,220 is the middle), `*` how big, `#` colours, `/` a variant.
+2. **Look at the sketch:** `node render.cjs sketch out.png 6 1 France` (ink only) or `colour`; a land or keys of places. It stops when a place has no drawing or two are the same. `places.txt` beside it holds the first 2D lines.
+3. **A new part** gets drawn flat in `art/draw.js` and built in `art/parts3.js` or `art/things3.js`, under the same name.
+4. **Compare both,** in `3d/`: `node run.mjs` (can every place be built?), `node sheet.cjs out.png 4 1 "0,45,90,180" 65` (one place from several sides), `node check.cjs front 0 30` (every 30th place: how much of the outline is shared with the sketch). `angles.js` holds flat sketches from other sides; `node check.cjs angle`, `turned 90` and `turned 180` compare with those. `node stat.mjs` sums up.
+5. **Bring it into the game:** `node app.mjs` writes `art/places.json` with the size of each place, so that none reaches over its neighbour. Then `node tools/test.mjs`, and look at it on the map from near, from far and turned (`tools/map/shot.cjs`).
 
-The same places as real models for three.js, painted by two shaders so that they look like the drawings from every side.
+All but `run.mjs` and `app.mjs` need Playwright. `python3 page.py` in `3d/` makes `3d/page/`, where drawing and model stand side by side or under a slider and turn together.
 
-- `kit3.js`, `parts3.js`, `things3.js`: shapes, buildings, things. `place()` at the end of `things3.js` puts a place together from its line in `3d/places.txt` (two lines differ from the 2D ones). `look.js`: the shaders, watercolour first, then the ink.
-- `angles.js`: 2D sketches of things from other sides, and `turned()`, which puts a whole place together from its ground plan, seen from behind or from the side. The plan comes from the models, the outlines from the drawings.
-- Run `python3 page.py` in `3d` first. Then `node run.mjs` checks that every place can be built, `node check.cjs front`, `node check.cjs turned 180`, `node check.cjs turned 90` and `node check.cjs angle` lay models over sketches (shared area of the outlines), and `node stat.mjs` sums it up. Serve `page/` to look around.
-- Result: at least 70% shared for 356 of 374 places from the front, 355 of 374 from behind and 52 of 55 from the side. The side works only for places whose things all have a sketch from there. The others are mostly thin things or things with air between them.
-- `page/` shows the drawing and the model with one camera, side by side or with a slider. `turntable.js` turns the flat drawings: each thing moves over the ground plan, gets narrower as its model does, and changes to a sketch from `angles.js` where there is one. So between those angles the 2D side leans on the model and proves nothing about it.
+Results: front, 374 places, 85% shared in the middle, 356 above 70%. Behind: 84%. From the side, 55 places that have all their sketches: 86%. Low ones are mostly thin things, or things with air between them.
 
 ## The land (`land/`)
 
-The whole map in the same look: the land of the terrain generator (`land/N.json` and `land/N.relief` of the app) with all 374 places on it, seen with a parallel camera.
+- `node plan.mjs` cuts one square out of each land as the generator made it, `sketch.cjs` draws it flat from any side. Hills and mountains are simple shapes there.
+- `QUICK=1 node check.cjs out 0,180 Sicily France` lays the map of the game (`docs/opening-map/3d.html`) over these sketches, `python3 stat.py out` sums up. In the mockup the water shared 88% and the mountains 72%. Rivers alone score low, because they are thin. The sketch takes its positions from the same generator, so this tests shapes, camera and what hides what, not where things are.
 
-- `plan.mjs` reads the generator's files and writes what the page needs, and `plans.json`: one piece of each land (900 by 700 steps) for the sketches. `ground.js` makes the shape of the land, `themes.js` holds the colours and the plants of each land.
-- `sketch.js` and `sketch.cjs` draw such a piece flat, from any side. Hills and mountains are simple shapes standing where the generator has a top.
-- `world.js` draws the 3D map, `worker.js` builds the places beside it, `index.html` is the page. The shaders are those of `3d/look.js`.
-- Run `python3 page.py` in `3d`, then here `node plan.mjs` and `python3 page.py sketches` (about a minute). Serve `page/` to look around.
-- `QUICK=1 node check.cjs folder 0,90,180,270 Sicily France` lays the 3D map over the sketches, and `python3 stat.py folder` sums it up. Ten lands from four sides: the water shares 88% of its area (lowest 60%), the mountains 72% (lowest 61%). The sketch takes the positions from the same generator, so this tests the shapes, the camera and what hides what, not where things are.
+## What we learned
+
+- Sketch far from the finished look first. All 374 were drawn before one was built, and mistakes cost a minute each.
+- The flat sketch is not always right. When model and sketch differ, look at both before changing one.
+- A thing needs a clear outline from every side. What only works from the front (a flat sign, a lid) shows as soon as the map turns.
+- The line must be made after the model, from what is side by side on the screen. Lines drawn on the model got thick and thin with the angle.
+- Look at a drawing small. Under 20 dots only its biggest shapes should be left.
+- Draw more dots than the screen shows, or thin lines get steps.

@@ -53,13 +53,36 @@ Curiosity predicted enjoyment best in the study above, so the openings became a 
 - **Nobody gets stuck:** after three tries the road appears without a win. No prizes by chance, no waiting, no missing out. The land can be made out through the mist from the start, and only Champions' Isle comes as a surprise.
 
 ### One hand draws everything
-Our own choice, made with the player after comparing many looks (December 2026). A piece with soft light, shine and a thin smooth line looked like a plastic toy on a drawn map, however finely it was made. So everything you can play or be, places and pieces, shares:
+Our own choice, made with the player after comparing many looks (December 2026 and January 2027). The map, its 374 places and every screen look as if one person had drawn them with pen and watercolour on paper. Only your own piece and the opponents still have the look from before; they get their own redesign.
 
-- **The paint:** flat, full colours in three shades by direction (`TONE` in `world.js`), no shine.
-- **The line:** dark, strong and a little uneven, as thick on a piece as on a house beside it.
-- **The place:** a piece stands in the scene. It is never a picture laid over the map.
+**Draw first, then build.** What a place looks like was decided in flat sketches, before anything was built:
 
-Tried and not taken: a map as finely made as the pieces (the hard corners are what makes the watercolour charming), pieces cut from few flat sides (harder to recognise), and colours that bleed into each other.
+1. **Sketch from the name.** Every place got a 2D sketch that shows what its name says, without looking at the old map. Flat drawings are quick, so the player could see all of them and say no.
+2. **One line of words for each place.** A drawing is a list of parts ("castle here, crown there"). The 2D drawing and the 3D model read the same list, so they can't drift apart.
+3. **Build the same parts in 3D,** out of simple shapes with flat colours.
+4. **Two shaders make it a drawing again.** The first paints: flat colour, a darker side, hatching, grain. The second looks at what lies side by side and puts ink where one shape ends and the next begins, with a slightly trembling hand. So the line is right from every side.
+5. **Check with sketches from other sides.** Things and land were sketched flat from the side and from behind, too, and the outlines laid over the model. A place passes when about 85% of the area is shared. That found animals inside hills, a flat lid and a knight that looked like a post.
+6. **Look at it in the game,** at every zoom and turned, because a good drawing can still be a blot when it is small.
+
+How to do each step: `docs/places-look/README.md`.
+
+**The camera is parallel.** Nothing gets smaller with distance and nothing leans. So moving the map only slides the picture, like paper on a table: no thing may move against another, change its size or flicker (the player's wish). It moves by whole dots, and names and the piece move with the same steps. `tools/map/pan.cjs` compares two pictures dot by dot.
+
+**Every zoom is its own drawing,** as on paper maps, where a map of a town and one of a country don't show the same things. Just making everything smaller gave black blots:
+
+| Distance | What changes |
+|---|---|
+| Very near | Everything, with the finest lines on trees too |
+| Normal | Places in full, trees with only their bigger shapes |
+| A land (names of places go) | Fewer trees, but each a little bigger. Places a little bigger, without small parts |
+| A continent | Trees and places as their biggest shapes only. Roads stay at least two dots wide on each side. Softer ink |
+| The whole world | Only land, sea and mountains, and the names of the lands |
+
+- Hatching, grain and the tremble of the pen belong to the land and grow with it. When they would get too fine or too coarse, the next size fades in slowly. Anything that kept its size on the screen raced over the land while zooming.
+- Lines need more dots than the screen has: drawn dot by dot they had steps. So the picture is painted twice as fine and then averaged.
+- What is thinner than its own ink line doesn't belong on the map. Small fences were only black bars, so they are gone.
+
+**The same on every screen.** Paper, ink lines, corners that look cut by hand, a lettered title and a calm text face. One red button says what comes next. The board stays quiet and clear, because there you have to think: no picture behind it, and light and dark squares easy to tell apart.
 
 ## Learning
 

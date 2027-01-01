@@ -1,7 +1,7 @@
 // node render.cjs <colour|sketch> <out.png> <cols> <scale> [keys or land] : one sheet
 const {chromium}=require('playwright'),fs=require('fs'),D=__dirname+'/';
 const places=JSON.parse(fs.readFileSync(D+'places.json')),spec={};
-for(const l of fs.readFileSync(D+'places.txt','utf8').split('\n')){const i=l.indexOf('|');if(i>0)spec[l.slice(0,i).trim()]=l.slice(i+1)}
+for(const l of fs.readFileSync(D+'3d/places.txt','utf8').split('\n')){const i=l.indexOf('|');if(i>0)spec[l.slice(0,i).trim()]=l.slice(i+1)}
 for(const p of places)spec[p.key]??=spec[p.name];
 {const miss=places.filter(p=>!spec[p.key]),used=places.length;if(miss.length)throw Error('no drawing: '+miss.map(p=>p.name));const s=places.map(p=>spec[p.key]);if(new Set(s).size<used)throw Error('two places look the same')}
 module.exports={places,spec,async sheet(page,list,mode,cols){
