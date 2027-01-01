@@ -58,7 +58,7 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
  // the sea is a road too: no pier, ship or lane before the first harbour is passed. Whoever may sail to the special island has long been at sea
  const ships=()=>isle||LANDS.slice(0,3).some(l=>free(l.hub));
  const G=(i,o=c)=>o.w.at[i],of=i=>c.w.ways.filter(e=>e.a===i||e.b===i),key=i=>ps[i].key;
- // hit: finished once, both: with both colours, free: its roads are there. Until 15.9 three tries opened them too (t, not counted any more): those stay open. on: the roads that are there, grow: those that have just appeared
+ // hit: finished once, both: with both colours, free: its roads are there. Until 15.10 three tries opened them too (t, not counted any more): those stay open. on: the roads that are there, grow: those that have just appeared
  const been=i=>lvl(i)?!!(S().b[key(i)]||ps[i].got||x.S().ev[i]):!!S().b[i],hit=i=>lvl(i)&&(ps[i].got>0||ps[i].built),both=i=>lvl(i)&&(ps[i].built||ps[i].by.every(n=>n>0)),passed=i=>hit(i)||S().t[key(i)]>=3,free=passed;
  // whoever played before version 12 finds the special island open
  const older=()=>{const m=S(),a=x.S();if(m.v===4)return;if(a.n||a.xp||ps.some(p=>p.got))m.b.champ=1;m.v=4};
