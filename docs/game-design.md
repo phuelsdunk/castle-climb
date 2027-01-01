@@ -80,8 +80,24 @@ How to do each step: `docs/places-look/README.md`.
 
 - Hatching, grain and the tremble of the pen belong to the land and grow with it. When they would get too fine or too coarse, the next size fades in slowly. Anything that kept its size on the screen raced over the land while zooming.
 - Lines need more dots than the screen has: drawn dot by dot they had steps. So the picture is painted twice as fine in both directions and then averaged (supersampling), on every screen up to 21 million painted dots: all phones, most tablets and laptops. A device that can't keep up paints fewer.
-- Speed (audit for 13.0, `docs/opening-map/README.md` says how it was measured): nearly all the time goes into the dots, not into the models or the script.
+- Speed (audit for 13.0, `docs/opening-map/README.md` says how it was measured): nearly all the time goes into the dots, not into the models or the script. So think twice before a shader gets more noise or reads more pictures, and keep lists out of shaders: they made the ink more than twice as slow. All of it was measured without a graphics chip, not yet on a real phone.
 - What is thinner than its own ink line doesn't belong on the map. Small fences were only black bars, so they are gone.
+
+**What makes a drawing work** (learned on the places; it holds for people and their gear too):
+
+- Few big shapes beat many tiny ones. Every shape gets its own light, shade and hatching, so a crowd of small ones looks restless.
+- Ink comes where one shape ends and another begins, at sharp folds and at steps in depth. What should stand out needs a shape of its own: a sword that is one shape with the hand gets no line between them.
+- The outline alone must say what it is. On the map the smallest shapes are left out, so keep fine details for where a thing is shown big.
+- Everything has thickness: a cape, a banner or a sign as flat as paper disappears from the side.
+- Judge it at its real size on a phone, not on a big picture.
+- North is always up (the player's wish, since 13.0): on the map everything is seen from one side only. Checking the other sides still finds mistakes, and pictures elsewhere may show them.
+
+**When your piece and the opponents get this look,** some things stay as they are:
+
+- Whoever you have met stays the same person: name, habits, age and past are drawn from one number in a fixed order. Anything new, such as clothes, needs draws of its own (`dice(who, 'clothes')`), never one in between.
+- The thinking face after a mistake stays, kind and never stern.
+- Phones without WebGL still see a flat drawing of everybody (`gear.js`), so both change together.
+- One paint for all: the shader of their own (`portrait.js`) can then go. The app keeps to a single WebGL renderer, the one of the map.
 
 **The same on every screen.** Paper, ink lines, corners that look cut by hand, a lettered title and a calm text face. One red button says what comes next. The board stays quiet and clear, because there you have to think: no picture behind it, and light and dark squares easy to tell apart.
 
