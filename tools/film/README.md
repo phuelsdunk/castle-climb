@@ -24,3 +24,8 @@ The faults of round 4 are fixed since, but nobody graded that. No person has gra
 - One line of Stockfish is no proof. Check a promise against their second best answer, or all of them. Clear its memory before each question, or the same film comes out differently.
 - Never ask Stockfish about a position where the side that just moved stands in check: it crashes and the script hangs.
 - Still weak: king moves, pawn races, "That makes your idea possible" without a reason, and films over 30 seconds.
+
+## The quick film
+The player's wish since the first long ones: a tiny analysis, a few seconds, for openings, games and puzzles alike. `quick.mjs` cuts it from the long film (`mistake.mjs`, `film.mjs`): their answer with one reason, then back and the better move with one reason; a solved puzzle shows only the key moment and what it brought. The long film stays for a later "Look deeper" in the explorer.
+- `node try.mjs cases.jsonl films.json` makes them and prints them, `node cut.mjs films.json > pages/quick/cases.json` is what the page needs.
+- `pages/quick`: play them, mark them, copy the marks. It also needs `chess.js`, `taken.js`, `explain.js` and `fish.js` from the app beside it.

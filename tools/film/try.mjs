@@ -1,0 +1,6 @@
+import fs from 'fs';import {Chess} from '../../chess.js';import {each} from './sf.mjs';import {engine} from './film.mjs';import {quick,quickPuzzle,quickTime} from './quick.mjs';
+// makes quick films: node try.mjs cases.jsonl out.json [how many]
+const l=fs.readFileSync(process.argv[2],'utf8').trim().split('\n').slice(0,process.argv[4]||1e9).map(JSON.parse),O=new Map();
+await each(l,async(o,E)=>{if(!O.has(E))O.set(E,engine());try{Object.assign(o,o.mv?await quickPuzzle(E,O.get(E),o):await quick(E,o));delete o.long}catch(e){console.log('ERR',o.id,e.stack.slice(0,300))}});O.forEach(e=>e.quit());
+const ok=l.filter(o=>o.quick);fs.writeFileSync(process.argv[3],JSON.stringify(ok));const T=ok.map(o=>quickTime(o.quick)).sort((a,b)=>a-b);console.log(ok.length,'films, half under',T[T.length>>1].toFixed(1),'longest',T.at(-1).toFixed(1));
+for(const o of ok.slice(0,40)){const g=new Chess(o.fen);if(o.mv)g.move({from:o.mv[0].slice(0,2),to:o.mv[0].slice(2,4),promotion:o.mv[0][4]});const f=g.fen();let h=new Chess(f);console.log('\n'+o.kind,o.id,f);for(const s of o.quick){if(s.back)h=new Chess(f);console.log('  ',s.back?'<<':'',s.p.map(u=>h.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}).san).join(' '),'|',s.t,'|',s.d,s.want?'→'+s.want:'')}}

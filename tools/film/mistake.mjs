@@ -1,6 +1,7 @@
 // writes the film of a mistake (an opening or a game) from rules and Stockfish, nothing by hand. Everything here runs in the app too: E.ask is fish.many() with a number of nodes.
 // Scenes: {m: a move that is played, them: 1 for theirs, g: [moves] only imagined, back: 1 for first back to before the mistake, t: title, d: text, a: arrows [from, to, colour], r: rings [square, colour]}
 import {Chess} from '../../chess.js';
+import {seconds} from './time.mjs';
 import {explain,skipped,answered,targets,kingOf,near,all,material,between,names,next,points,safeMoves,atHome,passed,pawns,row,reach,SOFT,NAME,VAL,other,play} from './ex.mjs';
 const Y='y',R='r',W='w',N=t=>NAME[t],uci=m=>m.from+m.to+(m.promotion||''),cap=s=>s[0].toUpperCase()+s.slice(1),chance=cp=>100/(1+Math.exp(-.00368208*cp)),an=n=>'a '+n;
 const at=(fen,l=[])=>{const g=new Chess(fen);for(const u of l)play(g,u);return g};
@@ -72,13 +73,13 @@ export async function mistake(E,{fen,u,past=[]},short){
   if(f.captured&&!free&&P.mv[1]&&P.mv[1].m.to!==f.to&&!P.mv[0].check)await ghost(f1,f)}
  else if(bnet!==null&&bnet>0&&bnet>(pnet??0)&&B.key>=0&&B.key<=4&&B.mv.slice(0,B.key+1).some(x=>x.m.color===me&&x.m.captured)){tip='win';const s=reply(),w=B.mv[0].m;if(w.captured&&f.from===w.to)s.d=`The ${N(w.captured)} that you could take is gone.`}
  else await calm();
- if(short){if(tip==='win'||tip==='missmate'||tip==='hit'||tip==='plan'||S.length<3&&!S.at(-1).d)S.push({t:'That lets a chance go',d:'There was something better here.'});for(const s of S)delete s.hit;return S}
+ if(short){if(tip==='win'||tip==='missmate'||tip==='hit'||tip==='plan'||S.length<3&&!S.at(-1).d)S.push({t:'That lets a chance go',d:a.mate>0?'You had a forced checkmate here. Watch!':'You had something much stronger here. Watch!'});for(const s of S)delete s.hit;return Object.assign(S,{tip})}
  // the move that was better
  S.push(better(fen,a,lost,m,f,tip));if(tip==='win'||tip==='missmate'){const n=tip==='missmate'?Math.min(2*a.mate-1,5):B.key+1;if(n>1&&tip==='win'&&B.mv[0].check)S.at(-1).d='';for(let i=1;i<n;i++)step(B,i,fen);if(tip==='win'){const sum=total(B.mv.slice(0,n).map(x=>x.m),me),e=S.at(-1);if(n>1||!e.d)e.d=sum||e.d;else if(sum)e.d=`${e.d} ${sum}`}}
  else if(tip==='hit'&&B.mv[1]&&S.at(-1).a[0]?.[1]===B.mv[1].m.from)step(B,1,fen);
  if(plan)S.push({g:[plan.u],pass:1,t:'What could come next?',d:plan.d,a:[],r:[]});
  if(TIP[tip])S.push({t:'Next time',d:TIP[tip]});
- for(const s of S)delete s.hit;return S;
+ for(const s of S)delete s.hit;return Object.assign(trim(S),{tip});
 
  function step(L,i,start){const x=L.mv[i],g0=i?at(L.mv[i-1].fen):at(start),g=at(x.fen);S.push(x.m.color===me?mine(g0,x.m,g,me,i?L.mv[i-1].m:null):theirs(g0,x.m,g,me));if(g.isCheckmate())S.at(-1).t='Checkmate!'}
  function line(L,n){for(let i=0;i<Math.min(n,L.mv.length);i++)step(L,i,after)}
@@ -96,7 +97,7 @@ export async function mistake(E,{fen,u,past=[]},short){
   // 1. their answer chases a piece, and it has to go
   if(h&&y&&y.from===h.square&&!y.captured&&!f.captured&&!still){const x=mine(f1,y,at(P.mv[1].fen),me);x.t=`Your ${N(y.piece)} has to move${h.square===m.to?' again':''}`;x.d=y.to===m.from&&h.square===m.to?'It goes back where it came from: two moves for nothing.':'They gain time, and you don\'t.';S.push(x);tip='attack';return}
   // 2. their answer makes a threat
-  const w=await wants(f1,opp,r.cp);if(w){let too=null;if(same)too=await wants(same,opp,r.cp);if(!too||too.u!==w.u||too.n<w.n){S.push({g:[w.u],pass:1,t:'What do they want next?',d:w.d,a:[],r:[]});tip='stop';return}}
+  const w=S.length>2?null:await wants(f1,opp,r.cp);if(w){let too=null;if(same)too=await wants(same,opp,r.cp);if(!too||too.u!==w.u||too.n<w.n){S.push({g:[w.u],pass:1,t:'What do they want next?',d:w.d,a:[],r:[]});tip='stop';return}}
   // 3. the better move attacks something, and it has to go
   const t=targets(bg,b.to,opp).filter(q=>q.type!=='k'&&VAL[q.type]>=3)[0],b1=B.mv[1]?.m;if(t&&(b1?.from===t.square||VAL[t.type]>VAL[b.piece])&&!targets(mid,m.to,opp).some(q=>q.square===t.square)&&!b.captured){tip='hit';return}
   const mw=await wants(bg,me,a.cp);if(mw&&!mw.x?.captured){const old=await wants(mid,me,-r.cp);if(old?.u!==mw.u){tip='plan';plan=mw;return}}
@@ -110,12 +111,15 @@ export async function mistake(E,{fen,u,past=[]},short){
   const weak=(me==='w'?'f2':'f7'),two=g=>g.get(weak)?.color===me&&g.attackers(weak,opp).length>1&&g.attackers(weak,me).length<2;if(two(f1)&&!(same&&two(same)))return say('Two pieces against one pawn','Both aim at the pawn that only your king guards.','count',{a:f1.attackers(weak,opp).map(x=>[x,weak,R]),r:[[weak,R]]});
   const pair=g=>{const o=c=>{const q=g.get(c+(me==='w'?'5':'4'));return q?.type==='p'&&q.color===opp};return o('d')&&(o('e')||o('c'))};const after4=l=>l.slice(0,4).some(x=>pair(at(x.fen)));if(nr<=12&&pair(f1)&&!pair(was)&&!after4(B.mv))return say('They own the middle','Two of their pawns stand side by side there.','centre',{r:['c','d','e'].map(c=>c+(me==='w'?'5':'4')).filter(x=>f1.get(x)?.type==='p'&&f1.get(x).color===opp).map(x=>[x,R])});
   // what explain.js finds, unless it speaks of things that may or may not come later
-  const how={past,bad:true,seed:past.length,good:A,threat:null},e=explain(Chess,fen,u,a,r,how);if(!e.thin&&!/later|[Ss]oon|In the end|can't castle|helps them more|isn't enough|stands well|has a good|worse\.|under pressure|didn't take back|chases|doesn't help your pieces|This lets their pawn|It was time to bring/.test(e.text)){const T=[[/centre|space/,'centre'],[/castle|king/,'castle'],[/at home|into the game|comes? out|bring out/,'out'],[/take/,'win']];return say('What is wrong with it?',e.text.replace(/ on [a-h]\d/g,''),T.find(x=>x[0].test(e.text))?.[1]||'check')}
+  const how={past,bad:true,seed:past.length,good:A,threat:null},e=explain(Chess,fen,u,a,r,how);if(!e.thin&&e.text.length<85&&!/you take back|later|[Ss]oon|In the end|can't castle|helps them more|isn't enough|stands well|has a good|worse\.|under pressure|didn't take back|chases|doesn't help your pieces|This lets their pawn|It was time to bring/.test(e.text)){const T=[[/centre|space/,'centre'],[/castle|king/,'castle'],[/at home|into the game|comes? out|bring out/,'out'],[/take/,'win']];return say('What is wrong with it?',e.text.replace(/ on [a-h]\d/g,''),T.find(x=>x[0].test(e.text))?.[1]||'check')}
   if(nr<=12&&out(f1,opp)-out(f1,me)>=2)return say('Count the pieces',`They have ${['no','one','two','three','four'][out(f1,opp)]} knights and bishops out, you have ${['none','only one','two','three'][out(f1,me)]}.`,'out');
   if(nr<=12&&b.piece==='p'&&/[de][45]/.test(b.to)&&!b.captured&&!(m.piece==='p'&&/[de][45]/.test(m.to)))return say('The middle was free','It was time to put a pawn there.','centre',{r:[[b.to,Y]]});
   if(nr<=12&&!m.captured&&out(mid,me)===out(was,me)&&out(bg,me)>out(was,me))return say('You didn\'t bring out a new piece',`${['','One','Two','Three','Four'][atHome(mid,me)]} of your knights and bishops ${atHome(mid,me)>1?'are':'is'} still at home.`,'out');
   tip='check'}
 }
+// at most 29 seconds: what matters least goes first
+const LESS=[S=>S.filter(s=>!/^What if/.test(s.t)),S=>S.map((s,i)=>i?s:{...s,d:'',t:'Your move',a:[]}),S=>S.map((s,i)=>i>1&&!s.back&&S[i+1]?.m&&!S[i+1].back?{...s,d:''}:s)];
+export const trim=S=>{for(const f of LESS)if(seconds(S)>29)S=f(S);return S};
 // back to the position, and the better move with what it does
 function better(fen,a,lost,m,f,tip){const was=new Chess(fen),me=was.turn(),opp=other(me),g=new Chess(fen),b=play(g,a.u),s={back:1,m:a.u,t:b.san.startsWith('O-O')?'Better was castling':`Better was this ${N(b.piece)} move`,d:'',a:[],r:[]};
  if(g.isCheckmate()){s.d='That\'s checkmate!';return s}if(a.mate>0){s.d=`It leads to checkmate in ${a.mate} moves.`;return s}

@@ -45,7 +45,7 @@ export async function film(E,{fen,mv}){
   else if(sk){s.t='Skewer!';s.d=`When the ${N(sk[0].type)} moves, the ${N(sk[1].type)} behind it falls.`;s.a=[[m.to,sk[1].square,Y]];s.r=[[sk[0].square,R],[sk[1].square,Y]]}
   else if(pn){s.t='Pin!';s.d=`The ${N(pn[0].type)} is stuck in front of the king.`;s.a=[[m.to,pn[1].square,Y]];s.r=[[pn[0].square,R],[pn[1].square,Y]]}
   else if(disc&&!cap){const b=by[0];s.t='Surprise check!';s.d=`Your ${p} steps aside, and the ${N(g.get(b).type)} gives check.`;s.a=[[b,kg,Y]];s.r=[[kg,R]]}
-  else if(swap&&net<0){s.t=`You give up your ${p}`;s.d=cap?`It takes a ${cap} first.`:chk?'It gives check.':''}
+  else if(swap&&net<0){s.t=cap?`Your ${p} takes a ${cap}`:`You give up your ${p}`;s.d=cap?'They can take back.':chk?'It gives check.':''}
   else if(swap&&net>=0){s.t=`You take the ${cap}`;s.d=net?'It\'s worth more than what you give.':'An even swap, so far.'}
   else if(cap){const win=!takes.length&&!even;s.t=win?`You win ${cap==="queen"?"the":"a"} ${cap}`:`You take the ${cap}`;s.d=disc?`And the ${N(g.get(by[0]).type)} behind gives check.`:stuck&&!takes.length?`The ${N(g.get(stuck).type)} can't take back: it's pinned to the king.`:takes.length?'':chk?'And it\'s check.':'Nothing can take back.';if(disc){s.a=[[by[0],kg,Y]];s.r=[[kg,R]]}else if(stuck&&!takes.length)s.r=[[stuck,Y]];if(win)s.b=[[m.to,'ok']];s.win=win?0:1}
   else if(chk){s.t='Check!';s.a=by.map(b=>[b,kg,Y]);s.r=[[kg,R]]}
@@ -83,7 +83,7 @@ export async function film(E,{fen,mv}){
    s.next={fork,T2}}
   if(stuck&&!takes.length&&!/pinned/.test(s.d)&&!g.isCheckmate()){s.d=`Their ${N(g.get(stuck).type)} can't take: it's pinned to the king.`;s.r=[...s.r,[stuck,Y]]}
   const plan=s.next;delete s.next;
-  if(!s.d||/^(It takes a \w+ first|It gives check|An even swap, so far|And it's check)\.$/.test(s.d)){let d='';const tgt=nm?.captured&&nm.to!==rm.to&&nm.from!==m.to?new Chess(now).get(nm.to):null,held=tgt&&g.attackers(nm.to,me).includes(nm.from);
+  if(!s.d||/^(They can take back|It takes a \w+ first|It gives check|An even swap, so far|And it's check)\.$/.test(s.d)){let d='';const tgt=nm?.captured&&nm.to!==rm.to&&nm.from!==m.to?new Chess(now).get(nm.to):null,held=tgt&&g.attackers(nm.to,me).includes(nm.from);
    const prey=m.captured&&all(was,me).filter(q=>q.type!=='p'&&q.type!=='k'&&q.square!==m.from&&was.attackers(q.square,opp).includes(m.to)&&(VAL[q.type]>VAL[m.captured]||!was.attackers(q.square,me).length)).sort((a,b)=>VAL[b.type]-VAL[a.type])[0];
    if(held&&VAL[nm.captured]>=3&&chk){d=`They must answer the check, and can't save the ${N(nm.captured)}.`;s.r=[...s.r,[nm.to,R]]}
    else if(held&&VAL[nm.captured]>=3){d=`And your ${N(nm.piece)} still attacks the ${N(nm.captured)}.`;s.a=[...s.a,[nm.from,nm.to,R]];s.r=[...s.r,[nm.to,R]]}
