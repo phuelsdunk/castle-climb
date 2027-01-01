@@ -6,7 +6,7 @@ import {HOME,board} from './band.js';
 import {land,recordings,fit} from './music.js';
 const VOL={board:[0,.1,.22],map:[0,.18,.4]},LONG=3,LEAN=1.2; // VOL: off, quiet, loud; at a board it stays behind the pieces. LONG: a stroke of the drone in seconds, LEAN: how long two of them overlap
 /* the next bar, again and again: {sec, notes, m}. m: which bar of 16 at a board, 15 also for coming home, -1: the strings alone. ask(): the song that should be heard, ready(song): can it be played yet? */
-export function conductor(ask,ready=()=>true){let cur,k=0,run=0,unit=0,came=false,hand=0,rise=0,grow=0,heat=0,sung=1,told,tone=HOME,hum=0;
+export function conductor(ask,ready=()=>true){let cur,k=0,run=0,unit=0,came=false,hand=0,rise=0,grow=0,heat=0,told,tone=HOME,hum=0;
  // the drone lies below every bar, whoever plays it
  const drone=b=>{const l=[];if(b.quiet)hum=Math.max(hum,b.sec);for(;hum<b.sec;hum+=LONG)for(const[q,v]of[[-12,.2],[-5,.15]])l.push({t:hum,d:LONG+LEAN,p:HOME+q,v,i:'drone',a:LEAN,f:LEAN});hum-=b.sec;return{...b,notes:[...l,...b.notes]}};
  // at a board the speed goes over step by step
@@ -24,9 +24,8 @@ export function conductor(ask,ready=()=>true){let cur,k=0,run=0,unit=0,came=fals
   if(hand){hand--;if(who&&told&&told!==who){b.notes.push(...mine.filter(n=>n.i===who).map(n=>({...n,p:fit(told,n.p),v:n.v*(hand?.75:.5),i:told})));for(const n of mine)n.v*=hand?.4:.8}}
   if(who){if(!hand)told=who;tone=mine.at(-1).p}
   b.m=k%16;if(!s.still)k++;run++;return paced(b,s)};
- // time runs out: from 20 seconds on the tension grows bar by bar, to four fifths in any case and to the full only near the end. The tune sinks away first and comes back on top. With more time (over 25 seconds, so that it doesn't flicker) all of it goes back step by step
- const tense=s=>{const o=s.o,top=o?.left<=(heat?25:20)&&!o.still?.8+.2*Math.min(1,Math.max(0,20-o.left)/16):0;heat=top?Math.min(top,heat+.03):Math.max(0,heat-.08);
-  const to=top?Math.min(1,Math.max(0,heat-.45)*3):1;sung+=Math.max(-1/3,Math.min(1/3,to-sung));return o?board({...o,heat,sung}):s};
+ // how urgent it is (heat) goes over bar by bar, slower down than up, so that seconds won back don't make it flicker, but quickly when the game is over
+ const tense=s=>{const to=s.o?.heat??0;heat=to>heat?Math.min(to,heat+.25):Math.max(to,heat-(to?.1:.25));return s.o?board({...s.o,heat}):s};
  const next=()=>{const s=tense(ask()),was=came;came=false;
   if(!cur){cur=s;rise=4;return play(s)}
   if(was&&cur.beats)k=(k|3)+1; // after coming home it goes on with a new line
@@ -34,8 +33,8 @@ export function conductor(ask,ready=()=>true){let cur,k=0,run=0,unit=0,came=fals
    if(was)rise=4;return play(cur=s)}
   const other=s.kin!==cur.kin,alone=cur.still||!told,end=s.o?.stage===2; // alone: nobody sings who could hand over
   if(other&&!ready(s))return play(cur);
-  const before=cur.beats?board({...cur.o,left:s.o?s.o.left:cur.o.left,heat,sung}):cur,rush=heat&&cur.beats&&s.beats;
-  if(rush){if(!alone&&k%4)return play(before)} // while the tension grows nothing slows down: a new tune waits only for the end of the line
+  const before=cur.beats?board({...cur.o,heat}):cur,rush=heat>.25&&cur.beats&&s.beats;
+  if(rush){if(!alone&&k%4)return play(before)} // when it is urgent nothing slows down: a new tune waits only for the end of the line
   else if(!alone){
    if(!cur.beats&&!s.beats&&run<8)return play(before); // whoever only walks through a land hears no change
    if(s.o?.diff!=null&&cur.o?.diff!=null&&(other?k<8:s.size!==cur.size&&k%8))return play(before); // puzzles in a row: a tune sings its verse

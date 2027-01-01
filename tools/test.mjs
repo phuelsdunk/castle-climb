@@ -284,36 +284,37 @@ for(const q of[0,1,2,3]){const w=JSON.parse(read(`land/${q}.json`)),b=fs.readFil
   for(const l of[1,2]){const m=music(()=>l,()=>game);m.play(0);m.sync();const map=vol;m.play();const board=vol;m.play(0);assert.ok(board>0&&board<map&&vol===map,'softer at a board')}}
  finally{for(const k in keep)keep[k]?Object.defineProperty(globalThis,k,keep[k]):delete globalThis[k]}}
 // the melodies at the board: one for every opening and every theme, whole bars, no two alike, relatives share their beginning and strangers don't, and nothing long rubs against the drone
-{const {TUNES}=await import('../tunes.js'),{tuneOf,bar,board,speed}=await import('../band.js'),{conductor}=await import('../engine.js'),band=what=>conductor(()=>board(what())),{THEMES}=await import('../land-data.js'),{LIST}=await import('../pieces-data.js'),{opening}=await import('../pieces.js'),keys=Object.keys(TUNES),seen=new Map(),heads=new Map();
+{const {TUNES}=await import('../tunes.js'),{tuneOf,bar,board,speed,urgent}=await import('../band.js'),{conductor}=await import('../engine.js'),band=what=>conductor(()=>board(what())),{THEMES}=await import('../land-data.js'),{LIST}=await import('../pieces-data.js'),{opening}=await import('../pieces.js'),keys=Object.keys(TUNES),seen=new Map(),heads=new Map();
  assert.deepEqual([...keys].sort(),[...LIST.flat().map(p=>p[1]||''),...THEMES.map(t=>t[0])].sort());
  for(const k of keys){const T=tuneOf(k),F=tuneOf(T.family),s=JSON.stringify(T.bars),h=JSON.stringify([T.a,T.b]);assert.equal(T.bars.length,16,k);T.bars.forEach((b,i)=>{assert.equal(b.reduce((a,q)=>a+q[1],0),T.beats,`${k}, bar ${i+1}`);for(const[d,l]of b)assert.ok(Number.isInteger(d)&&!(T.mode==='dark'&&(d+7)%7===5&&l>1),`${k}, bar ${i+1}`)});
   assert.ok(!seen.has(s),`${k} is ${seen.get(s)}`);seen.set(s,k);assert.equal(heads.get(h)??T.family,T.family,k);heads.set(h,T.family);assert.deepEqual([T.a,T.b,T.close],[F.a,F.b,F.close]);
-  for(const o of[{},{stage:1},{stage:2},{stage:1,left:30},{stage:1,left:5,heat:1},{stage:2,left:15,heat:.3,sung:0},{diff:300,left:3,heat:.9},{diff:0},{diff:300},{diff:-300}])for(let i=0;i<64;i++){const b=bar(i,{tune:k,seed:7,...o});for(const q of b.notes)assert.ok(q.t>=0&&q.t<b.sec&&q.d>0&&q.v>0&&q.v<1&&q.p>=36&&q.p<=96,k+JSON.stringify(q));}}
- assert.deepEqual([undefined,300,60].map(t=>speed(t)),[1,1,1]);assert.ok(speed(0)<1.34&&speed(30)>speed(50));
+  for(const o of[{},{stage:1},{stage:2},{heat:.1},{stage:1,heat:.6},{stage:1,heat:1},{stage:2,heat:.9},{diff:0},{diff:300},{diff:-300}])for(let i=0;i<64;i++){const b=bar(i,{tune:k,seed:7,...o});for(const q of b.notes)assert.ok(q.t>=0&&q.t<b.sec&&q.d>0&&q.v>0&&q.v<1&&q.p>=36&&q.p<=96,k+JSON.stringify(q));}}
+ assert.deepEqual([speed(),speed(1)],[1,1.12]);
+ // how urgent: nothing at the start, all of it when the time is up, always more in between, and as measured: [start, extra, left, urgent]
+ for(const[b,i]of[[20,1],[30,0],[60,0],[180,2],[600,0],[900,10],[3600,0]]){let was=-1;for(let l=b;l>=0;l-=b/200){const u=urgent(l,b,i);assert.ok(u>=was&&u<=1);was=u}assert.deepEqual([urgent(b,b,i),urgent(b+9,b,i),urgent(0,b,i),urgent(-1,b,i)],[0,0,1,1])}
+ for(const[b,i,l,u]of[[60,0,7,.49],[180,0,16,.5],[180,2,7,.5],[600,0,41,.5],[1800,0,600,.08]])assert.ok(Math.abs(urgent(l,b,i)-u)<.02,[b,i,l,urgent(l,b,i)]+'');
  assert.notDeepEqual(bar(20,{tune:'',stage:1,seed:1}),bar(20,{tune:'',stage:1,seed:2}));
  // a change is handed over: the old tune comes home, the new strings play a bar, then the old instrument begins the new tune. A relative goes on at the same place, but not in the middle bars
  {let now={tune:'',still:true};const next=band(()=>now),A={tune:'e2e4 c7c5'},ms=n=>Array.from({length:n},()=>next().m),mel=b=>new Set(b.notes.filter(n=>n.tune).map(n=>n.i));assert.ok(next().notes.every(q=>q.i==='drone'));
   now=A;assert.deepEqual(ms(2),[0,1]);now={tune:'e2e4 c7c5 b1c3'};assert.deepEqual(ms(7),[2,3,4,5,6,7,8]);now=A;assert.deepEqual(ms(4),[9,10,11,12]);
   now={tune:'e2e4 e7e6'};const home=next(),strings=next(),one=next();assert.deepEqual([home.m,strings.m,one.m],[15,-1,0]);assert.ok(strings.notes.some(n=>n.i==='harp')&&!mel(strings).size);assert.deepEqual([...mel(one)].sort(),['harp','oud']);next();assert.deepEqual([...mel(next())],['harp']);
   now={...now,stage:1};assert.deepEqual(ms(1),[3]);const soft=next(),drum=b=>Math.max(...b.notes.filter(n=>n.i==='drum').map(n=>n.v));next();next();next();assert.ok(drum(soft)<drum(next())/2);
-  now={tune:'d2d4',left:5};const run=ms(5);assert.ok(run.includes(0)&&!run.includes(-1),'no pause while time runs out: '+run)}
+  now={tune:'d2d4',heat:.9};const run=ms(5);assert.ok(run.includes(0)&&!run.includes(-1),'no pause when it is urgent: '+run)}
  // back to a relative while the old tune comes home: it goes on with a new line, not inside one
  {let now={tune:'e2e4 c7c5'};const next=band(()=>now);for(let i=0;i<6;i++)next();now={tune:'e2e4 e7e6'};assert.equal(next().m,15);now={tune:'e2e4 c7c5',stage:1};assert.equal(next().m,8)}
  // puzzles in a row, however quick: every tune gets its verse, the same theme goes on, and a harder puzzle waits for the end of the verse too
  for(const len of[2,5,9]){let i=0,run=0;const T=THEMES.map(t=>t[0]),next=band(()=>({tune:T[(i/len|0)%12],diff:[0,300,-300][(i/len|0)%3]}));for(;i<400;i++){const b=next();if(b.m>=0&&b.m!==15)run++;else if(b.m<0){assert.ok(run>=7,len+': '+run);run=0}}}
  {let now={tune:'Fork',diff:0};const next=band(()=>now),low=b=>b.notes.filter(n=>n.i==='drum').length===1;for(let i=0;i<3;i++)next();now={tune:'Fork',diff:300};for(let i=3;i<8;i++){const b=next();assert.ok(b.m===i&&!low(b))}const b=next();assert.ok(b.m===8&&low(b))}
- // fades: out of silence the tune grows. When time runs out it sinks away, low strings grow, everything gets faster, no bar is like another, and the tune comes back; with more time all of it goes back
+ // fades: out of silence the tune grows. The more urgent, the bigger the band, one after the other, while the tune stays as loud as ever; with more time they leave again
  {let now={tune:'',still:true};const next=band(()=>now),v=()=>{const l=next().notes.filter(n=>n.tune).map(n=>n.v);return l.length?Math.max(...l):0},T={tune:'e2e4 c7c5'};next();now=T;const g=[v(),v(),v(),v(),v()];assert.ok(g[0]<g[4]*.6&&g[1]<g[3]);
-  const tune=b=>Math.max(0,...b.notes.filter(n=>n.tune).map(n=>n.v)),low=b=>Math.max(0,...b.notes.filter(n=>n.i==='lute').map(n=>n.v));
-  now={...T,left:19};const r=Array.from({length:40},next),s=r.map(tune),l=r.map(low);assert.ok(s[0]>s[1]&&s[1]>0&&s[3]===0&&s[10]===0&&s[30]>.4,s+'');assert.ok(l[0]>0&&l[0]<.05&&l[30]>.35);l.slice(1,27).forEach((x,i)=>assert.ok(x>l[i]));assert.ok(r[30].sec<r[2].sec*.85);
-  assert.notDeepEqual(r[36].notes.filter(n=>n.tune),r[37].notes.filter(n=>n.tune));now={...T,left:24};assert.ok(low(next())>.35,'it does not flicker');now={...T,left:40};const u=Array.from({length:14},next);assert.equal(low(u[13]),0);assert.ok(u.every(b=>tune(b)>.3)&&u[13].sec>r[39].sec*1.2)}
- // from the map into a game with seconds left the tune comes home first, and another opening in that moment sinks away too
- {const {land}=await import('../music.js'),L=land(0);let now=L;const next=conductor(()=>now);for(let i=0;i<12;i++)next();now=board({tune:'e2e4 c7c5',left:8});assert.equal(next().m,15);assert.ok(next().notes.every(n=>!n.tune));
-  now=board({tune:'e2e4 c7c5',left:30});for(let i=0;i<5;i++)next();now=board({tune:'e2e4 e7e6',left:8});const sinks=Array.from({length:6},()=>next().notes.some(n=>n.tune));assert.ok(sinks[0]&&!sinks[5])}
+  const own=b=>b.notes.filter(n=>n.tune).map(n=>[n.p,n.v,n.i]),who=heat=>[...new Set(bar(4,{...T,heat}).notes.filter(n=>!n.tune).map(n=>n.i))].filter(i=>['lute','harp','horn'].includes(i)).join();
+  assert.deepEqual([0,.2,.4,.7,.9].map(who),['','lute','lute,harp','lute,harp','lute,harp,horn']);for(const k of[0,5,20])assert.deepEqual(own(bar(k,{...T,heat:1})),own(bar(k,T)));assert.ok(bar(4,{tune:'e2e4 e7e6',heat:1}).notes.some(n=>n.i==='psaltery'));
+  const low=b=>Math.max(0,...b.notes.filter(n=>n.i==='lute').map(n=>n.v));for(let i=0;i<5;i++)next();now={...T,heat:1};const l=Array.from({length:6},()=>low(next()));assert.ok(l[0]>0&&l[0]<l[5]*.3&&l[1]>l[0]&&l[5]===l[4],l+'');
+  now={...T,heat:.5};const u=Array.from({length:6},next).map(low);assert.ok(u[0]>l[5]*.8&&u[3]<u[1]&&u[5]>0);now=T;assert.equal(Array.from({length:3},next).map(low)[2],0)}
  // whatever happens and whenever: never a gap, never a jump in speed, and after a while always the right tune
  {let seed=5,now={tune:''};const rnd=n=>(seed=Math.imul(seed^seed>>>15,0x2c1b3c6d)+0x9e3779b9|0,(seed>>>0)%n),next=band(()=>now);let at=0,hums=0;
-  for(let i=0;i<4000;i++){if(i%40<20&&!rnd(3))now={tune:keys[rnd(keys.length)],stage:rnd(3),seed:3,still:!rnd(9),...rnd(4)?{}:{left:rnd(90)}};const b=next();assert.ok(b.sec>.7&&b.sec<4,JSON.stringify([now,b.sec]));for(const n of b.notes)if(n.i==='drone'){assert.ok(!hums||at+n.t<=hums+1e-6);hums=at+n.t+n.d-n.a}at+=b.sec;assert.ok(hums>=at-1e-6,'the drone stops');for(const n of b.notes)assert.ok(n.t>=0&&n.t<b.sec&&n.d>0&&n.v>0&&n.v<1);
-   if(i%40>36&&!now.still&&!(now.left<=10))assert.equal(b.notes.find(n=>n.tune).p%12,bar(b.m,{tune:now.tune}).notes.find(n=>n.tune).p%12)}}
+  for(let i=0;i<4000;i++){if(i%40<20&&!rnd(3))now={tune:keys[rnd(keys.length)],stage:rnd(3),seed:3,still:!rnd(9),...rnd(4)?{}:{heat:rnd(101)/100}};const b=next();assert.ok(b.sec>.7&&b.sec<4,JSON.stringify([now,b.sec]));for(const n of b.notes)if(n.i==='drone'){assert.ok(!hums||at+n.t<=hums+1e-6);hums=at+n.t+n.d-n.a}at+=b.sec;assert.ok(hums>=at-1e-6,'the drone stops');for(const n of b.notes)assert.ok(n.t>=0&&n.t<b.sec&&n.d>0&&n.v>0&&n.v<1);
+   if(i%40>36&&!now.still)assert.equal(b.notes.find(n=>n.tune).p%12,bar(b.m,{tune:now.tune}).notes.find(n=>n.tune).p%12)}}
  // the opening is found by its board, whatever the order of the moves
  const at=s=>opening(s.split(' '));for(const[,s]of LIST.flat())if(s)assert.deepEqual(at(s),{key:s,left:false});assert.equal(at('g1f3 c7c5 e2e4 d7d6').key,'e2e4 c7c5 g1f3 d7d6');assert.deepEqual(at('e2e4 e7e6 d2d4 d7d5 e4e5 a7a5 a2a3 a5a4 h2h4 h7h5 a1a2'),{key:'e2e4 e7e6 d2d4 d7d5 e4e5',left:true})}
 // the puzzle files: the index knows each one, every day has its 30, and no puzzle is there twice
@@ -343,6 +344,7 @@ const sha=t=>createHash('sha256').update(t).digest('hex').slice(0,8);
  // from 9.4 and 9.0, with and without a connection
  for(const k of['puzzles.json','puzzles.json?old']){site=null;box=new Map([[AT+k,new Response(base)]]);assert.deepEqual(ids(await puzzles(none)),['x']);await tick();site=one;assert.equal((await puzzles(none)).length,1);await tick();assert.equal((await puzzles(none)).length,61);assert.equal(box.size,4)}}
 // the clocks in the explorer
+{const {heatOf:h}=await import('../versus.js'),c=(me,op)=>({me:me*1e3,op:op*1e3});assert.equal(h({sp:'b1',side:'w'},c(60,60)),0);assert.equal(h({sp:'b1',side:'w'},c(5,50)),h({sp:'b1',side:'b'},c(50,5)));assert.equal(h({sp:'b5',side:'b',od:.6},c(180,300)),0);assert.ok(h({sp:'b5',side:'w',od:.6},c(180,180))>0);}
 {const {times}=await import('../versus.js'),g={sp:'b3',side:'w',mv:'e2e4 e7e5 g1f3',tm:[1800,1700,1195,1690]};
  assert.deepEqual(times(g),[['3:00','3:00',''],['3:00','3:00','2 s'],['3:00','2:50','12 s'],['2:00','2:49','1:03']]);assert.equal(times({...g,side:'b'})[1][2],'');
  for(const o of[{sp:'no'},{tm:undefined},{tm:[1800]},{tm:[1,2,3,'<b>']}])assert.equal(times({...g,...o}),undefined);

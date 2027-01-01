@@ -79,13 +79,14 @@ How to do each step: `docs/places-look/README.md`.
 | The whole world | Only land, sea and mountains, and the names of the lands |
 
 - Hatching, grain and the tremble of the pen belong to the land and grow with it. When they would get too fine or too coarse, the next size fades in slowly. Anything that kept its size on the screen raced over the land while zooming.
-- Lines need more dots than the screen has: drawn dot by dot they had steps. So the picture is painted twice as fine in both directions and then averaged (supersampling), on every screen up to 21 million painted dots: all phones, most tablets and laptops. A device that can't keep up paints fewer.
+- Lines need more dots than the screen has: drawn dot by dot they had steps. So the picture is painted twice as fine in both directions and then averaged (supersampling), on every screen up to 21 million painted dots: all phones, most tablets and laptops. Moving the map slides the last picture and paints only the new edge (since 15.8), so it stays sharp. Where everything has to be painted each time (zooming, growing roads, lifting mist, sailing), a device that can't keep up paints fewer, and all of them again as soon as the map stands still.
 - Speed (audit for 13.0, `docs/opening-map/README.md` says how it was measured): nearly all the time goes into the dots, not into the models or the script. So think twice before a shader gets more noise or reads more pictures, and keep lists out of shaders: they made the ink more than twice as slow. All of it was measured without a graphics chip, not yet on a real phone.
 - What is thinner than its own ink line doesn't belong on the map. Small fences were only black bars, so they are gone.
 
 **What makes a drawing work** (learned on the places; it holds for people and their gear too):
 
 - Few big shapes beat many tiny ones. Every shape gets its own light, shade and hatching, so a crowd of small ones looks restless.
+- Every outline comes from one place, `finish()` in `art/look.js`, or it gets a width of its own: until 15.8 the land painted the lines over its hills itself, and close up they were two to three times as thick as the rest.
 - Ink comes where one shape ends and another begins, at sharp folds and at steps in depth. What should stand out needs a shape of its own: a sword that is one shape with the hand gets no line between them.
 - The outline alone must say what it is. On the map the smallest shapes are left out, so keep fine details for where a thing is shown big.
 - Everything has thickness: a cape, a banner or a sign as flat as paper disappears from the side.
@@ -99,7 +100,7 @@ How to do each step: `docs/places-look/README.md`.
 - Phones without WebGL still see a flat drawing of everybody (`flat()` in `people.js`).
 - One paint for all (`art/look.js`). The app keeps to a single WebGL renderer, the one of the map.
 
-**The same on every screen.** Paper, ink lines, corners that look cut by hand, a lettered title and a calm text face. One red button says what comes next. The board stays quiet and clear, because there you have to think: no picture behind it, and light and dark squares easy to tell apart. Since 15.0 there are three, drawn after the three sounds: felt, carved wood and marble, each with its own pieces. Their outlines stay close to each other, and grain and veins are faint: stronger ones looked like cracks.
+**The same on every screen.** Paper, ink lines, corners that look cut by hand, a lettered title and a calm text face. One red button says what comes next. The board stays quiet and clear, because there you have to think: no picture behind it, and light and dark squares easy to tell apart. Since 15.0 there are three, drawn after the three sounds: felt, carved wood on walnut and marble, each with its own pieces. Their outlines stay close to each other, and grain and veins are faint: stronger ones looked like cracks. The wooden pieces have three flat faces, light, front and dark, like something cut with a knife, and no hatching or scratches: those made the first set look untidy (15.5). The player chose walnut out of six woods, and turned down boards of another kind, such as painted or chiselled ones.
 
 ## Learning
 
@@ -212,7 +213,7 @@ All of this is our own idea, not a finding from a study. How it is made and play
 | The music belongs to your game | It follows the opening, the middlegame and the endgame |
 | A change should feel like a story that goes on, never like a cut (since 12.10, the player's wish) | One engine does every change, on the map and at a board: the old tune comes home, the new strings begin, the old instrument passes the new tune on, and out of silence everything grows. The price: a new tune needs a few seconds to arrive |
 | The end of a game or puzzle is heard clearly | The music steps back while the tune for solved, won or lost plays |
-| Little time feels exciting | From 20 seconds on the music gets faster and the tension grows slowly out of the quiet. Until 12.11 only a drum was left in the last ten seconds, the same bar again and again: the player found it weird and repetitive, and chose this from three ways |
+| Little time feels exciting, without breaking the spell | The closer to losing on time, measured for each speed of game, the more instruments join, softly and without a moment where the music switches ([sound-design.md](sound-design.md#the-music-feels-the-clock)). Two earlier ways are gone: until 12.11 only a drum was left in the last ten seconds, which was repetitive, and until 15.1 the tune got quiet at 20 seconds and came back much faster, which the player noticed too much. Puzzles are never urgent |
 | A hard puzzle feels like an adventure | Low and grand with a horn, never faster, because hard puzzles need time |
 | It takes you along on the way of chess | Old kinds of instruments from India to Europe |
 

@@ -99,4 +99,10 @@ What helped, with the same picture dot by dot (more than 99.99%):
 - **Ink in pairs:** two spots across from each other are read together and once. Lists in the shader (`float j[20]`) made it more than twice as slow.
 - **Marks in one size** when only one size shows (`turn2`, `lie.y`).
 
-What is left: the noise of the watercolour on the land, which could come from a small picture instead. That changes the look a little, so it needs approval.
+- **Sliding** (15.8): while the map moves, only the strip that comes in is painted, and a place whose model has just arrived. At 300x420 and three dots per point 85 ms in place of 476, at two dots about 105 in place of 300. What remains of that is mostly the corners of the models, which a graphics chip does much faster. `tools/map/pan.cjs` compares slid pictures with whole ones.
+
+Tried and left out (15.8), also measured without a graphics chip:
+- **The noise from a small picture**: no faster (paint pass 245 ms before, 265 after).
+- **Looking for lines only where there can be one** (blocks of 8 x 8 dots, three quarters of them empty): the same picture dot by dot, but only 4 to 10% faster, for three more passes.
+
+Sliding needs the parallel camera. With a perspective one `draw()` would have to paint everything whenever the map moves; that nothing is painted while nothing moves, and that the map gets sharp again when it stands still, works with any camera.
