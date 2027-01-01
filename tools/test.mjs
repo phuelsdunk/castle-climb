@@ -53,11 +53,6 @@ assert.equal(merge(now,{...FRESH(),era:1,at:6}).ok,0); // erased on purpose stay
  assert.equal(merge(here,{...code,daily:{...d('x','y'),d:'2026-12-28'}},[]).daily.d,'2026-12-29');assert.equal(merge(FRESH(),FRESH(),[]).daily,null);
  assert.deepEqual(merge(here,code).games.map(g=>g.id),[1,2])} // a second open copy: what the newer one finished stays finished
 
-// every drawing: no number missing
-const {item}=await import('../gear.js'),draws=[];
-for(let i=0;i<4;i++)for(const k of['bullet','blitz','rapid','no'])draws.push(item(k,i));
-for(const d of draws)assert.ok(d&&!/NaN|undefined|null/.test(d))
-
 assert.equal(adopt({...old,om:[null,{w:'w'},{w:'w',m:['e2e4']}]}).om.length,1); // damaged opening mistakes are left out, the good one stays
 
 // an older castle: finished lines become climbs, and castles that stood keep standing
@@ -407,7 +402,8 @@ const sha=t=>createHash('sha256').update(t).digest('hex').slice(0,8);
  assert.equal(acts[0],end[0])}
 
 // people: every costume, with and without gear at every step, is a model without holes in its numbers
-{const{person,WEAR}=await import('../art/people3.js');for(const wear in WEAR)for(let i=-1;i<6;i++){const g=Math.min(i,3),b=person({wear,w:i&1,skin:(i+1)%5,hair:(i+1)%5,style:(i+1)%6,beard:(i+1)%3,extra:(i+1)%3,tint:(i+1)%6,think:i>2,gear:{banner:i,sword:g,shield:g,cape:g,armour:g}});assert.ok(b.p.length>5e4&&[b.p,b.n,b.c].every(l=>l.every(Number.isFinite)),`${wear}, gear ${i}`)}}
+{const{person,piece,WEAR}=await import('../art/people3.js');for(const wear in WEAR)for(let i=-1;i<6;i++){const g=Math.min(i,3),b=person({wear,w:i&1,skin:(i+1)%5,hair:(i+1)%5,style:(i+1)%6,beard:(i+1)%3,extra:(i+1)%3,tint:(i+1)%6,think:i>2,gear:{banner:i,sword:g,shield:g,cape:g,armour:g}});assert.ok(b.p.length>5e4&&[b.p,b.n,b.c].every(l=>l.every(Number.isFinite)),`${wear}, gear ${i}`)}
+ const{gearPicture}=await import('../people.js');for(const[k,top]of[['banner',5],['sword',3],['shield',3],['cape',3],['armour',3]])for(let i=-1;i<=top;i++){const o={wear:'vienna',tint:2,gear:{[k]:i}},b=piece(o,k);assert.ok(b.p.length>100&&[b.p,b.n,b.c].every(l=>l.every(Number.isFinite)),`${k} ${i}`);assert.ok(!/undefined|NaN/.test(gearPicture(o,k)))}}
 
 // walking on the map: a road takes about a second, and no way, however long, more than 2.5
 {const{trip}=await import('../map.js');for(let n=0;n<4;n++)for(const{pts}of JSON.parse(read(`land/${n}.json`)).ways){const T=trip(pts.reduce((s,p,i)=>i?s+Math.hypot(p[0]-pts[i-1][0],p[1]-pts[i-1][1]):0,0));assert.ok(T>400&&T<1700,`a road takes ${T|0} ms`)}assert.equal(trip(1e5),2500)}

@@ -1,10 +1,11 @@
 // The people of the game as solids: you and everybody you meet. One body: the favourite opening gives the clothes, each of the five ratings one piece of gear. Words and measures as in kit3.js: feet at 0,0, y up is minus, z to the viewer, about 165 high with a hat
+import {METAL} from '../gear.js';
 import * as K from './kit3.js';
 import {PIECE} from './draw.js';
 import {SKIN,HAIR,TINT} from '../people.js';
 const {at,box,turn,E,ext,rod,one,rep,quad3}=K,{sin,cos,sqrt,max,min,PI}=Math,N={nohatch:1},F={flat:1,nohatch:1},S=s=>s<0?-1:1;
 // the metals, and from which rating on
-export const METALS=[['bronze','#a9713c',0],['silver','#b4bcbd',1000],['gold','#d9a833',1400],['diamond','#86d3de',1800]],RANKS=[['pawn',0],['knight',900],['bishop',1200],['rook',1500],['queen',1800],['king',2100]];
+export const RANKS=[['pawn',0],['knight',900],['bishop',1200],['rook',1500],['queen',1800],['king',2100]];
 // --- shapes of their own
 const smooth=(l,n=5)=>K.curve(l.map(([r,y])=>[r,y,0]),n).map(p=>[max(0,p[0]),p[1]]);
 const radius=(l,y)=>{for(let i=1;i<l.length;i++){const a=l[i-1],b=l[i];if((a[1]-y)*(b[1]-y)<=0&&a[1]!==b[1])return a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1])}return l.at(-1)[0]};
@@ -58,7 +59,7 @@ export const WEAR={
   hat(){hood('o',{tex:'fur'});for(const s of[-1,1])at(s*15,-149,-1,{rz:s*12},()=>{turn([[8,2],[6,-10],[.5,-24]],'o',{sz:.5,nohatch:1,seg:12});ext('M-4 -2 L0 -17 L4 -2Z','w',1.5,{z:3.6,flat:1,w:1})});for(const s of[-6,6])E(s,-149,17,2,2.2,1.5,'k',F);E(0,-143,20.5,3.2,2.4,2.5,'k',F)}},
  plain:{cover:()=>1,c:'#a58a63',t:'n',e:'n',form:'tunic',legs:'d',d(){},collar(){turn([[24,-82],[23,-92],[10,-101]],'n',{sz:.76,open:1})},hat(){hood('n')}}};
 // --- gear, 0 to 3 (the banner 0 to 5). Better ones are bigger and richer too, so that they can be told apart without the colours
-const metal=m=>METALS[m][1];
+const metal=m=>METAL[m][1];
 const sword=m=>{const c=metal(m),h=[40,52,62,72][m],w=[4,3.6,4.2,5.4][m],g=[9,11,13,16][m];at(-35,-57,9,{rz:-8,rx:-8},()=>{one(m?N:{tex:'plank',nohatch:1},()=>{const b=m===3?c:m?'#dfe3df':'n',q=[[w,-9],[w*.9,-h],[0,-h-(m?10:4)],[-w*.9,-h],[-w,-9]];for(const s of[1,-1]){quad3([0,-9,s*2],[q[0][0],-9,0],[q[1][0],-h,0],[0,-h,s*1.7],b,[0,-h/2,0]);quad3([0,-9,s*2],[q[4][0],-9,0],[q[3][0],-h,0],[0,-h,s*1.7],b,[0,-h/2,0]);K.tri3([0,-h,s*1.7],[q[1][0],-h,0],[0,q[2][1],0],b,[0,-h,0]);K.tri3([0,-h,s*1.7],[q[3][0],-h,0],[0,q[2][1],0],b,[0,-h,0])}});
  rod(m<2?[[-g,-9,0],[g,-9,0]]:K.curve([[-g,-14,0],[0,-8,0],[g,-14,0]],4),5,m===3?'y':c,N);rod([[0,-6,0],[0,8,0]],4.4,'q',N);E(0,11,0,3.6+m*.4,3.6+m*.4,3.6+m*.4,m===3?'y':c,N);if(m>1)E(0,-9,2.5,2.5,2.5,1.5,m===3?'w':'r',F)})};
 const shield=(m,a,b)=>{const c=metal(m),o='M-20 -24 Q0 -30 20 -24 C21 -2 15 16 0 25 C-15 16 -21 -2 -20 -24Z';at(33,-52,17,{s:[.86,.94,1,1.08][m],ry:16},()=>{if(!m){at(0,0,0,{rx:90},()=>{turn([[23,-2],[23,2],[0,2.5]],c,{seg:28});turn([[18.5,2],[18,3.6],[0,5]],a,{seg:28,tex:'plank'})});E(0,0,4.5,6,6,4,c,N);return}
@@ -123,3 +124,8 @@ export function person(p){K.begin();K.seed(p.wear+p.skin+p.hair);const W={...WEA
  // arms: one on the hip or behind the shield, one holding the sword
  for(const[a,f]of[[[[17,-92,0],[32,-77,has('shield')?2:-3],[26,-62,has('shield')?11:7]],1],[[[-17,-92,0],[-31,-77,-1],[-35,-62,8]],0]])part(f?'shield':'sword',()=>at(0,-92,0,{rx:go?swing(f):0},()=>at(0,92,0,()=>{rod(K.curve(a,4),10.5,f&&W.half||c,{round:1});const[u,v]=a.slice(-2),m=u.map((x,i)=>x+(v[i]-x)*.62),e=u.map((x,i)=>x+(v[i]-x)*1);rod([m,e],12,W.t,N);E(v[0],v[1]+4,v[2]+1,5.8,5.8,5.8,s,N);if(f){if(has('shield'))shield(q.shield,c==='w'?W.t:c,c==='w'||['w','y'].includes(W.t)?W.e:W.t)}else if(has('sword'))sword(q.sword)})));
  at(0,-101,0,{s:1.13},()=>at(0,101,0,()=>{head({...p,hue},s,h,W);W.hat(p.w)}))});const b=K.end();b.parts=parts;return b}
+// one piece of gear by itself, as p wears it, for the list of ratings. The armour sits on a bust in the colour of the clothes
+export function piece(p,k){K.begin();K.seed(k);const W=WEAR[p.wear],hue=TINT[p.tint]||W.e,c=W.c,m=max(0,p.gear[k]);deep=.72;
+ if(k==='banner')banner(m,hue);if(k==='sword')sword(m);if(k==='cape')cape(m,hue);if(k==='shield')shield(m,c==='w'?W.t:c,c==='w'||['w','y'].includes(W.t)?hue:W.t);
+ if(k==='armour'){turn(smooth([[17,-50],[15,-60],[16,-72],[18.3,-86],[16,-95],[8,-100]],4),c,{sz:deep,soft:1,c2:W.half});ringAt(-59,15.3,6,'q',deep);box(0,-55,deep*15.3+2,8,8,3,metal(m),N);armour(m)}
+ return K.end()}
