@@ -49,6 +49,6 @@ export function board(x){const{$,piece,hand}=x;let st=null,flip=false,sel=null,p
  function tip(x,y,d,turn,c,o){const t=d-(d<1.2?.19:.27),b=t-.33,k='#3b2a1b',bar=(c,g)=>`<rect x="${.25-g}" y="${-.085-g}" width="${b-.19+g}" height="${.17+2*g}" rx="${.05+g}" fill="${c}"/>`,tri=(x,h,t,c,w)=>`<path d="M${x} ${h}L${t} 0L${x} ${-h}z" fill="${c}" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`;
    return`<g transform="translate(${x} ${y}) rotate(${turn})">${bar(k,.013)}${tri(b,.24,t,k,.126)}${tri(b,.24,t,o,.1)}${bar(c,0)}${tri(b-.015,.149,t-.102,c,.07)}</g>`}
  // the texts in the clock's place; an empty one is hidden. active: 'them' or 'you', low: little time left
- function slot({them='',you='',active,low}={}){for(const[w,v]of[['them',them],['you',you]]){const e=ck[w];if(!e)continue;if(e.textContent!==v){e.textContent=v;e.setAttribute('aria-label',st.slot==='clock'?`${COLOR[w==='you'?st.side:other(st.side)]} has ${v} left`:/move/.test(v)?v:`Your move, ${v} left`)}
+ function slot({them='',you='',active,low}={}){for(const[w,v]of[['them',them],['you',you]]){const e=ck[w];if(!e)continue;if(e.textContent!==v){e.textContent=v;e.classList.toggle('xs',st.slot==='clock'&&v.length>4);e.setAttribute('aria-label',st.slot==='clock'?`${COLOR[w==='you'?st.side:other(st.side)]} has ${v} left`:/move/.test(v)?v:`Your move, ${v} left`)}
   e.classList.toggle('on',active===w);e.classList.toggle('lo',active===w&&!!low)}}
  return{open,sync,clr,mark,last,select,draw,slot,lock:v=>{locked=v},flip(){st.side=other(st.side);setup()}}}
