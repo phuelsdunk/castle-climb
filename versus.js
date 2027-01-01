@@ -12,7 +12,7 @@ import {taken,takenRow} from './taken.js';
 import {thumb} from './thumb.js';
 import {METAL,metal,nameOf} from './gear.js';
 import {features,chances,habits,mix,table,think,hopeOf} from './human.js';
-import {bot,look,about,favourites} from './bots.js';
+import {bot,look,about,favourites,lend} from './bots.js';
 import {friend,last,score,plays,likes,befriend,leave,played,excuse,shy,root,games,lives} from './friends.js';
 import {person} from './human-style.js';
 import {life,lim} from './life.js';
@@ -45,7 +45,7 @@ export const worst=l=>l.sort((a,b)=>b[0]-a[0]).slice(0,3).map(e=>e[1]).sort((a,b
 const near=r=>Math.round(lim(r+(Math.random()-Math.random())*100,400,2900)/10)*10;
 const bare=(ch,c)=>{const l=ch.board().flat().filter(p=>p&&p.color===c&&p.type!=='k');return!l.length||l.length===1&&'nb'.includes(l[0].type)};
 // who you play in a game (saved, or from the diary): nobody in games from before every opponent was somebody
-export const foe=o=>o.who>=0?bot(o.who,o.elo,!!SPEEDS[o.sp].t,o.by?.[0]>0?o.by:[o.elo,!!SPEEDS[o.sp].t,0,0,o.pl]):null;
+export const foe=o=>o.who>=0?bot(o.who,o.elo,!!SPEEDS[o.sp].t,o.by?.[0]>0?o.by:[o.elo,!!SPEEDS[o.sp].t,o.id,SPEEDS[o.sp].k,o.pl]):null;
 // a name on one row, as big as fits
 export const nameRow=(b,x)=>`<b class="nm" style="--n:${b.full.length}"><i>${look(b,x)}</i><span class="nt">${b.full}</span></b>`;
 // how soon a game needs you, the smallest first: one with a clock that runs for you, then the clocks of the others, daily games by the time left, without a clock, and last where they are thinking. c: what the clocks say (clock())
@@ -55,6 +55,7 @@ export function versus(x){let B=null,H=null,F=null,W={},iv=0,sure=0;const{$}=x,o
  const rec=id=>x.S().games.find(o=>o.id===id),timed=()=>x.S().games.filter(o=>SPEEDS[o.sp].t),at=i=>i?queue(x.S().games.filter(o=>o.pl===i)):[]; // at: the games that are going on at a place of the map, the most urgent first
  const level=(k='no')=>{const S=x.S();return S.gs[k]?.r||S.gr||Math.round(lim((S.r||900)-250,400,2600))}; // game ratings run lower than puzzle ratings. A new speed starts at your rating without a clock
  const load=async()=>{try{B??=await import('./book.js')}catch{}try{const m=await import('./human-book.js');H??=table(m.HABITS);W.no=W.rapid=m.WEIGHTS}catch{}try{F??=await import('./human-fast.js');Object.assign(W,F.WEIGHTS)}catch{}};
+ lend(async()=>{await load();return B&&H&&[B,counted]});
  document.addEventListener('visibilitychange',()=>{for(const id in jobs)jobs[id].hid=true;tick();if(!document.hidden&&x.view()==='badges')x.rows()});
  // ---- the clock. o.c: milliseconds left for White and Black at o.at, when the side to move began to think. o.at is 0 until the game starts: when the board is ready if you are White, after the first move if the opponent is
  const turnOf=o=>o.mv.length%2?'b':'w',ix=c=>c==='w'?0:1;
@@ -91,9 +92,9 @@ export function versus(x){let B=null,H=null,F=null,W={},iv=0,sure=0;const{$}=x,o
  // the rating of the others at a speed
  const gap=i=>RIVAL[i]?GAP[RIVAL[i][1]]:0;
  const rated=k=>Math.round(lim(level(k)+(seat?EVENTS[seat.e].d:gap(there)),400,2900));
- const event=i=>x.S().ev[i],comes=(ev,i)=>ev.b?foe({who:ev.b.who,elo:lives(x.S(),ev.b).now[SPEEDS[ev.sp]?.k||'no'],sp:ev.sp||'no',by:root(x.S(),ev.b)}):(g=>bot(g.who,g.elo,!!SPEEDS[ev.sp]?.t))(guest(ev,i));
+ const event=i=>x.S().ev[i],comes=(ev,i)=>ev.b?foe({who:ev.b.who,elo:lives(x.S(),ev.b).now[SPEEDS[ev.sp]?.k||'no'],sp:ev.sp||'no',by:root(x.S(),ev.b)}):(g=>bot(g.who,g.elo,!!SPEEDS[ev.sp]?.t,[g.elo,!!SPEEDS[ev.sp]?.t,ev.id,SPEEDS[ev.sp]?.k||'no']))(guest(ev,i));
  // who comes next in a tournament
- const next=i=>{const ev=event(i)||{...draft(i),l:rated('no'),me:level()};return comes(ev,stand(ev).next[0]?.[1]||1)},sits=i=>at(i)[0]&&foe(at(i)[0])?look(foe(at(i)[0]),x):event(i)?look(next(i),x):'';
+ const next=i=>{const ev=event(i)||{...draft(i),l:rated('no'),me:level()};return comes(ev,stand(ev).next[0]?.[1]||1)},sits=i=>at(i)[0]&&foe(at(i)[0])?look(foe(at(i)[0]),x,1):event(i)?look(next(i),x,1):'';
  // the bubble of a place. ev: an event that has just ended
  function hall(i,ev=event(i)){const S=x.S();mate=null;seat=null;there=i;if(!ev){load();fish.start()}
   if(!ev&&i!=='cup'){const pals=i==='random'?Object.keys(S.fr).filter(k=>friend(S,k)).sort((a,b)=>S.fr[b].t-S.fr[a].t):[];
@@ -178,7 +179,7 @@ export function versus(x){let B=null,H=null,F=null,W={},iv=0,sure=0;const{$}=x,o
  function over(g){const c=g.ch;if(c.isCheckmate())return end(g,c.turn()===g.me0?0:1,'Checkmate');end(g,.5,c.isStalemate()?'Stalemate':c.isThreefoldRepetition()?'The same position came three times':c.isInsufficientMaterial()?'Too few pieces left to win':'Fifty quiet moves')}
  function end(g,s,why){if(g.done)return;g.on=false;g.done=true;x.stop();delete jobs[g.oid];const S=x.S(),p=SPEEDS[g.sp],old=level(p.k),n=p.k!=='no'?S.gs[p.k]?.n||0:S.gn,o=rec(g.oid);
   const luck=s-1/(1+10**((g.elo-old)/400)),now=Math.round(lim(old+(n<10?48:24)*luck,400,2900)),t=Date.now();played(S,g.seed,s,t,p.k,now-old);S.rh[p.k]=[...(S.rh[p.k]||[[t-1,old]]),[t,now]].slice(-5000);if(p.k!=='no')S.gs[p.k]={r:now,n:n+1};else{S.gr=now;S.gn++}
-  const best=S.gp[p.k],was=metal(best);S.gp[p.k]=Math.max(S.gp[p.k]||0,now);const got=metal(S.gp[p.k]);if(got>was)x.gear(`Your piece now has a ${nameOf(p.k,got)}`.replace(/a (\w+ armour)/,'$1')+(best?', because your':', for your first')+` ${{bullet:'Bullet',blitz:'Blitz',rapid:'Rapid',no:'Daily and No clock'}[p.k]} `+(best?`rating reached ${METAL[got][3]}.`:'game.'));
+  const best=S.gp[p.k],was=metal(best);S.gp[p.k]=Math.max(S.gp[p.k]||0,now);const got=metal(S.gp[p.k]);if(got>was)x.gear(`You now have a ${nameOf(p.k,got)}`.replace(/a (\w+ armour)/,'$1')+(best?', because your':', for your first')+` ${{bullet:'Bullet',blitz:'Blitz',rapid:'Rapid',no:'Daily and No clock'}[p.k]} `+(best?`rating reached ${METAL[got][3]}.`:'game.'));
   if(p.t){const c=clock(o);paint(g,c);o.tm?.push(Math.max(0,Math.round((turnOf(o)===o.side?c.me:c.op)/100)))}else x.slot();S.games=S.games.filter(q=>q!==o);
   if(g.mv.length)S.pg=[...S.pg.filter(q=>q.id!==g.oid),{id:g.oid,t,sp:g.sp,mv:g.mv.join(' '),side:g.me0,elo:g.elo,who:g.seed,by:g.by,s,d:now-old,why,n:g.name||'',...(o.pl&&{pl:o.pl}),...(o.tm&&{tm:o.tm}),...(o.od&&{od:o.od}),...(g.mv.length>=SHORT&&{fx:null})}].slice(-200); // for the diary
   s===1?S.gw++:s?S.gd++:S.gl++;

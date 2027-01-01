@@ -53,7 +53,7 @@ Curiosity predicted enjoyment best in the study above, so the openings became a 
 - **Nobody gets stuck:** after three tries the road appears without a win. No prizes by chance, no waiting, no missing out. The land can be made out through the mist from the start, and only Champions' Isle comes as a surprise.
 
 ### One hand draws everything
-Our own choice, made with the player after comparing many looks (December 2026 and January 2027). The map, its 374 places and every screen look as if one person had drawn them with pen and watercolour on paper. Only your own piece and the opponents still have the look from before; they get their own redesign.
+Our own choice, made with the player after comparing many looks (December 2026 and January 2027). The map, its 374 places and every screen look as if one person had drawn them with pen and watercolour on paper. Since 14.0 you and the opponents are people in the same style.
 
 **Draw first, then build.** What a place looks like was decided in flat sketches, before anything was built:
 
@@ -92,12 +92,12 @@ How to do each step: `docs/places-look/README.md`.
 - Judge it at its real size on a phone, not on a big picture.
 - North is always up (the player's wish, since 13.0): on the map everything is seen from one side only. Checking the other sides still finds mistakes, and pictures elsewhere may show them.
 
-**When your piece and the opponents get this look,** some things stay as they are:
+**The people (since 14.0)** wear the clothes of their favourite opening and gear for their ratings, because that tells something true about them. Skin, hair and whether somebody is a woman or a man are chance and never say anything about strength or style. Everybody can choose their own. Some things stay as they were:
 
 - Whoever you have met stays the same person: name, habits, age and past are drawn from one number in a fixed order. Anything new, such as clothes, needs draws of its own (`dice(who, 'clothes')`), never one in between.
 - The thinking face after a mistake stays, kind and never stern.
-- Phones without WebGL still see a flat drawing of everybody (`gear.js`), so both change together.
-- One paint for all: the shader of their own (`portrait.js`) can then go. The app keeps to a single WebGL renderer, the one of the map.
+- Phones without WebGL still see a flat drawing of everybody (`flat()` in `people.js`).
+- One paint for all (`art/look.js`). The app keeps to a single WebGL renderer, the one of the map.
 
 **The same on every screen.** Paper, ink lines, corners that look cut by hand, a lettered title and a calm text face. One red button says what comes next. The board stays quiet and clear, because there you have to think: no picture behind it, and light and dark squares easy to tell apart.
 

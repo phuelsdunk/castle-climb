@@ -54,9 +54,8 @@ assert.equal(merge(now,{...FRESH(),era:1,at:6}).ok,0); // erased on purpose stay
  assert.deepEqual(merge(here,code).games.map(g=>g.id),[1,2])} // a second open copy: what the newer one finished stays finished
 
 // every drawing: no number missing
-const {dress,item}=await import('../gear.js'),draws=[];
+const {item}=await import('../gear.js'),draws=[];
 for(let i=0;i<4;i++)for(const k of['bullet','blitz','rapid','no'])draws.push(item(k,i));
-for(const t of'pnbrqk')draws.push(dress('<svg viewBox="0 0 45 45"><g fill="#fff"><path d="M0 0"/><rect x="9.500"/></g></svg>',t,{bullet:1,blitz:1000,rapid:1400,no:1800}));
 for(const d of draws)assert.ok(d&&!/NaN|undefined|null/.test(d))
 
 assert.equal(adopt({...old,om:[null,{w:'w'},{w:'w',m:['e2e4']}]}).om.length,1); // damaged opening mistakes are left out, the good one stays
@@ -197,10 +196,8 @@ assert.deepEqual(person(7,1400).taste({},0),{});assert.ok(chances([{u:'a',x},{u:
   many.push(...K.map(read(q,1200)));T.push(...K.map(k=>p.habit(k)))}
  const size=l=>l.reduce((s,v)=>s+v*v,0);assert.ok(cor(many,T)>.8,`habits read back: ${cor(many,T)}`);assert.ok(size(few)<size(many));assert.ok(K.map(read(blank(),1200)).every(v=>v===0));
  const my={n:12,t:5,e:14400,...blank()};assert.deepEqual(adopt({...FRESH(),my}).my,my);assert.equal(adopt({...FRESH(),my:{...my,H:[1]}}).my,null);assert.equal(adopt({r:1}).my,null);assert.equal(merge({...FRESH(),my},{...FRESH(),at:9}).my.n,12)}
-// your own gear: the second best item changes, the best one never does, and the strongest habit stays until another is clearly ahead
-{const {dress,second}=await import('../gear.js'),{title,themed,HABIT}=await import('../bots.js'),svg='<svg viewBox="0 0 45 45" aria-hidden="true"><g fill="#fffaf0"><path d=""/><rect x="9.500" y="35.500" width="26" height="6" rx="3"/></g></svg>';
- assert.equal(second({}),undefined);assert.equal(second({blitz:900}),'blitz');assert.equal(second({blitz:1500,rapid:1200,no:1300}),'no');
- for(const t of'pnbrqk')for(const k in HABIT)for(const g of[['bullet','rapid'],['rapid','blitz'],['blitz','no'],['no','bullet']]){const got=[],h=dress(svg,t,{[g[0]]:1500,[g[1]]:1100},(s,...a)=>{got.push(s);return themed(s,k,...a)});assert.deepEqual(got,[{bullet:'sword',blitz:'shield',rapid:'cape',no:'armour'}[g[1]]]);assert.ok(h.includes(HABIT[k][4][0])&&!/undefined|NaN/.test(h))}
+// your title: the strongest habit stays until another is clearly ahead
+{const {title}=await import('../bots.js');
  assert.equal(title({fled:1,pawn:1.2},undefined,'fled').a,'fled');assert.equal(title({fled:1,pawn:1.4},undefined,'fled').a,'pawn');assert.equal(title({fled:.1,pawn:.35},undefined,'fled').a,'pawn');assert.equal(title({fled:1,pawn:1.2}).a,'pawn')}
 // friends: the answers are as often yes as they should be and stay the same, a friend always plays, keeps the name while the rating moves, and is never lost when two copies join
 {const {friend,score,plays,likes,befriend,leave,played,excuse,shy}=await import('../friends.js'),{bot}=await import('../bots.js'),pg=(who,s,id=1)=>({id,who,elo:1200,sp:'b3',mv:'e2e4',s,t:id,d:0}),share=(f,n=4000)=>Array.from({length:n},(_,i)=>f(i*7919)).filter(Boolean).length/n;
@@ -227,8 +224,8 @@ assert.deepEqual(person(7,1400).taste({},0),{});assert.ok(chances([{u:'a',x},{u:
 // the graph: it starts with the rating you came in with, holds every point, and long lines get shorter
 {const {cut,rungs}=await import('../graph.js'),l=Array.from({length:400},(_,i)=>[i*10,1000+i]);assert.deepEqual(cut(l.slice(0,5),15,99),[[15,1001],[20,1002],[30,1003],[40,1004]]);assert.deepEqual(cut(l.slice(0,3),50,99),[[50,1002]]);assert.deepEqual(cut([],0,9),[]);
  const c=cut(l,0,3990);assert.ok(c.length<70&&c.at(-1)[1]===1399);for(const v of[[400],[1190,1215],[400,2900],[1199,1201]]){const y=rungs(v);assert.ok(y[0]<=Math.min(...v)&&y[2]>=Math.max(...v)&&y[2]>y[0])}}
-// the bots: always the same name and look for one number, every piece can wear everything, and strong players get all titles too
-const {bot,look,about,HABIT,NAMES,say}=await import('../bots.js'),plain={piece:()=>'<svg viewBox="0 0 45 45" aria-hidden="true"><g fill="#fffaf0"><path d=""/><rect x="9.500" y="35.500" width="26" height="6" rx="3"/></g></svg>',rank:e=>'pnbrqk'[Math.min(5,e/500|0)]};
+// the bots: always the same name and look for one number, and strong players get all titles too
+const {bot,look,about,HABIT,NAMES,say}=await import('../bots.js'),plain={S:()=>({fr:{},pg:[]}),rank:e=>Math.min(5,e/500|0)};
 assert.equal(new Set(Object.values(NAMES).join(' ').split(' ')).size,50);assert.equal(say('e2e4'),"The king's pawn, two squares");assert.equal(say('g8f6'),"The king's knight, towards the middle");
 for(const r of[400,1400,2900]){const l=Array.from({length:6000},(_,i)=>bot(i*7919,r,true)),n=new Set(l.map(b=>b.full.split(' the ')[1]));assert.ok(n.size>100,`${n.size} titles at ${r}`);
  for(const h in HABIT){const s=Math.sqrt(l.reduce((a,b)=>a+b.z[h]**2,0)/6000);assert.ok(Math.abs(s-1)<.06,`${h} ${s}`)}
@@ -255,7 +252,6 @@ assert.deepEqual([[7,1400,true],[123456789,2100,false],[4e9,700,true]].map(a=>bo
  // a save with an event that is going on, and one that is damaged
  const v={id:5,e:0,sp:'b3',l:1000,me:1100,g:[]},a=adopt({...old,ev:{S43:v,S44:{...v,sp:'x'},S99:v,S53:{...v,g:[7]}},games:[{id:1,sp:'no',mv:[],side:'w',elo:900,pl:'S43',ev:5,n:0},{id:2,sp:'no',mv:[],side:'w',elo:900,pl:'S41',ev:'<b>',n:0}]});assert.deepEqual(a.ev,{S43:v});{const m=FRESH().mp,q={...m,at:'e2e4',b:{e2e4:1,tunnel1:1},w:{S43:1,G4b:2,S99:1},p:'0:tunnel1',v:2},b=adopt({...old,mp:{...q,r:{'0:7':{t:1,k:1}},d:'x'}}).mp;assert.deepEqual(b,{...q,w:{S43:1,G4b:2}});assert.equal(adopt({...old,mp:{...q,v:undefined}}).mp.v,0);assert.equal(merge({...FRESH(),mp:q},FRESH()).mp.v,2)}assert.deepEqual(a.games.map(g=>[g.pl,g.ev]),[['S43',5],['S41',undefined]])}
 // everything that can stand on the 3D map has a model, and none has a broken corner
-{const{figure}=await import('../figure.js'),m=['#b4c2cc','#eef4f7'];for(const t of'pbrq'){const f=figure({t,cape:m,armour:m,sword:m,mood:'think'}),p=f.position;assert.ok(p.length>1e4&&p.length===f.color.length&&!p.some(isNaN),'the figure '+t);assert.ok(p.every((v,i)=>i%3<2||v>=-.1),t+' reaches into the ground')}}
 {const{THINGS,SEA,THEME}=await import('../art/themes.js'),{T,part}=await import('../art/things3.js'),{REGIONS}=await import('../land-data.js');for(const[n]of[...Object.values(THINGS),...Object.values(SEA)]){assert.ok(T[n],n);assert.ok(part(n).p.every(Number.isFinite),n)}for(const r of REGIONS)assert.ok(THEME.some(t=>t.name===r.name),r.name)}
 // the 3D land: every place stands dry and level, no river climbs, roads are never steep, and no mountain or volcano stands on a road
 for(const q of[0,1,2,3]){const w=JSON.parse(read(`land/${q}.json`)),b=fs.readFileSync(new URL(`../land/${q}.relief`,import.meta.url)),nx=w.w/16,N=nx*w.h/16;assert.equal(b.length,3*N);
@@ -411,9 +407,17 @@ const sha=t=>createHash('sha256').update(t).digest('hex').slice(0,8);
  assert.equal(acts[0],end[0])}
 
 // people: every costume, with and without gear at every step, is a model without holes in its numbers
-{const{person,WEAR}=await import('../docs/people-look/people3.js');for(const wear in WEAR)for(let i=-1;i<6;i++){const g=Math.min(i,3),b=person({wear,w:i&1,skin:(i+1)%5,hair:(i+1)%5,style:(i+1)%6,beard:(i+1)%3,extra:(i+1)%3,tint:(i+1)%6,think:i>2,gear:{banner:i,sword:g,shield:g,cape:g,armour:g}});assert.ok(b.p.length>5e4&&[b.p,b.n,b.c].every(l=>l.every(Number.isFinite)),`${wear}, gear ${i}`)}}
+{const{person,WEAR}=await import('../art/people3.js');for(const wear in WEAR)for(let i=-1;i<6;i++){const g=Math.min(i,3),b=person({wear,w:i&1,skin:(i+1)%5,hair:(i+1)%5,style:(i+1)%6,beard:(i+1)%3,extra:(i+1)%3,tint:(i+1)%6,think:i>2,gear:{banner:i,sword:g,shield:g,cape:g,armour:g}});assert.ok(b.p.length>5e4&&[b.p,b.n,b.c].every(l=>l.every(Number.isFinite)),`${wear}, gear ${i}`)}}
 
 // the first puzzles find the level by themselves: from 900, half of all players of any strength end within 320 points after ten, whether they play easy, medium or hard places
 {const {update,settling,jump,chance,START,PLACE}=await import('../elo.js'),{GAP}=await import('../land-data.js');let x=1;const rnd=()=>(x=x*16807%2147483647)/2147483647;
  for(const gap of GAP)for(const real of[500,900,1400,1900,2200]){const off=[];for(let k=0;k<300;k++){const s={r:900,rd:START,n:0,cold:0,hot:0,run:0};while(s.n<PLACE){const p=s.r+gap+jump(s),w=rnd()<chance(real,p),u=update(s.r,settling(s.n,s.rd),p,w,w?s.hot:s.cold);s.r=u.r;s.rd=u.rd;s.n++;s.cold=w?0:s.cold+1;s.hot=w?s.hot+1:0}off.push(Math.abs(s.r-real))}off.sort((a,b)=>a-b);assert.ok(off[150]<320,`${real}, ${gap}: ${off[150]}`)}}
+// people: every opening with clothes finds them, yours change only when another opening is clearly ahead, and your look is never lost
+{const{CLOTHES,costume,clothes,anybody,gearOf,picture,editor}=await import('../people.js'),{WEAR}=await import('../art/people3.js'),{LIST}=await import('../pieces-data.js');assert.deepEqual(Object.keys(CLOTHES).sort(),Object.keys(WEAR).sort());
+ for(const[n,k]of[['Sicilian Defense: French Variation','sicilian'],["King's Indian Attack",'english'],["King's Indian Defense",'indian'],["Queen's Gambit Declined",'queen'],["Queen's Pawn Game: London System",'london'],['Four Knights Game (Spanish)','spanish'],["Queen's Pawn Game",undefined],['',undefined]])assert.equal(costume(n),k,n);
+ const all=LIST.flat().map(l=>l[0]),none=all.filter(n=>!costume(n));assert.ok(none.length<20,none.join());for(const k in CLOTHES)assert.ok(k==='plain'||all.some(n=>costume(n)===k),k);
+ const g=(n,k)=>Array(k).fill({n});assert.equal(clothes(g('French Defense',9)),'plain');assert.equal(clothes(g('French Defense',10)),'french');assert.equal(clothes([...g('French Defense',6),...g('Dutch Defense',7)],'french'),'french');assert.equal(clothes([...g('French Defense',6),...g('Dutch Defense',8)],'french'),'dutch');assert.equal(clothes(g("Queen's Pawn Game",12)),'plain');
+ assert.deepEqual(gearOf(2,[0,900,1400,1900]),{banner:2,sword:-1,shield:0,cape:2,armour:3});
+ const me={...anybody(),wear:'dutch'};assert.deepEqual(adopt({...FRESH(),me}).me,me);assert.equal(adopt({...FRESH(),me:{...me,hair:'<b>'}}).me,null);assert.equal(adopt({...FRESH(),me:{...me,wear:'x'}}).me.wear,'plain');assert.deepEqual(merge({...FRESH(),me,at:1},{...FRESH(),at:9}).me,me);
+ for(let i=0;i<200;i++){const o=anybody();assert.ok(!/undefined|NaN/.test(picture({...o,gear:{}},i%2)+editor(o)))}}
 console.log('All good');process.exit();

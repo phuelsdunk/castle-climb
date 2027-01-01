@@ -6,7 +6,6 @@ import * as T from './three.js';
 import {paint,finish,NOISE} from './art/look.js';
 import {island,whose,C,wide} from './art/ground.js';
 import {THEME,THINGS,SEA} from './art/themes.js';
-import {painting} from './portrait.js';
 import {LANDS,WORLD,REGIONS} from './land-data.js';
 export const NEAR=.645,WIDE=.42; // the size on the screen: normal, and from where on names of places and buttons are left out
 const MOST=1.6,STEPS=[.14,.3,NEAR,1,MOST],TILT=38*Math.PI/180,MID=30; // MID: fingers move the land as if it lay at this height
@@ -216,7 +215,7 @@ const frame=t=>{if(!x.live()){on9=false;return}requestAnimationFrame(frame);cons
  if(!moving||due.size)told=0;else if(!told){told=t;n9=0}else{n9++;if(t-told>1000){{const fps=n9*1000/(t-told);slow=fps<20?3:fps<40?slow+1:0}told=0;if(slow>2&&(SS>1||DPR>1)){if(SS>1)smooth=false;else DPR=Math.max(1,DPR-.5);slow=0;need=true}}}
  if(lifting)thin();if(moving||need){need=false;draw()}};
 const run=()=>{size();need=true;if(!on9){on9=true;was=0;requestAnimationFrame(frame)}};
-return{portrait:painting(gl),reveal,clearAt:(x,y)=>want[(y/FS|0)*FX+(x/FS|0)]>120,gl,eye,land,show,run,fly,follow,step,on,at,stir,least,lands,most:MOST,north:(d=0)=>{turn=d;place();stir()},
+return{reveal,clearAt:(x,y)=>want[(y/FS|0)*FX+(x/FS|0)]>120,gl,eye,land,show,run,fly,follow,step,on,at,stir,least,lands,most:MOST,north:(d=0)=>{turn=d;place();stir()},
  left:()=>jobs.length+due.size,
  // what the ground is, dot by dot and without anything on it: 1 sea, 3 river, 4 rock, 2 other land. For docs/places-look/land/check.cjs
  mask:()=>{draw();const l=scene.children.filter(e=>e.material===thing&&e.visible),W=rt.width,H=rt.height,d=new Uint8Array(W*H*4),o=new Uint8Array(W*H);for(const e of l)e.visible=false;gl.setRenderTarget(rt);gl.clear();gl.render(scene,cam);gl.readRenderTargetPixels(rt,0,0,W,H,d,undefined,1);gl.setRenderTarget(null);need=true;for(const e of l)e.visible=true;for(let y=0;y<H;y++)for(let x=0;x<W;x++)o[(H-1-y)*W+x]=d[(y*W+x)*4+1];return o},

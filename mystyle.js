@@ -6,7 +6,7 @@ import * as fish from './fish.js';
 import {play} from './explain.js';
 import {features,chances} from './human.js';
 import {blank,learn,read} from './human-style.js';
-import {HABIT,CLEAR,title,themed,meaning,bars,say} from './bots.js';
+import {HABIT,CLEAR,title,meaning,bars,say} from './bots.js';
 import {SPEEDS} from './versus.js';
 const MIN=10,BOOK=20,SHORT=30; // games before anything is shown, half moves that count as the opening, and a game shorter than this says too little
 export function mystyle(x){const{$}=x;let busy=false,dead=false,cur=null; // cur: the game it is in the middle of
@@ -26,8 +26,6 @@ export function mystyle(x){const{$}=x;let busy=false,dead=false,cur=null; // cur
  function usual(l,i){const n={};for(const g of l){const u=g.mv.split(' ')[i];if(u)n[u]=(n[u]||0)+1}const[u,k]=Object.entries(n).sort((a,b)=>b[1]-a[1])[0]||[];return k&&l.length>2?[`in ${k} of ${l.length} games`,say(u)]:null}
  // your habits and title, once there are enough games. S.my.a: the strongest one so far
  function habits(){const m=x.S().my;if(!(m?.n>=MIN))return null;const f=read(m,m.e/m.n),z=Object.fromEntries(Object.keys(HABIT).filter(k=>k!=='pace').map(k=>[k,f(k)])),t=title(z,undefined,m.a);return{z,t,flat:!(z[t.a]>CLEAR)}}
- // for dress(): the item in your colours
- const own=()=>{const h=habits();return h&&!h.flat?Object.assign((s,t,metal)=>themed(s,h.t.a,t,metal),{habit:HABIT[h.t.a]}):null};
  function show(){const S=x.S(),m=S.my,left=todo().length,n=m?.n||0,all=n+left,soft=t=>`<p class="soft">${t}</p>`;let h;
   if(all<MIN)h=`<div class="cd"><b>Finish ${MIN-all} more game${MIN-all===1?'':'s'}</b> and you'll see here what you do more or less than others: castling, giving check, using your knights and more.<div class="bar"><i style="width:${all/MIN*100}%"></i></div><small>${all} of ${MIN} games. Games under ${SHORT/2} moves don't count.</small></div>`;
   else if(n<MIN)h=`<div class="cd">${dead?"Stockfish can't run in this view, so your games can't be looked at here.":`<b>Looking at your games</b><div class="bar"><i style="width:${n/MIN*100}%"></i></div><small>This takes a few minutes the first time. You can use the app meanwhile.</small>`}</div>`;
@@ -35,4 +33,4 @@ export function mystyle(x){const{$}=x;let busy=false,dead=false,cur=null; // cur
    h=`<p class="cd">${flat?'So far you play much like others of your rating.':`You play like a${/^[AEIOU]/.test(t.text)?'n':''} <b>${t.text}</b>.<br>${meaning(z,t)}`}</p>${bars(z)}${soft(`From ${n} of your games${left&&!dead?`, ${left} more to look at`:''}, compared with players of your rating.${n<40?' The more you play, the surer it gets.':''}`)}`
     +(w||b?`<h3 class="rh">Your favourite first moves</h3><div class="cd">${w?`<p><small>As White, ${w[0]}</small>${w[1]}</p>`:''}${b?`<p><small>As Black against the king's pawn, ${b[0]}</small>${b[1]}</p>`:''}</div>`:'')}
   $('hyp').innerHTML='<h3 class="rh">How you play</h3>'+h}
- return{study,show,own}}
+ return{study,show}}
