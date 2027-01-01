@@ -374,4 +374,4 @@ function draw(key,line,mode){
  let d='M',n=18;for(let i=0;i<=n;i++){const t=i/n*2*Math.PI,r=1+(rnd()-.5)*.1;d+=`${i?'L':''}${f1(150+w*r*Math.cos(t))} ${f1(G+4-up+(17+up)*r*Math.sin(t))} `}
  const ground=gr==='0'?'':(S?L(rep(9,i=>`M${f1(150-w+i*w/4.6+rnd()*8)} ${f1(G+6+rnd()*12)} h${f1(10+rnd()*18)} `),1.1):`<path d="${d}Z" fill="${gcol}" opacity=".85" stroke="${gcol}" stroke-width="8" stroke-linejoin="round"/>`+P(`M${150-w*.5} ${G+14} Q150 ${G+2} ${150+w*.86} ${G+1} Q${150+w*.7} ${G+19} ${150-w*.5} ${G+14}Z`,'#8d8760',{flat:1,n:1}).replace('/>',' opacity=".35"/>'))+(gr==='a'?'':L(rep(7,i=>{const x=150-w*.85+rnd()*w*1.7,y=G+9+rnd()*9;return`M${f1(x)} ${f1(y)} l-3 -6 m3 6 v-8 m0 8 l3 -6 `}),1.1,gr==='w'?'d':INK,.75));
  return ground+out}
-export {draw,C,T,INK};
+export {draw,C,T,INK,PIECE};

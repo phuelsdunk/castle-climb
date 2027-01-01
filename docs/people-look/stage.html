@@ -1,0 +1,5 @@
+<!doctype html><meta charset=utf8><body style="margin:0;background:#ecdcb6"><script type=module>
+import * as P from './people3.js';import {Look} from '../../art/look.js';
+const cv=document.createElement('canvas'),L=new Look(cv);window.P=P;
+window.shot=(p,yaws,o)=>{const t=performance.now(),b=P.person(p),ms=performance.now()-t,g=Look.geometry(b);const r=yaws.map(yaw=>{L.draw(g,{...o,yaw});return cv.toDataURL()});g.dispose();return{r,n:b.p.length/9,ms,bad:b.p.some(Number.isNaN)||b.n.some(Number.isNaN)}};window.ready=1;
+</script>

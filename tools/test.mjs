@@ -410,6 +410,9 @@ const sha=t=>createHash('sha256').update(t).digest('hex').slice(0,8);
  await openings(x).games(l,end,end[0]);for(const[u,left,title]of[['d2d4',[2],'1 of 2'],['b1c3',[],'2 of 2']]){assert.equal(ids.pr.textContent,title);move(u);for(let n=0;n<100&&S.pg[0].fx.length>left.length;n++)await new Promise(f=>later(f,20));assert.deepEqual(S.pg[0].fx,left);if(left.length){assert.equal(acts[0][0],'Next');await acts[0][1]()}}
  assert.equal(acts[0],end[0])}
 
+// people: every costume, with and without gear at every step, is a model without holes in its numbers
+{const{person,WEAR}=await import('../docs/people-look/people3.js');for(const wear in WEAR)for(let i=-1;i<6;i++){const g=Math.min(i,3),b=person({wear,w:i&1,skin:(i+1)%5,hair:(i+1)%5,style:(i+1)%6,beard:(i+1)%3,extra:(i+1)%3,tint:(i+1)%6,think:i>2,gear:{banner:i,sword:g,shield:g,cape:g,armour:g}});assert.ok(b.p.length>5e4&&[b.p,b.n,b.c].every(l=>l.every(Number.isFinite)),`${wear}, gear ${i}`)}}
+
 // the first puzzles find the level by themselves: from 900, half of all players of any strength end within 320 points after ten, whether they play easy, medium or hard places
 {const {update,settling,jump,chance,START,PLACE}=await import('../elo.js'),{GAP}=await import('../land-data.js');let x=1;const rnd=()=>(x=x*16807%2147483647)/2147483647;
  for(const gap of GAP)for(const real of[500,900,1400,1900,2200]){const off=[];for(let k=0;k<300;k++){const s={r:900,rd:START,n:0,cold:0,hot:0,run:0};while(s.n<PLACE){const p=s.r+gap+jump(s),w=rnd()<chance(real,p),u=update(s.r,settling(s.n,s.rd),p,w,w?s.hot:s.cold);s.r=u.r;s.rd=u.rd;s.n++;s.cold=w?0:s.cold+1;s.hot=w?s.hot+1:0}off.push(Math.abs(s.r-real))}off.sort((a,b)=>a-b);assert.ok(off[150]<320,`${real}, ${gap}: ${off[150]}`)}}
