@@ -122,7 +122,7 @@ That is far below the 75% above. The grader was somebody else and stricter, and 
 
 **Compared with people.** 285 moments from three old books, in which the author says why a move was bad. Our sentence names the same kind of reason in 55 of 273 (20%), and the same better move in 119 of 223 (53%). The kinds were matched roughly by words, so 20% is only a hint. People speak most often of lost time and development (76 of 285), then of lost pieces (56) and of the king (52). Our rules mostly see pieces and pawns falling, and miss the king most often (8 of 52).
 
-**Speed.** Half the films of openings and games are ready in 0.9 seconds in a browser here and in about 3.5 seconds when Stockfish is four times slower. So they should be made in the background as soon as a climb or game is over. Not measured on a real phone.
+**Speed.** With Stockfish four times slower than in a browser here, 9 of 10 films of openings and games are ready in 2.9 seconds and the slowest in 3.0. Not measured on a real phone, so they should still be made in the background as soon as a climb or game is over.
 
 **Where the examples come from:** games from the Lichess database of November 2026 (CC0, saved without names), our own puzzle files (Lichess, CC0), and for the comparison three books from Project Gutenberg, in the public domain in the USA: Edward Lasker, *Chess Strategy* (no. 5614), Capablanca, *Chess Fundamentals* (no. 33870), and Edward Lasker, *Chess and Checkers* (no. 4913). Only positions, moves and the reason in our own words are kept.
 

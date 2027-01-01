@@ -46,9 +46,9 @@ const out=(g,c)=>4-atHome(g,c);
 // short: only what is wrong with the move, for a missed puzzle, where the solution follows
 export async function mistake(E,{fen,u,past=[]},short){
  const was=new Chess(fen),me=was.turn(),opp=other(me),mid=new Chess(fen),m=play(mid,u),S=[],after=mid.fen(),nr=+fen.split(' ')[5];
- const A=(await E.ask(fen,{n:4,nodes:250000})).filter(x=>x.u!==u);
+ const A=(await E.ask(fen,{n:4,nodes:150000})).filter(x=>x.u!==u);
  if(mid.isGameOver()){S.push(idea(fen,m));S.push({t:'Now the game is a draw',d:mid.isStalemate()?'They can\'t move, and their king isn\'t in check.':'',r:[[kingOf(mid,opp),R]]});if(short)return S;S.push(better(fen,A[0],null,m));S.push({t:'Next time',d:'When you are far ahead, check that they still have a move.'});return S}
- const Q=await E.ask(after,{n:3,nodes:250000}),r=Q[0];
+ const Q=await E.ask(after,{n:3,nodes:150000}),r=Q[0];
  // several moves are about as good: the one that is easiest to understand
  const ease=x=>{const b=play(new Chess(fen),x.u);return(b.captured?3:0)+(b.san.startsWith('O-O')?3:0)+('nb'.includes(b.piece)&&b.from[1]===START(me)[0]&&!'ah'.includes(b.to[0])?2:0)+(b.piece==='p'&&/[de][45]/.test(b.to)?2:0)-(b.piece==='p'&&'agh'.includes(b.to[0])?1:0)-(b.piece==='k'?1:0)};
  const near1=A[0].mate?[A[0]]:A.filter(x=>x.cp>-3000&&chance(A[0].cp)-chance(x.cp)<2&&chance(x.cp)-chance(-r.cp)>4),a=near1.sort((x,y)=>ease(y)-ease(x))[0]||A[0];

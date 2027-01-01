@@ -48,7 +48,7 @@ async function film(from=0){const r=++run;paused=false;$('marks').hidden=true;do
 async function shown(s,r){if(s.was)stood(s.was);marks(s);for(const[i,a]of s.w.entries()){if(i&&r)await hold(600,r);arrow(a)}}
 function done(r){if(r!==run)return;paused=false;document.body.classList.remove('held');const k=z.steps.length-1,s=z.steps[k];pos(k+1);say(z.say);bar(1);shown(s);buttons([['Watch again',()=>film()],['Next one',()=>show(no+1),1]]);$('marks').hidden=false;paint()}
 function show(n){const l=P[kind];++run;no=(n+l.length)%l.length;z=l[no];const t=new Chess(z.start).turn();me=z.last?t==='w'?'b':'w':t;board();pos();bar(0);$('marks').hidden=true;paused=false;document.body.classList.remove('held');
- $('pt').textContent=`${no+1} of ${l.length}`;const miss=z.kind!=='solved';
+ $('pt').textContent=z.g?`To grade: ${no+1} of ${l.filter(o=>o.g).length}`:`More: ${no+1} of ${l.length}`;const miss=z.kind!=='solved';
  say(miss?(z.kind==='missed'?'Not this one':z.kind==='game'?'Your biggest mistake':'The climb ended here'):'Solved!',me==='w'?'You play White.':'You play Black.');buttons([[miss?'Show me why':'Why it works',()=>film(),1],['Next one',()=>show(no+1)]])}
 /* marks: only on this phone, sent by copying them */
 let G={};try{G=JSON.parse(localStorage.getItem('quick-marks'))||{}}catch{}

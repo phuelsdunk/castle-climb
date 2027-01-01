@@ -31,7 +31,7 @@ The player's wish since the first long ones, in three steps: a tiny analysis of 
 - `quick.mjs` cuts it from the long film (`mistake.mjs`, `film.mjs`), which stays for a later "Look deeper" in the explorer. `timeline()` makes the steps, `sayBad()` and `sayGood()` choose the sentence.
 - `node try.mjs cases.jsonl films.json` makes them and prints them, `node cut.mjs films.json > pages/quick/cases.json` is what the page needs.
 - `pages/quick`: play them, mark them, copy the marks. It also needs `chess.js`, `taken.js`, `explain.js` and `fish.js` from the app beside it.
-- Speed (`node speed.js cases.jsonl 12 4`, a real browser with the app's Stockfish in a worker): half the films are ready in 0.9 s here and in 3.5 s when Stockfish is four times slower, the slowest in 4.5 s (12 openings and 12 games, about 550 thousand positions a film). So on a slow phone 3 seconds aren't kept: begin the film in the background as soon as the climb or game is over, or ask for fewer positions. Not measured on a real phone. Only Stockfish is slowed here, not the page.
+- Speed (`node speed.js cases.jsonl 12 4`, a real browser with the app's Stockfish in a worker): with Stockfish four times slower, half the films are ready in 2.5 s (openings) and 1.9 s (games), 9 of 10 in 2.9 s and the slowest in 3.0 s. That took fewer positions for each question (150 thousand in place of 250): of 56 films 6 got another sentence and 5 another better move. Only Stockfish is slowed here, not the page, and nobody has measured it on a real phone, so the app should still begin in the background when a climb or game is over.
 - `PLACES.md`: every place on the map, what stands there afterwards and which film fits.
 
 ## Before anything was changed: 100 of each kind
