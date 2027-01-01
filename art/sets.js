@@ -1,4 +1,4 @@
-// Three boards, each with its own pieces and its own sound: Soft (felt), Wood (carved), Clear (marble). Everything is flat SVG on a 45 x 45 box, x = 0 in the middle.
+// Three boards, each with its own pieces and its own sound: Soft (felt), Wood (carved, on walnut), Clear (marble). Everything is flat SVG on a 45 x 45 box, x = 0 in the middle.
 const INK='#3b2a1b';
 // f: the side in the light, s: in the shade, h: where the light falls, l: thin lines, o: the outline, e: the knight's eye, p: the felt under the foot
 const MAT={
@@ -15,7 +15,7 @@ const fill=(d,c)=>`<path d="${d}" fill="${c}"/>`,shade=(d,m)=>fill(d,m.s)+fill(d
 // one turned part: colour, shade on the right, light on the left, ink around it
 const turn=(s,m,lit=1)=>{const d=ring(s,-1,1);return fill(d,m.f)+shade(ring(s,.38,1),m)+(lit?fill(ring(s,-.78,-.5),m.h):'')+line(d,m.o)};
 const disc=(y,x,h,m)=>turn(`${x-h/2},${y-h/2} ${x},${y-h/2}>${x},${y} ${x},${y+h/2}>${x-h/2},${y+h/2}`,m,0);
-const ball=(x,y,r,m)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${m.f}"/>`+fill(`M${x+r*.25} ${y-r}A${r} ${r} 0 0 1 ${x+r*.25} ${y+r}Q${x+r*.75} ${y} ${x+r*.25} ${y-r}z`,m.s)+(r>4?`<ellipse cx="${x-r*.42}" cy="${y-r*.35}" rx="${r*.18}" ry="${r*.34}" fill="${m.h}"/>`:'')+`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${m.o}" stroke-width="1.5"/>`;
+const ball=(x,y,r,m)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${m.f}"/>`+fill(`M${x+r*.25} ${y-r*.968}A${r} ${r} 0 0 1 ${x+r*.25} ${y+r*.968}Q${x+r*.75} ${y} ${x+r*.25} ${y-r*.968}z`,m.s)+(r>4?`<ellipse cx="${x-r*.42}" cy="${y-r*.35}" rx="${r*.18}" ry="${r*.34}" fill="${m.h}"/>`:'')+`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${m.o}" stroke-width="1.5"/>`;
 const shape=(d,dark,m)=>fill(d,m.f)+(dark?shade(dark,m):'')+line(d,m.o);
 
 const SETS={
@@ -62,9 +62,13 @@ export const piece=(t,c,edge)=>svg((edge?`<use href="#pe${c+t}"/>`:'')+`<use hre
 const url=s=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400' fill='none'>${s}</svg>`)}")`;
 let a=7;const rnd=()=>(a=a*16807%2147483647)/2147483647,rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
 const weave=c=>`<path d="${rep(200,i=>`M${f1(rnd()*400)} ${f1(rnd()*400)}q${f1(rnd()*8-4)} 5 ${f1(rnd()*16-8)} ${f1(rnd()*8)}`)}" stroke="${c}" stroke-linecap="round"/>`; // loose fibres
-const grain=(c,o)=>`<g stroke="${c}" opacity="${o}">${rep(64,i=>{const y=i*6.25+rnd()*4;let d=`M0 ${f1(y)}`,x=0;while(x<400){const n=x+40+rnd()*60;d+=`Q${f1((x+n)/2)} ${f1(y+rnd()*5-2.5)} ${f1(n)} ${f1(y+rnd()*2-1)}`;x=n}return`<path d="${d}" stroke-width="${f1(.6+rnd()*.9)}"/>`})}</g>`;
+// the grain of walnut: growth lines that flow around long eyes [x, y, half width, half height] without crossing, and rings in the eyes. The same lines for both colours, so they run on from square to square
+const EYES=[[95,70,105,19],[330,148,110,20],[120,238,115,20],[310,332,105,19]];
+const grain=c=>{a=7;return`<g stroke="${c}" stroke-linejoin="round" opacity=".36">${rep(41,i=>{const y=i*10+rnd()*4,p=rnd()*1.8;let d='';
+ for(let x=0;x<=400;x+=10){let v=y+Math.sin(x/70+p+y/90)*1.6;for(const[ex,ey,w,h]of EYES){const q=y-ey;v+=(q<0?-1:1)*h*Math.exp(-Math.abs(q)/(h*2.2)-((x-ex)/w)**2)}d+=`${x?'L':'M'}${x} ${f1(v)}`}
+ return`<path d="${d}" stroke-width="${f1(.7+rnd()*.6)}"/>`})}${EYES.map(([x,y,w,h])=>rep(3,i=>{const k=(i+.6)*.8/3,l=f1(x-w*k),r=f1(x+w*k),b=h*k*1.7;return`<path d="M${l} ${y}Q${x} ${f1(y-b)} ${r} ${y}Q${x} ${f1(y+b)} ${l} ${y}z"/>`})).join('')}</g>`};
 const vein=(c,o)=>`<g stroke="${c}" opacity="${o}">${rep(7,i=>{let x=i*75-90,y=-10,d=`M${f1(x)} ${y}`;while(y<410){const u=x+rnd()*50,v=y+20+rnd()*30;x+=10+rnd()*40;y=v+20+rnd()*30;d+=`Q${f1(u)} ${f1(v)} ${f1(x)} ${f1(y)}`}return`<path d="${d}" stroke-width="${f1(.6+rnd()*2)}"/>`})}</g>`;
 export const BOARD={
  soft:{ls:'#f0e4c3',ds:'#9bb07c',ll:'#f2d37a',dl:'#d0b04a',sel:'#e0a067',right:'#a9c47c',wrong:'#d27a5e',lt:url(weave('#3b2a1b12')),dk:url(weave('#2c3f1a22'))},
- wood:{ls:'#e2c187',ds:'#b57f4a',ll:'#d9d27a',dl:'#a3a04a',sel:'#f2a13a',right:'#8fbf5f',wrong:'#d8503a',lt:url(grain('#8a5a2a',.3)),dk:url(grain('#5a2f14',.36))},
- clear:{ls:'#edf0ec',ds:'#93aab5',ll:'#f0dc8c',dl:'#cbb65e',sel:'#e0a067',right:'#a9c47c',wrong:'#d27a5e',lt:url(vein('#7e949e',.2)),dk:url(vein('#f2f8fa',.25))}};
+ wood:{ls:'#dcc39a',ds:'#906b4a',ll:'#d9d27a',dl:'#a3a04a',sel:'#f2a13a',right:'#8fbf5f',wrong:'#d8503a',lt:url(grain('#80603c')),dk:url(grain('#3f2815'))},
+ clear:{ls:'#edf0ec',ds:'#93aab5',ll:'#f0dc8c',dl:'#cbb65e',sel:'#e0a067',right:'#a9c47c',wrong:'#d27a5e',lt:(a=2001549499,url(vein('#7e949e',.2))),dk:url(vein('#f2f8fa',.25))}};

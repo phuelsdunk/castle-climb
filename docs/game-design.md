@@ -99,7 +99,7 @@ How to do each step: `docs/places-look/README.md`.
 - Phones without WebGL still see a flat drawing of everybody (`flat()` in `people.js`).
 - One paint for all (`art/look.js`). The app keeps to a single WebGL renderer, the one of the map.
 
-**The same on every screen.** Paper, ink lines, corners that look cut by hand, a lettered title and a calm text face. One red button says what comes next. The board stays quiet and clear, because there you have to think: no picture behind it, and light and dark squares easy to tell apart. Since 15.0 there are three, drawn after the three sounds: felt, carved wood and marble, each with its own pieces. Their outlines stay close to each other, and grain and veins are faint: stronger ones looked like cracks.
+**The same on every screen.** Paper, ink lines, corners that look cut by hand, a lettered title and a calm text face. One red button says what comes next. The board stays quiet and clear, because there you have to think: no picture behind it, and light and dark squares easy to tell apart. Since 15.0 there are three, drawn after the three sounds: felt, carved wood on walnut and marble, each with its own pieces. Their outlines stay close to each other, and grain and veins are faint: stronger ones looked like cracks. The wooden pieces have three flat faces, light, front and dark, like something cut with a knife, and no hatching or scratches: those made the first set look untidy (15.5). The player chose walnut out of six woods, and turned down boards of another kind, such as painted or chiselled ones.
 
 ## Learning
 
