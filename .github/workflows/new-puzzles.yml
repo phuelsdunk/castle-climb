@@ -20,6 +20,7 @@ jobs:
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install -q chess==2.1.0 zstandard==0.26.0
+          "$RUNNER_TEMP/venv/bin/python" tools/test_update_puzzles.py
           "$RUNNER_TEMP/venv/bin/python" tools/update_puzzles.py "$RUNNER_TEMP/puzzles.csv.zst"
       - name: Check them   # GitHub runs no tests for the commit of a job
         run: node tools/test.mjs
