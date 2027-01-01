@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Castle Climb wooden boards</title>
-<meta name="claude:search" content="Mockup for the chess game Castle Climb: six wood patterns for the wooden chess board, in the colours of today and under the new carved pieces. Calm lines, soft bands, arches, knots, turned grain and flecks, each in the middle of a game at phone size. Tap a square to see it chosen.">
+<meta name="claude:search" content="Mockup for the chess game Castle Climb: choose the kind of wood for the wooden chess board. Oak, walnut, cherry, maple, beech, pine or the board of today. Tap one and the board changes, in the middle of a game with carved pieces. Tap a square to see it chosen.">
 <base href="../../">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -7,16 +7,22 @@
 :root{color-scheme:light;--ink:#3b2a1b}*{box-sizing:border-box;min-width:0}body{margin:0;background:#ecdcb6;color:var(--ink);font:16.5px/1.5 Gelasio,Georgia,serif;overflow-x:clip}
 h1,h2{font-family:Fondamento,Georgia,serif;font-weight:400;line-height:1.1;margin:0}h1{font-size:clamp(34px,5vw,48px)}h2{font-size:30px}p{margin:6px 0 0;max-width:62ch}
 main{max-width:1000px;margin:auto;padding:36px 16px}svg{display:block;width:100%;height:100%}
-#all{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 32px;margin-top:28px}.bd{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));margin-top:12px;outline:2px solid var(--ink)}
-.bd button{display:block;border:0;padding:0;aspect-ratio:1;cursor:pointer}.bd button:focus-visible{outline:3px solid #8b3323;outline-offset:-3px}
-@media(max-width:760px){#all{grid-template-columns:minmax(0,1fr)}.bd{margin-inline:-16px}}
-</style></head><body><main><h1>Wood patterns</h1><p>The board of today with its colours, and six other patterns for the wood. Tap a square to see it chosen.</p><div id="all"></div></main>
+#try{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:36px;align-items:start;margin-top:24px}
+.bd{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));outline:2px solid var(--ink)}.bd button{display:block;border:0;padding:0;aspect-ratio:1;cursor:pointer}button:focus-visible{outline:3px solid #8b3323;outline-offset:-3px}
+#pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}#pick button{font:600 15px/1.2 Gelasio,serif;color:inherit;background:#f7f1e1;border:1.5px solid var(--ink);border-radius:13px 9px 14px 10px/10px 14px 9px 13px;padding:6px 6px 8px;cursor:pointer}#pick [aria-pressed=true]{background:#e8be62}
+#pick span{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden;margin-bottom:6px}#pick i{display:block;aspect-ratio:1}#tx{min-height:3em}
+@media(max-width:760px){#try{grid-template-columns:minmax(0,1fr);gap:16px}.bd{margin-inline:-16px}}
+</style></head><body><main><h1>Choose your wood</h1><p>Six kinds of wood in the style of today's board. Tap one to see it in the middle of a game.</p>
+<div id="try"><div class="bd" id="bd"></div><div><h2 id="nm"></h2><p id="tx" role="status"></p><div id="pick"></div></div></div></main>
 <script type="module">
 import {BOARD,drawn} from './art/sets.js';import {IDEAS} from './docs/pieces-look/boards.js';import {Chess} from './chess.js';
-const KINDS={today:['Today','The pattern in the game now.'],calm:['A. Calm','Fewer and finer lines, all flowing the same way.'],bands:['B. Soft bands','Wide, pale stripes instead of lines.'],arches:['C. Arches','Long pointed arches, like a board sawn from a thick trunk.'],knots:['D. Knots','Fine lines that flow around a few small knots.'],turned:['E. Turned','The lines stand in the light squares and lie in the dark ones.'],flecks:['F. Flecks','Small short strokes, like beech.']},B={...IDEAS,today:BOARD.wood},all=document.getElementById('all');
-document.head.insertAdjacentHTML('beforeend',`<style>${Object.entries(B).map(([k,b])=>`.${k} button{background:${b.lt} ${b.ls}}.${k} .d{background:${b.dk} ${b.ds}}.${k} .l{background-color:${b.ll}}.${k} .d.l{background-color:${b.dl}}.${k} button.sel{background-color:${b.sel}}`).join('')}.bd button{background-size:800%!important}</style>`);
+const KINDS={oak:['Oak','Golden brown, with long pointed arches in the grain.'],walnut:['Walnut','The darkest one: deep brown with long arches.'],cherry:['Cherry','Warm and reddish, with fine, calm lines.'],maple:['Maple','Very light, with soft, wide bands.'],beech:['Beech','Light and rosy, with small short flecks.'],pine:['Pine','Yellow, with a few small knots.'],today:['Today','The board in the game now.']},B={...IDEAS,today:BOARD.wood},$=i=>document.getElementById(i);
+document.head.insertAdjacentHTML('beforeend',`<style>${Object.entries(B).map(([k,b])=>`.${k} .q{background:${b.lt} ${b.ls}}.${k} .d{background:${b.dk} ${b.ds}}.${k} .l{background-color:${b.ll}}.${k} .d.l{background-color:${b.dl}}.${k} .q.sel{background-color:${b.sel}}`).join('')}.q{background-size:800%!important}</style>`);
 const ch=new Chess();let m;for(const s of 'e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3 c6 Bg5'.split(' '))m=ch.move(s);
 const NAME={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'};
-all.innerHTML=Object.entries(KINDS).map(([k,[n,t]])=>`<section><h2>${n}</h2><p>${t}</p><div class="bd ${k}">${ch.board().flatMap((r,y)=>r.map((p,x)=>{const s='abcdefgh'[x]+(8-y);return`<button class="${(x+y)%2?'d':''}${m.from===s||m.to===s?' l':''}${s==='c4'?' sel':''}" aria-label="${s}${p?`, ${p.color==='w'?'white':'black'} ${NAME[p.type]}`:''}" style="background-position:${x*100/7}% ${y*100/7}%">${p?drawn('wood',p.type,p.color):''}</button>`})).join('')}</div></section>`).join('');
-all.onclick=e=>{const b=e.target.closest('button');if(b){b.parentNode.querySelector('.sel')?.classList.remove('sel');b.classList.add('sel')}};
+$('bd').innerHTML=ch.board().flatMap((r,y)=>r.map((p,x)=>{const s='abcdefgh'[x]+(8-y);return`<button class="q${(x+y)%2?' d':''}${m.from===s||m.to===s?' l':''}" aria-label="${s}${p?`, ${p.color==='w'?'white':'black'} ${NAME[p.type]}`:''}" style="background-position:${x*100/7}% ${y*100/7}%">${p?drawn('wood',p.type,p.color):''}</button>`})).join('');
+$('bd').onclick=e=>{const b=e.target.closest('button');if(b){$('bd').querySelector('.sel')?.classList.remove('sel');b.classList.add('sel')}};
+$('pick').innerHTML=Object.entries(KINDS).map(([k,[n]])=>`<button data-k="${k}"><span class="${k}"><i class="q" style="background-position:28.570% 28.570%">${drawn('wood','n','w')}</i><i class="q d" style="background-position:42.860% 28.570%">${drawn('wood','q','b')}</i></span>${n}</button>`).join('');
+const pick=k=>{$('bd').className='bd '+k;$('nm').textContent=KINDS[k][0];$('tx').textContent=KINDS[k][1];for(const b of $('pick').children)b.setAttribute('aria-pressed',b.dataset.k===k)};
+$('pick').onclick=e=>{const b=e.target.closest('button');if(b)pick(b.dataset.k)};pick('oak');
 </script></body></html>
