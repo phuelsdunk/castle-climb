@@ -1,0 +1,14 @@
+// how long a quick film takes in a browser, with the app's own Stockfish in a worker, as on the phone: node speed.js cases.jsonl [how many] [slow-down]
+const fs=require('fs'),http=require('http'),path=require('path'),{chromium}=require('playwright'),root=path.join(__dirname,'../..');
+const [,,file,many=20,slow=1]=process.argv,list=fs.readFileSync(file,'utf8').trim().split('\n').slice(0,many).map(s=>JSON.parse(s)),T={js:'text/javascript',mjs:'text/javascript',wasm:'application/wasm',html:'text/html'};
+const srv=http.createServer((q,r)=>{const u=q.url.split('?')[0];if(u==='/')return r.setHeader('content-type','text/html'),r.end('<!DOCTYPE html>');
+ if(u.endsWith('/film.mjs'))return r.setHeader('content-type','text/javascript'),r.end('export const film=null'); // puzzles are not measured: their films can be made beforehand
+ try{const b=fs.readFileSync(path.join(root,path.normalize(u)));r.setHeader('content-type',T[u.split('.').pop()]||'');r.end(b)}catch{r.statusCode=404;r.end()}}).listen(0,async()=>{
+ const b=await chromium.launch(),p=await b.newPage();p.on('pageerror',e=>console.log(e.message));await p.goto(`http://localhost:${srv.address().port}/`);
+ const out=await p.evaluate(async({list,slow})=>{const{quick}=await import('/tools/film/quick.mjs'),w=new Worker('/stockfish-19-lite-single.js');let hear=()=>{};w.onmessage=e=>hear(String(e.data));
+  await new Promise(ok=>{hear=l=>l.startsWith('uciok')&&ok();w.postMessage('uci')});let line=Promise.resolve(),N=0,ms=0;
+  // slow: the worker can't be throttled from outside, so Stockfish's time is stretched by waiting
+  const E={ask:(fen,{nodes=100000,n=1,only}={})=>line=line.then(()=>new Promise(ok=>{const all={},t=performance.now();let last=0;hear=l=>{const m=/ depth (\d+) .*?(?:multipv (\d+) )?score (cp|mate) (-?\d+)(.*?) nodes (\d+).* pv (.+)/.exec(l);if(m){last=+m[6];if(!/bound/.test(m[5]))all[m[2]||1]={cp:m[3]==='cp'?+m[4]:m[4]>0?3000:-3000,mate:m[3]==='mate'?+m[4]:0,pv:m[7].trim().split(' '),u:m[7].split(' ')[0],depth:+m[1]}}
+   if(l.startsWith('bestmove')){const d=performance.now()-t;N+=last;ms+=d;setTimeout(()=>ok(Object.entries(all).sort((a,b)=>a[0]-b[0]).map(e=>e[1])),d*(slow-1))}};for(const c of[`setoption name MultiPV value ${n}`,'ucinewgame','position fen '+fen,`go nodes ${nodes}${only?' searchmoves '+only.join(' '):''}`])w.postMessage(c)}))};
+  const r=[];for(const o of list){const t=performance.now();try{await quick(E,o);r.push(Math.round(performance.now()-t))}catch(e){r.push('ERR '+e.message)}}return{r,knps:Math.round(N/ms),nodes:Math.round(N/list.length/1000)}},{list,slow:+slow});
+ const t=out.r.filter(x=>+x).sort((a,b)=>a-b);console.log(`${t.length} films, half ready in ${t[t.length>>1]} ms, 9 of 10 in ${t[t.length*.9|0]} ms, slowest ${t.at(-1)} ms; ${out.knps} thousand positions a second, ${out.nodes} thousand positions a film`);const e=out.r.filter(x=>!+x);if(e.length)console.log(e);await b.close();srv.close()});
