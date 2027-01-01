@@ -115,6 +115,40 @@ How a tale is told (our own idea):
 - **A change is handed over** by `engine.js`, which now does the same on the map (since 12.8; the player chose it from four ways): cutting in at the next bar was abrupt, because melody, speed and instruments changed together. Now the old tune comes home and slows down a little, the new strings play one bar alone, the old instrument begins the new tune and passes it on, and the speed goes over step by step. Relatives wait only while the middle bars are played. The middlegame joins in at the end of a line, little by little. With puzzles in a row a tune lasted only two or three seconds, so there each one first sings its verse of 8 bars (about 10 to 17 seconds), and whoever solves faster skips a theme. While time runs out nothing slows down: another opening begins at the end of the line.
 - **The drone stays** (the player's wish). Held notes are old: bagpipes and hurdy-gurdies have them built in, and Musica enchiriadis describes a voice that stays on one note. How often dances had one isn't known.
 
+### Planned: the music feels the clock
+
+Chosen by the player on 1 January 2027 from a mockup, **not in the app yet**. It takes the place of the 20 seconds in the table above: getting quiet and coming back faster was too noticeable and broke the immersion, and the same 20 seconds can't suit both bullet and long games. Now the music plays as normal, and one value, the urgency from 0 to 1, shapes it all the time. There is no moment where it switches.
+
+**How urgent it is** means how much likelier a loss on time has become than at the start of the game:
+
+- `H = 0.36 * base^0.75 / (1 + 0.7 * inc)`, with the starting time and the extra time per move in seconds
+- `raw(left) = 1 / (1 + (left / H)^1.2)`
+- `urgency = (raw(left) - raw(base)) / (1 - raw(base))`, kept between 0 and 1. It is 0 at the start and reaches 1 only when the time is up, so it needs no other limit.
+
+| Game | 15 % at | 50 % at |
+|---|---|---|
+| 30 seconds | 13 s left | 4 s left |
+| 1 minute | 23 s | 7 s |
+| 3 minutes | 56 s | 16 s |
+| 3 minutes + 2 seconds | 28 s | 7 s |
+| 5 minutes | 86 s | 24 s |
+| 10 minutes | 2:30 | 41 s |
+
+Measured in about 46,000 rated games from the start of the [Lichess database](https://database.lichess.org/) of June 2025 (CC0): for each speed, how often a player with that much time left went on to lose on time. The formula is typically about 6 points of 100 off. There were too few games of 15 minutes and more to measure them well, and Rush has no such numbers.
+
+**What it changes**, in the strength **Soft** (of Soft, Medium and Strong, which were 12, 25 and 40 % faster at most):
+
+| Part | From | At 100 % |
+|---|---|---|
+| Melody | always | the same notes, just as loud |
+| Speed | 0 % | 12 % faster, gliding, never in a step |
+| Low strings (lute and a low fiddle) and a drum on every beat | 0 % | quiet: notes of 0.25 (lute), 0.17 (fiddle) and 0.2 (drum) at most, where a melody has about 0.6 |
+| Harp in between the beats, or the zither if the tune has a harp already | 30 % | notes of 0.17 |
+| Extra drum beats in between | 50 % | notes of 0.04 |
+| Horn, long low notes | 75 % | notes of 0.22 |
+
+Each part grows from silence, from its own starting point up to 100 %, and leaves in the opposite order when time is gained. All of them are recordings that are in `band/` already, so nothing new has to be downloaded.
+
 ## The instruments
 
 Until 12.7 the notes were worked out by code (Karplus and Strong for strings, overtones for the rest). Since 12.8 they are recordings of real instruments, one note for about every four half tones (`band/`, made by `tools/music`, which lists the sources). Not every old instrument has a free recording, so some are played by their nearest relative:
