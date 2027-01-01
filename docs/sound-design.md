@@ -62,7 +62,7 @@ Code arranges and plays it (`music.js`) with recordings of single notes (see The
 
 | Land | Tunes | Tells, answers, joins at the height |
 |---|---|---|
-| Open Games | La quinte estampie real, Kalenda maya | lute, recorder, shawm |
+| Lantern Hills | La quinte estampie real, Kalenda maya | lute, recorder, shawm |
 | Sicily | two saltarelli from Italy | citole, vielle, shawm |
 | France | Can vei la lauzeta mover (Bernart de Ventadorn), Robins m'aime (Adam de la Halle) | harp, vielle, flute |
 | Caro-Kann | Cuncti simus concanentes, Stella splendens (Llibre Vermell, songs of pilgrims in the mountains) | harp, vielle, horn |

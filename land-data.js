@@ -10,7 +10,7 @@ export const LANDS=[
 export const WORLD=[19120,19632];
 // The lands on them. on: the continent, hub: the first place, tops: the openings that start there (what branches off follows by itself), hue: the colour, lore: names in the countryside, tricks: the names of its puzzle places in the order of THEMES, turn: which themes are easy here (TRICKS)
 export const REGIONS=[
-{name:'Open Games',on:0,hub:26,tops:[8,9,31,34,54,62,73,119,120],hue:104,lore:['Lantern Hills','Bell Meadows'],
+{name:'Lantern Hills',on:0,hub:26,tops:[8,9,31,34,54,62,73,119,120],hue:104,lore:['Skylark Downs','Bell Meadows'],
  turn:1,tricks:["Two-Pronged Inn", "The Swift Crown", "The Open Larder", "The Knighting Hall", "The Iron Shackle", "The King's Crypt", "The Hidden Door", "The Spider's Tower", "Spitroast Hut", "The Generous Miller", "Shepherd's Whistle", "Honeypot Hut"],
  games:["Miller's Green","Bellmead Lists","Blackthorn Keep","Goose Common"],
  more:[["Larkspur Green",1],["Harvest Ring",3],["Cobblers' Yard",4],["Hopfield Court",6],["Windmill Lists",8],["Beacon Mount",9],["Old Market Square",10],["Kingfisher Bridge",11]]},

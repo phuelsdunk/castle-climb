@@ -1,6 +1,6 @@
 // What every land looks like, for the 2D sketches and the 3D map alike. wash: the colour of its ground, hill: of its high ground, rock: its mountains, t: its three kinds of trees, o: its big tree, more: what the scattered things of the generator become here. Trees are [thing, size, colour]
 export const THEME=[
-{name:'Open Games',wash:'#b7c487',hill:'#9fb574',rock:'#b3a790',t:[['tree',.62],['fruit',.5,'r'],['tree',.5,'l']],o:['oak',.42],more:{bush:['flowers',.3],logs:['hay',.34]}},
+{name:'Lantern Hills',wash:'#b7c487',hill:'#9fb574',rock:'#b3a790',t:[['tree',.62],['fruit',.5,'r'],['tree',.5,'l']],o:['oak',.42],more:{bush:['flowers',.3],logs:['hay',.34]}},
 {name:'Sicily',wash:'#dfc685',hill:'#cfa95f',rock:'#bb9573',t:[['cypress',.62],['palm',.6],['fruit',.5,'o']],o:['fruit',.72,'y'],more:{mushrooms:['amphora',.25],bush:['vines',.44],logs:['ruin',.24]}},
 {name:'France',wash:'#c9c98b',hill:'#b1b873',rock:'#c2b79d',t:[['cypress',.5],['tree',.55],['fruit',.5,'p']],o:['poplars',.5],more:{bush:['lavender',.34],mushrooms:['lavender',.34],logs:['vines',.44],rocks:['vines',.44]}},
 {name:'Caro-Kann',wash:'#bdb99c',hill:'#a4a288',rock:'#8f887a',t:[['pine',.66],['pine',.54],['birch',.56]],o:['pine',.95],more:{bush:['stones',.24],mushrooms:['rocks',.16]}},
