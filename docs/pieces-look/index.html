@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Castle Climb boards and pieces</title>
+<meta name="claude:search" content="Mockup for the chess game Castle Climb: three chess boards drawn in ink and watercolour, felt, carved wood and marble. Each has its own chess pieces and its own recorded sound, and changing the board changes the sound. Play through a short famous game on each board, hear every move, and compare the pieces large and at phone size.">
+<base href="../../">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Fondamento;src:url(fondamento.woff2)}@font-face{font-family:Gelasio;src:url(gelasio.woff2);font-weight:400 700}
+:root{color-scheme:light;--bg:#ecdcb6;--card:#f7f1e1;--deep:#e0cda0;--ink:#3b2a1b;--soft:#664a30;--hot:#8b3323;--sun:#e8be62;--edge:1.5px solid var(--ink);--hand:13px 9px 14px 10px/10px 14px 9px 13px;--t:Fondamento,Georgia,serif}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.5 Gelasio,Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--t);font-weight:400;line-height:1.1;margin:0}h1{font-size:clamp(34px,5vw,48px)}h2{font-size:32px}h3{font-size:25px}p{margin:6px 0 0;max-width:62ch}
+section{padding:36px 16px}section>div{max-width:1120px;margin:auto}.b{background:var(--deep)}svg{display:block;width:100%;height:100%}
+button{font:600 16px/1.2 Gelasio,serif;color:inherit;background:var(--card);border:var(--edge);border-radius:var(--hand);min-height:48px;padding:0 16px;cursor:pointer}button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}button[aria-pressed=true]{background:var(--sun)}
+#try{display:grid;grid-template-columns:minmax(0,500px) minmax(0,1fr);gap:36px;align-items:center;margin-top:20px}
+.bd{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));aspect-ratio:1;outline:2px solid var(--ink)}.bd i{display:block;aspect-ratio:1}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:400px;margin:18px 0 10px}.pick button{padding:7px 7px 9px;min-height:0}.pick span{display:grid;grid-template-columns:1fr 1fr;border-radius:8px;overflow:hidden;margin-bottom:7px;border:var(--edge)}.pick i{aspect-ratio:1;display:block}
+.go{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}#next{background:var(--hot);color:#fff6e2;font:400 23px var(--t);padding:0 24px}
+#mv{min-height:1.5em;font-weight:600}
+#all{display:grid;gap:30px;margin-top:22px}.row{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));margin-top:10px;outline:2px solid var(--ink)}.row i{aspect-ratio:1;display:block}
+#three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:22px}
+@media(max-width:800px){#try{grid-template-columns:minmax(0,1fr);gap:18px}.row{grid-template-columns:repeat(6,minmax(0,1fr))}#three{grid-template-columns:minmax(0,390px)}#try .bd{margin-inline:-16px}}
+</style></head><body>
+<section><div><h1>Three boards, three sounds</h1><p>Choose a board and its sound comes with it. Then play the moves.</p>
+<div id="try"><div class="bd" id="bd" role="img" aria-label="Chess board"></div><div><h2 id="nm"></h2><p id="tx"></p>
+<div class="pick" id="pick"></div><button id="snd" aria-pressed="true">Sound on</button>
+<p id="mv" role="status"></p><div class="go"><button id="next">Next move</button><button id="back">Back</button></div></div></div></div></section>
+<section class="b"><div><h2>The pieces</h2><p>Each board has its own shapes. The outlines stay close to each other, so nobody has to learn them again.</p><div id="all"></div></div></section>
+<section><div><h2>As big as on a phone</h2><div id="three"></div></div></section>
+<script type="module">
+import {BOARD,piece} from './docs/pieces-look/sets.js';import {sounds} from './sound.js';import {Chess} from './chess.js';
+const $=i=>document.getElementById(i),TEXT={soft:'Round, heavy pieces with felt under the foot, on a cloth board. They land softly.',wood:'Cut with a knife from light and dark wood: flat faces and hard corners. You hear wood on wood.',clear:'Slim marble pieces with sharp rings, on a polished board. Every move rings bright and clear.'};
+// Paul Morphy at the opera in Paris, 1858: it has captures, a long castling and checks
+const GAME='e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3 c6 Bg5 b5 Nxb5 cxb5 Bxb5+ Nbd7 O-O-O Rd8 Rxd7 Rxd7 Rd1 Qe6 Bxd7+ Nxd7 Qb8+ Nxb8 Rd8#'.split(' ');
+let set='soft',on=true,ch=new Chess(),n=0;const snd=sounds(()=>({on,board:set}));
+document.head.insertAdjacentHTML('beforeend',`<style>${Object.entries(BOARD).map(([k,B])=>`.${k}{background:${B.lt} ${B.ls}}.${k}.d{background:${B.dk} ${B.ds}}.${k}.l{background-color:${B.ll}}.${k}.d.l{background-color:${B.dl}}`).join('')}</style>`);
+const sq=(k,d,x,y,svg,w,l)=>`<i class="${k}${d?' d':''}${l?' l':''}" style="background-size:${w*100}%;background-position:${x*100/(w-1)}% ${y*100/(w-1)}%">${svg}</i>`;
+const show=(k,c,m)=>c.board().flatMap((r,y)=>r.map((q,x)=>{const s='abcdefgh'[x]+(8-y);return sq(k,(x+y)%2,x,y,q?piece(k,q.type,q.color):'',8,m&&(m.from===s||m.to===s))})).join('');
+function draw(){const m=ch.history({verbose:true}).pop();$('bd').innerHTML=show(set,ch,m);$('nm').textContent=BOARD[set].name+': '+BOARD[set].is.toLowerCase();$('tx').textContent=TEXT[set];$('mv').textContent=m?`Move ${Math.ceil(n/2)}, ${m.color==='w'?'White':'Black'}: ${m.san}`:'The start of a game';for(const b of $('pick').children)b.setAttribute('aria-pressed',b.dataset.k===set)}
+$('pick').innerHTML=Object.entries(BOARD).map(([k,B])=>`<button data-k="${k}"><span>${sq(k,0,0,0,piece(k,'n','w'),4)}${sq(k,1,1,0,piece(k,'q','b'),4)}</span>${B.name}</button>`).join('');
+$('pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;set=b.dataset.k;draw();snd.move({piece:'n'});setTimeout(()=>snd.move({piece:'r',captured:'p'}),450)};
+$('snd').onclick=()=>{on=!on;$('snd').setAttribute('aria-pressed',on);$('snd').textContent=on?'Sound on':'Sound off';if(on)snd.move({piece:'n'})};
+$('next').onclick=()=>{if(n===GAME.length){ch=new Chess();n=0;draw();return}snd.move(ch.move(GAME[n++]));draw()};$('back').onclick=()=>{if(n){ch.undo();n--;draw()}};
+$('all').innerHTML=Object.entries(BOARD).map(([k,B])=>`<div><h3>${B.name}</h3><div class="row">${[...'kqrbnp'].map((t,i)=>sq(k,i%2,i,0,piece(k,t,'w'),6)).join('')}${[...'kqrbnp'].map((t,i)=>sq(k,(i+1)%2,i,1,piece(k,t,'b'),6)).join('')}</div></div>`).join('');
+const mid=new Chess();let last;for(const m of GAME.slice(0,23))last=mid.move(m);$('three').innerHTML=Object.entries(BOARD).map(([k,B])=>`<div><h3>${B.name}</h3><div class="bd" style="margin-top:10px">${show(k,mid,last)}</div></div>`).join('');
+for(let i=0;i<9;i++)ch.move(GAME[n++]);draw();
+</script></body></html>
