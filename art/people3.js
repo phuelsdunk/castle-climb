@@ -123,3 +123,8 @@ export function person(p){K.begin();K.seed(p.wear+p.skin+p.hair);const W={...WEA
  // arms: one on the hip or behind the shield, one holding the sword
  for(const[a,f]of[[[[17,-92,0],[32,-77,has('shield')?2:-3],[26,-62,has('shield')?11:7]],1],[[[-17,-92,0],[-31,-77,-1],[-35,-62,8]],0]])part(f?'shield':'sword',()=>at(0,-92,0,{rx:go?swing(f):0},()=>at(0,92,0,()=>{rod(K.curve(a,4),10.5,f&&W.half||c,{round:1});const[u,v]=a.slice(-2),m=u.map((x,i)=>x+(v[i]-x)*.62),e=u.map((x,i)=>x+(v[i]-x)*1);rod([m,e],12,W.t,N);E(v[0],v[1]+4,v[2]+1,5.8,5.8,5.8,s,N);if(f){if(has('shield'))shield(q.shield,c==='w'?W.t:c,c==='w'||['w','y'].includes(W.t)?W.e:W.t)}else if(has('sword'))sword(q.sword)})));
  at(0,-101,0,{s:1.13},()=>at(0,101,0,()=>{head({...p,hue},s,h,W);W.hat(p.w)}))});const b=K.end();b.parts=parts;return b}
+// one piece of gear by itself, as p wears it, for the list of ratings. The armour sits on a bust in the colour of the clothes
+export function piece(p,k){K.begin();K.seed(k);const W={...WEAR[p.wear]},hue=W.e=TINT[p.tint]||W.e,c=W.c,m=Math.max(0,p.gear[k]??0);deep=.72;
+ if(k==='banner')banner(m,hue);if(k==='sword')sword(m);if(k==='cape')cape(m,hue);if(k==='shield')shield(m,c==='w'?W.t:c,c==='w'||['w','y'].includes(W.t)?hue:W.t);
+ if(k==='armour'){turn(smooth([[17,-50],[15,-60],[16,-72],[18.3,-86],[16,-95],[8,-100]],4),c,{sz:deep,soft:1,c2:W.half});ringAt(-59,15.3,6,'q',deep);box(0,-55,deep*15.3+2,8,8,3,metal(m),N);armour(m)}
+ return K.end()}
