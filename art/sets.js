@@ -15,7 +15,7 @@ const fill=(d,c)=>`<path d="${d}" fill="${c}"/>`,shade=(d,m)=>fill(d,m.s)+fill(d
 // one turned part: colour, shade on the right, light on the left, ink around it
 const turn=(s,m,lit=1)=>{const d=ring(s,-1,1);return fill(d,m.f)+shade(ring(s,.38,1),m)+(lit?fill(ring(s,-.78,-.5),m.h):'')+line(d,m.o)};
 const disc=(y,x,h,m)=>turn(`${x-h/2},${y-h/2} ${x},${y-h/2}>${x},${y} ${x},${y+h/2}>${x-h/2},${y+h/2}`,m,0);
-const ball=(x,y,r,m)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${m.f}"/>`+fill(`M${x+r*.25} ${y-r}A${r} ${r} 0 0 1 ${x+r*.25} ${y+r}Q${x+r*.75} ${y} ${x+r*.25} ${y-r}z`,m.s)+(r>4?`<ellipse cx="${x-r*.42}" cy="${y-r*.35}" rx="${r*.18}" ry="${r*.34}" fill="${m.h}"/>`:'')+`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${m.o}" stroke-width="1.5"/>`;
+const ball=(x,y,r,m)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${m.f}"/>`+fill(`M${x+r*.25} ${y-r*.968}A${r} ${r} 0 0 1 ${x+r*.25} ${y+r*.968}Q${x+r*.75} ${y} ${x+r*.25} ${y-r*.968}z`,m.s)+(r>4?`<ellipse cx="${x-r*.42}" cy="${y-r*.35}" rx="${r*.18}" ry="${r*.34}" fill="${m.h}"/>`:'')+`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${m.o}" stroke-width="1.5"/>`;
 const shape=(d,dark,m)=>fill(d,m.f)+(dark?shade(dark,m):'')+line(d,m.o);
 
 const SETS={
@@ -57,7 +57,7 @@ export const sheet=set=>[...'wb'].map(c=>hatch(set,c)+[...'pnbrqk'].map(t=>`<g i
 export const piece=(t,c,edge)=>svg((edge?`<use href="#pe${c+t}"/>`:'')+`<use href="#pc${c+t}"/>`);
 
 // The boards, as names for the styles (lay() in app.js): colours for plain squares and the last move, for a chosen square, a good and a bad move, and one picture each for light and dark squares, as wide as the board so that neighbours differ
-const url=s=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400' fill='none'>${s}</svg>`)}")`;
+const url=s=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400' fill='none'>${s}</svg>`).replaceAll("'",'%27')}")`;
 let a=7;const rnd=()=>(a=a*16807%2147483647)/2147483647,rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
 const weave=c=>`<path d="${rep(200,i=>`M${f1(rnd()*400)} ${f1(rnd()*400)}q${f1(rnd()*8-4)} 5 ${f1(rnd()*16-8)} ${f1(rnd()*8)}`)}" stroke="${c}" stroke-linecap="round"/>`; // loose fibres
 const grain=(c,o)=>`<g stroke="${c}" opacity="${o}">${rep(64,i=>{const y=i*6.25+rnd()*4;let d=`M0 ${f1(y)}`,x=0;while(x<400){const n=x+40+rnd()*60;d+=`Q${f1((x+n)/2)} ${f1(y+rnd()*5-2.5)} ${f1(n)} ${f1(y+rnd()*2-1)}`;x=n}return`<path d="${d}" stroke-width="${f1(.6+rnd()*.9)}"/>`})}</g>`;
