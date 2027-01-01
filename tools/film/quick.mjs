@@ -1,6 +1,6 @@
 // the quick film: a few seconds, one or two lines each time. Made from the long one (mistake.mjs, film.mjs), which stays for "Look deeper".
 // Parts: {p: [moves played fast, one after the other], back: 1 = first back to the position, t: title, d: text, a: arrows, r: rings, want: a move they threaten, as an arrow}
-import {Chess} from '../../chess.js';import {mistake} from './mistake.mjs';import {film} from './film.mjs';import {play} from './ex.mjs';
+import {Chess} from '../../chess.js';import {mistake} from './mistake.mjs';import {film} from './film.mjs';import {play,targets,safeMoves,atHome,material,VAL,NAME} from './ex.mjs';
 const LINES=68,join=(...l)=>{let o='';for(const x of l)if(x&&!o.includes(x)&&(!o||(o+' '+x).length<LINES))o=(o+' '+x).trim();return o};
 const red=s=>({a:s?.a||[],r:s?.r||[]});
 // what was wrong with the move: S up to where the better move begins
@@ -14,9 +14,27 @@ export function trouble(S,tip){const cut=S.findIndex(s=>s.back),l=cut<0?S:S.slic
  if(why)return{p:p.slice(0,2),t:why.t==='What is wrong with it?'?'Why it isn\'t so good':why.t,d:why.d.replace(/,\./g,'.'),...red(why)};
  if(['win','hit','plan','missmate'].includes(tip))return{p:p.slice(0,2),t:'That lets a chance go',d:/is gone/.test(f.d)?f.d:'',...red(null)};
  return{p:p.slice(0,2),t:'Not bad, but there was better',d:'',a:[],r:[]}}
+// sentences that a grader found too thin or beside the point: another reason is tried first
+const THIN=/^(Now they want|You could have taken first|Two of their pawns|Their \w+ takes|Better|There was something|It was time to (put|attack)|Two of your|Three of your|Your \w+ reaches)|was safe where/;
+// reasons read from the board: true by looking, and checked against the better move. a: Stockfish's line for it, r: their answer
+function seen({fen,u,past=[]},a,r,say){const was=new Chess(fen),me=was.turn(),opp=me==='w'?'b':'w',mid=new Chess(fen),m=play(mid,u),good=new Chess(fen),b=play(good,a.u),N=t=>NAME[t],nr=+fen.split(' ')[5];if(!r?.pv?.[0]||r.mate||a.mate>0)return null;
+ const end=new Chess(mid.fen()),f=play(end,r.pv[0]),thin=THIN.test(say),gain=b.captured?VAL[b.captured]:0,free=gain&&!good.attackers(b.to,opp).length,pay=a.cp/100>=material(was,me)+gain-1; // pay: the gain lasts, by Stockfish's word
+ const g=new Chess();let back=null;try{for(const x of past)back=play(g,x)}catch{back=null}
+ if(gain&&back?.captured&&back.to===b.to&&!(m.captured&&m.to===b.to)&&(gain>2||thin))return`You didn't take back their ${N(b.captured)}.`;
+ if(free&&pay&&!(m.captured&&VAL[m.captured]>=gain)&&(gain>2||thin))return`Nothing guards their ${N(b.captured)}. You could take it.`;
+ if(gain-VAL[b.piece]>1&&pay&&!(VAL[m.captured]>=gain))return`You could take their ${N(b.captured)} with your ${N(b.piece)}.`;
+ if(!thin)return null;
+ const again=new Chess(good.fen());let same=null;try{same=play(again,r.pv[0])}catch{}
+ const cheap=(x,t,p)=>x.attackers(t.square,me).length===0||VAL[p]<VAL[t.type],hit=!f.captured&&!mid.inCheck()?targets(end,f.to,me).filter(t=>t.type!=='p'&&t.type!=='k'&&cheap(end,t,f.piece)).sort((x,y)=>VAL[y.type]-VAL[x.type])[0]:null;
+ if(hit&&!(same&&targets(again,f.to,me).some(t=>t.type===hit.type&&cheap(again,t,f.piece))))return safeMoves(end,hit.square)?`Their ${N(f.piece)} chases your ${N(hit.type)}, and they gain time.`:`Their ${N(f.piece)} attacks your ${N(hit.type)}, and it can't get away.`;
+ if(f.captured&&!end.moves({verbose:true}).some(x=>x.to===f.to)&&f.to!==m.to&&!(same&&same.captured))return`They take your ${N(f.captured)}, and you can't take back.`;
+ if(nr<=12&&m.captured&&f.captured&&f.to===m.to&&f.piece==='q'&&!end.attackers(f.to,me).length)return'The trade brings their queen into the game.';
+ const out=x=>atHome(x,me),d=out(mid)<out(was);
+ if(/^Better: bring/.test(say)&&d||/was safe where|reaches more/.test(say))return'There was something better.';
+ return null}
 export async function quick(E,o){const S=await mistake(E,o),i=S.findIndex(s=>s.back),b=S[i],l=S.slice(i).filter(s=>s.m),won=S.slice(i).map(s=>/(You win .*\.)$/.exec(s.d||'')?.[1]).filter(Boolean).at(-1),mate=S.slice(i).some(s=>/^Checkmate/.test(s.t)),next=S.slice(i).find(s=>s.pass),c=play(new Chess(o.fen),b.m);
  const t=c.san.startsWith('O-O')?'Better: castle':c.captured?`Better: take the ${({p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen'})[c.captured]}`:`Better: this ${({p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'})[c.piece]} move`,d=mate?'It ends in checkmate.':join(won&&l.length>1?won:b.d.replace(/ into the game and watches .* in the centre/,' out, and it watches the centre').replace(/^(It attacks their \w+)\.$/,'$1, and they have to answer.'),next?.d.replace(/^That would/,'Next, you could').replace(/^You want/,'Next, you want'));
- return{long:S,quick:[trouble(S,S.tip),{back:1,p:l.map(s=>s.m),t,d,a:b.a||[],r:[]}]}}
+ const q=[trouble(S,S.tip),{back:1,p:l.map(s=>s.m),t,d,a:b.a||[],r:[]}],say=sayBad(...q);q[0].say=S.best&&seen(o,S.best,S.answer,say)||say;return{long:S,quick:q}}
 // a puzzle: the solution once more, fast, with the one moment that matters and what it brings
 const KEY=/^(Fork|Skewer|Pin|Two threats|Surprise check)/,WHY=/was guarding|opens (the|a) line|makes room|pinned|stops their|was attacking/;
 // what the title says already is not said again
@@ -46,6 +64,6 @@ export function sayGood(l){const k=l[0],z=l.at(-1),win=[z.t,z.d].map(x=>/You win
 const ar=(u,k)=>[u.slice(0,2),u.slice(2,4),k];
 export function timeline(o,q){const g=new Chess(o.fen);if(o.mv)play(g,o.mv[0]);const rest=({want,p,a,r})=>({p,a,r,w:want?[ar(want,'r')]:[]});
  if(o.mv){const s=q.map(rest);if(!o.try)return{start:g.fen(),say:sayGood(q),steps:s};const[t,...l]=s;return{start:g.fen(),say:sayGood(q.slice(1)),steps:[{k:'bad',...t,p:t.p.slice(0,2),a:[],r:[]},{k:'good',p:l.flatMap(x=>x.p),a:l.at(-1).a,r:l.at(-1).r,w:[]}]}}
- const[bad,good]=q,x=rest(bad);return{start:g.fen(),say:sayBad(bad,good),steps:[{k:'bad',...x},{k:'good',p:good.p,a:good.a,r:[],w:[]}]}}
+ const[bad,good]=q,x=rest(bad);return{start:g.fen(),say:bad.say||sayBad(bad,good),steps:[{k:'bad',...x},{k:'good',p:good.p,a:good.a,r:[],w:[]}]}}
 // seconds: 0.6 for each move, then time to read
 export const quickTime=S=>S.reduce((a,s)=>a+(s.back?.5:0)+s.p.length*.6+.5+(s.t.length+s.d.length)*.032,0);

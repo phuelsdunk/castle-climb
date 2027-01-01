@@ -44,3 +44,13 @@ Graded by separate agents that saw only the rubric (`RUBRIC-MISTAKES.md`, for pu
 | Puzzles, the film of the prototype (the app's text for a wrong try) | 73 | 20 | 7 |
 
 Why game mistakes fail today: an empty reason ("The trade helps them more", "You lose more than you get"), a free piece or a fork that was missed and isn't named, a trade told as a loss, and nothing about what the better move does.
+
+## Practice: the quick films on examples already used
+50 openings and 50 games out of `o0` and `g0`, graded by the same strict rubric, before the loop existed (`rounds/o0-quick`, `g0-quick`). It isn't a round: the sentences had been improved on these very examples, so the numbers look a bit too good.
+
+| | Good | Unclear | Wrong |
+|---|---|---|---|
+| Opening mistakes | 19 | 27 | 4 |
+| Game mistakes | 24 | 24 | 2 |
+
+What was missing, and what `seen()` in `quick.mjs` does about it since: a free piece or a recapture that was missed, a piece that is chased or can't get away, a trade that brings out their queen. Sentences that fit almost any move, or the better move no more than the bad one, are dropped. Not graded again yet. Still open: why the centre matters, danger to the king, and what a better move leads to later.

@@ -79,7 +79,7 @@ export async function mistake(E,{fen,u,past=[]},short){
  else if(tip==='hit'&&B.mv[1]&&S.at(-1).a[0]?.[1]===B.mv[1].m.from)step(B,1,fen);
  if(plan)S.push({g:[plan.u],pass:1,t:'What could come next?',d:plan.d,a:[],r:[]});
  if(TIP[tip])S.push({t:'Next time',d:TIP[tip]});
- for(const s of S)delete s.hit;return Object.assign(trim(S),{tip});
+ for(const s of S)delete s.hit;return Object.assign(trim(S),{tip,best:a,answer:r});
 
  function step(L,i,start){const x=L.mv[i],g0=i?at(L.mv[i-1].fen):at(start),g=at(x.fen);S.push(x.m.color===me?mine(g0,x.m,g,me,i?L.mv[i-1].m:null):theirs(g0,x.m,g,me));if(g.isCheckmate())S.at(-1).t='Checkmate!'}
  function line(L,n){for(let i=0;i<Math.min(n,L.mv.length);i++)step(L,i,after)}
