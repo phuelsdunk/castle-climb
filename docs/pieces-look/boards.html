@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Castle Climb wooden boards</title>
-<meta name="claude:search" content="Mockup for the chess game Castle Climb: three ideas for a new wooden chess board under the new carved pieces, drawn flat in ink and watercolour. Inlaid squares, chiselled squares or wide planks, next to the board of today, each in the middle of a game at phone size. Tap a square to see it chosen.">
+<meta name="claude:search" content="Mockup for the chess game Castle Climb: six ideas for a new wooden chess board under the new carved pieces. Painted, walnut, birch, burnt, parquet and diamonds, next to the board of today, each in the middle of a game at phone size. Tap a square to see it chosen.">
 <base href="../../">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -10,10 +10,10 @@ main{max-width:1000px;margin:auto;padding:36px 16px}svg{display:block;width:100%
 #all{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 32px;margin-top:28px}.bd{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));margin-top:12px;outline:2px solid var(--ink)}
 .bd button{display:block;border:0;padding:0;aspect-ratio:1;cursor:pointer}.bd button:focus-visible{outline:3px solid #8b3323;outline-offset:-3px}
 @media(max-width:760px){#all{grid-template-columns:minmax(0,1fr)}.bd{margin-inline:-16px}}
-</style></head><body><main><h1>New wooden boards</h1><p>The new carved pieces on three ideas for the board. Green is the last move. Tap a square to see it chosen.</p><div id="all"></div></main>
+</style></head><body><main><h1>New wooden boards</h1><p>The new carved pieces on six new ideas for the board. Two squares show the last move. Tap a square to see it chosen.</p><div id="all"></div></main>
 <script type="module">
 import {BOARD,drawn} from './art/sets.js';import {IDEAS} from './docs/pieces-look/boards.js';import {Chess} from './chess.js';
-const KINDS={chisel:['1. Chiselled','Cut with the same knife as the pieces: light squares stand up, dark ones are cut out. No grain.'],inlay:['2. Inlaid','Every square is its own piece of wood, and the grain turns from square to square.'],plank:['3. Planks','Four wide planks with knots, and the grain runs on under the squares.'],today:['Today','The board in the game now.']},B={...IDEAS,today:BOARD.wood},all=document.getElementById('all');
+const KINDS={paint:['4. Painted','Dark squares painted on pale wood with a brush, like the map: the edge trembles and the paint is darker there.'],walnut:['5. Walnut','Dark brown and pale maple, smooth, with a thin line between the squares.'],birch:['6. Birch','Very light and plain. Only the pieces stand out.'],burnt:['7. Burnt','One piece of wood, the dark squares drawn on it with a hot pen.'],parquet:['8. Parquet','Three strips in every square, like an old castle floor.'],diamonds:['9. Diamonds','Green and cream painted wood with a small red diamond at every corner.'],today:['Today','The board in the game now.']},B={...IDEAS,today:BOARD.wood},all=document.getElementById('all');
 document.head.insertAdjacentHTML('beforeend',`<style>${Object.entries(B).map(([k,b])=>`.${k} button{background:${b.lt} ${b.ls}}.${k} .d{background:${b.dk} ${b.ds}}.${k} .l{background-color:${b.ll}}.${k} .d.l{background-color:${b.dl}}.${k} button.sel{background-color:${b.sel}}`).join('')}.bd button{background-size:800%!important}</style>`);
 const ch=new Chess();let m;for(const s of 'e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3 c6 Bg5'.split(' '))m=ch.move(s);
 const NAME={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'};
