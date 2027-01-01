@@ -114,14 +114,14 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
    else if(named&&!(hub&&me&&dock)){const sea=hub&&ships();tag(o,esc(NM(i)),sea?X-92:X,sea?Y+196:Y,{cls:'name',y2:20,near:1,...sea&&{z:0}})}}
   for(const[X,Y,t]of w.names)tag(o,esc(t),X,Y,{cls:'lore',near:1});
   if(me){const[mx,my]=stand();enter('');
-   if(dock){tag(o,ARROW,mx,my-150,{cls:'go',to:[mx,my-QUAY],near:1,t:'Back to the harbour',go:()=>pier(false)});
+   if(dock){tag(o,ARROW,mx,my-150,{cls:'go',to:[mx,my-QUAY],near:1,by:1,t:'Back to the harbour',go:()=>pier(false)});
     // where ships go from here, one below the other. Each arrow points to its island
     lanes().filter(l=>l.a===o.n||l.b===o.n).forEach((l,i)=>{const{name}=LANDS[l.a===o.n?l.b:l.a],p=l.a===o.n?l.pts.at(-1):l.pts[0],X=mx-90,Y=my+100+i*76,a=Math.atan2(p[1]-l.pts[l.a===o.n?0:60][1],p[0]-l.pts[l.a===o.n?0:60][0]);tag(o,`${ARROW}<b>${name}</b>`,X,Y,{cls:'go sail',z:0,to:[X+99*Math.cos(a),Y+99*Math.sin(a)],near:1,t:`Set sail to ${name}`,go:()=>sail(l)})})}
    else{const put=[],what=door(here)?'Go through':here==='champ'||node(here)?'':MIXED[here]||TRICKS[here]||here==='daily'||here==='fix'?'Solve':here==='see'?'Look':'Play'; // put: what an arrow must not cover: the other arrows, you yourself, and the name below you, which reaches so far to each side (wide)
     enter(what);const wide=lvl(here)||stall(here)&&here!=='champ'?Math.min(13,(spotName(here)||NM(here)).length)*6.7+28:0;
     for(const a of exits(here)){if(late.has(w.ways.indexOf(a.e)))continue;let i=1;const far=Math.min(26,a.l.length-2);while(i<far&&(Math.abs(a.l[i][0]-mx)<70&&a.l[i][1]<my&&a.l[i][1]>my-165||Math.hypot(a.l[i][0]-mx,a.l[i][1]-my)<92||put.some(([x,y])=>Math.hypot(a.l[i][0]-x,a.l[i][1]-y)<74)||Math.abs(a.l[i][0]-mx)<wide&&Math.abs(a.l[i][1]-my-66)<62))i++;put.push(a.l[i]);const[X,Y]=a.l[i],to=a.l[i+1];
-     const e=tag(o,ARROW+(a.mv?`<b>${esc(a.mv)}</b>`:''),X,Y,{cls:'go'+(a.seen?' seen':''),to,left:X<mx,near:1,t:a.t,go:()=>walk(on(a.e,here))}).e;if(X<mx)e.classList.add('left')}
-    if(here===o.hub&&ships())tag(o,ARROW,mx,my+QUAY-20,{cls:'go',to:[mx,my+QUAY+60],near:1,t:'To the landing stage',go:()=>pier(true)});}}
+     const e=tag(o,ARROW+(a.mv?`<b>${esc(a.mv)}</b>`:''),X,Y,{cls:'go'+(a.seen?' seen':''),to,left:X<mx,near:1,by:1,say:a.mv?.length,t:a.t,go:()=>walk(on(a.e,here))}).e;if(X<mx)e.classList.add('left')}
+    if(here===o.hub&&ships())tag(o,ARROW,mx,my+QUAY-20,{cls:'go',to:[mx,my+QUAY+60],near:1,by:1,t:'To the landing stage',go:()=>pier(true)});}}
   // roads that have just appeared grow one step after the other, and each step stays while the next one grows
   if(now.length)o.later=setTimeout(()=>draw(o,true),PACE);
   E.show(o.g,[...o.on].filter(n=>!late.has(n)),th,now.map(q=>[q.n,q.back]),PACE);lands();if(me&&!next)hero();E.stir()}
@@ -134,16 +134,21 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
  let pos=[0,0,0],gait=null,road=0,yaw=0,who,turned=0,shown;const me=$('mme'),film=document.createElement('canvas'),hero=()=>{me.innerHTML=x.hero(1,1);me.append(film);who=x.mine();warm(who);me.setAttribute('aria-label',dock?'The landing stage':here?said(here)+(node(here)||here==='champ'?'':door(here)?'. Go through':'. Play it'):'You')},rest=()=>{const[a,b]=stand();pos=[a+c.at[0],b+c.at[1],c.g.high(...dock?G(here):[a,b])+2]};
  // every frame: everything over the picture goes to its spot. Of two names that would lie on top of each other the one nearer to you stays
  const css=(e,X,Y,k)=>e.style.transform=`translate(${X.toFixed(3)}px,${Y.toFixed(3)}px)`+(k===1?'':` scale(${k.toFixed(3)})`),W=()=>view.clientWidth,H=()=>view.clientHeight;
- // you never get smaller than SMALL. From there on the arrows keep their distance to you too, so they stay beside you until the map is too far away for them (AWAY)
- const SMALL=.7,AWAY=.13;let ticks=0;const frame=t=>{if(!c)return;const Z=E.eye.Z,close=Z>=WIDE,names=[],w=W(),h=H(),[mx,my]=E.on(...pos);if(++ticks%10===1){seen();$('mmore').disabled=Z>=E.most-.01;$('mless').disabled=Z<=E.least()*1.02;}
-  for(const o of[...L,{tags:far}])for(const q of o.tags){if(!(q.go?Z>=AWAY:q.near?close:!close)||!E.clearAt(q.x,q.y)){q.e.style.visibility='hidden';continue}const[X0,Y0]=E.on(q.x,q.y,q.z),s=q.go?Math.max(1,SMALL/1.5/Z)-1:0,X=X0+(X0-mx)*s,k=q.k?Z*1.5:q.near?Math.min(1.15,.72+Z*.43):1,Y=Y0+(Y0-my)*s+q.y2*(q.wide?1:Z*1.34),out=X<-120||X>w+120||Y<-60||Y>h+100;q.e.style.visibility=out?'hidden':'';if(out)continue;
+ // you never get smaller than SMALL. Arrows are there until the map is too far away for them (AWAY)
+ // an arrow stands right beside you at every size, the way its road goes: as near as it can without covering you, your banner, the name below you or another arrow with its move. All in dots of the screen from your feet; blocks: what it must not cover, as boxes
+ const meets=(a,b,r=0)=>a[0]<b[2]+r&&a[2]>b[0]-r&&a[1]<b[3]+r&&a[3]>b[1]-r;
+ const beside=(x,y,k,say,left,blocks)=>{const d=Math.hypot(x,y)||1;for(let t=20*k;;t+=2){const a=x/d*t,b=y/d*t,l=(21+say*8.5+20)*k,now=[[a-16*k,b-16*k,a+16*k,b+16*k],...say?[[left?a-l:a,b-14*k,left?a:a+l,b+14*k]]:[]];if(t>300||!now.some(n=>blocks.some(q=>meets(n,q,6)))){blocks.push(...now);return[a,b]}}};
+ // you, your banner and the name below you
+ const taken=Z=>{const k=Math.max(SMALL,Z*1.5),n=Z>=WIDE&&c.tags.find(q=>q.cls==='name'&&Math.hypot(q.x-pos[0],q.y-pos[1])<2),l=n?Math.min(13,n.e.textContent.length)*4.6:0;return[[-20*k,-58*k,20*k,4*k],[0,-70*k,28*k,-43*k],...n?[[-l,27*Z-8,l,27*Z+(n.e.children.length?40:22)]]:[]]};
+ const SMALL=.7,AWAY=.13;let ticks=0;const frame=t=>{if(!c)return;const Z=E.eye.Z,close=Z>=WIDE,names=[],w=W(),h=H(),[mx,my]=E.on(...pos),blocks=taken(Z);if(++ticks%10===1){seen();$('mmore').disabled=Z>=E.most-.01;$('mless').disabled=Z<=E.least()*1.02;}
+  for(const o of[...L,{tags:far}])for(const q of o.tags){if(!(q.go?Z>=AWAY:q.near?close:!close)||!E.clearAt(q.x,q.y)){q.e.style.visibility='hidden';continue}const[X0,Y0]=E.on(q.x,q.y,q.z),s=q.go?Math.min(.8,Math.max(SMALL/1.5,Z))/Z:1,k=q.k?Z*1.5:q.near?Math.min(1.15,.72+Z*.43):1,[a,b]=q.by?beside(X0-mx,Y0-my,k,q.say||0,q.left,blocks):[(X0-mx)*s,(Y0-my)*s],X=mx+a,Y=my+b+q.y2*(q.wide?1:Z*1.34),out=X<-120||X>w+120||Y<-60||Y>h+100;q.e.style.visibility=out?'hidden':'';if(out)continue;
    if(q.cls.startsWith('name'))names.push([q,X,Y,k]);else css(q.e,X,Y,k);if(q.to){const[a,b]=E.on(q.to[0],q.to[1],q.z);q.e.firstElementChild.style.transform=`rotate(${(Math.atan2(b-Y0,a-X0)*180/Math.PI).toFixed(0)}deg)`}}
   const put=[];for(const n of names.sort((a,b)=>b[2]-a[2])){const[q,X,Y,k]=n,l=q.len??=Math.min(13,q.e.textContent.length)*(q.wide?6.6:4.3);if(put.some(p=>Math.abs(p[1]-X)<p[0].len+l&&Math.abs(p[2]-Y)<(q.wide?46:26)))q.e.style.visibility='hidden';else{put.push(n);css(q.e,X,Y,k)}}
-  turn(t);const up=gait!==null||yaw||calm?0:Math.abs(Math.sin(t/520))*4,k=Math.max(SMALL,Z*1.5);css(me,mx,my-up*Z*1.34,k);};
+  turn(t);const up=gait!==null||yaw||calm?0:Math.abs(Math.sin(t/520))*4,k=Math.max(SMALL,Z*1.5);/* never enlarged by a transform: iPhones would stretch a small picture. And always on whole dots */const dot=v=>Math.round(v*devicePixelRatio)/devicePixelRatio;me.style.setProperty('--k',k.toFixed(3));css(me,dot(mx-27*k),dot(my-up*Z*1.34-85*k),1);};
  // close up you are always on the film, which is then as sharp and as finely drawn as the land (near in people.js)
  // on the road you look where it goes, and as soon as you are there you turn back to the player
  const turn=t=>{const near=E.eye.Z>1.01,d=Math.min(.1,(t-turned)/1000),to=gait===null?0:road;turned=t;yaw=to-((((to-yaw)%360+540)%360)-180)*Math.exp(-d*14);const still=gait===null&&Math.abs(yaw)<8;if(still){yaw=0;if(!near){me.className='';return}}
-  const p=moving(who,gait,yaw,near);if(!p)return;if(p!==shown){film.width=p.width;film.height=p.height;film.getContext('2d').drawImage(p,0,0);shown=p}me.className='going';if(!still)E.stir()};
+  const p=moving(who,gait,yaw,near&&Math.round(89*1.5*E.most*devicePixelRatio));if(!p)return;if(p!==shown){film.width=p.width;film.height=p.height;film.getContext('2d').drawImage(p,0,0);shown=p}me.className='going';if(!still)E.stir()};
  // q: how far along a road that takes T ms, x, y: the way it goes. Two steps take about a third of a second, and every road ends with both feet together
  const step=(q,T,x,y)=>{gait=q*Math.max(1,Math.round(T/170))/2%1;road=Math.atan2(-x,y)*180/Math.PI};
  // where your piece stands: at a place or on the landing stage
