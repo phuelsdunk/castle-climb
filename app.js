@@ -76,7 +76,8 @@ const what=()=>{const g=G;if(!g)return unheard?STILL:heard; // the board is only
  if(m.fen!==f){const l=g.ch.history({verbose:true}).map(m=>m.from+m.to),o=names.opening(l);Object.assign(m,{fen:f,tune:o.key,still:!l.length,stage:g.ch.board().flat().filter(p=>p&&!'pk'.includes(p.type)).length<5?2:+o.left})}
  return heard={...m,left:VS.left(g)}};
 const mus=music(()=>S.mu,what),tune=()=>{if(view!=='play')unheard=true;mus.play(view==='play'?undefined:land())};
-const notes=()=>{for(const i of['mmus','pmus']){const b=$(i);b.dataset.l=S.mu;b.setAttribute('aria-label',`Music: ${LEVEL[S.mu].toLowerCase()}`)}};
+const notes=()=>{for(const i of['mmus','pmus']){const b=$(i);b.dataset.l=S.mu;b.setAttribute('aria-label',`Music: ${LEVEL[S.mu].toLowerCase()}`)}
+ $('psnd').dataset.l=S.snd?2:0;$('psnd').setAttribute('aria-label',`Pieces: ${S.snd?'on':'off'}`)};
 // the board, its pieces and its sound belong together (S.sb). S.snd only turns the sound off
 const mat=()=>BOARDS[S.sb]?S.sb:'soft',snd=sounds(()=>({on:S.snd,board:mat()}));
 let laid;const lay=()=>{const k=mat();if(k===laid)return;laid=k;$('pcd').innerHTML=sheet(k);for(const[n,v]of Object.entries(BOARD[k]))document.documentElement.style.setProperty('--'+n,v)};
@@ -94,7 +95,7 @@ function gain(x){S.xp+=x}
 let view='openings',tab='openings',G=null,R=null; // tab: the page a puzzle or game was started from, where Back leads
 const fresh=()=>({openings:()=>CB.page(),badges:me,diary:()=>DI.list()})[view]?.();
 let look=()=>{}; // looks for a new version, set at the end of this file
-function show(v){lay();const from=view;view=v;if(v!=='play'){tab=v;look()}for(const i of['openings','badges','diary','play'])$(i).hidden=i!==v;
+function show(v){lay();notes();const from=view;view=v;if(v!=='play'){tab=v;look()}for(const i of['openings','badges','diary','play'])$(i).hidden=i!==v;
  if(v!=='play'){G=null;if(R){clearInterval(R.iv);R=null}}scrollTo(0,0);({openings:()=>CB.page(),badges:me,diary:()=>DI.list(from)})[v]?.();if(v!=='play'){VS.badge();VS.study();MY.study()}tune()}
 const sketch=(line,box)=>`<svg viewBox="${box}" aria-hidden="true">${pen('me',line,'colour')}</svg>`; // a drawing in the style of the map, from the words of art/draw.js
 $('mart').innerHTML=sketch('^l,300 mountain@-60,214*.8 mountain@352,212*.9 mill@20*.75 tree@78*.7 castle@150*.95 tree@214*.55/fir house@256*.7 timber@312*.7 tree@372*.7','-90 74 480 168');
@@ -140,7 +141,7 @@ function next(mode,T){let p;begun();
  else p=near(600+R.score*55,x=>!R.used.has(x.id));
  load(p,mode);if(mode==='mixed'){G.T=T;$('pt').textContent=ISLE[T]}}
 function load(p,mode){const ch=new Chess(p.fen),g=begin(ch,other(ch.turn()),{p,mode,i:0,miss:false,help:0},{onMove:attempt});
- $('pt').textContent=NAMES[mode];$('pr').textContent=mode==='rush'?'':`Rated ${p.r}`;$('hud').hidden=mode!=='rush';
+ $('pt').textContent=NAMES[mode];$('pr').innerHTML=mode==='rush'?'':`<span class="sr">Rated </span>${p.r}`;$('hud').hidden=mode!=='rush';
  say(G.side==='w'?'White to move':'Black to move','Watch their last move, then find the best reply.');
  mode==='rush'?acts():(base(),fish.start());
  later(mode==='rush'?280:600,()=>{if(g===G){step();G.on=true}})}
@@ -241,7 +242,8 @@ $('dback').onclick=$('tome').onclick=()=>show('badges');$('mback').onclick=()=>s
 const msg=t=>$('setmsg').textContent=t;
 // the boards, each with two of its pieces. A tap plays a move and a capture
 $('snd').innerHTML=Object.entries(BOARDS).map(([k,n])=>`<button data-b="${k}"><span>${[['n','w','ls','lt'],['q','b','ds','dk']].map(([t,c,f,i],x)=>`<i style="background-color:${BOARD[k][f]};background-image:${BOARD[k][i].replaceAll('"',"'")};background-position:${x*33}% 0">${drawn(k,t,c)}</i>`).join('')}</span>${n}</button>`).join('');
-$('mmus').onclick=$('pmus').onclick=()=>{S.mu=(S.mu+1)%3;notes();mus.sync();toast(`Music: ${LEVEL[S.mu].toLowerCase()}`,true);save()};notes();
+$('mmus').onclick=$('pmus').onclick=()=>{S.mu=(S.mu+1)%3;notes();mus.sync();toast(`Music: ${LEVEL[S.mu].toLowerCase()}`,true);save()};
+$('psnd').onclick=()=>{S.snd=!S.snd;notes();snd.move({piece:'n'});toast(`Pieces: ${S.snd?'on':'off'}`,true);save()};
 $('snd').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.sb=b.dataset.b;save();me();snd.move({piece:'n'});clearTimeout(taste);taste=setTimeout(()=>snd.move({piece:'r',captured:'p'}),450)};let taste;
 $('copy').onclick=()=>{const c=btoa(unescape(encodeURIComponent(JSON.stringify(S))));navigator.clipboard?.writeText(c).then(()=>msg('Copied. Paste it into the other copy.'),()=>{$('code').value=c;$('code').select();msg('Select the code above and copy it.')})};
 // the code joins what is here, so an old one can't undo anything. Its castle is brought up to date first, and both diaries are stored, because the save has no room for all of it

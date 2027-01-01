@@ -34,7 +34,7 @@ All are from [Freesound](https://freesound.org), recorded by real people with re
 | **The clock** | The time left for whoever moves. The full sound from 10 minutes on, about three quarters at 3 minutes, half at 1 minute or less, gradually. So a long game that runs out of time sounds like bullet. Without a clock there is a little deep wood underneath |
 | **The opponent** | The same sounds as the player, with their own hand: quick people and fast answers are firmer, with some chance in it |
 | **Chance** | A few recordings take turns, never the same one twice in a row, each up to a fifth of a half tone higher or lower |
-| **The board** | Soft (standard), Wood or Clear, chosen on Me. Each is also a board to see, with its own pieces: felt, carved wood, marble |
+| **The board** | Soft (standard), Wood or Clear, chosen on Me. Each is also a board to see, with its own pieces: felt, carved wood, marble. The pawn next to the note turns the pieces off and on |
 
 Never: how good the move is. That would be a hint.
 
