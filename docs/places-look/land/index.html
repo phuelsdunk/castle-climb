@@ -11,7 +11,7 @@ body{margin:0;background:#a9c3c0;color:var(--ink);font:16px/1.4 Georgia,serif;ov
 h1{font:400 30px/1.05 Fondamento,Georgia,serif;margin:0;color:var(--hot)}
 #map{position:fixed;inset:0;overflow:hidden;user-select:none;-webkit-user-select:none}
 #map>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}#map>canvas:active{cursor:grabbing}
-#flat{position:absolute;inset:0;pointer-events:none;clip-path:inset(0 calc(100% - var(--cut)) 0 0)}#flat img{position:absolute;left:0;top:0;transform-origin:0 0;box-shadow:0 0 0 2px var(--soft)}
+#flat{position:absolute;inset:0;pointer-events:none;clip-path:inset(0 calc(100% - var(--cut)) 0 0)}#pic{position:absolute;left:0;top:0;width:900px;height:700px;background-size:1800px 2800px;transform-origin:0 0;box-shadow:0 0 0 2px var(--soft)}
 #cut{position:absolute;top:0;bottom:0;left:var(--cut);width:44px;margin-left:-22px;cursor:ew-resize;touch-action:none}
 #cut::before{content:"";position:absolute;left:20.5px;top:0;bottom:0;width:3px;background:var(--hot)}
 #cut::after{content:"‹ ›";position:absolute;left:0;top:50%;margin-top:-22px;width:44px;height:44px;border-radius:50%;background:var(--hot);color:#fff;font:24px/40px Georgia,serif;text-align:center}
@@ -26,7 +26,7 @@ button{cursor:pointer}button[aria-pressed=true]{background:var(--hot);color:#fff
 [hidden]{display:none!important}
 @media(max-width:600px){h1{font-size:25px}#names .land{font-size:18px}header{padding:10px;gap:6px}button,select,input{padding:0 9px}}
 </style></head><body>
-<div id="map" style="--cut:50%"><canvas id="c" tabindex="0" aria-label="The map. Drag or use the arrow keys to move it, plus and minus to zoom, Q and E to turn it."></canvas><div id="names" aria-hidden="true"></div><div id="flat" hidden><img id="pic" alt="The land as a flat sketch"></div><span class="tag l" id="t2" hidden>2D sketch</span><span class="tag" id="t3" hidden>3D map</span><div id="cut" role="slider" tabindex="0" aria-label="How much of the 2D sketch shows" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" hidden></div></div>
+<div id="map" style="--cut:50%"><canvas id="c" tabindex="0" aria-label="The map. Drag or use the arrow keys to move it, plus and minus to zoom, Q and E to turn it."></canvas><div id="names" aria-hidden="true"></div><div id="flat" hidden><div id="pic" role="img" aria-label="The land as a flat sketch"></div></div><span class="tag l" id="t2" hidden>2D sketch</span><span class="tag" id="t3" hidden>3D map</span><div id="cut" role="slider" tabindex="0" aria-label="How much of the 2D sketch shows" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" hidden></div></div>
 <header><h1>Castle Climb land in 3D</h1>
 <select id="land" aria-label="Go to a land"></select>
 <input id="find" list="all" type="search" placeholder="Find a place" aria-label="Find a place" autocomplete="off"><datalist id="all"></datalist>
@@ -49,13 +49,12 @@ const fit=(w,d)=>min(innerWidth/w,innerHeight/d),zoom=(k,X=0,Y=0)=>{const a=M.at
 let fly=0;const to=(x,z,px,now)=>{const a={...v},t0=performance.now(),me=++fly,still=now||matchMedia('(prefers-reduced-motion:reduce)').matches,step=t=>{if(me!==fly)return;const u=still?1:lim((t-t0)/900,0,1),e=u*u*(3-2*u);v.x=a.x+(x-a.x)*e;v.z=a.z+(z-a.z)*e;v.px=a.px*(px/a.px)**e;go();if(u<1)requestAnimationFrame(step)};step(t0)};
 const pick=p=>{say(p.name,p.sub===p.name||!p.sub?p.land:p.land+' · '+p.sub)};
 // the sketch of a land over the map, from eight sides
-const packs={},sketch=async()=>{const{land,yaw}=cmp,pale=M.pale,n=land.replace(/\W/g,'')+(pale?'-ink':'');try{const at=await(packs.at??=fetch('sketch/index.json').then(r=>r.json())),all=await(packs[n]??=fetch(`sketch/${n}.bin`).then(r=>{if(!r.ok)throw Error(r.status);return r.blob()}));if(cmp?.land!==land||cmp.yaw!==yaw||M.pale!==pale)return;const[a,b]=at[n][yaw/45];URL.revokeObjectURL($('pic').src);$('pic').src=URL.createObjectURL(all.slice(a,b,'image/webp'))}catch(e){delete packs[n];delete packs.at;console.error(e);if(cmp)say('The sketch did not load','Turn the map to try again.')}},side=y=>{cmp.yaw=(y+360)%360;v.yaw=cmp.yaw;v.tilt=38;sketch();go()};
+const sketch=async()=>{const{land,yaw}=cmp,pale=M.pale,i=new Image;i.src=`sketch/${land.replace(/\W/g,'')}${pale?'-ink':''}.webp`;try{await i.decode();if(cmp?.land!==land||cmp.yaw!==yaw||M.pale!==pale)return;const n=yaw/45;$('pic').style.backgroundImage=`url(${i.src})`;$('pic').style.backgroundPosition=`${-900*(n%2)}px ${-700*(n>>1)}px`}catch(e){console.error(e);if(cmp)say('The sketch did not load','Turn the map to try again.')}},side=y=>{cmp.yaw=(y+360)%360;v.yaw=cmp.yaw;v.tilt=38;sketch();go()};
 const compare=(p,on)=>{cmp=on?{land:p.land,x:p.x,z:p.z,yaw:0}:null;for(const i of['flat','t2','t3','cut'])$(i).hidden=!on;$('cmp').setAttribute('aria-pressed',!!on);if(on){side(Math.round(v.yaw/45)*45);to(p.x,p.z,max(fit(900,700),.9));say(p.land,'Drag the round handle to compare. Turning goes from sketch to sketch.')}else say();go()};
 $('cmp').onclick=()=>{if(cmp)return compare(0,0);let b,m=1e9;for(const p of plans){const d=hypot(p.x-v.x,p.z-v.z);if(d<m){m=d;b=p}}if(b)compare(b,1)};
 $('nam').onclick=()=>{names^=1;$('nam').setAttribute('aria-pressed',!!names);if(names&&v.px<.42)to(v.x,v.z,.6);go()};
 $('pale').onclick=()=>{M.pale^=1;$('pale').setAttribute('aria-pressed',!!M.pale);if(cmp)sketch();go()};
 $('in').onclick=()=>zoom(1.5);$('out').onclick=()=>zoom(1/1.5);$('left').onclick=()=>turn(-30);$('right').onclick=()=>turn(30);$('up').onclick=()=>{if(cmp)return;v.tilt=v.tilt>50?24:v.tilt+14;go()};
-$('pic').width=900;$('pic').height=700;
 // the whole world, beside the panel where there is room for it
 const whole=()=>{const side=innerWidth>900?370:0,px=min((innerWidth-side)/18600,innerHeight/15600);return[9560-side/2/px,9300,px]},all=()=>to(...whole());
 $('land').onchange=e=>{const i=e.target.value;if(i===''){if(cmp)compare(0,0);return all()}const p=plans[i];if(cmp)compare(p,1);else to(lands[i].x,lands[i].z,max(.13,fit(4200,2900)))};
