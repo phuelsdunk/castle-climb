@@ -134,7 +134,7 @@ Chosen by the player on 1 January 2027 from a mockup, **not in the app yet**. It
 | 5 minutes | 86 s | 24 s |
 | 10 minutes | 2:30 | 41 s |
 
-Measured in about 46,000 rated games from the start of the [Lichess database](https://database.lichess.org/) of June 2025 (CC0): for each speed, how often a player with that much time left went on to lose on time. The formula is typically about 6 points of 100 off. There were too few games of 15 minutes and more to measure them well, and Rush has no such numbers.
+Measured in about 46,000 rated games from the start of the [Lichess database](https://database.lichess.org/) of June 2025 (CC0): for each speed, how often a player with that much time left went on to lose on time. The formula is typically about 6 points of 100 off. It also holds for longer games as far as they could be counted: 10 minutes (29,743 games), 10 + 5 (5,918), 15 + 10 (1,882, with half a minute or more left) and 30 minutes (952, with 10 minutes or more left). With 5 or 10 extra seconds a move the real risk rises less in the last 20 seconds than the formula says. Rush has no such numbers: it counts as a game of 3 minutes.
 
 **What it changes**, in the strength **Soft** (of Soft, Medium and Strong, which were 12, 25 and 40 % faster at most):
 
