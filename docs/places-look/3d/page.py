@@ -11,4 +11,4 @@ for p in json.load(open('../places.json')):
     o.append([k,p['name'],p['land'],s,L[k]])
 assert len(o)==374
 open('page/places.js','w').write('// key, name, land, what it is, drawing (one line of parts)\nconst PLACES=[\n'+',\n'.join(json.dumps(x,ensure_ascii=False) for x in o)+'\n];\n')
-for f in 'three.js kit3.js parts3.js things3.js look.js kit.js parts.js things.js angles.js'.split(): shutil.copy(f,'page/'+f)
+for f in 'three.js kit3.js parts3.js things3.js look.js turntable.js kit.js parts.js things.js angles.js'.split(): shutil.copy(f,'page/'+f)

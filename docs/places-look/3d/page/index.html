@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Castle Climb places in 3D</title>
-<meta name="claude:search" content="A viewer for the 374 places of the Castle Climb map as real 3D models that look like pen and watercolour drawings. Pick a land and a place, drag to turn it, switch between watercolour and ink, and compare it with 2D sketches from the front, the side and behind. Parchment colours, hand-drawn lines. A model viewer, turntable or mockup gallery.">
+<meta name="claude:search" content="A viewer for the 374 places of the Castle Climb map as real 3D models that look like pen and watercolour drawings. Pick a land and a place, drag to turn it, switch between watercolour and ink, and compare the 2D drawing and the 3D model side by side or with a before and after slider, zooming and turning both. Parchment colours, hand-drawn lines. A model viewer, turntable or mockup gallery.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fondamento&display=swap">
 <style>
@@ -11,34 +11,42 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Georgia,serif;
 h1,h2,h3{font-family:Fondamento,Georgia,serif;font-weight:400;line-height:1.1;margin:0;color:var(--hot)}
 h1{font-size:34px}h2{font-size:28px}h3{font-size:30px}p{margin:6px 0 0;max-width:68ch}
 header,main,section{max-width:1240px;margin:auto;padding:18px 16px 0}
-main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px}
-#stage{display:block;width:100%;aspect-ratio:4/3;cursor:grab;touch-action:pan-y;border-radius:12px;background:radial-gradient(#f3e6c6,#e3cf9f)}
-#stage.ink{background:var(--paper)}#stage:active{cursor:grabbing}
+main{display:grid;gap:20px}
+#box{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px;aspect-ratio:2/1;user-select:none;-webkit-user-select:none}
+#box>svg,#box>canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none;border-radius:12px;background:#eddfbc}
+#box.ink>svg,#box.ink>canvas{background:var(--paper)}#box>*:active{cursor:grabbing}
+#box.one{display:block;aspect-ratio:4/3}#box.one>svg,#box.one>canvas{position:absolute;inset:0}
+#box.one>svg{clip-path:inset(0 calc(100% - var(--cut)) 0 0);pointer-events:none;z-index:1}
+#cut{display:none;z-index:2}#box.one #cut{display:block;position:absolute;top:0;bottom:0;left:var(--cut);width:44px;margin-left:-22px;cursor:ew-resize;touch-action:none}
+#cut::before{content:"";position:absolute;left:20.5px;top:0;bottom:0;width:3px;background:var(--hot)}
+#cut::after{content:"‹ ›";position:absolute;left:0;top:50%;margin-top:-22px;width:44px;height:44px;border-radius:50%;background:var(--hot);color:#fff;font:24px/40px Georgia,serif;text-align:center}
+.tag{position:absolute;z-index:2;top:10px;padding:2px 10px;border-radius:8px;background:var(--paper);border:1.5px solid var(--soft);font-size:15px;pointer-events:none}#t2{left:10px}#t3{left:calc(50% + 15px)}#box.one #t3{left:auto;right:10px}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
 button,select,input[type=search]{font:16px Georgia,serif;min-height:44px;padding:0 14px;border:1.5px solid var(--soft);border-radius:10px;background:var(--paper);color:var(--ink)}
 button{cursor:pointer}button[aria-pressed=true]{background:var(--hot);color:#fff;border-color:var(--hot)}
 :focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 #find{display:flex;gap:8px}#find>*{flex:1}
-#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin-top:10px;max-height:560px;overflow-y:auto;align-content:start;padding:3px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin-top:10px;max-height:300px;overflow-y:auto;align-content:start;padding:3px}
 #list button{padding:4px;font-size:14px;line-height:1.2;min-height:0;display:flex;flex-direction:column;align-items:center}#list canvas{width:100%;aspect-ratio:10/9}
 .pairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:12px}
 figure{margin:0;background:var(--paper);border-radius:12px;padding:8px;display:grid;grid-template-columns:1fr 1fr}
 figcaption{grid-column:1/3;font-size:15px;color:var(--soft)}figure img,figure canvas{width:100%;aspect-ratio:1}
 #parts{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));padding-bottom:40px}
-@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}#list{max-height:380px}}
+@media(max-width:760px){#box{grid-template-columns:1fr;grid-template-rows:1fr 1fr;aspect-ratio:2/3;gap:6px}#box.one{aspect-ratio:1/1.05}#t3{left:10px;top:calc(50% + 13px)}#box.one #t3{top:10px}.row{gap:6px}}
 </style></head><body>
-<header><h1>Castle Climb places in 3D</h1><p>All 374 places are solid models now. The ink and the watercolour are worked out again for every angle, so they stay drawings while you turn them.</p></header>
+<header><h1>Castle Climb places in 3D</h1><p>Every place as a flat drawing and as a 3D model. Turn and zoom both together, next to each other or in one picture with a slider.</p></header>
 <main><div>
-<canvas id="stage" tabindex="0" aria-label="The place. Drag or use the arrow keys to turn it."></canvas>
-<div class="row"><h3 id="name">Loading…</h3></div><p id="sub"></p>
+<div id="box" style="--cut:50%"><svg id="flat" aria-label="The flat drawing" role="img"><defs><filter id="hand" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="1" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.6" xChannelSelector="R" yChannelSelector="G"/></filter></defs><g id="paper"></g></svg><canvas id="stage" tabindex="0" aria-label="The 3D model. Drag or use the arrow keys to turn it, plus and minus to zoom."></canvas><span class="tag" id="t2">2D</span><span class="tag" id="t3">3D</span><div id="cut" role="slider" tabindex="0" aria-label="How much of the 2D drawing shows" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></div></div>
 <div class="row" id="views"></div>
+<div class="row"><h3 id="name">Loading…</h3></div><p id="sub"></p>
+<p>Drag to turn, scroll or pinch to zoom, drag with two fingers or the right button to move. Both pictures follow.</p>
 </div><div>
 <div id="find"><select id="land" aria-label="Land"></select><input id="q" type="search" placeholder="Find a place" aria-label="Find a place"></div>
 <div id="list"></div>
 </div></main>
-<section><h2>Sketch and model</h2><p>Left the flat 2D sketch, right the 3D model from the same side. The sketches from behind and from the side are put together from the ground plan; the side is there only when every part of the place has a sketch from that side.</p><div class="pairs" id="pairs"></div></section>
+<section><h2>Sketch and model</h2><p>At the top, the 2D drawing turns like paper cut-outs on a turntable: each thing moves and gets narrower as its model does, and changes to a sketch from that side if there is one. Here are the fixed views. Left the flat 2D sketch, right the 3D model from the same side. The sketches from behind and from the side are put together from the ground plan; the side is there only when every part of the place has a sketch from that side.</p><div class="pairs" id="pairs"></div></section>
 <section><h2>Sketched from other sides</h2><p>These were drawn flat, as single things, to check the models.</p><div class="pairs" id="parts"></div></section>
-<script src="places.js"></script><script src="kit.js"></script><script src="parts.js"></script><script src="things.js"></script><script src="angles.js"></script>
+<script src="places.js"></script><script src="kit.js"></script><script src="parts.js"></script><script src="things.js"></script><script src="angles.js"></script><script src="turntable.js"></script>
 <script>
 // a 2D drawing as a picture; ground and filter as in the sketches
 const flat=(f,box,mode)=>{MODE=mode;const d=f();return'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="${box}"><defs><filter id="w" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="1" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.6" xChannelSelector="R" yChannelSelector="G"/></filter></defs><g filter="url(#w)">${d}</g></svg>`)};
@@ -57,22 +65,39 @@ const solid=b=>{const g=Look.geometry(b),z=g.userData.zc;g.userData.view=0;let r
 const side=(g,yaw,tilt)=>{const a=-yaw*Math.PI/180,s=Math.sin(a),c=Math.cos(a),S=Math.sin(tilt),K=Math.cos(tilt),p=g.userData.b.p,z=g.userData.zc;let l=1e9,r=-1e9,d=1e9,u=-1e9;for(let i=0;i<p.length;i+=3){const Z=p[i+2]-z,x=p[i]*c+Z*s,y=p[i]*s*S+p[i+1]*K-Z*c*S;l=Math.min(l,x);r=Math.max(r,x);d=Math.min(d,y);u=Math.max(u,y)}return[l,r,d,u]};
 const show=(g,to,o)=>{const w=to.width,h=to.height,tilt=o.tilt??TILT;let unit,cx=0,cy;if(o.close){const[l,r,d,u]=side(g,o.yaw,tilt);unit=Math.min(w/(r-l+16),h/(u-d+16));cx=(l+r)/2;cy=(d+u)/2}else{const{r,t}=g.userData,S=Math.sin(tilt),K=Math.cos(tilt);unit=Math.min(w/2/(r+6),h/(t*K+2*r*S+14));cy=t*K/2}
  L.draw(g,{yaw:o.yaw,tilt,w,h,unit,cx,cy:cy-g.userData.zc*Math.sin(tilt),ss:1,pale:o.pale?1:0});const c=to.getContext('2d');c.clearRect(0,0,w,h);c.drawImage(cv,0,0)};
-const s={yaw:0,tilt:TILT,ink:false,g:null,p:null},stage=$('stage');let due=0;
-const draw3=()=>{due=0;if(!s.g)return;const d=Math.min(devicePixelRatio||1,2),w=Math.round(stage.clientWidth*d),h=Math.round(stage.clientHeight*d);if(stage.width!==w||stage.height!==h){stage.width=w;stage.height=h}stage.className=s.ink?'ink':'';show(s.g,stage,{yaw:s.yaw,tilt:s.tilt,pale:s.ink})},soon=()=>{due||=requestAnimationFrame(draw3)};
+const s={yaw:0,tilt:TILT,zoom:1,px:0,py:0,ink:false,one:false,g:null,p:null,turn2:null},stage=$('stage'),box=$('box'),flatView=$('flat');let due=0;
+// one camera for both: the same dots for one step of the drawing, and the same middle
+const draw3=()=>{due=0;if(!s.g)return;const d=Math.min(devicePixelRatio||1,2),W=stage.clientWidth,H=stage.clientHeight,w=Math.round(W*d),h=Math.round(H*d);if(!W)return;if(stage.width!==w||stage.height!==h){stage.width=w;stage.height=h}box.className=(s.ink?'ink ':'')+(s.one?'one':'');
+ const{r,t}=s.g.userData,S=Math.sin(TILT),K=Math.cos(TILT),u=Math.min(W/2/(r+6),H/(t*K+2*r*S+14))*s.zoom,cx=s.px,cy=t*K/2+s.py;
+ L.draw(s.g,{yaw:s.yaw,tilt:s.tilt,w,h,unit:u*d,cx,cy:cy-s.g.userData.zc*Math.sin(s.tilt),ss:1,pale:s.ink?1:0});const c=stage.getContext('2d');c.clearRect(0,0,w,h);c.drawImage(cv,0,0);
+ s.turn2(s.yaw,s.tilt);flatView.setAttribute('viewBox',`${cx-W/2/u} ${-cy-H/2/u} ${W/u} ${H/u}`)},soon=()=>{due||=requestAnimationFrame(draw3)};
+const home=()=>{s.yaw=0;s.tilt=TILT;s.zoom=1;s.px=s.py=0};
+const model=p=>{s.g?.dispose();const b=place(p[0],p[4]);s.g=solid(b);s.turn2=turntable(flatView,p[4],b,s.ink?'sketch':'colour')};
 const canvas=n=>{const c=document.createElement('canvas');c.width=c.height=n;return c};
 const pair=(text,src,g,yaw)=>{const f=document.createElement('figure'),i=new Image,c=canvas(360),t=document.createElement('figcaption');i.src=src;i.alt='2D sketch, '+text;c.setAttribute('role','img');c.setAttribute('aria-label','3D model, '+text);t.textContent=text;f.append(i,c,t);show(g,c,{yaw,close:1,pale:1});return f};
 const noGround=l=>l.replace(/^\^\w+/,'^0');
-const open=p=>{s.g?.dispose();s.p=p;s.g=solid(place(p[0],p[4]));s.yaw=0;s.tilt=TILT;$('name').textContent=p[1];$('sub').textContent=[p[2],p[3]].filter(Boolean).join(' · ');for(const b of $('list').children)b.setAttribute('aria-pressed',b.p===p);soon();
+const open=p=>{s.p=p;model(p);home();$('name').textContent=p[1];$('sub').textContent=[p[2],p[3]].filter(Boolean).join(' · ');for(const b of $('list').children)b.setAttribute('aria-pressed',b.p===p);soon();
  const b=place(p[0],noGround(p[4])),g=solid(b),out=[];for(const[t,yaw]of[['From the front',0],['From the side',90],['From behind',180]]){const f=yaw?()=>turned(p[0],p[4],yaw,b.plan):()=>bare(p[0],p[4]);MODE='sketch';if(f()===null)continue;out.push(pair(t,flat(f,square(f),'sketch'),g,yaw))}g.dispose();$('pairs').replaceChildren(...out)};
 const lands=[...new Set(PLACES.map(p=>p[2]))].sort();$('land').innerHTML=lands.map(l=>`<option>${l}</option>`).join('');$('land').value='Sicily';
 let run=0;const list=async()=>{const me=++run,q=$('q').value.trim().toLowerCase(),l=PLACES.filter(p=>q?p[1].toLowerCase().includes(q):p[2]===$('land').value);const bs=l.map(p=>{const b=document.createElement('button'),c=document.createElement('canvas'),t=document.createElement('span');c.width=200;c.height=180;t.textContent=p[1];b.p=p;b.c=c;b.append(c,t);b.setAttribute('aria-pressed',p===s.p);b.onclick=()=>open(p);return b});$('list').replaceChildren(...bs);if(!q&&l[0]&&s.p?.[2]!==l[0][2])open(l[0]);
  for(const b of bs){await new Promise(r=>setTimeout(r));if(me!==run)return;const g=solid(place(b.p[0],b.p[4]));show(g,b.c,{yaw:0,close:1});g.dispose()}};
-const views=[['Front',()=>{s.yaw=0;s.tilt=TILT}],['Side',()=>{s.yaw=90;s.tilt=TILT}],['Behind',()=>{s.yaw=180;s.tilt=TILT}],['From above',()=>{s.tilt=.9}]];
-for(const[t,f]of views){const b=document.createElement('button');b.textContent=t;b.onclick=()=>{f();soon()};$('views').append(b)}
-const ink=document.createElement('button');ink.textContent='Ink only';ink.setAttribute('aria-pressed',false);ink.onclick=()=>{s.ink=!s.ink;ink.setAttribute('aria-pressed',s.ink);soon()};$('views').append(ink);
-let from=null;stage.onpointerdown=e=>{from=[e.clientX,e.clientY,s.yaw,s.tilt];stage.setPointerCapture(e.pointerId)};
-stage.onpointermove=e=>{if(!from)return;s.yaw=from[2]-(e.clientX-from[0])*.6;s.tilt=Math.max(.05,Math.min(1.3,from[3]+(e.clientY-from[1])*.006));soon()};stage.onpointerup=stage.onpointercancel=()=>{from=null};
-stage.onkeydown=e=>{const k={ArrowLeft:[10,0],ArrowRight:[-10,0],ArrowUp:[0,.1],ArrowDown:[0,-.1]}[e.key];if(!k)return;e.preventDefault();s.yaw+=k[0];s.tilt=Math.max(.05,Math.min(1.3,s.tilt+k[1]));soon()};
+const zoomTo=(z,x=0,y=0)=>{const{r,t}=s.g.userData,W=stage.clientWidth,H=stage.clientHeight,u0=Math.min(W/2/(r+6),H/(t*Math.cos(TILT)+2*r*Math.sin(TILT)+14));z=Math.max(.6,Math.min(8,z));const k=1/(u0*s.zoom)-1/(u0*z);s.px+=x*k;s.py-=y*k;s.zoom=z;soon()};
+const btn=(t,f,l)=>{const b=document.createElement('button');b.textContent=t;if(l)b.setAttribute('aria-label',l);b.onclick=()=>{f(b);soon()};$('views').append(b);return b},on=(b,v)=>b.setAttribute('aria-pressed',v);
+const two=btn('Side by side',()=>{s.one=false;on(two,true);on(one,false)}),one=btn('Slider',()=>{s.one=true;on(two,false);on(one,true)});on(two,true);on(one,false);
+btn('−',()=>zoomTo(s.zoom/1.4),'Zoom out');btn('+',()=>zoomTo(s.zoom*1.4),'Zoom in');
+btn('Front',()=>home());btn('Side',()=>{s.yaw=90;s.tilt=TILT});btn('Behind',()=>{s.yaw=180;s.tilt=TILT});
+on(btn('Ink only',b=>{s.ink=!s.ink;on(b,s.ink);s.turn2=turntable(flatView,s.p[4],s.g.userData.b,s.ink?'sketch':'colour')}),false);
+// flat drawings can't show a thing from high above, so the camera stays low
+const low=t=>Math.max(.09,Math.min(.62,t)),turn=(x,y)=>{s.yaw-=x;s.tilt=low(s.tilt+y)},fingers=new Map;
+for(const v of[stage,flatView]){v.onpointerdown=e=>{fingers.set(e.pointerId,[e.clientX,e.clientY]);v.setPointerCapture(e.pointerId)};v.oncontextmenu=e=>e.preventDefault();
+ v.onpointermove=e=>{const a=fingers.get(e.pointerId);if(!a)return;const b=[e.clientX,e.clientY],dx=b[0]-a[0],dy=b[1]-a[1],q=[...fingers].find(f=>f[0]!==e.pointerId)?.[1],R=v.getBoundingClientRect(),{r,t}=s.g.userData,u=Math.min(R.width/2/(r+6),R.height/(t*Math.cos(TILT)+2*r*Math.sin(TILT)+14))*s.zoom;fingers.set(e.pointerId,b);
+  if(q){s.px-=dx/2/u;s.py+=dy/2/u;const l=(p)=>Math.hypot(p[0]-q[0],p[1]-q[1]);zoomTo(s.zoom*l(b)/Math.max(20,l(a)),(b[0]+q[0])/2-R.left-R.width/2,(b[1]+q[1])/2-R.top-R.height/2)}else if(e.buttons&2||e.shiftKey){s.px-=dx/u;s.py+=dy/u}else turn(dx*.6,dy*.006);soon()};
+ v.onpointerup=v.onpointercancel=e=>fingers.delete(e.pointerId);
+ v.addEventListener('wheel',e=>{e.preventDefault();const R=v.getBoundingClientRect();zoomTo(s.zoom*Math.exp(-Math.max(-60,Math.min(60,e.deltaY))*.004),e.clientX-R.left-R.width/2,e.clientY-R.top-R.height/2)},{passive:false})}
+stage.onkeydown=e=>{const k={ArrowLeft:()=>turn(10,0),ArrowRight:()=>turn(-10,0),ArrowUp:()=>turn(0,.06),ArrowDown:()=>turn(0,-.06),'+':()=>zoomTo(s.zoom*1.2),'=':()=>zoomTo(s.zoom*1.2),'-':()=>zoomTo(s.zoom/1.2)}[e.key];if(!k)return;e.preventDefault();k();soon()};
+const cut=$('cut');let at=50;const cutTo=v=>{at=Math.max(0,Math.min(100,v));box.style.setProperty('--cut',at+'%');cut.setAttribute('aria-valuenow',Math.round(at))};
+cut.onpointerdown=e=>{cut.setPointerCapture(e.pointerId);e.preventDefault()};cut.onpointermove=e=>{if(!cut.hasPointerCapture(e.pointerId))return;const R=box.getBoundingClientRect();cutTo((e.clientX-R.left)/R.width*100)};
+cut.onkeydown=e=>{const k={ArrowLeft:-5,ArrowRight:5}[e.key];if(k){e.preventDefault();cutTo(at+k)}};
 $('land').onchange=()=>{$('q').value='';list()};$('q').oninput=list;const size=new ResizeObserver(soon);size.observe(stage);
 if(L){await list();const say={45:'half turned',90:'from its right side',180:'from behind',270:'from its left side'};
  for(const k of Object.keys(sketchOf)){await new Promise(r=>setTimeout(r));const[n,y]=k.split('@'),g=solid(part(n,undefined,undefined,{})),f=()=>{seed(k);return sketchOf[k]()};$('parts').append(pair(n[0].toUpperCase()+n.slice(1)+', '+say[y],flat(f,square(f),'sketch'),g,+y));g.dispose()}document.body.dataset.done=1}
