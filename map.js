@@ -3,6 +3,7 @@
 // Every place is a level: an opening, a puzzle place (TRICKS in land-data.js, played in app.js) or a place for games (GAMES, versus.js). Passing it is the only way on, as in Mario. One good climb finishes an opening, one win a place for games, and the roads to its next levels appear (order()), also the side road to a tunnel or magic gate: a stop of its own that brings you to another place, also one you haven't reached yet.
 // S.mp: at: the key of the place you are at, b: places you have been to, also the tunnels and gates you have used, s: places you have seen from far away (in chests, gone since 12.24), c: the colour of the first try, t: tries that didn't work, k: the puzzle places, v: the version of the roads. A place with a good climb counts as visited, so older saves open what they have.
 // Every place has one name (PLACES and ISLE in land-data.js), the same on the map, in the list and while you play it. It shows as soon as a road leads there.
+// North is up, until somebody finds the compass rose on the water by the King's Harbour: five taps, and two fingers turn and tilt the map, and the compass above + and - brings north back. Five more taps lock it again. Nothing of it is saved: every start of the app is locked again (the player's wish).
 // Roads and crossings aren't saved: they follow from the levels that are finished.
 import {LANDS,REGIONS,PLACES,ISLE,MIXED,GAMES,spotName,TRICKS,THEMES,LEVELS} from './land-data.js';
 import {json as unpack} from './pack.js';
@@ -75,7 +76,7 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
  /* the page. The place in the save decides where you are; at the start that is the place with the most good climbs, or else the first harbour */
  const page=()=>arrive().catch(e=>{console.error(e);x.toast('The map didn\'t load. Reopen the game to try again.')});
  let made=null;const make=async()=>{const l=await json('all');
-  try{E=(await import('./world.js')).world(view,$('mcv'),{tap,frame,live:()=>!$('openings').hidden});view.classList.add('on');globalThis.MAP=E;painter(E.gl).then(()=>warm(who))} // MAP: for tools/map/shot.cjs
+  try{E=(await import('./world.js')).world(view,$('mcv'),{tap,frame,live:()=>!$('openings').hidden,free:()=>!$('mcomp').hidden});view.classList.add('on');globalThis.MAP=E;painter(E.gl).then(()=>warm(who))} // MAP: for tools/map/shot.cjs
   // without 3D graphics the list of places still works: choosing the place where you are starts it
   catch(e){console.error(e);E=new Proxy({none:true,eye:{x:0,y:0,Z:NEAR},land:async()=>({high:()=>0})},{get:(t,k)=>t[k]??(()=>{})});x.toast('This browser can\'t draw the map. The list of places at the top still works.')}
   all=l};
@@ -118,7 +119,7 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
   if(me){const[mx,my]=stand();enter('');
    if(dock){tag(o,ARROW,mx,my-150,{cls:'go',to:[mx,my-QUAY],near:1,by:1,t:'Back to the harbour',go:()=>pier(false)});
     // where ships go from here, one below the other. Each arrow points to its island
-    lanes().filter(l=>l.a===o.n||l.b===o.n).forEach((l,i)=>{const{name}=LANDS[l.a===o.n?l.b:l.a],p=l.a===o.n?l.pts.at(-1):l.pts[0],X=mx-90,Y=my+100+i*76,a=Math.atan2(p[1]-l.pts[l.a===o.n?0:60][1],p[0]-l.pts[l.a===o.n?0:60][0]);tag(o,`${ARROW}<b>${name}</b>`,X,Y,{cls:'go sail',z:0,to:[X+99*Math.cos(a),Y+99*Math.sin(a)],near:1,t:`Set sail to ${name}`,go:()=>sail(l)})})}
+    lanes().filter(l=>l.a===o.n||l.b===o.n).forEach((l,i)=>{const{name}=LANDS[l.a===o.n?l.b:l.a],p=l.a===o.n?l.pts.at(-1):l.pts[0],X=mx-90,Y=my+100+i*76,a=Math.atan2(p[1]-l.pts[l.a===o.n?0:60][1],p[0]-l.pts[l.a===o.n?0:60][0]);tag(o,`${ARROW}<b>${name}</b>`,X,Y,{cls:'go sail',z:0,row:[-90,100+i*76],to:[X+99*Math.cos(a),Y+99*Math.sin(a)],near:1,t:`Set sail to ${name}`,go:()=>sail(l)})})}
    else{const put=[],what=door(here)?'Go through':here==='champ'||node(here)?'':MIXED[here]||TRICKS[here]||here==='daily'||here==='fix'?'Solve':here==='see'?'Look':'Play'; // put: what an arrow must not cover: the other arrows, you yourself, and the name below you, which reaches so far to each side (wide)
     enter(what);const wide=lvl(here)||stall(here)&&here!=='champ'?Math.min(13,(spotName(here)||NM(here)).length)*6.7+28:0;
     for(const a of exits(here)){if(late.has(w.ways.indexOf(a.e)))continue;let i=1;const far=Math.min(26,a.l.length-2);while(i<far&&(Math.abs(a.l[i][0]-mx)<70&&a.l[i][1]<my&&a.l[i][1]>my-165||Math.hypot(a.l[i][0]-mx,a.l[i][1]-my)<92||put.some(([x,y])=>Math.hypot(a.l[i][0]-x,a.l[i][1]-y)<74)||Math.abs(a.l[i][0]-mx)<wide&&Math.abs(a.l[i][1]-my-66)<62))i++;put.push(a.l[i]);const[X,Y]=a.l[i],to=a.l[i+1];
@@ -143,16 +144,24 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
  // you, your banner and the name below you
  const taken=Z=>{const k=Math.max(SMALL,Z*1.5),n=Z>=WIDE&&c.tags.find(q=>q.cls==='name'&&Math.hypot(q.x-pos[0],q.y-pos[1])<2),l=n?Math.min(13,n.e.textContent.length)*4.6:0;return[[-20*k,-58*k,20*k,4*k],[0,-70*k,28*k,-43*k],...n?[[-l,27*Z-8,l,27*Z+(n.e.children.length?40:22)]]:[]]};
  const SMALL=.7,AWAY=.13;let ticks=0;const frame=t=>{if(!c)return;const Z=E.eye.Z,close=Z>=WIDE,names=[],w=W(),h=H(),[mx,my]=E.on(...pos),blocks=taken(Z);if(++ticks%10===1){seen();$('mmore').disabled=Z>=E.most-.01;$('mless').disabled=Z<=E.least()*1.02;}
-  for(const o of[...L,{tags:far}])for(const q of o.tags){if(!(q.go?Z>=AWAY:q.near?close:!close)||!E.clearAt(q.x,q.y)){q.e.style.visibility='hidden';continue}const[X0,Y0]=E.on(q.x,q.y,q.z),s=q.go?Math.min(.8,Math.max(SMALL/1.5,Z))/Z:1,k=q.k?Z*1.5:q.near?Math.min(1.15,.72+Z*.43):1,[a,b]=q.by?beside(X0-mx,Y0-my,k,q.say||0,q.left,blocks):[(X0-mx)*s,(Y0-my)*s],X=mx+a,Y=my+b+q.y2*(q.wide?1:Z*1.34),out=X<-120||X>w+120||Y<-60||Y>h+100;q.e.style.visibility=out?'hidden':'';if(out)continue;
-   if(q.cls.startsWith('name'))names.push([q,X,Y,k]);else css(q.e,X,Y,k);if(q.to){const[a,b]=E.on(q.to[0],q.to[1],q.z);q.e.firstElementChild.style.transform=`rotate(${(Math.atan2(b-Y0,a-X0)*180/Math.PI).toFixed(0)}deg)`}}
-  const put=[];for(const n of names.sort((a,b)=>b[2]-a[2])){const[q,X,Y,k]=n,l=q.len??=Math.min(13,q.e.textContent.length)*(q.wide?6.6:4.3);if(put.some(p=>Math.abs(p[1]-X)<p[0].len+l&&Math.abs(p[2]-Y)<(q.wide?46:26)))q.e.style.visibility='hidden';else{put.push(n);css(q.e,X,Y,k)}}
+  for(const o of[...L,{tags:far}])for(const q of o.tags){if(!(q.go?Z>=AWAY:q.near?close:!close)||!E.clearAt(q.x,q.y)){q.e.style.visibility='hidden';continue}const[X1,Y1]=E.on(q.x,q.y,q.z),/* row: where it stands below you in a list, however the map is turned (.616 and .788: the usual tilt) */[X0,Y0]=q.row?[mx+q.row[0]*Z,my+(q.row[1]*.616+pos[2]*.788)*Z]:[X1,Y1],s=q.go?Math.min(.8,Math.max(SMALL/1.5,Z))/Z:1,k=q.k?Z*1.5:q.near?Math.min(1.15,.72+Z*.43):1,[a,b]=q.by?beside(X0-mx,Y0-my,k,q.say||0,q.left,blocks):[(X0-mx)*s,(Y0-my)*s],X=mx+a,Y=my+b+q.y2*(q.wide?1:Z*1.34),out=X<-120||X>w+120||Y<-60||Y>h+100;q.e.style.visibility=out?'hidden':'';if(out)continue;
+   if(q.cls.startsWith('name'))names.push([q,X,Y,k]);else css(q.e,X,Y,k);if(q.to){const[a,b]=E.on(q.to[0],q.to[1],q.z);q.e.firstElementChild.style.transform=`rotate(${(Math.atan2(b-Y1,a-X1)*180/Math.PI).toFixed(0)}deg)`}}
+  compass(Z);const put=[];for(const n of names.sort((a,b)=>b[2]-a[2])){const[q,X,Y,k]=n,l=q.len??=Math.min(13,q.e.textContent.length)*(q.wide?6.6:4.3);if(put.some(p=>Math.abs(p[1]-X)<p[0].len+l&&Math.abs(p[2]-Y)<(q.wide?46:26)))q.e.style.visibility='hidden';else{put.push(n);css(q.e,X,Y,k)}}
   turn(t);const up=gait!==null||yaw||calm?0:Math.abs(Math.sin(t/520))*4,k=Math.max(SMALL,Z*1.5);/* never enlarged by a transform: iPhones would stretch a small picture. And always on whole dots */const dot=v=>Math.round(v*devicePixelRatio)/devicePixelRatio;me.style.setProperty('--k',k.toFixed(3));css(me,dot(mx-27*k),dot(my-up*Z*1.34-85*k),1);};
  // close up you are always on the film, which is then as sharp and as finely drawn as the land (near in people.js)
  // on the road you look where it goes, and as soon as you are there you turn back to the player
  const turn=t=>{const near=E.eye.Z>1.01,d=Math.min(.1,(t-turned)/1000),to=gait===null?0:road;turned=t;yaw=to-((((to-yaw)%360+540)%360)-180)*Math.exp(-d*14);const still=gait===null&&Math.abs(yaw)<8;if(still){yaw=0;if(!near){me.className='';return}}
   const p=moving(who,gait,yaw,near&&Math.round(89*1.5*E.most*devicePixelRatio));if(!p)return;if(p!==shown){film.width=p.width;film.height=p.height;film.getContext('2d').drawImage(p,0,0);shown=p}me.className='going';if(!still)E.stir()};
  // q: how far along a road that takes T ms, x, y: the way it goes. Two steps take about a third of a second, and every road ends with both feet together
- const step=(q,T,x,y)=>{gait=q*Math.max(1,Math.round(T/170))/2%1;road=Math.atan2(-x,y)*180/Math.PI};
+ const step=(q,T,x,y)=>{gait=q*Math.max(1,Math.round(T/170))/2%1;road=Math.atan2(-x,y)*180/Math.PI+E.turn};
+ /* the compass rose lies flat on the water, so it turns and tilts with the land. It is a flat drawing in the page, painted large and only ever made smaller */
+ const ROSE=[-100,430],rose=$('mrose'),comp=$('mcomp'),spin=(e,d,ms)=>calm||e.animate([{transform:'rotate(0)'},{transform:`rotate(${d}deg)`}],{duration:ms,easing:'ease-in-out'});let taps=0,tapped=0;
+ const compass=Z=>{const[x,y]=LANDS[0].at,p=L[0].w?.at[L[0].hub];comp.firstElementChild.style.transform=`rotate(${E.turn.toFixed(1)}deg)`;if(!p||Z<AWAY)return rose.style.visibility='hidden';
+  const at=[p[0]+x+ROSE[0],p[1]+y+ROSE[1]],[X,Y]=E.on(...at,0),k=Z/1.6,a=E.turn*Math.PI/180,s=Math.sin(E.tilt*Math.PI/180),c=Math.cos(a)*k,d=Math.sin(a)*k;rose.style.visibility=E.clearAt(...at)?'visible':'hidden';rose.style.transform=`matrix(${[c,d*s,-d,c*s,X,Y].map(v=>v.toFixed(5))}) translate(-50%,-50%)`};
+ rose.onclick=()=>{const t=performance.now();taps=t-tapped<2000?taps+1:1;tapped=t;if(taps<5)return spin(rose.firstElementChild,360,500);taps=0;comp.hidden=!comp.hidden;spin(rose.firstElementChild,1080,1600);if(comp.hidden){E.level();return x.toast('The map is locked again.')}x.toast('You found the compass! Twist two fingers to turn the map, slide both up or down to tilt it. Tap the compass to go back.')};
+ // two fingers turn and tilt the map (world.js). A tap on the compass brings north back up, and the arrow keys do what the fingers do
+ comp.onclick=()=>E.level();
+ comp.onkeydown=e=>{const d={ArrowLeft:[-15,0],ArrowRight:[15,0],ArrowUp:[0,-5],ArrowDown:[0,5]}[e.key];if(!d)return;e.preventDefault();E.north(E.turn+d[0],E.tilt+d[1])};
  // where your piece stands: at a place or on the landing stage
  const stand=()=>dock?[G(here)[0],G(here)[1]+QUAY]:G(here);
  const look=(now,Z)=>{const[X,Y]=stand();E.fly(c.at[0]+X,c.at[1]+Y-50,Z??Math.max(E.eye.Z,WIDE),now||calm)},along=v=>E.follow(pos[0],pos[1]-50,v);
@@ -188,7 +197,9 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
  // the shortest way over the roads that are there
  const way=to=>{const from={[here]:null},q=[here];for(const i of q){if(i===to){const l=[];for(let j=to;from[j];j=other(from[j],j))l.unshift(from[j]);return l}for(const e of of(i))if(open(e)){const j=other(e,i);if(!(j in from)){from[j]=e;q.push(j)}}}};
  // a tap on the land: the place whose building is there or nearly there. Far away it brings you closer
- function tap(X,Y){if(busy||!c)return;if(E.eye.Z<WIDE){const[a,b]=E.at(X,Y);return E.fly(a,b,NEAR)}let best=null,d=26;for(const o of L)if(o.g&&o.spots)for(const[i,[x,y]]of o.spots.flatMap(i=>[G(i,o),o.w.vents[i]].flatMap(p=>p?[[i,p]]:[]))){const k=E.eye.Z,[a,q]=E.on(x+o.at[0],y+o.at[1],o.g.high(x,y)),s=Math.max(0,Math.abs(a-X)-44*k)+Math.max(0,Y-q-22*k,q-115*k-Y);if(s<d){d=s;best=[o,i]}}
+ // turned, a building no longer stands above its stop on the screen: then its own spot counts too
+ const built=(i,o)=>{const q=o.g.places.get(i);return q&&[q.x-o.at[0],q.y-o.at[1]]};
+ function tap(X,Y){if(busy||!c)return;if(E.eye.Z<WIDE){const[a,b]=E.at(X,Y);return E.fly(a,b,NEAR)}let best=null,d=26;for(const o of L)if(o.g&&o.spots)for(const[i,[x,y]]of o.spots.flatMap(i=>[G(i,o),o.w.vents[i],E.turn&&built(i,o)].flatMap(p=>p?[[i,p]]:[]))){const k=E.eye.Z,[a,q]=E.on(x+o.at[0],y+o.at[1],o.g.high(x,y)),s=Math.max(0,Math.abs(a-X)-44*k)+Math.max(0,Y-q-22*k,q-115*k-Y);if(s<d){d=s;best=[o,i]}}
   {const[x,y]=G(c.hub),k=E.eye.Z*1.34,[a,q]=E.on(x+c.at[0],y+c.at[1]+QUAY,c.g.high(x,y));if(!best&&ships()&&Math.abs(a-X)<56*k&&Math.abs(q-15*k-Y)<40*k)return moor()}
   if(!best)return;const[o,i]=best;if(o!==c)return port();if(i===here)return dock?pier(false):play();go(i)}
  // to any place you tap, or as far as the roads go: then you stand at the level that opens the way (blocker())
