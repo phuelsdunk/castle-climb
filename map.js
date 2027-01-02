@@ -11,7 +11,7 @@ import {draw as sketch} from './art/draw.js';
 import {esc} from './explain.js';
 import {painter,warm,moving} from './people.js';
 const calm=globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches,wait=t=>new Promise(r=>setTimeout(r,t));
-const got={},json=f=>got[f]??=unpack('land-'+f).catch(e=>{delete got[f];throw e});
+const got={},json=f=>got[f]??=unpack(f).catch(e=>{delete got[f];throw e});
 const node=i=>i[0]==='J',stall=i=>i in ISLE,door=i=>'tg'.includes(i[0]),lvl=i=>!node(i)&&!stall(i)&&!door(i),other=(e,i)=>e.a===i?e.b:e.a,back=l=>[...l].reverse(),NM=i=>PLACES[i][1];
 const same=l=>{let n=0;while(l.length&&l[0][n]!==undefined&&l.every(w=>w[n]===l[0][n]))n++;return n};
 const wind=l=>['east','south-east','south','south-west','west','north-west','north','north-east'][(Math.round(Math.atan2(l[24][1]-l[0][1],l[24][0]-l[0][0])/Math.PI*4)+8)%8];
@@ -45,13 +45,20 @@ export function roads({w:{at,ways},trails,home,hub},free,been){const on=new Set(
  ways.forEach((e,i)=>{if(e.f||e.s&&(free(e.a)||been(e.b)))add(i)}); // the road to a tunnel or gate appears when the opening beside it is finished, or when you come out of it
  let reach=walk();for(const i in at)if(been(i)&&!reach.has(i)){for(let j=i;j in home;j=ways[home[j]].a)add(home[j]);reach=walk()}
  return{on,shown,reach}}
+/* the way from one stop to another with the fewest tunnels and gates, and among those the fewest stops. next(i): the roads from i as [stop, road], gate(i): where the tunnel or gate at i comes out, if you have used it.
+ Returns the roads in parts: between two parts you go through a tunnel or gate */
+export function route(from,to,next,gate){const prev=new Map([[from,null]]);
+ for(let q=[from];q.length;q=q.flatMap(i=>{const j=gate(i);if(j===undefined||prev.has(j))return[];prev.set(j,[i]);return[j]})){
+  for(const i of q)for(const[j,e]of next(i))if(!prev.has(j)){prev.set(j,[i,e]);q.push(j)}
+  if(prev.has(to)){const l=[[]];for(let p;p=prev.get(to);to=p[0])p[1]?l[0].unshift(p[1]):l.unshift([]);return l}}}
 const PACE=700; // how long one step of new roads grows, in ms
 // how long a walk over d of the land takes, in ms: a road about a second, and no way more than 2.5
 export const trip=d=>Math.min(2500,300+d*1.6);
 const NEAR=.645,WIDE=.42,QUAY=176; // sizes on the screen as in world.js. QUAY: how far the landing stage is from its harbour
-// the sketches for the list of places: each is made once and kept as a picture, and only when it comes near the screen. line: its words in art/places.json
-const kept={},art=(i,line)=>kept[i]??=URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="270" viewBox="0 0 300 270">${sketch(i,line,'colour')}</svg>`],{type:'image/svg+xml'}));
-const drawn=globalThis.IntersectionObserver&&new IntersectionObserver(l=>{for(const{isIntersecting:on,target:e}of l)if(on){drawn.unobserve(e);json('../art/places').then(L=>e.src=art(e.dataset.i,L[e.dataset.i][3]),()=>{})}},{rootMargin:'300px'});
+// the drawings of the places, for the list and for the end of a game: each is made once and kept as a picture. line: its words in art/places.json, mode: 'colour' or 'sketch'
+const kept={},art=(i,line,mode)=>kept[i+mode]??=URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="270" viewBox="0 0 300 270">${sketch(i,line,mode)}</svg>`],{type:'image/svg+xml'}));
+export const drawPlace=(img,i,mode='colour')=>json('places').then(L=>{img.src=art(i,L[i][3],mode)}).catch(()=>{});
+const drawn=globalThis.IntersectionObserver&&new IntersectionObserver(l=>{for(const{isIntersecting:on,target:e}of l)if(on){drawn.unobserve(e);drawPlace(e,e.dataset.i)}},{rootMargin:'300px'});
 // x: what app.js lends. pieces(): all pieces in the order of LIST with their state, climb(i)
 export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
  let E=null,all=null,c=null,ps=[],here='',last='',busy=false,dock=false; // E: the 3D world, c: the continent you are on, dock: you stand on the landing stage of its harbour, where the ships leave
@@ -67,7 +74,8 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
  const links=o=>{const was=o.on;Object.assign(o,roads(o,free,been));o.grow=was?[...o.on].filter(i=>!was.has(i)):[]};
  const known=(i,o=c)=>been(i)||o.shown.has(i)||lvl(i)&&!!S().s[key(i)],open=(e,o=c)=>o.on.has(o.w.ways.indexOf(e));
  // plan: only what stands where, enough for the list of places. load: with the land
- const plan=async o=>{if(!o.w){const w=await json(o.n);Object.assign(o,order(w),{w})}},load=o=>o.p??=plan(o).then(()=>E.land(o.n,o.w)).then(g=>{o.g=g}).catch(e=>{o.p=null;throw e});
+ const plan=async o=>{if(!o.w){const w=await json('land-'+o.n);Object.assign(o,order(w),{w})}},load=o=>o.p??=plan(o).then(()=>E.land(o.n,o.w)).then(g=>{o.g=g}).catch(e=>{o.p=null;throw e});
+ const plans=async l=>{for(const o of l){await plan(o);if(!o.on)links(o)}};
  // a continent is loaded when it comes near the screen
  const seen=()=>{for(const o of L)if(!o.p&&(o!==FAR||isle)&&!(o.off>Date.now())){const s=all.lands[o.n],r=Math.hypot(view.clientWidth,view.clientHeight)/2/E.eye.Z+300;if(E.eye.x>o.at[0]-r&&E.eye.x<o.at[0]+s.w+r&&E.eye.y>o.at[1]-r&&E.eye.y<o.at[1]+s.h+r)load(o).then(()=>{links(o);draw(o)},()=>o.off=Date.now()+5000)}};
  const at=i=>{here=i;dock=false;const m=S();m.p=lvl(i)?'':c.n+':'+i;if(lvl(i)){last=i;m.at=key(i);m.b[key(i)]=1}x.tune()};
@@ -75,7 +83,7 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
 
  /* the page. The place in the save decides where you are; at the start that is the place with the most good climbs, or else the first harbour */
  const page=()=>arrive().catch(e=>{console.error(e);x.toast('The map didn\'t load. Reopen the game to try again.')});
- let made=null;const make=async()=>{const l=await json('all');
+ let made=null;const make=async()=>{const l=await json('land-all');
   try{E=(await import('./world.js')).world(view,$('mcv'),{tap,frame,live:()=>!$('openings').hidden,free:()=>!$('mcomp').hidden});view.classList.add('on');globalThis.MAP=E;painter(E.gl).then(()=>warm(who))} // MAP: for tools/map/shot.cjs
   // without 3D graphics the list of places still works: choosing the place where you are starts it
   catch(e){console.error(e);E=new Proxy({none:true,eye:{x:0,y:0,Z:NEAR},land:async()=>({high:()=>0})},{get:(t,k)=>t[k]??(()=>{})});x.toast('This browser can\'t draw the map. The list of places at the top still works.')}
@@ -180,7 +188,7 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
  me.onclick=()=>busy||(dock?look():play());
  // fast travel: every place you can get to, in all the lands you have been to. First the puzzles and games of a land, then its levels
  const places=async()=>{if(busy||!c)return;busy=true;const mine=o=>o===c||Object.keys(all.lands[o.n].in).some(k=>S().b[k]);
-  try{for(const o of L.filter(mine)){const nu=!o.w;await plan(o);if(nu)links(o)}}catch{return x.toast('The map didn\'t load. Reopen the game to try again.')}finally{busy=false}
+  try{await plans(L.filter(mine))}catch{return x.toast('The map didn\'t load. Reopen the game to try again.')}finally{busy=false}
   $('trl').innerHTML=[c,...L.filter(o=>o!==c&&mine(o))].map(o=>{const l=[...o.reach].filter(i=>!node(i)&&!door(i)),of=i=>o.w.in[i]??LAST;
    return[...new Set([...(o===c&&(lvl(here)||stall(here))?[of(here)]:[]),...l.map(of)])].map(r=>`<h3>${esc(REGIONS[r].name)}</h3><div class="trg">${l.filter(i=>of(i)===r).sort((a,b)=>!!x.spots.sign(b)-!!x.spots.sign(a)||stall(b)-stall(a)||(stall(a)?a>b?1:-1:hit(b)-hit(a))).map(i=>{const say=x.spots.sign(i),n=(stall(i)?spotName(i):NM(i))+(say?', '+say:'');return`<button data-o="${o.n}" data-i="${i}"${o===c&&i===here?' aria-current="true"':''}><img data-i="${i}" alt="" width="100" height="90">${esc(n)}</button>`}).join('')}</div>`).join('')}).join('');
   $('trv').showModal();$('trv').scrollTop=0;for(const e of $('trl').querySelectorAll('img'))drawn?.observe(e)};
@@ -194,8 +202,9 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
  // through a tunnel or a magic gate, maybe to another continent. You come out at its other end, and the place beside that is open from then on
  const through=async()=>{if(busy)return;busy=true;view.classList.add('walk');try{const{to}=all.doors[here],{n,r}=all.doors[to],o=L[n],from=c,first=!been(to);await load(o);me.style.opacity=0;if(!calm)await wait(420);if($('openings').hidden)return;
   S().b[here]=S().b[to]=1;links(from);if(o!==from)links(o);c=o;last=o.w.ways[o.home[to]].a;S().at=key(last);at(to);rest();if(o!==from)draw(from);draw();x.save();look(true);x.toast(first?`A secret way! You come out in ${REGIONS[r].name}.`:`Back in ${REGIONS[r].name}`)}catch{x.toast('The map didn\'t load. Reopen the game to try again.')}finally{busy=false;me.style.opacity='';view.classList.remove('walk')}};
- // the shortest way over the roads that are there
- const way=to=>{const from={[here]:null},q=[here];for(const i of q){if(i===to){const l=[];for(let j=to;from[j];j=other(from[j],j))l.unshift(from[j]);return l}for(const e of of(i))if(open(e)){const j=other(e,i);if(!(j in from)){from[j]=e;q.push(j)}}}};
+ // the way over the roads that are there and through the tunnels and gates you have used, maybe over another island (route()). A stop is its continent and its name
+ const way=to=>route(c.n+':'+here,c.n+':'+to,k=>{const[n,i]=k.split(':'),o=L[n];return o.w.ways.flatMap(e=>(e.a===i||e.b===i)&&open(e,o)?[[n+':'+other(e,i),e]]:[])},k=>{const i=k.split(':')[1],t=door(i)&&been(i)&&all.doors[i].to,n=t&&all.doors[t].n;return t&&L[n].on?n+':'+t:undefined});
+ const travel=async parts=>{for(const[k,l]of parts.entries()){if(k){const was=here;if(!door(was))return;await through();if(here===was)return}await walk(l)}};
  // a tap on the land: the place whose building is there or nearly there. Far away it brings you closer
  // turned, a building no longer stands above its stop on the screen: then its own spot counts too
  const built=(i,o)=>{const q=o.g.places.get(i);return q&&[q.x-o.at[0],q.y-o.at[1]]};
@@ -203,7 +212,7 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
   {const[x,y]=G(c.hub),k=E.eye.Z*1.34,[a,q]=E.on(x+c.at[0],y+c.at[1]+QUAY,c.g.high(x,y));if(!best&&ships()&&Math.abs(a-X)<56*k&&Math.abs(q-15*k-Y)<40*k)return moor()}
   if(!best)return;const[o,i]=best;if(o!==c)return port();if(i===here)return dock?pier(false):play();go(i)}
  // to any place you tap, or as far as the roads go: then you stand at the level that opens the way (blocker())
- const go=async to=>{const l=way(to);if(l)return walk(l);let from=to;while(!lvl(from))from=c.w.ways[c.home[from]].a;const i=blocker(c.trails,from,i=>!free(i)&&!!way(i));if(i===undefined)return x.toast(c.reach.has(to)?'No road leads there from here. The pin takes you there.':'You can see it, but no road leads there yet.');if(i!==here)await walk(way(i));if(here===i)x.toast('Finish this level, and the road goes on.')};
+ const go=async to=>{if(!way(to)){busy=true;try{await plans(L.slice(0,3))}catch{return x.toast('The map didn\'t load. Reopen the game to try again.')}finally{busy=false}}const l=way(to);if(l)return travel(l);let from=to;while(!lvl(from))from=c.w.ways[c.home[from]].a;const i=blocker(c.trails,from,i=>!free(i)&&!!way(i));if(i===undefined)return x.toast(c.reach.has(to)?'No road leads there from here. The pin takes you there.':'You can see it, but no road leads there yet.');if(i!==here)await travel(way(i));if(here===i)x.toast('Finish this level, and the road goes on.')};
  // a place on another continent: to the landing stage
  const moor=async()=>{if(here!==c.hub){await go(c.hub);if(here!==c.hub)return}if(!ships())return x.toast('Finish this level, and ships sail from here.');await pier(true)},port=async()=>{await moor();if(dock)x.toast('Set sail from here to get there.')};
  // does finishing this level open a road?

@@ -15,6 +15,7 @@ import {sounds,touch,BOARDS} from './sound.js';
 import {BOARD,drawn,piece,sheet} from './art/sets.js';
 import {goal} from './gear.js';
 import {RATINGS} from './life.js';
+import {drawPlace} from './map.js';
 import {picture,gearPicture,anybody,gearOf,clothes,editor,FREE,CLOTHES} from './people.js';
 import {diary,dayOf} from './diary.js';
 import {mystyle} from './mystyle.js';
@@ -125,7 +126,7 @@ function me(){lay();rows();mirror();$('mst').textContent=streak()?`${streak()}-d
 const BD=board({$,piece,hand:snd.hand}),{sync,clr,mark,last,select,draw}=BD;
 // a new game on the board. look: what the board shows around it and who gets the moves (board.js). G.on: may the player move? The board follows it
 const begin=(ch,side,o,look)=>{if(view!=='play')show('play');let on=false;const g=G=Object.defineProperty({ch,side,...o},'on',{get:()=>on,set:v=>{on=v;if(g===G)BD.lock(!v)}});
- for(const[c,v]of[['ex',G.an],['vs',G.vs],['fin',0]])$('play').classList.toggle(c,!!v);$('cb').hidden=true;BD.open({ch,side,...look});return g};
+ for(const[c,v]of[['ex',G.an],['vs',G.vs],['fin',0],['won',0],['lost',0]])$('play').classList.toggle(c,!!v);$('cb').hidden=true;BD.open({ch,side,...look});return g};
 
 /* ---------- playing ---------- */
 const NAMES={daily:"Today's three",review:'Fix puzzle mistakes',rush:'Rush'};
@@ -228,7 +229,7 @@ function found(clean){const T=G.T,k=S.mp.k[T]??={n:0},{t}=TRICKS[T],[th,what]=TH
  k.d=today();G.secret=false;return[`The secret: ${th.toLowerCase()}!`,TRICKS[G.p.s].t===t?what:`This puzzle had another theme.${road?' A new road appears.':''}`]}
 const OP=openings({analyse:o=>AN.open(o),$,S:()=>S,G:()=>G,save,say,acts,sync,last,mark,clr,snd,gain,tick,show,toast,draw,begin});
 const CB=castles({$,tune:()=>tune(),S:()=>S,G:()=>G,begin,sync,last,mark,clr,draw,snd,say,acts,show,save,gain,tick,confetti,pop,toast,trick,spots,hero,mine,analyse:o=>AN.open(o)});
-const VS=versus({fix:OP.games,$,S:()=>S,G:()=>G,begin,sync,last,slot:BD.slot,snd,say,acts,save,gain,tick,confetti,analyse:o=>AN.open(o),piece,toast,rank:e=>RANK.indexOf(rankOf(e)),hero,show,rows,map:()=>CB.redraw(),leads:i=>CB.leads(i),gear:t=>later(1500,()=>{snd.gear();confetti();pop(hero(1,1),'New gear!',t,'Put it on')}),view:()=>view,stop:()=>$('play').classList.add('fin')});
+const VS=versus({fix:OP.games,$,S:()=>S,G:()=>G,begin,sync,last,slot:BD.slot,snd,say,acts,save,gain,tick,confetti,analyse:o=>AN.open(o),piece,toast,rank:e=>RANK.indexOf(rankOf(e)),hero,show,rows,map:()=>CB.redraw(),leads:i=>CB.leads(i),gear:t=>later(1500,()=>{snd.gear();confetti();pop(hero(1,1),'New gear!',t,'Put it on')}),view:()=>view,stop:s=>$('play').classList.add('fin',...s===1?['won']:s===0?['lost']:[]),place:(i,mode)=>{$('sm').innerHTML=i?'<img alt="">':'';if(i)drawPlace($('sm').firstChild,i,mode)}});
 const MY=mystyle({$,S:()=>S,view:()=>view,save,level:k=>VS.level(k),weights:k=>VS.weights(k)});
 const DI=diary({$,past:()=>stored.keep(S).then(stored.all),again:o=>VS.again(o),page:o=>VS.page(o),rank:e=>RANK.indexOf(rankOf(e)),S:()=>S,view:()=>view,piece,puzzles:()=>BY,theme:p=>themeOf(p)?.[0]||'Puzzle',analyse:o=>AN.open(o),puzzle:(p,tries)=>AN.open({fen:p.fen,main:p.mv,at:1,me:other(p.fen.split(' ')[1]),back:'puzzle',tree:marked({p,tries}),tries})});
 
