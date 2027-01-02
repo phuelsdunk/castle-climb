@@ -5,7 +5,7 @@
 import * as T from './three.js';
 import {json,unpack} from './pack.js';
 import {paint,finish,NOISE} from './art/look.js';
-import {island,whose,C,wide} from './art/ground.js';
+import {island,whose,C,wide,level} from './art/ground.js';
 import {THEME,THINGS,SEA} from './art/themes.js';
 import {LANDS,WORLD,REGIONS} from './land-data.js';
 export const NEAR=.645,WIDE=.42; // the size on the screen: normal, and from where on names of places and buttons are left out
@@ -106,8 +106,8 @@ let ship=null,sailing=null;const SHIP={visible:false};
 /* one continent. n: which, w: land/N.json, packed as data/land-N. Its spots count from its own corner, x and y say where that lies in the world */
 let lines;const pause=(()=>{let t=0;return async()=>{const n=performance.now();if(n-t>14){await new Promise(r=>setTimeout(r));t=performance.now()}}})(); // the page stays alive while a continent is made
 async function land(n,w){lines??=json('places').catch(e=>{lines=null;throw e});const[buf,L]=await Promise.all([unpack('relief-'+n,w.w/16,w.w*w.h/256),lines]),[ox,oy]=LANDS[n].at,stops=Object.entries(w.at).filter(([i])=>L[i]),region=i=>w.in[i]??REGIONS.length-1;
- // a place stands behind its stop, so that whoever stands there is in front of it. Both need level ground
- const back=i=>L[i][2]*.8+18,g=island(w,buf,stops.map(([i,[x,y]])=>[x,y-back(i)/2,L[i][1],L[i][2]+back(i)/2])),o={n,x:ox,y:oy,high:g.high,places:new Map(),cells:[],ways:{},growing:null};
+ // a place stands behind its stop, where it covers no floor (docs/places-look/clear.mjs). Both need level ground
+ const g=island(w,buf,level(w,L)),o={n,x:ox,y:oy,high:g.high,places:new Map(),cells:[],ways:{},growing:null};
  const{F,rock,NX,NY}=g,A=ceil(w.w/SPOT),B=ceil(w.h/SPOT),sd=new Uint8Array(A*B*4),wet=new Float32Array(A*B).fill(-32);
  const draw=(l,R,f)=>{for(let i=1;i<l.length;i++){const[a,b]=[l[i-1],l[i]],X=b[0]-a[0],Y=b[1]-a[1],Q=X*X+Y*Y||1;for(let y=max(0,floor((min(a[1],b[1])-R)/SPOT));y<=min(B-1,(max(a[1],b[1])+R)/SPOT);y++)for(let x=max(0,floor((min(a[0],b[0])-R)/SPOT));x<=min(A-1,(max(a[0],b[0])+R)/SPOT);x++){const px=(x+.5)*SPOT-a[0],py=(y+.5)*SPOT-a[1],u=lim((px*X+py*Y)/Q);f(y*A+x,hypot(px-X*u,py-Y*u),i-1+u)}}};
  for(const r of w.rivers)draw(r.p,58,(i,d,t)=>{const a=floor(t),e=min(a+1,r.p.length-1);wet[i]=max(wet[i],wide(r,a)+(wide(r,e)-wide(r,a))*(t-a)-d)});
@@ -134,31 +134,32 @@ async function land(n,w){lines??=json('places').catch(e=>{lines=null;throw e});c
  o.bridges=w.bridges.map(b=>{let m=1e9,i=0;w.ways.forEach((_,k)=>{o.ways[k].l.forEach(p=>{const d=hypot(p[0]-b[0],p[1]-b[1]);if(d<m){m=d;i=k}})});return[i,b]}); // which road each bridge carries
  // what always stands there
  const put=(l,x,y,k=1,z)=>{if(l&&(z!==undefined||g.rock(x,y)[0]<14)){ // nothing grows on bare rock
+ if(z===undefined&&stops.some(([,[X,Y]])=>{if(abs(x-X)>44||y-Y<-22||y-Y>400)return false;const d=y-Y-(g.high(x,y)-g.high(X,Y))/Math.tan(TILT*PI/180);return d>-22&&d<72}))return; // and nothing in front of a floor, as you see it with north up
  const t=kind(l[0],l[2]);t.still.push({x:x+ox,y:y+oy,z:z??g.high(x,y),k:l[1]*k,a:0,r:abs(sin(x*12.9898+y*78.233)*43758.5453)%1})}},of=(x,y)=>THEME[who(x,y)];
  for(const[x,y,k,v]of w.t)put(of(x,y).t[v],x,y,k);for(const[x,y,k]of w.o)put(of(x,y).o,x,y,k);for(const[x,y,i]of w.A)put(of(x,y).more[i]||THINGS[i],x,y);for(const[x,y]of w.S0)put(['stones',.34],x,y);for(const[i,x,y,k]of w.sea)put(SEA[i],x,y,k,0);for(const v of Object.values(w.vents))put(['puff',.6],v[0],v[1],1,g.low(v[0],v[1])+v[2]*1.12);
- for(const[i,[x,y]]of stops){const[s,half,rz,line]=L[i],Y=y-back(i);o.places.set(i,{key:i,line,s,x:x+ox,y:Y+oy,z:g.high(x,Y)+1.2,r:max(half,rz)+20,n:places.length+1});places.push(o.places.get(i))}
+ for(const[i,[x,y]]of stops){const[s,half,rz,line,side,back]=L[i],X=x+side,Y=y-back;o.places.set(i,{key:i,line,s,side,back,x:X+ox,y:Y+oy,z:g.high(X,Y)+1.2,r:max(half,rz)+20,n:places.length+1});places.push(o.places.get(i))}
  lands.push(o);got=null;need=true;return o}
 
 /* the places: a small model of each for far away, and one with everything small for near. Only what has been on the screen is ever built */
 const places=[],stand=(q,d)=>{const e=own(add(geo(d.g[0]),thing),d.zc,q.n*523%16000);e.visible=false;return e};
 const houses=()=>{const near=.5*eye.Z*min(2,FULL)>.3,b=big(),tiny=eye.Z*min(2,FULL)<.3;let full=0;for(const q of places)if(q.full)full++;
  for(const q of places){const on=q.on&&eye.Z>DOTS&&see(q.x,q.y,q.z,q.r*1.3*b,q.s*280*b);if(on&&!q[near?'full':'lite']&&!q.busy){q.busy=true;ask({key:q.key,line:q.line,full:+near},d=>{q.busy=false;q[near?'full':'lite']=stand(q,d);return patch.push(q)},q)}
-  if(q.full&&!on&&full>50){full--;q.full.geometry.dispose();scene.remove(q.full);q.full=null}const e=near?q.full||q.lite:q.lite||q.full;for(const m of[q.full,q.lite])if(m)m.visible=on&&m===e;if(on&&e){e.position.set(q.x,q.z,q.y);e.scale.setScalar(q.s*b);if(e===q.lite)e.geometry.setDrawRange(0,tiny?e.geometry.userData.far:Infinity)}}};
+  if(q.full&&!on&&full>50){full--;q.full.geometry.dispose();scene.remove(q.full);q.full=null}const e=near?q.full||q.lite:q.lite||q.full;for(const m of[q.full,q.lite])if(m)m.visible=on&&m===e;if(on&&e){e.position.set(q.x+q.side*(b-1),q.z,q.y-q.back*(b-1));e.scale.setScalar(q.s*b);if(e===q.lite)e.geometry.setDrawRange(0,tiny?e.geometry.userData.far:Infinity)}}};
 
 // what the names of map.js mean: [part, size, colours]
-const SIGN={pad0:['plate',.5,'w,y'],pad:['plate',.5,'l,g'],pad3:['plate',.5,'y,o'],pad2:['plate',.5,'p,k'],ring:['glow',.5],won:['won',.5,'r'],gold:['won',.5,'y'],dock:['dock',.5],ship:['ship',.62],cave:['cave',.4],magic:['runestone',.5],bridge:['footbridge',.42]};
+const SIGN={floor0:['floor',.5,'0'],floor1:['floor',.5,'1'],floor2:['floor',.5,'2'],floor3:['floor',.5,'3'],floor4:['floor',.5,'4'],pad2:['plate',.5,'p,k'],dock:['dock',.5],ship:['ship',.62],cave:['cave',.4],magic:['runestone',.5],bridge:['footbridge',.42]};
 /* what is on continent o now. on: the numbers of the roads that are there, things: [name in SIGN or @ and a place, x, y, size, more], grow: the roads that grow now, [number, backwards], for ms. They stay until the next show() */
 const show=(o,on,things,grow=[],ms)=>{on=new Set([...on].map(String));const W=o.way;W.fill(255);for(const i of on)if(o.ways[i])o.draw(o.ways[i].l,64,(k,d)=>{const v=min(255,d*4);if(v<W[k*4])W[k*4]=v});
  for(const[i,back]of grow){const l=o.ways[i].l,n=l.length-1;o.draw(l,64,(k,d,t)=>{const v=min(255,d*4);if(v<W[k*4+1]){W[k*4+1]=v;W[k*4+2]=min(253,(back?n-t:t)/n*253)}});on.add(String(i))}
  o.road.needsUpdate=true;o.growing=grow.length?{at:performance.now(),ms,grow}:null;for(const t of kinds.values())delete t.live[o.n];for(const q of o.places.values())q.on=false;
- const put=(id,x,y,k=1,q={})=>{const[p,s,c]=SIGN[id];(kind(p,c).live[o.n]??=[]).push({x:x+o.x,y:y+o.y,z:q.z??o.high(x,y),k:s*k,a:q.a||0,big:/^(pad|ring|won|gold)/.test(id)})};
+ const put=(id,x,y,k=1,q={})=>{const[p,s,c]=SIGN[id];(kind(p,c).live[o.n]??=[]).push({x:x+o.x,y:y+o.y,z:q.z??o.high(x,y),k:s*k,a:q.a||0,big:/^(pad|floor)/.test(id)})};
  for(const[i,b]of o.bridges)if(on.has(String(i)))put('bridge',b[0],b[1],1,{a:-b[2]*PI/180,z:o.high(b[0],b[1])+1});for(const[id,x,y,k,q]of things)if(id[0]==='@'){const p=o.places.get(id.slice(1));if(p)p.on=true}else put(id,x,y,k,q);got=null;need=true;stir()};
 // what a growing road changes from a to b (0 to 1): the land around its tip, and around all of it at the end
 const tip=(o,l,back,a,b)=>{const n=l.length-1,f=max(0,floor(a*n)-1),t=min(n,ceil(b*n)+1),p=b<1?back?l.slice(n-t,n-f+1):l.slice(f,t+1):l,[X,Y,H]=[0,1,2].map(k=>p.map(q=>q[k]));return{box:[min(...X)+o.x-80,min(...Y)+o.y-80,max(...X)+o.x+80,max(...Y)+o.y+80],low:min(...H)-60,high:max(...H)+60}};
 const growing=t=>{let l=false;for(const o of lands){const g=o.growing,u=o.mat.uniforms.grow,v=g?lim((t-g.at)/g.ms):0;if(v!==u.value||g&&t-g.at<g.ms+100)l=true;if(g&&v!==u.value)for(const[i,back]of g.grow)patch.push(tip(o,o.ways[i].l,back,min(u.value,v),v));u.value=v}return l};
 
-/* where you look: x, y of the map in the middle of the screen, Z: the size, turn: how far the map is turned, tilt: how steeply you look down, both in degrees. North is up and the tilt is TILT, until somebody drags the compass (map.js). level: on the way back to that */
-const eye={x:0,y:0,Z:NEAR};let turn=0,tilt=TILT,level=false,vw=1,vh=1,aim=null,goal=null,glide=null,back=null,led=true,busy=0,co=1,si=0,S=sin(TILT*PI/180),K=cos(TILT*PI/180);
+/* where you look: x, y of the map in the middle of the screen, Z: the size, turn: how far the map is turned, tilt: how steeply you look down, both in degrees. North is up and the tilt is TILT, until somebody drags the compass (map.js). homing: on the way back to that */
+const eye={x:0,y:0,Z:NEAR};let turn=0,tilt=TILT,homing=false,vw=1,vh=1,aim=null,goal=null,glide=null,back=null,led=true,busy=0,co=1,si=0,S=sin(TILT*PI/180),K=cos(TILT*PI/180);
 const stir=(ms=400)=>busy=max(busy,performance.now()+ms); // everything smooth for a while
 const least=()=>min(vw/WW,vh/WH)*1.02,held=(v,size,half)=>{const e=min(size/2,half*.5+2*max(0,half-size*.35));return max(e,min(size-e,v))};
 const place=()=>{eye.Z=max(least(),min(MOST,eye.Z));eye.x=held(eye.x,WW,vw/2/eye.Z);eye.y=held(eye.y,WH+200,vh/2/eye.Z);co=cos(turn*PI/180);si=sin(turn*PI/180);S=sin(tilt*PI/180);K=cos(tilt*PI/180)};
@@ -209,7 +210,7 @@ const copy=new T.ShaderMaterial({glslVersion:'300 es',depthTest:false,depthWrite
 const lay=(from,to,x=0,y=0)=>{copy.uniforms.t.value=from.texture;copy.uniforms.by.value.set(x,y,0);if(to)to.scissorTest=false;gl.setRenderTarget(to);gl.render(sheet,cam)};
 let patch=[],pics=[],prev=null,whole=false;
 // where a patch lies on the screen: left, top, right, bottom
-const spread=(q,b)=>{if(q.box){const[l,t,r,m]=q.box,p=[l,r].flatMap(x=>[t,m].flatMap(y=>[q.low,q.high].map(z=>on(x,y,z)))),X=p.map(p=>p[0]),Y=p.map(p=>p[1]);return[min(...X),min(...Y),max(...X),max(...Y)]}const[x,y]=on(q.x,q.y,q.z),r=q.r*1.3*b;return[x-r,y-q.s*280*b,x+r,y+r]};
+const spread=(q,b)=>{if(q.box){const[l,t,r,m]=q.box,p=[l,r].flatMap(x=>[t,m].flatMap(y=>[q.low,q.high].map(z=>on(x,y,z)))),X=p.map(p=>p[0]),Y=p.map(p=>p[1]);return[min(...X),min(...Y),max(...X),max(...Y)]}const[x,y]=on(q.x,q.y,q.z),r=(q.r*1.3+Math.abs(q.side)+q.back)*b;return[x-r,y-(q.s*280+q.back)*b,x+r,y+r]};
 let rt;const draw=all=>{const w=round(vw*DPR),h=round(vh*DPR);SS=smooth&&!(rough&&plain)&&w*h*4<=21e6?2:1;const W=w*SS,H=h*SS,dot=eye.Z*DPR*SS;if(!rt||rt.width!==W||rt.height!==H){rt?.dispose();rt=new T.WebGLRenderTarget(W,H,{count:2,minFilter:1003,magFilter:1003,depthTexture:new T.DepthTexture(W,H,T.FloatType)});for(const p of pics)p.dispose();pics=[0,1].map(()=>new T.WebGLRenderTarget(w,h,{minFilter:1003,magFilter:1003,depthBuffer:false}));prev=null;gl.setSize(w,h,false);cv.style.width=w/DPR+'px';cv.style.height=h/DPR+'px'} // never stretched, not even by half a dot
  const[u,v]=snap(),now={x:round(u*eye.Z*DPR),y:round(v*eye.Z*DPR),is:[eye.Z,turn,tilt,DPR,SS].join()};all||=prev?.is!==now.is;const X=all?0:now.x-prev.x,Y=all?0:now.y-prev.y;if(!all&&!X&&!Y&&!patch.length)return;
  const d=v/S,x=WW/2+u*co+d*si,y=WH/2-u*si+d*co;
@@ -234,10 +235,10 @@ let rt;const draw=all=>{const w=round(vw*DPR),h=round(vh*DPR);SS=smooth&&!(rough
 
 /* every frame */
 let was=0,drew=0,on9=false,size9='',told=0,n9=0,slow=0;
-const frame=t=>{if(!x.live()){on9=false;return}requestAnimationFrame(frame);const dt=Math.min(.05,(t-was)/1000||0);was=t;const changes=growing(t)||lifting||SHIP.visible,moving=t<busy||changes||hands.size||aim||goal||glide||level;if(!moving&&!need&&!patch.length&&t-drew<40){told=0;return}drew=t;
+const frame=t=>{if(!x.live()){on9=false;return}requestAnimationFrame(frame);const dt=Math.min(.05,(t-was)/1000||0);was=t;const changes=growing(t)||lifting||SHIP.visible,moving=t<busy||changes||hands.size||aim||goal||glide||homing;if(!moving&&!need&&!patch.length&&t-drew<40){told=0;return}drew=t;
  if(aim){const k=Math.log(aim.Z/eye.Z);if(calm||Math.abs(k)<.002){zoom(aim.Z,aim.X,aim.Y);aim=null}else zoom(eye.Z*Math.exp(k*(1-Math.exp(-dt*9))),aim.X,aim.Y)}
  if(goal){const s=1-Math.exp(-dt*(goal.k??4.5));eye.x+=(goal.x-eye.x)*s;eye.y+=(goal.y-eye.y)*s;eye.Z*=(goal.Z/eye.Z)**s;if(Math.hypot(goal.x-eye.x,goal.y-eye.y)<1&&Math.abs(goal.Z/eye.Z-1)<.004)goal=null}
- if(level){const k=calm?0:Math.exp(-dt*6);turn*=k;tilt=TILT+(tilt-TILT)*k;if(abs(turn)+abs(tilt-TILT)<.1){turn=0;tilt=TILT;level=false}}
+ if(homing){const k=calm?0:Math.exp(-dt*6);turn*=k;tilt=TILT+(tilt-TILT)*k;if(abs(turn)+abs(tilt-TILT)<.1){turn=0;tilt=TILT;homing=false}}
  if(glide&&!hands.size){eye.x+=glide[0]*dt*1000;eye.y+=glide[1]*dt*1000;const k=Math.exp(-dt*3.5);glide=[glide[0]*k,glide[1]*k];if(Math.hypot(...glide)*eye.Z<.01)glide=null}
  // standing still it is painted with all dots again, but not before all models are there: each one means a new picture
  place();{const view=[eye.Z,turn,tilt].join(),r=changes||view!==size9||!!moving&&(weak||rough)||rough&&due.size>0;size9=view;if(r!==rough){rough=r;told=0;DPR=r?low:FULL;need||=plain||low<FULL}}
@@ -246,7 +247,7 @@ const frame=t=>{if(!x.live()){on9=false;return}requestAnimationFrame(frame);cons
  if(!moving||due.size)told=0;else if(!told){told=t;n9=0}else{n9++;if(t-told>1000){{const fps=n9*1000/(t-told);slow=fps<20?3:fps<40?slow+1:0}told=0;if(slow>2&&(SS>1||DPR>1)){if(!rough)weak=true;if(SS>1)plain=true;else low=Math.max(1,min(low,DPR-.5));if(rough)DPR=low;slow=0;need=true}}}
  if(lifting)thin();if(moving||need||patch.length){const all=need||SHIP.visible;need=false;draw(all)}};
 const run=()=>{size();need=true;if(!on9){on9=true;was=0;requestAnimationFrame(frame)}};
-return{reveal,clearAt:(x,y)=>want[(y/FS|0)*FX+(x/FS|0)]>120,gl,eye,land,show,run,fly,follow,step,on,at,stir,least,lands,most:MOST,get turn(){return turn},get tilt(){return tilt},north:(d=0,t=TILT)=>{turn=((d+180)%360+360)%360-180;tilt=lim(t,25,65);level=false;place();stir()},level:()=>{level=true;stir()},
+return{reveal,clearAt:(x,y)=>want[(y/FS|0)*FX+(x/FS|0)]>120,gl,eye,land,show,run,fly,follow,step,on,at,stir,least,lands,most:MOST,get turn(){return turn},get tilt(){return tilt},north:(d=0,t=TILT)=>{turn=((d+180)%360+360)%360-180;tilt=lim(t,25,65);homing=false;place();stir()},level:()=>{homing=true;stir()},
  left:()=>jobs.length+due.size,
  // what the ground is, dot by dot and without anything on it: 1 sea, 3 river, 4 rock, 2 other land. For docs/places-look/land/check.cjs
  mask:()=>{draw(true);const l=scene.children.filter(e=>e.material===thing&&e.visible),W=rt.width,H=rt.height,d=new Uint8Array(W*H*4),o=new Uint8Array(W*H);for(const e of l)e.visible=false;gl.setRenderTarget(rt);gl.clear();gl.render(scene,cam);gl.readRenderTargetPixels(rt,0,0,W,H,d,undefined,1);gl.setRenderTarget(null);need=true;for(const e of l)e.visible=true;for(let y=0;y<H;y++)for(let x=0;x<W;x++)o[(H-1-y)*W+x]=d[(y*W+x)*4+1];return o},

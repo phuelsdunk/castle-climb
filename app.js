@@ -213,18 +213,18 @@ function endRush(){if(!R)return;clearInterval(R.iv);const n=R.score,best=n>S.rus
 /* ---------- opening mistakes: openings.js plays them on this board ---------- */
 const AN=analysis({$,G:()=>G,say,acts,begin,sync,last,select,clr,draw,snd,slot:BD.slot,flip:BD.flip});
 /* a puzzle place of the map (TRICKS): puzzles with one theme. An easy place asks for less than your rating, a hard one for more (GAP), and every miss makes it EASE easier until the next clean solve. Its name shows from the start, but what the theme is stays a secret until NEED are solved without help.
- On another day the same again gives the gold flag, now well mixed. S.mp.k: n: solved in this round, m: misses it still makes up for, d: the day it was finished, g: gold */
+ On another day the same again gives the golden floor, now well mixed. S.mp.k: n: solved in this round, m: misses it still makes up for, d: the day it was finished, g: gold */
 const NEED=3,EASE=100,spotOf=T=>S.mp.k[T]||{n:0};
 function trick(T){if(!ALL.some(p=>p.s===T))return void toast('The puzzles are still loading. One moment.');begun();
  const k=spotOf(T),{r,lv}=TRICKS[T],again=k.d&&!k.g&&k.d<today(),mix=Object.keys(TRICKS).filter(i=>i!==T&&TRICKS[i].r===r&&TRICKS[i].lv===lv),s=Math.random()<(again?.5:.2)?pick(mix):T,goal=S.r+GAP[lv]+jump(S)-EASE*(k.m||0),far=p=>Math.abs(p.r-goal)+(p.s[1]===T[1]?0:100); // a few others are always among them, so that you have to look
  const free=l=>l.filter(p=>!S.seen[p.id]),all=ALL.filter(p=>TRICKS[p.s]?.t===TRICKS[s].t), // the theme from all lands, sooner from this one
   l=free(all).length?free(all):all.filter(p=>p.id!==G?.p?.id),p=pick(l.sort((a,b)=>far(a)-far(b)).slice(0,8)),first=!S.seen[p.id];
- load(p,'trick');Object.assign(G,{T,first,secret:!k.d,again});$('pt').innerHTML=`<span>${TRICKS[T].name}</span>`;base();if(!k.d||again)say($('s1').textContent,`${Math.min(k.n,NEED-1)} of ${NEED} solved${again?' for the gold flag. Other tricks are mixed in.':'.'}`)}
+ load(p,'trick');Object.assign(G,{T,first,secret:!k.d,again});$('pt').innerHTML=`<span>${TRICKS[T].name}</span>`;base();if(!k.d||again)say($('s1').textContent,`${Math.min(k.n,NEED-1)} of ${NEED} solved${again?' for the golden floor. Other tricks are mixed in.':'.'}`)}
 // what a solved puzzle does for its place: [title, text]
 function found(clean){const T=G.T,k=S.mp.k[T]??={n:0},{t}=TRICKS[T],[th,what]=THEMES[t];if(clean)k.m=Math.max(0,(k.m||0)-1);
- if(k.d&&!G.again)return['',k.g?'':'The gold flag can be won from tomorrow on.'];if(!clean)return['',`Still ${k.n} of ${NEED}: only puzzles without help count.`];
+ if(k.d&&!G.again)return['',k.g?'':'The golden floor can be won from tomorrow on.'];if(!clean)return['',`Still ${k.n} of ${NEED}: only puzzles without help count.`];
  if(++k.n<NEED)return['',`${k.n} of ${NEED} solved.`];
- const road=CB.leads(T);k.n=0;G.won=true;confetti();if(k.d){k.g=1;return['Gold flag!','Solved on another day too.']}
+ const road=CB.leads(T);k.n=0;G.won=true;confetti();if(k.d){k.g=1;return['Golden floor!','Solved on another day too.']}
  k.d=today();G.secret=false;return[`The secret: ${th.toLowerCase()}!`,TRICKS[G.p.s].t===t?what:`This puzzle had another theme.${road?' A new road appears.':''}`]}
 const OP=openings({analyse:o=>AN.open(o),$,S:()=>S,G:()=>G,save,say,acts,sync,last,mark,clr,snd,gain,tick,show,toast,draw,begin});
 const CB=castles({$,tune:()=>tune(),S:()=>S,G:()=>G,begin,sync,last,mark,clr,draw,snd,say,acts,show,save,gain,tick,confetti,pop,toast,trick,spots,hero,mine,analyse:o=>AN.open(o)});

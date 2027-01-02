@@ -109,8 +109,8 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
  function draw(o=c,next){if(next)o.steps.shift();else{o.steps=calm||E.none?[]:growth(o.w.ways,o,o===c?last:o.hub);o.grow=[]}
   // late: the roads that aren't there yet. A place shows up when its road has reached it
   const w=o.w,me=o===c,now=o.steps[0]||[],late=new Set(o.steps.flat().map(q=>q.n)),near=new Set([...o.on].filter(n=>!late.has(n)).flatMap(n=>[w.ways[n].a,w.ways[n].b])),soon=new Set([...late.keys()].flatMap(n=>[w.ways[n].a,w.ways[n].b]).filter(i=>!near.has(i)&&i!==o.hub&&!been(i)&&!(lvl(i)&&S().s[key(i)]))),ids=Object.keys(w.at).filter(i=>!node(i)&&known(i,o)&&!soon.has(i)),th=[],high=o.g.high;clearTimeout(o.later);for(const t of o.tags)t.e.remove();o.tags=[];o.spots=ids;fog();
-  for(const i of ids){const named=o.shown.has(i)||been(i),[X,Y]=G(i,o),z=high(X,Y),hub=i===o.hub;if(door(i)){th.push(['pad2',X,Y,1,{z}],[i[0]==='t'?'cave':'magic',X,Y-34]);if(!been(i))th.push(['ring',X,Y,1,{z}]);continue}
-   th.push(['@'+i],[stall(i)?'pad2':both(i)?'pad3':hit(i)?'pad':'pad0',X,Y,1,{z}]);if(hit(i)||S().w[i])th.push([both(i)?'gold':'won',X+24,Y-4,1,{z}]);if(lvl(i)&&!hit(i))th.push(['ring',X,Y,1,{z}]);
+  for(const i of ids){const named=o.shown.has(i)||been(i),[X,Y]=G(i,o),z=high(X,Y),hub=i===o.hub;if(door(i)){th.push(['pad2',X,Y,1,{z}],[i[0]==='t'?'cave':'magic',X,Y-34]);continue}
+   th.push(['@'+i],[stall(i)?'pad2':'floor'+(both(i)?4:hit(i)?3:Math.min(2,S().k[i]?.n||0)),X,Y,1,{z}]);
    if(hub&&ships())th.push(['ship',X-92,Y+196,1,{z:0}],['dock',X,Y,1,{z:z-4}]);
    if(stall(i)||GAMES[i]){const n=x.spots.left(i),who=x.spots.who(i),say=x.spots.sign(i),l=X-44,name=esc(spotName(i));if(name&&named||say)tag(o,`${named?name:''}${say?`<i>${esc(say)}</i>`:''}`,X,Y,{cls:'name',y2:20,near:1});
     if(who)tag(o,who,X-48,Y+6,{cls:'who',k:1,near:1});if(say)tag(o,bubble(say==='Thinking…'?'think':'new'),l,Y,{cls:'say',k:1,y2:-62,near:1});if(n)tag(o,String(n),X+36,Y,{cls:'left',k:1,y2:-92,near:1})}

@@ -1,9 +1,9 @@
 // The pieces of the opening book: the places on the map. A piece is one opening (pieces-data.js): it starts on the board of its name.
-// One good climb finishes it, one with each colour gives the gold flag. A climb goes on from its board to the end of the book, through the pieces that branch off as well, and counts for the piece it started from.
+// One good climb finishes it, one with each colour gives the golden floor. A climb goes on from its board to the end of the book, through the pieces that branch off as well, and counts for the piece it started from.
 // Your own moves are free: any sound move counts, from outside the book too. Where the known moves end, the climb goes on until your opening is finished (settled()).
 // S.gc: the good climbs in a piece, {key: [as White, as Black]}.
 // S.ln holds the climbs that went all the way: 'w' or 'b' for your side, then the book moves from the first move of the game, then * if you ended it with a good move of your own that isn't in the book. The value is when you last finished it (1 in older saves).
-// S.up: the pieces that were built when there were castles (MIN climbs as each side), {castle: [key]}: they have the gold flag. The key of a piece is its moves. S.pl (which block a piece was put on) is from when the player chose: keep it.
+// S.up: the pieces that were built when there were castles (MIN climbs as each side), {castle: [key]}: they have the golden floor. The key of a piece is its moves. S.pl (which block a piece was put on) is from when the player chose: keep it.
 import * as B from './book.js';
 import {other} from './explain.js';
 import {chance} from './fish.js';

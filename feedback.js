@@ -50,10 +50,10 @@ export function rushed({n,best,top,r,safe}){
  if(!n)return['Rush is over',best?`None this time. Your best of ${best} still stands.`:`None this time.${safe?' Your puzzle rating stays as it is.':''}`];
  return[`${n} solved`,!best?'Your first result in Rush.':n>best?`New best! ${n-best} more than before.`:n===best?'Exactly as many as your best.':best-n<4&&n>2*(best-n)?`Only ${best-n} less than your best. The hardest one was rated ${top}.`:`The hardest one was rated ${top}${top-r>=50?`, ${top-r} points above you`:''}. Your best is ${best}.`]}
 
-// a climb that went all the way: [title, text]. first, gold: what it won, tries: climbs lost here before the first good one, lost: lines lost here (older saves know only those), past: it went past a mistake you made here, times: good climbs with this colour, road, fresh: names of variations you met for the first time, side: the colour that is left for the gold flag, note: why it ends here
+// a climb that went all the way: [title, text]. first, gold: what it won, tries: climbs lost here before the first good one, lost: lines lost here (older saves know only those), past: it went past a mistake you made here, times: good climbs with this colour, road, fresh: names of variations you met for the first time, side: the colour that is left for the golden floor, note: why it ends here
 export function climbed({first,gold,tries,lost,past,times,me,road,fresh,side,good,note}){
  return[past?'You got past your old mistake!':first?tries?`You made it, on try ${tries+1}!`:lost?'You made it to the end!':'At the first try!':gold?'Now you know both sides!':`Climb ${times} here as ${me}!`,
-  fit(NARROW,[road&&'A new road appears on the map.',side&&`One good climb as ${side} is left for the gold flag.`,fresh.length&&`New to you: ${fresh.slice(0,2).join(' and ')}.`,`${num(good,'good move')}.`,note])]}
+  fit(NARROW,[road&&'A new road appears on the map.',side&&`One good climb as ${side} is left for the golden floor.`,fresh.length&&`New to you: ${fresh.slice(0,2).join(' and ')}.`,`${num(good,'good move')}.`,note])]}
 // a climb that ended with a mistake. before: how far you got here last time, in moves of both sides
 export const slipped=({good,move,n,before})=>good&&before&&n>before?`Further than last time!`:good>2?`${good} good moves!`:good?`${num(good,'good move')}, then a slip`:`${move} isn't it`;
 

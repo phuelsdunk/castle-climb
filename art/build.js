@@ -1,10 +1,10 @@
 // Builds the models of the places and things, away from the page so that the map stays smooth. In: {id, key, line} a place or {id, part: [name, colour]} a thing, full: with everything small. Out: the corners as short numbers, the biggest shapes first
-import {place,part,T} from './things3.js';import {smoke,cyl,rod,rep,flag,at,box} from './kit3.js';
+import {place,part,T} from './things3.js';import {smoke,cyl,rod,at,box,ext} from './kit3.js';import {tiles} from './floors.js';
 T.puff=()=>smoke(0,-8); // what comes out of a volcano
-// what the game puts on the map. plate: the stop in front of a place, its colour says how it stands. glow: strokes around one that is still to do. won: the flag. dock: the pier of a harbour with its landing stage. dash: a stroke of a ship lane
+// what the game puts on the map. floor: the stop in front of a place, which says how far you are (floors.js). plate: a stop without a level. dock: the pier of a harbour with its landing stage. dash: a stroke of a ship lane
 T.plate=(a,b)=>{cyl(0,10,0,45,18,b,{nohatch:1});cyl(0,-8,0,34,2.5,a,{nohatch:1,flat:1})};
-T.glow=()=>rep(14,i=>{const t=(i+.5)*Math.PI/7,c=Math.cos(t),d=Math.sin(t);rod([[c*57,-3,d*57],[c*(i%2?66:73),-3,d*(i%2?66:73)]],5,'y',{flat:1,w:1.2})});
-T.won=a=>{rod('M0 4 V-58',4,'q');at(0,-54,0,{s:2},()=>flag(0,0,0,14,a))};
+const lay=(q,c,y,h,o)=>at(0,y,0,{rx:90},()=>ext(q,c,h,o));
+T.floor=k=>{const f=tiles(+k);lay(f.out,f.side,2,16,{w:1.9});lay(f.out,f.rim,-6.6,1.2,{w:1.9,nohatch:1});lay(f.inn,f.ground,-7.3,1,{w:f.gw||1.2,flat:1});for(const[q,c,w,h]of f.t)lay(q,c,-7.6-h*.5,1,{flat:1,...(w?{w}:{n:1})})};
 T.dock=()=>{for(const z of[50,120,190,260,330])for(const x of[-26,26])rod(`M${x} 70 V-14`,7,'q',{z});box(0,0,170,58,8,330,'n',{tex:'plank'});box(0,1,352,128,9,74,'n',{tex:'plank'});for(const x of[-58,58])rod(`M${x} 70 V-22`,8,'q',{z:382})};
 T.dash=()=>rod([[-15,0,0],[15,0,0]],5,'q',{n:1,flat:1});
 
