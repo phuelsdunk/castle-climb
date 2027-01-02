@@ -51,6 +51,8 @@ export function route(from,to,next,gate){const prev=new Map([[from,null]]);
  for(let q=[from];q.length;q=q.flatMap(i=>{const j=gate(i);if(j===undefined||prev.has(j))return[];prev.set(j,[i]);return[j]})){
   for(const i of q)for(const[j,e]of next(i))if(!prev.has(j)){prev.set(j,[i,e]);q.push(j)}
   if(prev.has(to)){const l=[[]];for(let p;p=prev.get(to);to=p[0])p[1]?l[0].unshift(p[1]):l.unshift([]);return l}}}
+// the land of the place nearest to x, y. spots: [x, y, land]
+export const nearest=(x,y,spots)=>spots.reduce((m,s)=>{const d=Math.hypot(s[0]-x,s[1]-y);return d<m[0]?[d,s[2]]:m},[1/0])[1];
 const PACE=700; // how long one step of new roads grows, in ms
 // how long a walk over d of the land takes, in ms: a road about a second, and no way more than 2.5
 export const trip=d=>Math.min(2500,300+d*1.6);
@@ -137,7 +139,7 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
   if(now.length)o.later=setTimeout(()=>draw(o,true),PACE);
   E.show(o.g,[...o.on].filter(n=>!late.has(n)),th,now.map(q=>[q.n,q.back]),PACE);lands();if(me&&!next)hero();E.stir()}
  // the mist lifts around every place and road you know, on the continents you have been to, and over the water in front of their harbours
- const fog=()=>E.reveal(L.filter(o=>o.spots&&(o===c||o.spots.some(been))).flatMap(o=>[...o.spots.map(i=>[[G(i,o)[0],G(i,o)[1]-60],520]),...[...o.on].filter(n=>!o.steps.slice(1).some(l=>l.some(q=>q.n===n))).flatMap(n=>o.w.ways[n].pts.filter((_,i)=>i%4===0).map(p=>[p,330])),[[G(o.hub,o)[0],G(o.hub,o)[1]+330],800]].map(([[a,b],r])=>[a+o.at[0],b+o.at[1],r])));
+ const found=()=>L.filter(o=>o.spots&&(o===c||o.spots.some(been))),fog=()=>E.reveal(found().flatMap(o=>[...o.spots.map(i=>[[G(i,o)[0],G(i,o)[1]-60],520]),...[...o.on].filter(n=>!o.steps.slice(1).some(l=>l.some(q=>q.n===n))).flatMap(n=>o.w.ways[n].pts.filter((_,i)=>i%4===0).map(p=>[p,330])),[[G(o.hub,o)[0],G(o.hub,o)[1]+330],800]].map(([[a,b],r])=>[a+o.at[0],b+o.at[1],r])));
  // zoomed out: the lands you have been to, each name in the middle of the places you know there
  let far=[];const lands=()=>{for(const t of far)t.e.remove();far=[];const f={at:[0,0],g:{high:()=>30},tags:far};for(const o of L)if(o.w)for(const r of new Set(Object.values(o.w.in))){const l=Object.keys(o.w.in).filter(i=>o.w.in[i]===r),b=l.filter(been),mid=k=>b.reduce((s,i)=>s+G(i,o)[k],0)/b.length+o.at[k];if(b.length)tag(f,esc(REGIONS[r].name)+(l.length>1?`<i>${b.length} of ${l.length}</i>`:''),mid(0),mid(1),{cls:'name land',wide:1})}};
  const drawAll=()=>{for(const o of L)if(o.g&&o!==c)draw(o);draw()};
@@ -151,7 +153,7 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
  const beside=(x,y,k,say,left,blocks)=>{const d=Math.hypot(x,y)||1;for(let t=20*k;;t+=2){const a=x/d*t,b=y/d*t,l=(21+say*8.5+20)*k,now=[[a-16*k,b-16*k,a+16*k,b+16*k],...say?[[left?a-l:a,b-14*k,left?a:a+l,b+14*k]]:[]];if(t>300||!now.some(n=>blocks.some(q=>meets(n,q,6)))){blocks.push(...now);return[a,b]}}};
  // you, your banner and the name below you
  const taken=Z=>{const k=Math.max(SMALL,Z*1.5),n=Z>=WIDE&&c.tags.find(q=>q.cls==='name'&&Math.hypot(q.x-pos[0],q.y-pos[1])<2),l=n?Math.min(13,n.e.textContent.length)*4.6:0;return[[-20*k,-58*k,20*k,4*k],[0,-70*k,28*k,-43*k],...n?[[-l,27*Z-8,l,27*Z+(n.e.children.length?40:22)]]:[]]};
- const SMALL=.7,AWAY=.13;let ticks=0;const frame=t=>{if(!c)return;const Z=E.eye.Z,close=Z>=WIDE,names=[],w=W(),h=H(),[mx,my]=E.on(...pos),blocks=taken(Z);if(++ticks%10===1){seen();$('mmore').disabled=Z>=E.most-.01;$('mless').disabled=Z<=E.least()*1.02;}
+ const SMALL=.7,AWAY=.13;let ticks=0;const frame=t=>{if(!c)return;const Z=E.eye.Z,close=Z>=WIDE,names=[],w=W(),h=H(),[mx,my]=E.on(...pos),blocks=taken(Z);if(++ticks%10===1){seen();x.tune();$('mmore').disabled=Z>=E.most-.01;$('mless').disabled=Z<=E.least()*1.02;}
   for(const o of[...L,{tags:far}])for(const q of o.tags){if(!(q.go?Z>=AWAY:q.near?close:!close)||!E.clearAt(q.x,q.y)){q.e.style.visibility='hidden';continue}const[X1,Y1]=E.on(q.x,q.y,q.z),/* row: where it stands below you in a list, however the map is turned (.616 and .788: the usual tilt) */[X0,Y0]=q.row?[mx+q.row[0]*Z,my+(q.row[1]*.616+pos[2]*.788)*Z]:[X1,Y1],s=q.go?Math.min(.8,Math.max(SMALL/1.5,Z))/Z:1,k=q.k?Z*1.5:q.near?Math.min(1.15,.72+Z*.43):1,[a,b]=q.by?beside(X0-mx,Y0-my,k,q.say||0,q.left,blocks):[(X0-mx)*s,(Y0-my)*s],X=mx+a,Y=my+b+q.y2*(q.wide?1:Z*1.34),out=X<-120||X>w+120||Y<-60||Y>h+100;q.e.style.visibility=out?'hidden':'';if(out)continue;
    if(q.cls.startsWith('name'))names.push([q,X,Y,k]);else css(q.e,X,Y,k);if(q.to){const[a,b]=E.on(q.to[0],q.to[1],q.z);q.e.firstElementChild.style.transform=`rotate(${(Math.atan2(b-Y1,a-X1)*180/Math.PI).toFixed(0)}deg)`}}
   compass(Z);const put=[];for(const n of names.sort((a,b)=>b[2]-a[2])){const[q,X,Y,k]=n,l=q.len??=Math.min(13,q.e.textContent.length)*(q.wide?6.6:4.3);if(put.some(p=>Math.abs(p[1]-X)<p[0].len+l&&Math.abs(p[2]-Y)<(q.wide?46:26)))q.e.style.visibility='hidden';else{put.push(n);css(q.e,X,Y,k)}}
@@ -220,5 +222,7 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
  // when a game on the map changes while you look at it. A walk draws everything itself
  const redraw=()=>{if(c&&!busy)drawAll()};
  // the place you are at and its land
- let land=4;const spotted=()=>{if(c)land=door(here)?all.doors[here].r:stall(here)?LAST:c.w.in[here]??land;return{id:door(here||'-')?'land':here||'land',r:land}};
- return{page,begin,leads,redraw,where:spotted}}
+ const region=(i,o)=>door(i)?all.doors[i].r:stall(i)?LAST:o.w.in[i];let land=4;const spotted=()=>{if(c)land=region(here,c)??land;return{id:door(here||'-')?'land':here||'land',r:land}};
+ // the land you look at, for the music: of the nearest place that is there. From so far away that many lands are on the screen it is the one you are in. 50: where look() puts you below the middle
+ const sight=()=>{const{r}=spotted();return!c||E.none||E.eye.Z<AWAY?r:nearest(E.eye.x,E.eye.y+50,found().flatMap(o=>o.spots.map(i=>[G(i,o)[0]+o.at[0],G(i,o)[1]+o.at[1],region(i,o)??r])))??r};
+ return{page,begin,leads,redraw,where:spotted,sight}}
