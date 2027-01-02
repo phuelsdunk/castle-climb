@@ -91,7 +91,7 @@ How to do each step: `docs/places-look/README.md`.
 - The outline alone must say what it is. On the map the smallest shapes are left out, so keep fine details for where a thing is shown big.
 - Everything has thickness: a cape, a banner or a sign as flat as paper disappears from the side.
 - Judge it at its real size on a phone, not on a big picture.
-- North is always up (the player's wish, since 13.0): on the map everything is seen from one side only. Checking the other sides still finds mistakes, and pictures elsewhere may show them.
+- North is always up (the player's wish, since 13.0), so that the map is easy to learn by heart. The one exception is a secret (15.20, also the player's wish): whoever taps the compass rose by the King's Harbour five times gets a compass that turns and tilts the map, one tap on it brings north back, and every start of the app begins with north up. Checking the other sides still finds mistakes, and pictures elsewhere may show them.
 
 **The people (since 14.0)** wear the clothes of their favourite opening and gear for their ratings, because that tells something true about them. Skin, hair and whether somebody is a woman or a man are chance and never say anything about strength or style. Everybody can choose their own. Some things stay as they were:
 
