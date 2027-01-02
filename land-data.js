@@ -148,7 +148,7 @@ export const PLACES={
 55:['mill',"The Dutch Mill"],
 57:['tower',"The Shore Tower"],
 13:['temple',"Indian Gate"],
-12:['temple',"The Mogul Palace"],
+12:['temple',"The Mughal Palace"],
 14:['palace',"The White Palace"],
 28:['city',"The Three Temples"],
 33:['house',"The Fisher's Hut"],
