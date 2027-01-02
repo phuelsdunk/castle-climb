@@ -11,7 +11,7 @@ import {draw as sketch} from './art/draw.js';
 import {esc} from './explain.js';
 import {painter,warm,moving} from './people.js';
 const calm=globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches,wait=t=>new Promise(r=>setTimeout(r,t));
-const got={},json=f=>got[f]??=unpack('land-'+f).catch(e=>{delete got[f];throw e});
+const got={},json=f=>got[f]??=unpack(f).catch(e=>{delete got[f];throw e});
 const node=i=>i[0]==='J',stall=i=>i in ISLE,door=i=>'tg'.includes(i[0]),lvl=i=>!node(i)&&!stall(i)&&!door(i),other=(e,i)=>e.a===i?e.b:e.a,back=l=>[...l].reverse(),NM=i=>PLACES[i][1];
 const same=l=>{let n=0;while(l.length&&l[0][n]!==undefined&&l.every(w=>w[n]===l[0][n]))n++;return n};
 const wind=l=>['east','south-east','south','south-west','west','north-west','north','north-east'][(Math.round(Math.atan2(l[24][1]-l[0][1],l[24][0]-l[0][0])/Math.PI*4)+8)%8];
@@ -49,9 +49,10 @@ const PACE=700; // how long one step of new roads grows, in ms
 // how long a walk over d of the land takes, in ms: a road about a second, and no way more than 2.5
 export const trip=d=>Math.min(2500,300+d*1.6);
 const NEAR=.645,WIDE=.42,QUAY=176; // sizes on the screen as in world.js. QUAY: how far the landing stage is from its harbour
-// the sketches for the list of places: each is made once and kept as a picture, and only when it comes near the screen. line: its words in art/places.json
-const kept={},art=(i,line)=>kept[i]??=URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="270" viewBox="0 0 300 270">${sketch(i,line,'colour')}</svg>`],{type:'image/svg+xml'}));
-const drawn=globalThis.IntersectionObserver&&new IntersectionObserver(l=>{for(const{isIntersecting:on,target:e}of l)if(on){drawn.unobserve(e);json('../art/places').then(L=>e.src=art(e.dataset.i,L[e.dataset.i][3]),()=>{})}},{rootMargin:'300px'});
+// the drawings of the places, for the list and for the end of a game: each is made once and kept as a picture. line: its words in art/places.json, mode: 'colour' or 'sketch'
+const kept={},art=(i,line,mode)=>kept[i+mode]??=URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="270" viewBox="0 0 300 270">${sketch(i,line,mode)}</svg>`],{type:'image/svg+xml'}));
+export const drawPlace=(img,i,mode='colour')=>json('places').then(L=>{img.src=art(i,L[i][3],mode)}).catch(()=>{});
+const drawn=globalThis.IntersectionObserver&&new IntersectionObserver(l=>{for(const{isIntersecting:on,target:e}of l)if(on){drawn.unobserve(e);drawPlace(e,e.dataset.i)}},{rootMargin:'300px'});
 // x: what app.js lends. pieces(): all pieces in the order of LIST with their state, climb(i)
 export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
  let E=null,all=null,c=null,ps=[],here='',last='',busy=false,dock=false; // E: the 3D world, c: the continent you are on, dock: you stand on the landing stage of its harbour, where the ships leave
@@ -67,7 +68,7 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
  const links=o=>{const was=o.on;Object.assign(o,roads(o,free,been));o.grow=was?[...o.on].filter(i=>!was.has(i)):[]};
  const known=(i,o=c)=>been(i)||o.shown.has(i)||lvl(i)&&!!S().s[key(i)],open=(e,o=c)=>o.on.has(o.w.ways.indexOf(e));
  // plan: only what stands where, enough for the list of places. load: with the land
- const plan=async o=>{if(!o.w){const w=await json(o.n);Object.assign(o,order(w),{w})}},load=o=>o.p??=plan(o).then(()=>E.land(o.n,o.w)).then(g=>{o.g=g}).catch(e=>{o.p=null;throw e});
+ const plan=async o=>{if(!o.w){const w=await json('land-'+o.n);Object.assign(o,order(w),{w})}},load=o=>o.p??=plan(o).then(()=>E.land(o.n,o.w)).then(g=>{o.g=g}).catch(e=>{o.p=null;throw e});
  // a continent is loaded when it comes near the screen
  const seen=()=>{for(const o of L)if(!o.p&&(o!==FAR||isle)&&!(o.off>Date.now())){const s=all.lands[o.n],r=Math.hypot(view.clientWidth,view.clientHeight)/2/E.eye.Z+300;if(E.eye.x>o.at[0]-r&&E.eye.x<o.at[0]+s.w+r&&E.eye.y>o.at[1]-r&&E.eye.y<o.at[1]+s.h+r)load(o).then(()=>{links(o);draw(o)},()=>o.off=Date.now()+5000)}};
  const at=i=>{here=i;dock=false;const m=S();m.p=lvl(i)?'':c.n+':'+i;if(lvl(i)){last=i;m.at=key(i);m.b[key(i)]=1}x.tune()};
@@ -75,7 +76,7 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
 
  /* the page. The place in the save decides where you are; at the start that is the place with the most good climbs, or else the first harbour */
  const page=()=>arrive().catch(e=>{console.error(e);x.toast('The map didn\'t load. Reopen the game to try again.')});
- let made=null;const make=async()=>{const l=await json('all');
+ let made=null;const make=async()=>{const l=await json('land-all');
   try{E=(await import('./world.js')).world(view,$('mcv'),{tap,frame,live:()=>!$('openings').hidden,free:()=>!$('mcomp').hidden});view.classList.add('on');globalThis.MAP=E;painter(E.gl).then(()=>warm(who))} // MAP: for tools/map/shot.cjs
   // without 3D graphics the list of places still works: choosing the place where you are starts it
   catch(e){console.error(e);E=new Proxy({none:true,eye:{x:0,y:0,Z:NEAR},land:async()=>({high:()=>0})},{get:(t,k)=>t[k]??(()=>{})});x.toast('This browser can\'t draw the map. The list of places at the top still works.')}

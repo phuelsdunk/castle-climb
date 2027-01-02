@@ -126,10 +126,12 @@ textarea{width:100%;min-height:80px;border-radius:var(--hand);border:var(--edge)
 .pl{display:flex;align-items:center;gap:10px;padding:0 16px;height:70px;flex:none}.pl .a{width:42px;height:42px;flex:none;border:var(--edge);border-radius:50%;background:var(--card);overflow:hidden}.pl b{font-size:18px;font-weight:600;flex:1;line-height:1.15}
 .ck:empty{display:none}.ck{font-size:25px;line-height:1.4;font-weight:600;font-variant-numeric:lining-nums tabular-nums;border:var(--edge);border-radius:var(--hand);background:var(--deep);padding:3px 14px;color:var(--soft);min-width:88px;text-align:center}.ck.xs{font-size:20px;line-height:35px;padding-inline:6px}.ck.on{background:var(--card);color:var(--ink)}.ck.lo{background:var(--hot);color:var(--on)}.ck.w{font-size:16px;line-height:35px;min-width:0}
 .vs:not(.fin) #say{display:none}
+/* the end of a game: the place beside the message, and a gold wash over the row of whoever won */
+.vs #say{--w:88px;grid-template-columns:var(--w) minmax(0,1fr)}.vs #say>#sm{width:var(--w);height:auto;border:0;border-radius:0;background:none}#sm img{display:block;width:100%;aspect-ratio:10/9}.vs #say:has(>#sm:empty){grid-template-columns:1fr}.vs #say>#sm:empty{display:none}:is(.won #cz,.lost #ca){background:linear-gradient(90deg,var(--sun),transparent)}
 /* a phone: the buttons at the bottom near the thumb, the message in the middle */
 @media(max-width:560px){#play{min-height:100dvh}#play>:is(*,#board,.ts){width:100%}#play:not(.ex) #say{margin-block:auto}.vs:not(.fin) #act{margin-top:auto}}
 /* a short screen, or a phone that is short for its width */
-@media(max-height:740px),(max-width:560px) and (min-aspect-ratio:10/19){#play{padding:calc(var(--top) + 2px) 0 calc(6px + var(--bot))}.ts{height:26px;padding-block:2px 3px}.pl{height:66px}#ph{padding-bottom:3px}
+@media(max-height:740px),(max-width:560px) and (min-aspect-ratio:10/19){.vs #say{--w:64px}#play{padding:calc(var(--top) + 2px) 0 calc(6px + var(--bot))}.ts{height:26px;padding-block:2px 3px}.pl{height:66px}#ph{padding-bottom:3px}
 .fin .pl{height:54px}.fin .pl .tk{margin-top:1px}.fin .tw{height:22px}#say{min-height:58px;padding-block:0;grid-template-columns:50px minmax(0,1fr)}#say>div:first-child{width:50px;height:50px}#say b{font-size:21px}#s2{display:block;font-size:14px;line-height:1.25}#act{padding-top:2px}#act button{min-height:46px}
 #cb:not([hidden]){min-height:30px;padding:3px 12px;margin:0;display:flex;flex-wrap:wrap;gap:0 8px;justify-content:center;align-items:baseline}#cb b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cb small{font-size:12px;white-space:nowrap}}
 /* the explorer needs the room on every phone */

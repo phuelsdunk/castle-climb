@@ -11,6 +11,8 @@ const floors=new Promise(ok=>execFile(process.execPath,[new URL('docs/places-loo
 {const c=spawnSync(process.execPath,['--input-type=module','--check'],{input:read('app.js')});assert.equal(c.status,0,String(c.stderr))}
 
 // every id the code asks for exists, or a page stops when it gets there
+// every packed file that the map and the world ask for is there (the pictures in the list of places were missing until 15.26)
+for(const f of['map.js','world.js'])for(const[,n]of String(read(f)).matchAll(/\b(?:json|unpack)\((?!f\))(.+?)[,)]/g)){const m=/^'([\w-]+)'(\+\w+(\.n)?)?$/.exec(n);assert.ok(m&&fs.existsSync(new URL('data/'+m[1]+(m[2]?0:''),root)),`${f} asks for ${n}`)}
 {const js=fs.readdirSync(root).filter(f=>/\.js$/.test(f)&&!/^(stockfish|book-data|human-book)/.test(f)).map(f=>String(read(f))).join('\n'),all=read('index.html')+js;
  for(const[,id]of js.matchAll(/\$\('([\w-]+)'\)/g))assert.ok(all.includes(`id="${id}"`),`nothing has the id ${id}`)}
 
