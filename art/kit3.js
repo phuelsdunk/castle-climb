@@ -5,7 +5,7 @@ const TEX={tile:1,brick:2,plank:3,log:4,straw:5,fur:6,wave:7,dot:8},rgb=c=>{cons
 const PI=Math.PI,{sin,cos,abs,max,min,hypot,sqrt}=Math,clamp=(x,a,b)=>max(a,min(b,x));
 let buf,M,id,open,rnd=()=>.5;
 export const random=()=>rnd(),seed=s=>{let a=[...s].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619)>>>0,2166136261);rnd=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
-export const begin=()=>{buf={p:[],n:[],c:[],u:[],m:[],h:[],o:[]};M=[1,0,0,0,1,0,0,0,1,0,0,0,1];id=0;open=null};
+export const begin=()=>{buf={p:[],n:[],c:[],u:[],m:[],h:[],o:[],turns:[]};M=[1,0,0,0,1,0,0,0,1,0,0,0,1];id=0;open=null};
 export const end=()=>buf;
 // --- where things go: a move, a turn (degrees) around y, x or z, a size; negative sizes mirror left and right
 export const at=(x,y,z,o,f)=>{if(typeof o==='function'){f=o;o={}}const K=M,r=PI/180,a=(o.ry||0)*r,b=(o.rx||0)*r,c=(o.rz||0)*r,s=o.s??1,k=abs(s),sx=(o.sx??1)*s,sy=(o.sy??1)*k,sz=(o.sz??1)*k;
@@ -19,6 +19,8 @@ const shape=(o,f)=>{if(open){f();return}const s=buf.p.length/3;open=o;f();open=n
  const fl=(o.flat?1:0)+(o.nohatch?2:0)+(o.n?4:0)+(o.soft?8:0)+(o.round?16:0),q=[id+(fl&4?32768:0)+(fl&8?16384:0),fl,o.sh??.66,(TEX[o.tex]||0)+min(.99,M[12]*(o.w||1.7)/1.7/4)];
  for(let i=s;i<e;i++){buf.m.push((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);buf.h.push((b[0]-a[0])/2+.01,(b[1]-a[1])/2+.01,(b[2]-a[2])/2+.01);buf.o.push(...q)}};
 export const one=(o,f)=>shape(o,f);
+// what turns on the map, in rounds a minute, clockwise as you look at it: around the z of here, and the last shape of f sits on the axle
+export const turning=(speed,f)=>{const s=buf.p.length/3;f();buf.turns.push({s,e:buf.p.length/3,speed,axis:[M[6],-M[7],M[8]]})};
 const tri=(a,b,c,na,nb,nc,ua,ub,uc,k)=>{put(a,na,ua,k);put(b,nb,ub,k);put(c,nc,uc,k)};
 const norm=(a,b,c)=>{const u=[0,1,2].map(i=>b[i]-a[i]),v=[0,1,2].map(i=>c[i]-a[i]),n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=hypot(...n)||1;return n.map(x=>x/l)};
 // a flat face with its corners in a row; away: a point inside the body, so that the face looks outwards

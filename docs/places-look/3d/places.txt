@@ -264,7 +264,7 @@ G01|^l,140,68 flowers@150,156*1.9#b.w duel@150,246*.95#b.r/bows
 G03|^l,140,60 hay@60,178*.8 cart@150,176*1.1 hay@240,178*.8 duel@150,246*.95#o.g/forks
 G04|^l,140,68 shop@90,162*1#r.w boot@160,158*1.2 hammer@200,158*1 nail@240,158*.8 duel@150,246*.95#n.b/hammers
 G06|^l,140,68 hops@194,168*1.05 oast@70,176*.95#r.w duel@150,246*.95#g.b/staffs
-G08|^l,142,60 mill@76,174*.9#r.w mill@150,166*1.1#b.w/turn mill@224,174*.9#g.w lists@150,232#r.b
+G08|^l,142,60 mill@72,174*.85#r.w mill@150,166*.92#b.w/turn mill@228,174*.85#g.w lists@150,232#r.b
 G09|^s,140,60 mountain@150,182*1.5 beacon@150,72*.5 duel@150,246*.95#o.b/crossbows
 G0a|^l,140,68 stall@60,162*.9#r.w clock@150,158*.9#g.w stall@240,162*.9#b.w duel@150,246*.95#r.b/rapiers
 G0b|^0,140,60 heron@126,66*1 heron@206,56*-.8 reeds@262,104*.8 reeds@92,112*.7 duel@150,246*.95#b.r/spears

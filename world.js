@@ -143,10 +143,31 @@ async function land(n,w){lines??=json('places').catch(e=>{lines=null;throw e});c
  lands.push(o);got=null;need=true;return o}
 
 /* the places: a small model of each for far away, and one with everything small for near. Only what has been on the screen is ever built */
-const places=[],stand=(q,d)=>{const e=own(add(geo(d.g[0]),thing),d.zc,q.n*523%16000);e.visible=false;return e};
+const places=[],stand=(q,d)=>{const e=own(add(geo(d.g[0]),thing),d.zc,q.n*523%16000);e.visible=false;e.turns=d.turns.map(t=>{const o=own(new T.Mesh(geo(t.g),thing),d.zc,q.n*523%16000);o.frustumCulled=o.visible=o.matrixAutoUpdate=false;wind.add(o);return{...t,o,axis:V(...t.axis),at:[t.at[0],t.at[1],t.at[2]-d.zc]}});return e};
+/* what turns: sails and water wheels (K.turning in art/kit3.js). Each is built once and only turned, TICKS times a second, while the map stands still, from NEARBY on and not for longer than REST after the last touch.
+   Only a rectangle around it is painted: what stands still there is kept (q.keep: colours, numbers and depth), so the land and the houses are not painted again */
+const TICKS=12,NEARBY=WIDE,REST=60000,MILLS=4,wind=new T.Scene();let lively=!calm,clock=0,tock=0;const ma=new T.Matrix4(),mb=new T.Matrix4();
+const pose=(e,on)=>{if(on)e.updateMatrix();for(const t of e.turns){t.o.visible=on;if(!on)continue;const[x,y,z]=t.at;ma.makeRotationAxis(t.axis,-t.speed*clock*PI/30);mb.makeTranslation(-x,-y,-z);ma.multiply(mb);mb.makeTranslation(x,y,z);ma.premultiply(mb);t.o.matrix.multiplyMatrices(e.matrix,ma)}};
+// only what may be seen in this part of the screen is sent to the graphics chip
+const cull=s=>{for(const o of lands)for(const q of o.cells)q.e.visible=see(q.x,q.y,0,q.r,q.h,s);const b=big();for(const q of places)if(q.now)q.now.visible=see(q.x,q.y,q.z,q.r*1.3*b,q.s*280*b,s)};
+// the land with everything on it, into the part of rt that is set
+const paintAll=()=>{gl.setRenderTarget(rt);gl.render(scene,cam);paintWind()},paintWind=()=>{gl.autoClear=false;gl.setRenderTarget(rt);gl.render(wind,cam);gl.autoClear=true};
+// a rectangle from one target to another, with its depth. ox, oy: where it begins there
+const moveAll=new T.ShaderMaterial({glslVersion:'300 es',depthFunc:1,uniforms:{a:{value:null},b:{value:null},z:{value:null},by:{value:V(0,0,0)}},vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'precision highp float;precision highp sampler2D;uniform sampler2D a,b,z;uniform vec3 by;layout(location=0) out vec4 o;layout(location=1) out vec4 p;void main(){ivec2 i=ivec2(gl_FragCoord.xy)+ivec2(by.xy);o=texelFetch(a,i,0);p=texelFetch(b,i,0);gl_FragDepth=texelFetch(z,i,0).r;}'}),carrier=new T.Scene();{const s=new T.Mesh(new T.PlaneGeometry(2,2),moveAll);s.frustumCulled=false;carrier.add(s)}
+const carry=(from,to,x,y)=>{const u=moveAll.uniforms;u.a.value=from.textures[0];u.b.value=from.textures[1];u.z.value=from.depthTexture;u.by.value.set(x,y,0);gl.autoClear=false;gl.setRenderTarget(to);gl.render(carrier,cam);gl.autoClear=true};
+// where the turning parts of a place are on the screen: left, top, right, bottom
+const swept=(q,e)=>{const r=[1e9,1e9,-1e9,-1e9],k=e.scale.x;for(const t of e.turns){const[x,y]=on(e.position.x+t.at[0]*k,e.position.z+t.at[2]*k,e.position.y+t.at[1]*k),R=t.r*k*eye.Z,a=R*Math.sqrt(1-min(1,t.axis.dot(U.X)**2))+12*k*eye.Z,b=R*Math.sqrt(1-min(1,t.axis.dot(U.Y)**2))+12*k*eye.Z;r[0]=min(r[0],x-a);r[1]=min(r[1],y-b);r[2]=max(r[2],x+a);r[3]=max(r[3],y+b)}return r};
+const blow=t=>{if(!lively||!prev||eye.Z<NEARBY||t-busy>REST||t-tock<1000/TICKS-4)return;const all=places.filter(q=>q.now?.turns.length);if(!all.length)return;clock+=min(.1,(t-tock)/1000);tock=t;
+ all.sort((a,b)=>hypot(a.x-eye.x,a.y-eye.y)-hypot(b.x-eye.x,b.y-eye.y));let any=false,fresh=false;for(const q of all.slice(0,MILLS)){if(q.kept!==prev){if(fresh)continue;fresh=true} // keeping what stands still is the dear part: one place at a time
+  const e=q.now,[l,o,r,u]=swept(q,e),reach=ceil(2.2*F.uniforms.unit.value)+3,w=pics[0].width,h=pics[0].height,a=max(0,floor(l*DPR)),b=max(0,floor(h-u*DPR)),n=min(w,ceil(r*DPR))-a,m=min(h,ceil(h-o*DPR))-b;if(n<1||m<1)continue;
+  const x=max(0,a*SS-reach),y=max(0,b*SS-reach),W=min(rt.width,(a+n)*SS+reach)-x,H=min(rt.height,(b+m)*SS+reach)-y;rt.scissorTest=true;rt.scissor.set(x,y,W,H);
+  if(q.kept!==prev){if(!q.keep||q.keep.width!==W||q.keep.height!==H){drop(q);q.keep=sheets(W,H)}const E=reach/SS;cull([a-E,h-b-m-E,a+n+E,h-b+E].map(v=>v/DPR));gl.setRenderTarget(rt);gl.render(scene,cam);carry(rt,q.keep,x,y);q.kept=prev}else carry(q.keep,rt,-x,-y);
+  pose(e,true);paintWind();pics[0].scissorTest=true;pics[0].scissor.set(a,b,n,m);gl.setRenderTarget(pics[0]);gl.render(page,cam);pics[0].scissorTest=false;any=true}
+ rt.scissorTest=false;if(any)lay(pics[0],null)};
+const drop=q=>{q.keep?.depthTexture.dispose();q.keep?.dispose();q.keep=q.kept=null};
 const houses=()=>{const near=.5*eye.Z*min(2,FULL)>.3,b=big(),tiny=eye.Z*min(2,FULL)<.3;let full=0;for(const q of places)if(q.full)full++;
  for(const q of places){const on=q.on&&eye.Z>DOTS&&see(q.x,q.y,q.z,q.r*1.3*b,q.s*280*b);if(on&&!q[near?'full':'lite']&&!q.busy){q.busy=true;ask({key:q.key,line:q.line,full:+near},d=>{q.busy=false;q[near?'full':'lite']=stand(q,d);return patch.push(q)},q)}
-  if(q.full&&!on&&full>50){full--;q.full.geometry.dispose();scene.remove(q.full);q.full=null}const e=near?q.full||q.lite:q.lite||q.full;for(const m of[q.full,q.lite])if(m)m.visible=on&&m===e;if(on&&e){e.position.set(q.x+q.side*(b-1),q.z,q.y-q.back*(b-1));e.scale.setScalar(q.s*b);if(e===q.lite)e.geometry.setDrawRange(0,tiny?e.geometry.userData.far:Infinity)}}};
+  if(q.full&&!on&&full>50){full--;q.full.geometry.dispose();for(const t of q.full.turns){t.o.geometry.dispose();wind.remove(t.o)}scene.remove(q.full);q.full=null}if(!on&&q.keep)drop(q);const e=near?q.full||q.lite:q.lite||q.full;q.now=on&&e||null;for(const m of[q.full,q.lite])if(m)m.visible=m===q.now;if(on&&e){e.position.set(q.x+q.side*(b-1),q.z,q.y-q.back*(b-1));e.scale.setScalar(q.s*b);if(e===q.lite)e.geometry.setDrawRange(0,tiny?e.geometry.userData.far:Infinity)}for(const m of[q.full,q.lite])if(m)pose(m,m.visible)}};
 
 // what the names of map.js mean: [part, size, colours]
 const SIGN={floor0:['floor',.5,'0'],floor1:['floor',.5,'1'],floor2:['floor',.5,'2'],floor3:['floor',.5,'3'],floor4:['floor',.5,'4'],pad2:['plate',.5,'p,k'],dock:['dock',.5],ship0:['ship',.62,'w,b'],ship1:['queenship',.62,'w,p'],ship2:['ship',.62,'w,r'],ship3:['ship',.62,'y,r'],cave:['cave',.4],magic:['runestone',.5],bridge:['footbridge',.42]};
@@ -218,7 +239,9 @@ const lay=(from,to,x=0,y=0)=>{copy.uniforms.t.value=from.texture;copy.uniforms.b
 let patch=[],pics=[],prev=null,whole=false;
 // where a patch lies on the screen: left, top, right, bottom
 const spread=(q,b)=>{if(q.box){const[l,t,r,m]=q.box,p=[l,r].flatMap(x=>[t,m].flatMap(y=>[q.low,q.high].map(z=>on(x,y,z)))),X=p.map(p=>p[0]),Y=p.map(p=>p[1]);return[min(...X),min(...Y),max(...X),max(...Y)]}const[x,y]=on(q.x,q.y,q.z),r=(q.r*1.3+Math.abs(q.side)+q.back)*b;return[x-r,y-(q.s*280+q.back)*b,x+r,y+r]};
-let rt;const draw=all=>{const w=round(vw*DPR),h=round(vh*DPR);SS=smooth&&!(rough&&plain)&&w*h*4<=21e6?2:1;const W=w*SS,H=h*SS,dot=eye.Z*DPR*SS;if(!rt||rt.width!==W||rt.height!==H){rt?.dispose();rt=new T.WebGLRenderTarget(W,H,{count:2,minFilter:1003,magFilter:1003,depthTexture:new T.DepthTexture(W,H,T.FloatType)});for(const p of pics)p.dispose();pics=[0,1].map(()=>new T.WebGLRenderTarget(w,h,{minFilter:1003,magFilter:1003,depthBuffer:false}));prev=null;gl.setSize(w,h,false);cv.style.width=w/DPR+'px';cv.style.height=h/DPR+'px'} // never stretched, not even by half a dot
+// two pictures, colours and numbers, with their depth
+const sheets=(W,H)=>new T.WebGLRenderTarget(W,H,{count:2,minFilter:1003,magFilter:1003,depthTexture:new T.DepthTexture(W,H,T.FloatType)});
+let rt;const draw=all=>{const w=round(vw*DPR),h=round(vh*DPR);SS=smooth&&!(rough&&plain)&&w*h*4<=21e6?2:1;const W=w*SS,H=h*SS,dot=eye.Z*DPR*SS;if(!rt||rt.width!==W||rt.height!==H){rt?.dispose();rt=sheets(W,H);for(const p of pics)p.dispose();pics=[0,1].map(()=>new T.WebGLRenderTarget(w,h,{minFilter:1003,magFilter:1003,depthBuffer:false}));prev=null;gl.setSize(w,h,false);cv.style.width=w/DPR+'px';cv.style.height=h/DPR+'px'} // never stretched, not even by half a dot
  const[u,v]=snap(),now={x:round(u*eye.Z*DPR),y:round(v*eye.Z*DPR),is:[eye.Z,turn,tilt,DPR,SS].join()};all||=prev?.is!==now.is;const X=all?0:now.x-prev.x,Y=all?0:now.y-prev.y;if(!all&&!X&&!Y&&!patch.length)return;
  const d=v/S,x=WW/2+u*co+d*si,y=WH/2-u*si+d*co;
  U.X.set(co,0,-si);U.Y.set(-si*S,K,-co*S);U.Z.set(si*K,S,co*K);U.eye.set(x,MID,y);U.zoom.x=2*dot/W;U.zoom.y=2*dot/H;
@@ -233,10 +256,9 @@ let rt;const draw=all=>{const w=round(vw*DPR),h=round(vh*DPR);SS=smooth&&!(rough
   whole&&=!X&&!Y;for(const q of patch){const[l,t,r,u]=spread(q,b),a=max(0,floor(l*DPR)-e),c=max(0,floor(h-u*DPR)-e),n=min(w,ceil(r*DPR)+e)-a,m=min(h,ceil(h-t*DPR)+e)-c;if(n>0&&m>0)parts.push([a,c,n,m,whole&&q.mist])}
   if(!parts.length){patch=[];return}if(parts.reduce((s,q)=>s+(q[4]?0:q[2]*q[3]),0)>w*h*.6)all=true}
  patch=[];if(all){parts=[[0,0,w,h]];whole=true}else lay(pics[0],pics[1],X,-Y);
- const grown=big(),models=places.flatMap(q=>[q.full,q.lite].filter(e=>e?.visible).map(e=>[q,e]));
  for(const[a,b,n,m,inked]of parts){rt.scissorTest=pics[1].scissorTest=true;const x=max(0,a*SS-reach),y=max(0,b*SS-reach);rt.scissor.set(x,y,min(W,(a+n)*SS+reach)-x,min(H,(b+m)*SS+reach)-y);pics[1].scissor.set(a,b,n,m);
-  if(!inked){const s=[a-e,h-b-m-e,a+n+e,h-b+e].map(v=>v/DPR);for(const o of lands)for(const q of o.cells)q.e.visible=see(q.x,q.y,0,q.r,q.h,s);for(const[q,m]of models)m.visible=see(q.x,q.y,q.z,q.r*1.3*grown,q.s*280*grown,s);
-   gl.setRenderTarget(rt);gl.render(scene,cam)}
+  if(!inked){const s=[a-e,h-b-m-e,a+n+e,h-b+e].map(v=>v/DPR);cull(s);
+   paintAll()}
   gl.setRenderTarget(pics[1]);gl.render(page,cam)}
  rt.scissorTest=false;lay(pics[1],null);pics.reverse();prev=now};
 
@@ -252,9 +274,9 @@ const frame=t=>{if(!x.live()){on9=false;return}requestAnimationFrame(frame);cons
  x.frame(t);
  // a phone that can't keep up gets fewer dots, a very slow one after a second already (not while models are built: that only hitches), before the picture is drawn: a new size empties the canvas
  if(!moving||due.size)told=0;else if(!told){told=t;n9=0}else{n9++;if(t-told>1000){{const fps=n9*1000/(t-told);slow=fps<20?3:fps<40?slow+1:0}told=0;if(slow>2&&(SS>1||DPR>1)){if(!rough)weak=true;if(SS>1)plain=true;else low=Math.max(1,min(low,DPR-.5));if(rough)DPR=low;slow=0;need=true}}}
- if(lifting)thin();if(moving||need||patch.length){const all=need||SHIP.visible;need=false;draw(all)}};
+ if(lifting)thin();if(moving||need||patch.length){const all=need||SHIP.visible;need=false;draw(all)}else blow(t)};
 const run=()=>{size();need=true;if(!on9){on9=true;was=0;requestAnimationFrame(frame)}};
-return{reveal,clearAt:(x,y)=>want[(y/FS|0)*FX+(x/FS|0)]>120,gl,eye,land,show,run,fly,follow,step,on,at,stir,least,lands,most:MOST,get turn(){return turn},get tilt(){return tilt},north,level:()=>{homing=true;stir()},
+return{reveal,set lively(v){lively=v},blow,clearAt:(x,y)=>want[(y/FS|0)*FX+(x/FS|0)]>120,gl,eye,land,show,run,fly,follow,step,on,at,stir,least,lands,most:MOST,get turn(){return turn},get tilt(){return tilt},north,level:()=>{homing=true;stir()},
  left:()=>jobs.length+due.size,
  // what the ground is, dot by dot and without anything on it: 1 sea, 3 river, 4 rock, 2 other land. For docs/places-look/land/check.cjs
  mask:()=>{draw(true);const l=scene.children.filter(e=>e.material===thing&&e.visible),W=rt.width,H=rt.height,d=new Uint8Array(W*H*4),o=new Uint8Array(W*H);for(const e of l)e.visible=false;gl.setRenderTarget(rt);gl.clear();gl.render(scene,cam);gl.readRenderTargetPixels(rt,0,0,W,H,d,undefined,1);gl.setRenderTarget(null);need=true;for(const e of l)e.visible=true;for(let y=0;y<H;y++)for(let x=0;x<W;x++)o[(H-1-y)*W+x]=d[(y*W+x)*4+1];return o},
