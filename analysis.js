@@ -43,7 +43,7 @@ export function analysis(x){ // x: what app.js lends
   $('xn').hidden=!a.next;if(a.next)$('xn').textContent=a.next[0]}
  function go(i,film){const a=A,g=x.G();if(!live(a)||i<0||i>a.line.length)return;if(!film)a.film=0;const one=i===a.i+1;a.i=i;
   if(i===a.line.length&&a.line.every((u,k)=>u===a.main[k]))a.line=a.main.slice(); // back on the game after trying something else: the rest of it can be played again
-  const ch=new Chess(a.fen);let m=null,before=a.fen;for(const u of a.line.slice(0,i)){before=ch.fen();m=play(ch,u)}
+  const ch=new Chess(a.fen);let m=null,before=a.fen;a.fens=[];for(const u of a.line.slice(0,i)){before=ch.fen();m=play(ch,u);a.fens.push(ch.fen())}
   g.ch=ch;g.side=ch.turn();g.on=!ch.isGameOver();x.select(null);x.sync(one?m:null,ch);times(a);if(m){x.last(m);if(one)x.snd.move(m)}else{x.clr('last','chk','hint','good','bad');x.draw([])}
   $('xb').disabled=!i;$('xf').disabled=i===a.line.length;spots(a);a.pick=null;a.quiet=!!film;rows();think(a,m,before)}
  // the clocks next to the captured pieces, as long as the line is the game
@@ -56,8 +56,8 @@ export function analysis(x){ // x: what app.js lends
  function wrong(a,d){const l=a.line.slice(0,a.i),k=a.tries.findIndex(t=>t.every((u,i)=>l[i]===u));if(k>=0)return a.tries[k+d];let c=0;while(c<l.length&&l[c]===a.main[c])c++;return d>0?a.tries.find(t=>t.length>c):a.tries.findLast(t=>t.length<=c)}
  function spots(a){if(a.hunt||a.tries)for(const[id,d]of[['xpm',-1],['xnm',1]])$(id).disabled=!(a.tries?wrong(a,d):spot(a,d))}
  function jump(a,d){if(a.tries){const t=wrong(a,d);if(t){a.line=t.slice();go(t.length)}return}const i=spot(a,d);if(!i)return;a.line=a.main.slice();go(i)}
- // where this line is in the opening book: id is -1 once it has left it, name is the last name it had
- function place(a){if(!a.book||!B)return null;let id=0,name='';for(const u of a.line.slice(0,a.i)){const e=id<0?null:B.kids(id).find(e=>e.m===u.slice(0,4));id=e?e.to:-1;if(id>=0)name=B.nameOf(id)||name}return{id,name}}
+ // where this line is in the opening book: id is -1 outside it, until a board comes up that it knows. name is the last name it had
+ function place(a){if(!a.book||!B)return null;let id=0,name='';a.line.slice(0,a.i).forEach((u,i)=>{const e=B.kids(id).find(e=>e.m===u.slice(0,4));id=e?e.to:B.find(a.fens[i]);if(id>=0)name=B.nameOf(id)||name});return{id,name}}
  // the marked moves here, while the line is in the tree. The book writes a promotion without its piece
  const child=(n,u)=>n.m[u]||n.m[u.slice(0,4)],marks=a=>{let n=a.tree;for(const u of a.line.slice(0,a.i))n=n&&child(n,u);return n||{m:{}}};
  const full=(g,u)=>u.length<5&&g.moves({square:u.slice(0,2),verbose:true}).some(m=>m.to===u.slice(2,4)&&m.promotion)?u+'q':u;
@@ -79,7 +79,7 @@ export function analysis(x){ // x: what app.js lends
   const k=Math.max(0,o.findIndex(q=>q.u===a.pick)),sel=o[k];
   row.innerHTML=o.map((q,i)=>{const l=sans(fen,q.t.pv),same=!q.name||q.name===at,text=q.tag?.[2],e=tone(q.tag),sub=same?q.name&&!i&&!q.tag?'Main line':more(l.slice(1),4):brief(q.name,at);
    return`<button class="mv" data-u="${q.u}" aria-pressed="${i===k}"${e?` style="--e:${e}"`:''}><b>${sans(fen,[q.u])[0]}</b> <span>${q.wait?'':score(s*q.t.cp,q.t.mate)}</span>${sub?`<small${text?' class="nm"':''}>${esc(q.tag?sub.replace(/ Variation$/,''):sub)}</small>`:''}${text?`<small class="tx">${esc(text)}</small>`:q.tag?.[3]?`<span class="sr">${q.tag[3]}</span>`:''}</button>`}).join('')+(c.only&&o.length===1?'<span class="soft">The only good move</span>':c.legal?'<span class="soft">The only legal move</span>':'');row.scrollLeft=left;
-  const g=new Chess(fen),m=play(g,sel.u),e=sel.wait?{verdict:'Good',text:tip.none?'The engine can\'t run in this view, so there\'s no explanation.':'Looking…'}:explain(Chess,fen,sel.u,best2(tip,sel.t),after(sel.t),{mine:m.color===a.me,past:a.line.slice(0,a.i),seed:sel.u.charCodeAt(0)+sel.u.charCodeAt(3)}),bad=!GOOD.test(e.verdict),l=sans(fen,sel.t.pv);
+  const g=new Chess(fen),m=play(g,sel.u),e=sel.wait?{verdict:'Good',text:tip.none?'The fortune teller can\'t be reached here, so there\'s no explanation.':'Looking…'}:explain(Chess,fen,sel.u,best2(tip,sel.t),after(sel.t),{mine:m.color===a.me,past:a.line.slice(0,a.i),seed:sel.u.charCodeAt(0)+sel.u.charCodeAt(3)}),bad=!GOOD.test(e.verdict),l=sans(fen,sel.t.pv);
   $('xw').innerHTML=`<div><b>${m.san}${sel.name?', '+esc(sel.name===at?at.split(': ').pop():brief(sel.name,at)):''}</b>${c.top?.u===sel.u?' <em>best</em>':bad?` <u>${e.verdict.toLowerCase()}</u>`:''}${sel.n?` <i>${sel.n<.01?'under 1':Math.round(100*sel.n)}% play it</i>`:''}${sel.note?`<p class="${sel.tag[1]} nt">${esc(sel.note())}</p>`:''}<p>${esc(e.text||(tip.all?'A playable move.':'Looking…'))}</p></div>${l.length>1?`<button id="xs">${sel.t.mate>0?'Forced line':'Best line'}: <q>${more(l,6)}</q></button>`:''}${back(a)}`;
   x.draw([...o.filter((q,i)=>q!==sel&&tone(q.tag)&&(i<7||q.tag[1]!=='new')).map(q=>[q.u,CARD,tone(q.tag)]),[sel.u,GOLD,tone(sel.tag)||GOLD]])}
  const back=a=>same(a)||!a.main.length?'':`<button id="xm">Back to the ${a.back||'game'}</button>`;
@@ -89,7 +89,7 @@ export function analysis(x){ // x: what app.js lends
   note(m?cap(spoken(m)):'Where it starts','',m?a.quiet?'':'Looking…':'Pick a move below, or move any piece.');if(a.quiet)return;
   await new Promise(r=>setTimeout(r,150));if(!ok())return; // no search for positions that are only passed by
   const r0=m&&await look(a,before);if(!ok())return;const r=over(x.G().ch)||await look(a,fen);if(!ok())return;
-  if(!r||m&&!r0){a.seen.delete(fen);a.seen.delete(before);a.tips.set(fen,{none:true});rows();if(m)note(cap(spoken(m)),'','The engine can\'t run in this view, so there\'s no explanation.');return}
+  if(!r||m&&!r0){a.seen.delete(fen);a.seen.delete(before);a.tips.set(fen,{none:true});rows();if(m)note(cap(spoken(m)),'','The fortune teller can\'t be reached here, so there\'s no explanation.');return}
   // after your own mistake, or with nothing to say yet: a short look at the other good moves and at what the other side was threatening. Only then, so other moves don't wait
   const e=tell(a,m,before,i,r0,r),bad=e&&m.color===a.me&&!GOOD.test(e.verdict);
   if(bad&&!a.good.has(before)){const l=await fish.many(before,4,250);if(!ok())return;a.good.set(before,l);if(a.thr.has(before))tell(a,m,before,i,r0,r)}

@@ -1,5 +1,5 @@
 // The climbs: every place on the map (map.js) is an opening (pieces.js). One good climb finishes it, one with the other colour as well gives the gold flag.
-// A climb shows the moves to the piece's board, then you play on to the end of the book. A mistake ends it. A good move from outside the book is fine. Where the known moves end, Stockfish plays on for the other side until your opening is finished (settled() in pieces.js), for MORE of your moves at most. A line that ends on a named variation counts as it is.
+// A climb shows the moves to the piece's board, then you play on to the end of the book. A mistake ends it. A good move from outside the book is fine. Where the known moves end, Stockfish plays on for the other side until the board is a known one again (back()) or your opening is finished (settled() in pieces.js), for MORE of your moves at most. A line that ends on a named variation counts as it is.
 import {Chess} from './chess.js';
 import * as fish from './fish.js';
 import {library} from './pack.js';
@@ -41,14 +41,14 @@ export function castles(x){const{$}=x;let B=null,M=null;const live=g=>g===x.G();
   if(!g)return node(0);
   // copies, because a position can also be reached by other moves, which weren't played
   const copy=n=>({...n,m:{...n?.m}}),root=copy(node(0));let n=root;
-  g.mv.forEach((u,i)=>{const k=n.m[u]?u:n.m[u.slice(0,4)]?u.slice(0,4):u,c=n.m[k],bad=g.lost&&i===g.mv.length-1,was=c?.tag?.[1];n=n.m[k]=copy(c);
+  g.mv.forEach((u,i)=>{const k=n.m[u]?u:n.m[u.slice(0,4)]?u.slice(0,4):u,c=n.m[k]||N.get(g.ids[i]),bad=g.lost&&i===g.mv.length-1,was=c?.tag?.[1];n=n.m[k]=copy(c);
    n.tag=bad?[9,'lost','Your mistake']:[8,was==='lost'?'lost':'ok',(i%2?'b':'w')===g.me?'You played':'They played'];if(bad||was==='new')delete n.note});
   return root}
 
  /* a climb. key: its piece. script: the moves of a line you lost, which the other side repeats as long as you do. Without a new one it is an old one every other time */
  async function climb(k,key,again){try{await book()}catch{return x.toast(NOBOOK)}
   fish.start();const S=x.S(),p={...M.castleOf(S,k).l.find(p=>p.key===key),name:pieces().find(p=>p.key===key).name},me=again?.me||colour(p),old=M.lost(S,p,me),script=again?.path||(old.length&&Math.random()<.5?old[Math.random()*old.length|0].m:[]);
-  const g=x.begin(new Chess(),me,{k,p,me,seen:M.been(S,me),script,secret:!p.got,id:0,mv:[],kn:0,good:0,name:'',part:'',fresh:[]},{onMove:move});
+  const g=x.begin(new Chess(),me,{k,p,me,seen:M.been(S,me),script,secret:!p.got,id:0,mv:[],kn:0,good:0,name:'',part:'',fresh:[],ids:{}},{onMove:move});
   $('pt').textContent='Level';$('pr').textContent=COLOR[me];$('hud').hidden=true;title(g);x.acts();visit(key);
   // first the way to the piece's board
   if(p.path.length)x.say(g.secret?'Watch how it starts':p.name,g.secret?'Then it is your turn.':'Watch how it starts.');for(const u of p.path){await wait(g.mv.length?420:700);if(!live(g))return;const m=put(g.ch,u);g.mv.push(u);g.id=B.kids(g.id).find(e=>e.m===u).to;g.lm=m;g.name=B.nameOf(g.id)||g.name;show(m);x.snd.move(m,{f:touch()})}
@@ -60,10 +60,12 @@ export function castles(x){const{$}=x;let B=null,M=null;const live=g=>g===x.G();
  // your piece stands where the climb is
  const visit=key=>{const m=x.S().mp;m.at=key;m.b[key]=1};
  function banner(a,b,c=''){$('cb').hidden=false;$('cb').className=c;$('cb').innerHTML=`<small>${esc(a)}</small><b>${esc(b)}</b>`}
- function push(g,u,inside){const e=B.kids(g.id).find(e=>e.m===u.slice(0,4)),m=put(g.ch,u);g.mv.push(u);g.id=e?e.to:-1;if(inside)g.kn=g.mv.length;const n=B.nameOf(g.id);
-  if(n&&n!==g.name){g.name=n;if(inside){if(!g.part||!STEP.has(n))g.part=fam(n);const S=x.S();if(!STEP.has(n)&&!S.vd[n]&&!g.fresh.includes(n)){g.fresh.push(n);if(!g.secret)banner(n.includes(': ')?`Discovered in the ${fam(n)}`:'Discovered',short(n),'new');return m}}
-   if(!g.secret)banner(n.includes(': ')?fam(n):'Opening',short(n))}
-  return m}
+ function push(g,u,inside){const e=B.kids(g.id).find(e=>e.m===u.slice(0,4)),m=put(g.ch,u);if(inside&&g.kn===g.mv.length)g.kn++;g.mv.push(u);g.id=e?e.to:-1;named(g,inside);return m} // kn: the book moves from the start, without a gap
+ function named(g,inside){const n=B.nameOf(g.id);
+  if(n&&n!==g.name){g.name=n;if(inside){if(!g.part||!STEP.has(n))g.part=fam(n);const S=x.S();if(!STEP.has(n)&&!S.vd[n]&&!g.fresh.includes(n)){g.fresh.push(n);if(!g.secret)banner(n.includes(': ')?`Discovered in the ${fam(n)}`:'Discovered',short(n),'new');return}}
+   if(!g.secret)banner(n.includes(': ')?fam(n):'Opening',short(n))}}
+ // outside the book the moves can lead to a board that it knows: then the climb goes on with the known moves. ids: where that happened, for the explorer
+ function back(g){const id=B.find(g.ch.fen());if(id<0)return false;g.id=id;g.ids[g.mv.length-1]=id;g.off=false;g.back=true;named(g,true);return true}
  const show=m=>{x.sync(m);x.last(m)};
  // how many moves have been played since the piece's board
  const since=g=>g.mv.length-g.p.path.length;
@@ -71,26 +73,26 @@ export function castles(x){const{$}=x;let B=null,M=null;const live=g=>g===x.G();
  function turn(g){if(g.ch.isGameOver())return end(g,g.mine);if(g.ch.turn()!==g.me)return reply(g);
   if(g.off){if(done(g,g.lm))return end(g,null,'Your opening is finished.');g.on=true;x.say(`They played ${spoken(g.lm)}`,FINISH);return x.acts()}
   const over=!M.yours(g.id).length;g.last=over&&full(g,g.lm);if(g.last&&g.good)return end(g,null,'The known moves end here.');g.off=over&&!g.last;
-  g.on=true;const o=g.lm,mine=!since(g)&&o&&o.color===g.me;
-  x.say(o&&!mine?`They played ${spoken(o)}`:'Your turn',g.last?'The known moves end here. Finish with a good move of your own.':g.off?`The known moves end here. ${FINISH}`:'What do you play?');x.acts()}
+  g.on=true;const o=g.lm,now=g.back?'You\'re back in the known moves. ':'';g.back=false;const mine=!since(g)&&o&&o.color===g.me;
+  x.say(o&&!mine?`They played ${spoken(o)}`:'Your turn',g.last?'The known moves end here. Finish with a good move of your own.':g.off?`The known moves end here. ${FINISH}`:now+'What do you play?');x.acts()}
  // the other side: the script, else a book move, sooner one that you haven't met
  async function reply(g){g.on=false;if(g.off)return answer(g);const l=B.kids(g.id);if(!l.length){if(full(g,g.mine))return end(g,g.mine,'You made it to the end of the known moves.');g.off=true;x.say('The known moves end here',FINISH);return answer(g)}x.acts();x.say('They\'re thinking…','');await wait(650);if(!live(g))return;
   const n=g.mv.length,u=(g.mv.every((m,i)=>m.slice(0,4)===g.script[i]?.slice(0,4))&&l.find(e=>e.m===g.script[n]?.slice(0,4))||M.pick(l,g.seen)).m;
   g.lm=push(g,u,true);show(g.lm);x.snd.move(g.lm,{f:touch()});turn(g)}
  // outside the book: Stockfish answers. Where it can't run, the climb ends and counts
  async function answer(g){x.acts();const[a]=await Promise.all([fish.ask(g.ch.fen(),600),wait(900)]);if(!live(g))return;const n=g.mv.length,u=g.mv.every((m,i)=>m===g.script[i])&&g.script[n]||a?.best;if(!u)return end(g,g.mine,'It isn\'t in the book.');
-  g.lm=push(g,u,false);show(g.lm);x.snd.move(g.lm,{f:touch()});turn(g)}
+  g.lm=push(g,u,false);show(g.lm);x.snd.move(g.lm,{f:touch()});back(g);turn(g)}
  async function move(u){const g=x.G();if(!g.on)return;g.on=false;const fen=g.ch.fen(),b=B.kids(g.id).find(e=>e.m===u.slice(0,4)),bad=b&&M.trap(g.id,b);
   if(b&&!bad){const rare=M.shaky(g.id,b),m=push(g,u,true);show(m);x.snd.move(m);
-   if(rare){x.acts();x.say(`${cap(spoken(m))}…`,'Checking it with Stockfish.');const v=await weigh(fen,u,g.mv.slice(0,-1),LIMIT);if(!live(g))return;if(!v.blind&&v.cost>=LIMIT)return lose(g,m,v)}
+   if(rare){x.acts();x.say(`${cap(spoken(m))}…`,'Asking the fortune teller.');const v=await weigh(fen,u,g.mv.slice(0,-1),LIMIT);if(!live(g))return;if(!v.blind&&v.cost>=LIMIT)return lose(g,m,v)}
    g.good++;g.mine=m;x.mark('good',u.slice(2,4));return turn(g)} // any sound book move will do, however rare
   // outside the book: Stockfish has the word
-  const m=push(g,u,false);show(m);x.snd.move(m);x.acts();x.say(`${cap(spoken(m))}…`,'Checking it with Stockfish.');
+  const m=push(g,u,false);show(m);x.snd.move(m);x.acts();x.say(`${cap(spoken(m))}…`,'Asking the fortune teller.');
   const kid=bad&&B.kids(g.id)[0]?.m,v=await weigh(fen,u,g.mv.slice(0,-1),bad?0:LIMIT,kid);if(!live(g))return;
   if(!v.blind&&(bad||v.cost>=LIMIT)||v.blind&&bad)return lose(g,m,v);
-  g.good++;g.own=true;g.mine=m;g.more=(g.more||0)+1;if(g.last||done(g,m))return end(g,m,g.last?'You made it to the end of the known moves.':'Your opening is finished.');
+  g.good++;g.own=true;g.mine=m;g.more=(g.more||0)+1;if(!g.last&&g.more<MORE&&back(g)){x.mark('good',m.to);return turn(g)}if(g.last||done(g,m))return end(g,m,g.last?'You made it to the end of the known moves.':'Your opening is finished.');
   if(g.more>=MORE)return end(g,m,'You played on well after the known moves.');
-  x.mark('good',m.to);x.say(`${cap(spoken(m))}. Good move!`,g.off?FINISH:'It isn\'t in the book, so Stockfish plays on.');g.off=true;turn(g)}
+  x.mark('good',m.to);x.say(`${cap(spoken(m))}. Good move!`,g.off?FINISH:'It isn\'t in the book, so they find their own answer.');g.off=true;turn(g)}
  // a climb that went all the way counts for its piece. p: its piece now
  function pay(g,done){const S=x.S();for(const n of g.fresh)S.vd[n]=1;x.tick();visit(g.p.key);if(!done)return;S.lo=S.lo.filter(o=>o.w!==g.me||!o.m.every((u,i)=>u===g.mv[i])); // went past the mistake and to the end
   if(g.part){const key=`${g.k}|${g.part}`;S.cc[key]=(S.cc[key]||0)+1}

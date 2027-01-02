@@ -29,12 +29,12 @@ Our own judgment from the code and these notes, not a measurement with players. 
 | Curiosity | Weak | Strong | Mist, secret themes and roads that grow. Little changes from day to day, mainly Today's three |
 | Challenge | Strong | Strong | Opponents within 100 points, puzzles at the player's level, and easy, medium or hard to choose |
 | Progress: almost there | Half there | Half there | Me shows the next piece or metal, a puzzle place says "2 of 3 solved" and a game can end with how close the best rating is. The map itself doesn't show what is nearly done |
-| Freedom and feeling capable | Strong | Good | The player chooses the road and mistakes are treated kindly, but places block it until they are passed or tried three times (the player's wish) |
+| Freedom and feeling capable | Strong | Good | The player chooses the road and mistakes are treated kindly, but every place blocks what lies behind it until it is passed (the player's wish). After the first place there are always several ways to go, before it there is none ("The very beginning") |
 | Other people | Good | Good | Friends, rematches and tournaments, all with computer opponents |
 | Pressure (less is better) | Low | Low | A small streak, no loot boxes, no countdown offers |
 | Learning | Half there | Half there | Mistakes can be fixed, but a missed puzzle was gone after one clean solve, even a minute later. Since 12.28 it comes back |
 
-**The biggest gaps:** missed puzzles that come back after a few days (done in 12.28), then showing on the map what is nearly done.
+**The biggest gaps:** missed puzzles that come back after a few days (done in 12.28), then showing on the map what is nearly done, and more choice in the very beginning (both open).
 
 ## The map: curiosity
 Curiosity predicted enjoyment best in the study above, so the openings became a map you explore. That this map makes people play more is our hope, not a finding.
@@ -101,6 +101,28 @@ How to do each step: `docs/places-look/README.md`.
 - One paint for all (`art/look.js`). The app keeps to a single WebGL renderer, the one of the map.
 
 **The same on every screen.** Paper, ink lines, corners that look cut by hand, a lettered title and a calm text face. One red button says what comes next. The board stays quiet and clear, because there you have to think: no picture behind it, and light and dark squares easy to tell apart. There are three, and since 15.15 they are common materials that fit the three sounds: walnut with maple for the deep, short one, mahogany with honey-coloured oak for the warm one, and white with slate grey marble for the bright one. Felt is gone: hardly anybody plays on it, and the player found it odd. A board is glued together from a light and a dark material, so every square is a cut of its own, edge on edge and without a line between, and the pieces are made of the same two. The pieces are flat and simple, a few shapes each, with a bold ink line, one light and one shaded side; round, turned ones with rings, seen from above as on the map, were too 3D. Light and dark pieces are the same drawing in two materials: ink lines inside, and only the ink line around, no light edge (the player's choice, out of several). The dark materials are light enough for the ink to show. Marks (last move, chosen square) change the colour under the grain. The player turned down pieces of another kind, such as statues, buildings, animals, hats and coats of arms: a chess piece stays a simple chess piece. On Me the three are called by their material, because that is what you see and hear. The player also turned down boards of another kind, such as painted or chiselled ones.
+
+### The very beginning: more choice (to do)
+**A new player needs more choice at the very start.** Feeling free and feeling capable both belong to enjoyment (first table), and the first minutes have the least of both: there is one place, King's Harbour, and one mistake ends its climb. Until it is passed, all 361 other places stay closed.
+
+Counted on the map of version 15.15 with its own road rules (`order()` and `roads()` in `map.js`), 60 journeys in random order, with every tunnel, gate and ship used:
+
+| Places finished | Open places, fewest | Typical |
+|---|---|---|
+| 0 | 1 | 1 |
+| 1 | 6 | 6 |
+| 5 | 8 | 10 |
+| 10 | 9 | 14 |
+| 30 | 16 | 25 |
+
+So the map is no tree and choice is only missing at the start. If one place is never passed, 249 of the 362 block nothing. The widest blocks after King's Harbour are Queen's Harbour (58 places), Corsair's Landing (a game, 54) and Sicilian Gate (53).
+
+Ways to solve it. Nothing is decided or built, and a change to a screen needs mockups first:
+
+1. **More places open at the start,** for example an opening, a puzzle place and a game side by side, or a choice between the three harbours.
+2. **Or easier success at opening places.** Today a climb has to reach the end of the known moves or a finished opening, and a move of your own that costs about 0.6 pawns or more ends it. It could ask for fewer good moves, or let a mistake be taken back. Open question: only at the first places, or everywhere?
+
+The two can go together. "Only success opens a road" stays: the second one changes what counts as success.
 
 ## Learning
 
