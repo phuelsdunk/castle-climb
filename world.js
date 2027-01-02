@@ -169,13 +169,13 @@ const houses=()=>{const near=.5*eye.Z*min(2,FULL)>.3,tiny=eye.Z*min(2,FULL)<.3;l
  for(const q of places){const on=q.on&&eye.Z>DOTS&&see(q.x,q.y,q.z,q.r*1.3,q.s*280);if(on&&!q[near?'full':'lite']&&!q.busy){q.busy=true;ask({key:q.key,line:q.line,full:+near},d=>{q.busy=false;q[near?'full':'lite']=stand(q,d);return patch.push(q)},q)}
   if(q.full&&!on&&full>50){full--;q.full.geometry.dispose();for(const t of q.full.turns){t.o.geometry.dispose();wind.remove(t.o)}scene.remove(q.full);q.full=null}if(!on&&q.keep)drop(q);const e=near?q.full||q.lite:q.lite||q.full;q.now=on&&e||null;for(const m of[q.full,q.lite])if(m)m.visible=m===q.now;if(on&&e){e.position.set(q.x,q.z,q.y);e.scale.setScalar(q.s);if(e===q.lite)e.geometry.setDrawRange(0,tiny?e.geometry.userData.far:Infinity)}for(const m of[q.full,q.lite])if(m)pose(m,m.visible)}};
 
-/* you, a model like all others: a hill or a house can stand in front of you, and you tilt with the land. You turn to whoever looks at the map, or by yaw degrees from there. STEPPED models for two steps and one for standing, each built once.
+/* you, a model like all others: a hill or a house can stand in front of you, and you tilt with the land. You turn to whoever looks at the map, or by yaw degrees from there, and lean back LEAN degrees, so that more of your face is seen. STEPPED models for two steps and one for standing, each built once.
    who: how you look (people.js), nothing when you aren't there. gait: how far the two steps are, 0 to 1, or null. Says whether you are in the picture: until the first model is there, map.js shows a flat one */
-const STEPPED=8,TALL=.636,self={key:'',poses:[],now:null,was:null,is:''};
+const LEAN=12,STEPPED=8,TALL=.636,self={key:'',poses:[],now:null,was:null,is:''};
 const you=(who,x,y,z,yaw,gait)=>{const key=who?JSON.stringify(who):self.key;
  if(key!==self.key){const old=self.poses;self.key=key;self.poses=[];for(let i=STEPPED;i>=0;i--)ask({person:{...who,walk:i<STEPPED?i/STEPPED:undefined},full:1},d=>{if(self.key!==key)return true;const e=self.poses[i]=own(add(geo(d.g[0]),thing),0,15500);e.visible=false;e.scale.setScalar(TALL);if(i===STEPPED)for(const m of old)if(m){scene.remove(m);m.geometry.dispose()}return true})}
  const e=who&&(self.poses[gait===null?STEPPED:floor(gait*STEPPED)%STEPPED]||self.poses[STEPPED])||null,is=e?[e.id,x,y,z,yaw,turn].join():'';if(is===self.is)return!!e;self.is=is;
- if(self.now)self.now.visible=false;if(e){e.visible=true;e.position.set(x,z,y);e.rotation.y=(turn-yaw)*PI/180}self.now=e;
+ if(self.now)self.now.visible=false;if(e){e.visible=true;e.position.set(x,z,y);e.rotation.set(-LEAN*PI/180,turn*PI/180,0,'YXZ');e.rotateY(-yaw*PI/180)}self.now=e;
  const now=e&&{box:[x-60,y-60,x+60,y+60],low:z-10,high:z+140};for(const b of[self.was,now])if(b)patch.push(b);self.was=now;return!!e};
 
 // what the names of map.js mean: [part, size, colours]
@@ -285,7 +285,7 @@ const frame=t=>{if(!x.live()){on9=false;return}requestAnimationFrame(frame);cons
  if(!moving||due.size)told=0;else if(!told){told=t;n9=0}else{n9++;if(t-told>1000){{const fps=n9*1000/(t-told);slow=fps<20?3:fps<40?slow+1:0}told=0;if(slow>2&&(SS>1||DPR>1)){if(!rough)weak=true;if(SS>1)plain=true;else low=Math.max(1,min(low,DPR-.5));if(rough)DPR=low;slow=0;need=true}}}
  if(lifting)thin();if(moving||need||patch.length){const all=need||SHIP.visible;need=false;draw(all)}else blow(t)};
 const run=()=>{size();need=true;if(!on9){on9=true;was=0;requestAnimationFrame(frame)}};
-return{reveal,you,set lively(v){lively=v},blow,clearAt:(x,y)=>want[(y/FS|0)*FX+(x/FS|0)]>120,gl,eye,land,show,run,fly,follow,step,on,at,stir,least,lands,most:MOST,get turn(){return turn},get tilt(){return tilt},north,level:()=>{homing=true;stir()},
+return{reveal,you,lean:LEAN,set lively(v){lively=v},blow,clearAt:(x,y)=>want[(y/FS|0)*FX+(x/FS|0)]>120,gl,eye,land,show,run,fly,follow,step,on,at,stir,least,lands,most:MOST,get turn(){return turn},get tilt(){return tilt},north,level:()=>{homing=true;stir()},
  left:()=>jobs.length+due.size,
  // what the ground is, dot by dot and without anything on it: 1 sea, 3 river, 4 rock, 2 other land. For docs/places-look/land/check.cjs
  mask:()=>{draw(true);const l=scene.children.filter(e=>e.material===thing&&e.visible),W=rt.width,H=rt.height,d=new Uint8Array(W*H*4),o=new Uint8Array(W*H);for(const e of l)e.visible=false;gl.setRenderTarget(rt);gl.clear();gl.render(scene,cam);gl.readRenderTargetPixels(rt,0,0,W,H,d,undefined,1);gl.setRenderTarget(null);need=true;for(const e of l)e.visible=true;for(let y=0;y<H;y++)for(let x=0;x<W;x++)o[(H-1-y)*W+x]=d[(y*W+x)*4+1];return o},
