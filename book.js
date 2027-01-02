@@ -1,6 +1,7 @@
 // Reads the opening book. TREE holds 6 letters per position, in reading order: from, to, depth, games x 2, evaluation.
 // LINKS are the transpositions, TAGS say which position has which name. Position 0 is the start.
 import {FAMS,NAMES,TAGS,LINKS,TREE} from './book-data.js';
+import {Chess} from './chess.js';
 const V=new Uint8Array(128);[...'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'].forEach((c,i)=>V[c.charCodeAt(0)]=i);
 const v=(s,i)=>V[s.charCodeAt(i)],v3=(s,i)=>v(s,i)*4096+v(s,i+1)*64+v(s,i+2),games=(s,i)=>{const x=v(s,i)*64+v(s,i+1);return(x&255)*2**(x>>8)};
 const sq=n=>'abcdefgh'[n&7]+((n>>3)+1),uci=(s,i)=>sq(v(s,i))+sq(v(s,i+1));
@@ -19,6 +20,19 @@ for(let i=0;i<TAGS.length;i+=5){tag.set(v3(TAGS,i),v(TAGS,i+3)*64+v(TAGS,i+4))}
 export const nameOf=i=>names[tag.get(i)||0];
 export const parent=i=>up[i];
 export const pathTo=id=>{const p=[];for(;id>0;id=up[id])p.unshift(move(id));return p};
+// The position with this board, however you got there, or -1. Each board of the book gets a number once (HASH), and a match is played out to be sure: castling and en passant count too
+const Z=Int32Array.from({length:768},()=>Math.random()*2**32),z=(p,s)=>Z['PNBRQKpnbrqk'.indexOf(p)*64+s],FOUND=new Map();let HASH=null;
+const same=fen=>fen.split(' ').slice(0,4).join(' ');
+const start=fen=>{const b=Array(64).fill('');fen.split(' ')[0].split('/').forEach((r,y)=>{let x=0;for(const c of r)if(c>0)x+=+c;else b[(7-y)*8+x++]=c});return b},sum=b=>b.reduce((h,p,s)=>p?h^z(p,s):h,0);
+function hashes(){HASH=new Int32Array(N);const B=[start(new Chess().fen())];HASH[0]=sum(B[0]);
+ for(let i=1;i<N;i++){const d=depth[i],b=B[d]=B[d-1].slice(),f=v(TREE,i*6-6),t=v(TREE,i*6-5);let h=HASH[up[i]];const put=(s,p)=>{if(b[s])h^=z(b[s],s);if(p)h^=z(p,s);b[s]=p},p=b[f],pawn=p==='P'||p==='p';
+  if(pawn&&(t-f)%8&&!b[t])put((f&56)+(t&7),''); // en passant
+  put(f,'');put(t,pawn&&(t<8||t>55)?p==='P'?'Q':'q':p);
+  if((p==='K'||p==='k')&&Math.abs(t-f)===2){const r=t>f?f+3:f-4,k=b[r];put(r,'');put((f+t)/2,k)} // castling
+  HASH[i]=h}}
+export function find(fen){const k=same(fen);if(!FOUND.has(k)){if(!HASH)hashes();const h=sum(start(fen));let i=-1;
+  while((i=HASH.indexOf(h,i+1))>=0){const c=new Chess();for(const m of pathTo(i))c.move({from:m.slice(0,2),to:m.slice(2,4),promotion:'q'});if(same(c.fen())===k)break}
+  FOUND.set(k,i)}return FOUND.get(k)}
 const within=(n,t)=>n===t||n.startsWith(t+':')||n.startsWith(t+',');
 const hits=t=>{const ok=names.map(n=>n!==''&&within(n,t));return[...tag].filter(([,n])=>ok[n]).map(([id])=>id)};
 export const rootOf=t=>hits(t).reduce((a,b)=>!a||depth[b]<depth[a]?b:a,0);

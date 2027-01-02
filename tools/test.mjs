@@ -84,6 +84,11 @@ for(const old of[false,true]){const on={},kept=[];new Function('self','caches','
 const {shaky,trap}=await import('../pieces.js'),book=s=>{const l=ids(s);return[l.at(-2),B.kids(l.at(-2)).find(e=>e.to===l.at(-1))]};
 for(const s of['f2f4','e2e4 c7c5 d2d4 c5d4 c2c3'])assert.ok(!shaky(...book(s))&&!trap(...book(s)),s);
 assert.ok(shaky(...book('e2e4 e7e6 d1f3')));assert.ok(!shaky(...book('e2e4 e7e6 d2d3 d7d5 g1f3')));
+// back in the book: a known board is found however it came up, with castling, en passant and a promotion on the way. The same pieces with other rights or the other side to move are not it
+{const {Chess}=await import('../chess.js'),fen=s=>{const c=new Chess();for(const u of s.split(' '))c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:'q'});return c.fen()},id=s=>ids(s).at(-1);
+ assert.equal(id('e2e4 c7c5 c2c3 a7a6 g1f3'),-1);assert.equal(B.find(fen('e2e4 c7c5 c2c3 a7a6 g1f3')),id('e2e4 c7c5 g1f3 a7a6 c2c3'));assert.equal(B.find(fen('e2e4 c7c5 g1f3 b8c6 f3g1 c6b8')),id('e2e4 c7c5'));
+ assert.equal(B.find(fen('e2e4 e7e5 g1f3 b8c6 h1g1 a8b8 g1h1 b8a8')),-1);assert.equal(B.find(fen('e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6').replace(' w ',' b ')),-1);assert.equal(B.find(fen('a2a4 h7h5 a4a5 h5h4 a5a6 h4h3')),-1);
+ const all=[...Array(B.N).keys()],kind=f=>all.filter(i=>f(B.pathTo(i).at(-1)||'')).slice(0,20);for(const i of[0,...kind(m=>/^(e1g1|e8c8|e1c1|e8g8)$/.test(m)),...kind(m=>/^.7.8$|^.2.1$/.test(m)),...kind(m=>/^.5.6$/.test(m)&&m[0]!==m[2]),...all.filter(i=>i%2203===7)])assert.equal(B.find(i?fen(B.pathTo(i).join(' ')):new Chess().fen()),i)}
 // when is an opening finished? King safe, three pieces out, nothing being taken
 const {settled}=await import('../pieces.js'),{Chess}=await import('../chess.js'),after=s=>{const c=new Chess();let m;for(const u of s.split(' '))m=c.move({from:u.slice(0,2),to:u.slice(2,4)});return[c,m]};
 // the opening map: every piece has one place, on the land that was made for it. Every stop can be reached by road, none has more than four ways on, and the moves on the arrows lead there

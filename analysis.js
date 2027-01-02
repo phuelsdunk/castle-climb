@@ -42,7 +42,7 @@ export function analysis(x){ // x: what app.js lends
   $('xn').hidden=!a.next;if(a.next)$('xn').textContent=a.next[0]}
  function go(i,film){const a=A,g=x.G();if(!live(a)||i<0||i>a.line.length)return;if(!film)a.film=0;const one=i===a.i+1;a.i=i;
   if(i===a.line.length&&a.line.every((u,k)=>u===a.main[k]))a.line=a.main.slice(); // back on the game after trying something else: the rest of it can be played again
-  const ch=new Chess(a.fen);let m=null,before=a.fen;for(const u of a.line.slice(0,i)){before=ch.fen();m=play(ch,u)}
+  const ch=new Chess(a.fen);let m=null,before=a.fen;a.fens=[];for(const u of a.line.slice(0,i)){before=ch.fen();m=play(ch,u);a.fens.push(ch.fen())}
   g.ch=ch;g.side=ch.turn();g.on=!ch.isGameOver();x.select(null);x.sync(one?m:null,ch);times(a);if(m){x.last(m);if(one)x.snd.move(m)}else{x.clr('last','chk','hint','good','bad');x.draw([])}
   $('xb').disabled=!i;$('xf').disabled=i===a.line.length;spots(a);a.pick=null;a.quiet=!!film;rows();think(a,m,before)}
  // the clocks next to the captured pieces, as long as the line is the game
@@ -55,8 +55,8 @@ export function analysis(x){ // x: what app.js lends
  function wrong(a,d){const l=a.line.slice(0,a.i),k=a.tries.findIndex(t=>t.every((u,i)=>l[i]===u));if(k>=0)return a.tries[k+d];let c=0;while(c<l.length&&l[c]===a.main[c])c++;return d>0?a.tries.find(t=>t.length>c):a.tries.findLast(t=>t.length<=c)}
  function spots(a){if(a.hunt||a.tries)for(const[id,d]of[['xpm',-1],['xnm',1]])$(id).disabled=!(a.tries?wrong(a,d):spot(a,d))}
  function jump(a,d){if(a.tries){const t=wrong(a,d);if(t){a.line=t.slice();go(t.length)}return}const i=spot(a,d);if(!i)return;a.line=a.main.slice();go(i)}
- // where this line is in the opening book: id is -1 once it has left it, name is the last name it had
- function place(a){if(!a.book||!B)return null;let id=0,name='';for(const u of a.line.slice(0,a.i)){const e=id<0?null:B.kids(id).find(e=>e.m===u.slice(0,4));id=e?e.to:-1;if(id>=0)name=B.nameOf(id)||name}return{id,name}}
+ // where this line is in the opening book: id is -1 outside it, until a board comes up that it knows. name is the last name it had
+ function place(a){if(!a.book||!B)return null;let id=0,name='';a.line.slice(0,a.i).forEach((u,i)=>{const e=B.kids(id).find(e=>e.m===u.slice(0,4));id=e?e.to:B.find(a.fens[i]);if(id>=0)name=B.nameOf(id)||name});return{id,name}}
  // the marked moves here, while the line is in the tree. The book writes a promotion without its piece
  const child=(n,u)=>n.m[u]||n.m[u.slice(0,4)],marks=a=>{let n=a.tree;for(const u of a.line.slice(0,a.i))n=n&&child(n,u);return n||{m:{}}};
  const full=(g,u)=>u.length<5&&g.moves({square:u.slice(0,2),verbose:true}).some(m=>m.to===u.slice(2,4)&&m.promotion)?u+'q':u;
