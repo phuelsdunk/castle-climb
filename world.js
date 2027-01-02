@@ -158,7 +158,7 @@ const show=(o,on,things,grow=[],ms)=>{on=new Set([...on].map(String));const W=o.
 const tip=(o,l,back,a,b)=>{const n=l.length-1,f=max(0,floor(a*n)-1),t=min(n,ceil(b*n)+1),p=b<1?back?l.slice(n-t,n-f+1):l.slice(f,t+1):l,[X,Y,H]=[0,1,2].map(k=>p.map(q=>q[k]));return{box:[min(...X)+o.x-80,min(...Y)+o.y-80,max(...X)+o.x+80,max(...Y)+o.y+80],low:min(...H)-60,high:max(...H)+60}};
 const growing=t=>{let l=false;for(const o of lands){const g=o.growing,u=o.mat.uniforms.grow,v=g?lim((t-g.at)/g.ms):0;if(v!==u.value||g&&t-g.at<g.ms+100)l=true;if(g&&v!==u.value)for(const[i,back]of g.grow)patch.push(tip(o,o.ways[i].l,back,min(u.value,v),v));u.value=v}return l};
 
-/* where you look: x, y of the map in the middle of the screen, Z: the size, turn: how far the map is turned, tilt: how steeply you look down, both in degrees. North is up and the tilt is TILT, until whoever found the compass (x.free) turns it with two fingers. homing: on the way back to that */
+/* where you look: x, y of the map in the middle of the screen, Z: the size, turn: how far the map is turned, tilt: how steeply you look down, both in degrees. North is up and the tilt is TILT, until whoever unlocked it (x.free) turns it with two fingers. homing: on the way back to that */
 const eye={x:0,y:0,Z:NEAR};let turn=0,tilt=TILT,homing=false,vw=1,vh=1,aim=null,goal=null,glide=null,back=null,led=true,busy=0,co=1,si=0,S=sin(TILT*PI/180),K=cos(TILT*PI/180);
 const stir=(ms=400)=>busy=max(busy,performance.now()+ms); // everything smooth for a while
 const least=()=>min(vw/WW,vh/WH)*1.02,held=(v,size,half)=>{const e=min(size/2,half*.5+2*max(0,half-size*.35));return max(e,min(size-e,v))};
