@@ -304,6 +304,9 @@ for(const q of[0,1,2,3]){const w=JSON.parse(read(`land/${q}.json`)),b=Uint8Array
    m.play(b);await loaded();const h=clock;run(25);assert.ok(hole(h-5,h+20)<.05,`from a game to land ${b}: the drone never stops`);
    // turning back at once changes nothing: the tune of the land goes on, note by note
    const n=music(()=>1,()=>game);plays=[];n.play(a);n.sync();await loaded();run(2);n.play(b);await loaded();run(1);n.play(a);run(20);const z=plays.reduce((x,o)=>Math.min(x,o.t),1/0),want=T.notes.filter(o=>o.t*T.beat<20);assert.ok(want.every(o=>plays.some(q=>Math.abs(q.t-z-(o.t-T.notes[0].t)*T.beat)<.05)),`land ${a}: turned back`)}
+  // whoever brushes past another land hears no change, whoever keeps looking does
+  for(const[look,same]of[[4,true],[9,false]]){const l=[0,1].map(()=>[]);for(const i of[0,1]){clock=0;const m=music(()=>1,()=>game);plays=l[i];m.play(4);m.sync();await loaded();run(60);if(i)m.play(1);await loaded();run(look);m.play(4);await loaded();run(12)}
+   const of=l=>JSON.stringify(l.map(o=>[o.i,o.t.toFixed(2)]));assert.equal(of(l[0])===of(l[1]),same,`looked for ${look} seconds`)}
   // at a board the music is softer than on the map, and it comes back
   for(const l of[1,2]){const m=music(()=>l,()=>game);m.play(0);m.sync();const map=vol;m.play();const board=vol;m.play(0);assert.ok(board>0&&board<map&&vol===map,'softer at a board')}}
  finally{for(const k in keep)keep[k]?Object.defineProperty(globalThis,k,keep[k]):delete globalThis[k]}}
@@ -318,14 +321,14 @@ for(const q of[0,1,2,3]){const w=JSON.parse(read(`land/${q}.json`)),b=Uint8Array
  for(const[b,i]of[[20,1],[30,0],[60,0],[180,2],[600,0],[900,10],[3600,0]]){let was=-1;for(let l=b;l>=0;l-=b/200){const u=urgent(l,b,i);assert.ok(u>=was&&u<=1);was=u}assert.deepEqual([urgent(b,b,i),urgent(b+9,b,i),urgent(0,b,i),urgent(-1,b,i)],[0,0,1,1])}
  for(const[b,i,l,u]of[[60,0,7,.49],[180,0,16,.5],[180,2,7,.5],[600,0,41,.5],[1800,0,600,.08]])assert.ok(Math.abs(urgent(l,b,i)-u)<.02,[b,i,l,urgent(l,b,i)]+'');
  assert.notDeepEqual(bar(20,{tune:'',stage:1,seed:1}),bar(20,{tune:'',stage:1,seed:2}));
- // a change is handed over: the old tune comes home, the new strings play a bar, then the old instrument begins the new tune. A relative goes on at the same place, but not in the middle bars
+ // a change is handed over: another opening waits for the end of the verse, where the old tune comes home by itself, the new strings play a bar, then the old instrument begins the new tune. A relative goes on at the same place, but not in the middle bars
  {let now={tune:'',still:true};const next=band(()=>now),A={tune:'e2e4 c7c5'},ms=n=>Array.from({length:n},()=>next().m),mel=b=>new Set(b.notes.filter(n=>n.tune).map(n=>n.i));assert.ok(next().notes.every(q=>q.i==='drone'));
   now=A;assert.deepEqual(ms(2),[0,1]);now={tune:'e2e4 c7c5 b1c3'};assert.deepEqual(ms(7),[2,3,4,5,6,7,8]);now=A;assert.deepEqual(ms(4),[9,10,11,12]);
-  now={tune:'e2e4 e7e6'};const home=next(),strings=next(),one=next();assert.deepEqual([home.m,strings.m,one.m],[15,-1,0]);assert.ok(strings.notes.some(n=>n.i==='harp')&&!mel(strings).size);assert.deepEqual([...mel(one)].sort(),['harp','oud']);next();assert.deepEqual([...mel(next())],['harp']);
+  now={tune:'e2e4 e7e6'};assert.deepEqual(ms(3),[13,14,15]);const strings=next(),one=next();assert.deepEqual([strings.m,one.m],[-1,0]);assert.ok(strings.notes.some(n=>n.i==='harp')&&!mel(strings).size);assert.deepEqual([...mel(one)].sort(),['harp','oud']);next();assert.deepEqual([...mel(next())],['harp']);
   now={...now,stage:1};assert.deepEqual(ms(1),[3]);const soft=next(),drum=b=>Math.max(...b.notes.filter(n=>n.i==='drum').map(n=>n.v));next();next();next();assert.ok(drum(soft)<drum(next())/2);
   now={tune:'d2d4',heat:.9};const run=ms(5);assert.ok(run.includes(0)&&!run.includes(-1),'no pause when it is urgent: '+run)}
- // back to a relative while the old tune comes home: it goes on with a new line, not inside one
- {let now={tune:'e2e4 c7c5'};const next=band(()=>now);for(let i=0;i<6;i++)next();now={tune:'e2e4 e7e6'};assert.equal(next().m,15);now={tune:'e2e4 c7c5',stage:1};assert.equal(next().m,8)}
+ // a new game begins at the next bar. Back to a relative while the old tune comes home: it goes on with a new line, not inside one
+ {let now={tune:'e2e4 c7c5'};const next=band(()=>now);for(let i=0;i<6;i++)next();now={tune:'',still:true};assert.equal(next().m,15);now={tune:'e2e4 c7c5',stage:1};assert.equal(next().m,8)}
  // puzzles in a row, however quick: every tune gets its verse, the same theme goes on, and a harder puzzle waits for the end of the verse too
  for(const len of[2,5,9]){let i=0,run=0;const T=THEMES.map(t=>t[0]),next=band(()=>({tune:T[(i/len|0)%12],diff:[0,300,-300][(i/len|0)%3]}));for(;i<400;i++){const b=next();if(b.m>=0&&b.m!==15)run++;else if(b.m<0){assert.ok(run>=7,len+': '+run);run=0}}}
  {let now={tune:'Fork',diff:0};const next=band(()=>now),low=b=>b.notes.filter(n=>n.i==='drum').length===1;for(let i=0;i<3;i++)next();now={tune:'Fork',diff:300};for(let i=3;i<8;i++){const b=next();assert.ok(b.m===i&&!low(b))}const b=next();assert.ok(b.m===8&&low(b))}

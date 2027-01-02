@@ -4,7 +4,7 @@
 // 4. The drone belongs to the engine and never stops. 5. Out of silence everything grows. 6. Volume never jumps.
 import {HOME,board} from './band.js';
 import {land,recordings,fit} from './music.js';
-const VOL={board:[0,.1,.22],map:[0,.18,.4]},LONG=3,LEAN=1.2; // VOL: off, quiet, loud; at a board it stays behind the pieces. LONG: a stroke of the drone in seconds, LEAN: how long two of them overlap
+const VOL={board:[0,.1,.22],map:[0,.18,.4]},LONG=3,LEAN=1.2,LOOK=6; // LOOK: for how many seconds you look at another land before its music is wanted; VOL: off, quiet, loud; at a board it stays behind the pieces. LONG: a stroke of the drone in seconds, LEAN: how long two of them overlap
 /* the next bar, again and again: {sec, notes, m}. m: which bar of 16 at a board, 15 also for coming home, -1: the strings alone. ask(): the song that should be heard, ready(song): can it be played yet? */
 export function conductor(ask,ready=()=>true){let cur,k=0,run=0,unit=0,came=false,hand=0,rise=0,grow=0,heat=0,told,tone=HOME,hum=0;
  // the drone lies below every bar, whoever plays it
@@ -36,7 +36,8 @@ export function conductor(ask,ready=()=>true){let cur,k=0,run=0,unit=0,came=fals
   const before=cur.beats?board({...cur.o,heat}):cur,rush=heat>.25&&cur.beats&&s.beats;
   if(rush){if(!alone&&k%4)return play(before)} // when it is urgent nothing slows down: a new tune waits only for the end of the line
   else if(!alone){
-   if(!cur.beats&&!s.beats&&run<8)return play(before); // whoever only walks through a land hears no change
+   if(!cur.beats&&!s.beats&&run<16)return play(before); // a land sings for a while before it hands over to another
+   if(other&&!s.still&&s.o&&cur.o&&s.o.diff==null&&cur.o.diff==null&&k%8)return play(before); // another opening waits for the end of the verse, because each of the first moves can lead to one
    if(s.o?.diff!=null&&cur.o?.diff!=null&&(other?k<8:s.size!==cur.size&&k%8))return play(before); // puzzles in a row: a tune sings its verse
    if((other||end)&&!was&&run&&(!cur.beats||k%8))return ending(before); // at k%8 it has just come home by itself
    if(!other&&!end&&(s.o.stage!==cur.o.stage?k%4:k%16>8&&k%16<12))return play(before)} // a relative waits only while the middle of the tune is played
@@ -45,8 +46,9 @@ export function conductor(ask,ready=()=>true){let cur,k=0,run=0,unit=0,came=fals
   return other&&!rush&&!alone&&!s.still?strings(s):play(s)};
  return()=>drone(next())}
 /* the player. level(): 0 off, 1 quiet, 2 loud. what(): what is going on at the board. play(r): from now on the land r, or without one the board; the engine does the rest. hush(): something else wants to be heard for a moment */
-export function music(level,what){let ac,out,mix,want,rec,go,timer=0,t0=0,wait=0,vol=0;const lands={};
- const song=()=>want==='board'?board(what()):lands[want]??=land(want);
+export function music(level,what){let ac,out,mix,want,heard,since=0,rec,go,timer=0,t0=0,wait=0,vol=0;const lands={};
+ // heard: what is really asked for. Whoever only brushes past a land on the map hears no change
+ const song=()=>{if(heard==null||heard==='board'||want==='board'||ac.currentTime>=since+LOOK)heard=want;return heard==='board'?board(what()):lands[heard]??=land(heard)};
  // are the recordings there? After 5 seconds it goes on without them
  const ready=s=>{s.who.forEach(rec.load);return s.who.every(rec.has)||ac.currentTime>(wait||=ac.currentTime+5)};
  const fade=(v,sec)=>{const g=out.gain,t=ac.currentTime;g.cancelScheduledValues(t);g.setTargetAtTime(v,t,sec/3)};
@@ -64,4 +66,4 @@ export function music(level,what){let ac,out,mix,want,rec,go,timer=0,t0=0,wait=0
  // phones allow sound only after a real touch
  const wake=()=>{if(!level())return;try{if(!ac)open();if(ac.state!=='running'||!timer)sync()}catch{}};for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,wake,{passive:true});
  document.addEventListener('visibilitychange',sync);
- return{play(r='board'){if(want===r)return;want=r;wait=0;sync()},sync(){try{if(level()&&!ac)open();sync()}catch{}},hush(){if(timer){fade(vol*.3,.4);out.gain.setTargetAtTime(vol,ac.currentTime+2,.6)}}}}
+ return{play(r='board'){if(want===r)return;want=r;since=ac?.currentTime??0;wait=0;sync()},sync(){try{if(level()&&!ac)open();sync()}catch{}},hush(){if(timer){fade(vol*.3,.4);out.gain.setTargetAtTime(vol,ac.currentTime+2,.6)}}}}
