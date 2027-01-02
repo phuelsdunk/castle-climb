@@ -54,7 +54,7 @@ try{
   const mid={};net.places.forEach((p,i)=>{if(p.island!==ISLES[n])return;const[x,y]=w.at[p.kind==='opening'?i:p.kind==='crossing'?'J'+i:p.id],z=o.high(x,y);
    if(p.kind==='crossing')return;
    if(p.kind==='tunnel'||p.kind==='gate')return void things.push([p.kind==='tunnel'?'cave':'magic',x,y-10]);
-   things.push(['@'+(p.kind==='opening'?i:p.id)],[p.kind==='special'?'pad2':'floor3',x,y,1,{z}]);if(p.harbour)things.push(['ship',x-130,y+176,1,{z:0}]);
+   things.push(['@'+(p.kind==='opening'?i:p.id)],[p.kind==='special'?'pad2':'floor3',x,y,1,{z}]);if(p.harbour)things.push(['ship'+n,x-130,y+176,1,{z:0}]);
    const s={p,x:x+o.x,y:y+o.y,z};spots.push(s);tag(p.kind==='puzzle'?p.type:p.name,p.kind,s.x,s.y+24,z);(mid[p.land]??=[]).push(s)});
   E.show(o,new Set(w.ways.keys()),things);
   for(const l in mid){const c=mid[l],a=[0,1].map(z=>c.reduce((s,q)=>s+(z?q.y:q.x),0)/c.length);tag(l,'land',...a,60)}

@@ -12,6 +12,6 @@ assert len(o)==374
 open('page/places.js','w').write('// key, name, land, what it is, drawing (one line of parts)\nconst PLACES=[\n'+',\n'.join(json.dumps(x,ensure_ascii=False) for x in o)+'\n];\nconst NEW='+json.dumps(sys.argv[1:])+';\n')
 assert set(sys.argv[1:])<={x[0] for x in o},'no such place'
 os.makedirs('page/art',exist_ok=True);R='../../../'
-for f in ('three.js','art/kit3.js','art/parts3.js','art/things3.js','art/look.js'): shutil.copy(R+f,'page/'+f)
+for f in ('three.js','art/kit3.js','art/parts3.js','art/things3.js','art/stories3.js','art/draw.js','art/look.js'): shutil.copy(R+f,'page/'+f)
 for f in ('turntable.js','angles.js'): shutil.copy(f,'page/'+f)
 open('page/draw.js','w').write(re.sub(r'^export .*$','',open(R+'art/draw.js').read(),flags=re.M))

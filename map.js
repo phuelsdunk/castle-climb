@@ -67,6 +67,7 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
  const L=LANDS.map((l,n)=>({n,at:l.at,hub:String(l.hub),on:null,grow:[],steps:[],tags:[]})),FAR=L[3],LAST=REGIONS.length-1; // the special island and its land
  let isle,dots=-1;const lanes=()=>ships()?all.lanes.filter(l=>isle||l.b!==3):[]; // isle: is it open? Until then nothing shows that it is there. dots: how many lanes are drawn
  // the sea is a road too: no pier, ship or lane before the first harbour is passed. Whoever may sail to the special island has long been at sea
+ const boat=o=>'ship'+o.n; // every harbour has a ship in its own colours, and that is the one you sail with
  const ships=()=>isle||LANDS.slice(0,3).some(l=>free(l.hub));
  const G=(i,o=c)=>o.w.at[i],of=i=>c.w.ways.filter(e=>e.a===i||e.b===i),key=i=>ps[i].key;
  // hit: finished once, both: with both colours, free: its roads are there. Until 15.10 three tries opened them too (t, not counted any more): those stay open. on: the roads that are there, grow: those that have just appeared
@@ -121,10 +122,10 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
   const w=o.w,me=o===c,now=o.steps[0]||[],late=new Set(o.steps.flat().map(q=>q.n)),near=new Set([...o.on].filter(n=>!late.has(n)).flatMap(n=>[w.ways[n].a,w.ways[n].b])),soon=new Set([...late.keys()].flatMap(n=>[w.ways[n].a,w.ways[n].b]).filter(i=>!near.has(i)&&i!==o.hub&&!been(i)&&!(lvl(i)&&S().s[key(i)]))),ids=Object.keys(w.at).filter(i=>!node(i)&&known(i,o)&&!soon.has(i)),th=[],high=o.g.high;clearTimeout(o.later);for(const t of o.tags)t.e.remove();o.tags=[];o.spots=ids;fog();
   for(const i of ids){const named=o.shown.has(i)||been(i),[X,Y]=G(i,o),z=high(X,Y),hub=i===o.hub;if(door(i)){th.push(['pad2',X,Y,1,{z}],[i[0]==='t'?'cave':'magic',X,Y-34]);continue}
    th.push(['@'+i],[stall(i)?'pad2':'floor'+(both(i)?4:hit(i)?3:Math.min(2,S().k[i]?.n||0)),X,Y,1,{z}]);
-   if(hub&&ships())th.push(['ship',X-92,Y+196,1,{z:0}],['dock',X,Y,1,{z:z-4}]);
+   if(hub&&ships())th.push([boat(o),X-92,Y+196,1,{z:0}],['dock',X,Y,1,{z:z-4}]);
    if(stall(i)||GAMES[i]){const n=x.spots.left(i),who=x.spots.who(i),say=x.spots.sign(i),l=X-44,name=esc(spotName(i));if(name&&named||say)tag(o,`${named?name:''}${say?`<i>${esc(say)}</i>`:''}`,X,Y,{cls:'name',y2:20,near:1});
     if(who)tag(o,who,X-48,Y+6,{cls:'who',k:1,near:1});if(say)tag(o,bubble(say==='Thinking…'?'think':'new'),l,Y,{cls:'say',k:1,y2:-62,near:1});if(n)tag(o,String(n),X+36,Y,{cls:'left',k:1,y2:-92,near:1})}
-   else if(named&&!(hub&&me&&dock)){const sea=hub&&ships();tag(o,esc(NM(i))+(ps[i].op&&hit(i)?`<small>${esc(ps[i].op)}</small>`:''),sea?X-92:X,sea?Y+196:Y,{cls:'name',y2:20,near:1,...sea&&{z:0}})}}
+   else if(named&&!(hub&&me&&dock)){const sea=hub&&ships();tag(o,esc(NM(i))+(ps[i].op&&ps[i].op!==NM(i)&&hit(i)?`<small>${esc(ps[i].op)}</small>`:''),sea?X-92:X,sea?Y+196:Y,{cls:'name',y2:20,near:1,...sea&&{z:0}})}}
   for(const[X,Y,t]of w.names)tag(o,esc(t),X,Y,{cls:'lore',near:1});
   if(me){const[mx,my]=stand();enter('');
    if(dock){tag(o,ARROW,mx,my-150,{cls:'go',to:[mx,my-QUAY],near:1,by:1,t:'Back to the harbour',go:()=>pier(false)});
@@ -199,7 +200,7 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
  // over the sea to another harbour: the view goes with the ship
  const sail=async l=>{if(busy)return;busy=true;view.classList.add('walk');try{const o=L[l.a===c.n?l.b:l.a],p=l.a===c.n?l.pts:back(l.pts),was=!!S().b[key(o.hub)];await load(o);links(o);draw(o);
   if(!calm&&!E.none){me.style.opacity=0;const T=Math.min(6500,1500+p.reduce((s,q,i)=>i?s+Math.hypot(q[0]-p[i-1][0],q[1]-p[i-1][1]):0,0)*.8),Z=Math.max(E.eye.Z,WIDE);
-   await run(T,(q,t)=>{const e=q*q*(3-2*q)*60,i=Math.min(59,Math.floor(e)),u=e-i,X=p[i][0]+(p[i+1][0]-p[i][0])*u,Y=p[i][1]+(p[i+1][1]-p[i][1])*u,a=Math.atan2(p[i][1]-p[i+1][1],p[i+1][0]-p[i][0]);E.ship(X,Y,a,t);E.fly(X,Y,Z,true)})}
+   await run(T,(q,t)=>{const e=q*q*(3-2*q)*60,i=Math.min(59,Math.floor(e)),u=e-i,X=p[i][0]+(p[i+1][0]-p[i][0])*u,Y=p[i][1]+(p[i+1][1]-p[i][1])*u,a=Math.atan2(p[i][1]-p[i+1][1],p[i+1][0]-p[i][0]);E.ship(X,Y,a,t,boat(c));E.fly(X,Y,Z,true)})}
   if($('openings').hidden)return;const from=c;c=o;at(o.hub);dock=true;rest();draw(from);draw();x.save();look();x.toast(was?`Back at ${LANDS[o.n].name}`:`Land in sight! ${LANDS[o.n].name}`)}catch{x.toast('The map didn\'t load. Reopen the game to try again.')}finally{busy=false;E.ship();me.style.opacity='';view.classList.remove('walk')}};
  // through a tunnel or a magic gate, maybe to another continent. You come out at its other end, and the place beside that is open from then on
  const through=async()=>{if(busy)return;busy=true;view.classList.add('walk');try{const{to}=all.doors[here],{n,r}=all.doors[to],o=L[n],from=c,first=!been(to);await load(o);me.style.opacity=0;if(!calm)await wait(420);if($('openings').hidden)return;

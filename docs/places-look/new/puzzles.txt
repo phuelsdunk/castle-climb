@@ -69,7 +69,7 @@ T56|The Lifting Fog|The fog lifts, and a ship is there|^a,140 light@70,206*1 shi
 T57|The Lobster Pot|In is easy, out is not|^a,140 house@70,198*.8#r.w net@120,240*.7 lobster@176,240*.8 keeper@244,240/fisher
 T58|The Harpoon Tower|One throw, two catches|^a,140 tower@100,206*1.15#b.s/cren fish@176,236*.6 fish@200,246*-.5#o keeper@238,240#b.w/harpooner
 T59|The Sunken Gold|Thrown overboard to save the ship|^a,140 wreck@90,206*1 chest@160,238*.85 coins@112,244*.5 keeper@242,240#k.r/rogue
-T5a|The Wrecker's Lamp|A false light leads the ship astray|^a,140 cliff@70,206*.9 wreck@160,234*.9 keeper@242,242#d.k/lampman
+T5a|The Wrecker's Lamp|A legend: a false light leads the ship astray|^a,140 cliff@70,206*.9 wreck@160,234*.9 keeper@242,242#d.k/lampman
 T5b|The Siren's Rock|Her song pulls ships onto the rocks|^a,145 lake@150,232*1.1 rocks@96,214*1.05 mermaid@118,236*1.1 wreck@226,220*.75
 T60|The Twin Tusks|Two tusks, two targets|^c,140 palm@30,206*.9 palm@276,200*.8 elephant@130,232*1.35#s.r/plain keeper@240,242/mahout
 T61|The Monsoon Flash|Lightning strikes only once|^c,140 pavilion@100,210*1.1#t.w/dome palm@40,206*.9 storm@184,90*1.2 keeper@228,242#t.w/turbanguard
@@ -96,14 +96,14 @@ T79|The Queen's Gift|She gives, and wins the land|^l,140 palace@104,198*.9#r.w c
 T7a|The Dropped Glove|He picks it up and leaves his post|^l,140 tower@76,206*1.05#b.w/cone hedge@154,212*.6 glove@166,240*.65 keeper@232,242#r.w/lady
 T7b|The Poisoned Chalice|Pretty to look at, deadly to drink|^l,140 hall@100,202*1.05#k.s/brick chalice@174,240*.85 keeper@238,242#k.p/rogue
 T80|The Toasting Fork|Two slices at once|^l,140 inn@104,206*.95#r.w fire@180,240*.65 keeper@232,242#r.w/toaster
-T81|The Green Chapel|The Green Knight: one blow decides|^l,140 barrow@110,206*1.35 bush@36 tree@262,200*.9 keeper@214,240/greenknight
+T81|The Green Chapel|One blow was agreed, but the Green Knight swings three times|^l,140 barrow@110,206*1.35 bush@36 tree@262,200*.9 keeper@214,240/greenknight
 T82|The Sleeping Dragon|Treasure, and nobody watching|^s,140 cave@104,190*1.3 sleeper@122,236*1.05 coins@232,240*1.1 chest@246,214*.75 moon@240,70*.9
 T83|The Kitchen Boy|From the kitchen to the throne|^l,140 hut@96,202*1.05#y.w cauldron@176,240*.8 crown@132,246*.4 keeper@238,242/squire
 T84|Stamford Bridge|He must not leave: his army is behind him|^a,140 river@150,226*1.1 stonebridge@150,226*1.6 tent@50,176*.55#r.w tent@92,170*.5#y.w keeper@150,196/viking/bare
 T85|Barrow of Kings|The old kings lie under the hill|^l,140 barrow@120,216*1.4 crown@120,126*.5 keeper@242,242#d.g/wizard
 T86|The Arrow Slit|The shutter opens, and the arrow is there|^l,140 slit@114,216*1.3 bush@48,238*.8 keeper@232,242#g.n/robin
 T87|The Foxhole|In is easy, out is not|^l,140 hill@104,214*1.1#g cave@110,222*.55#n fox@172,240*.85 keeper@246,242#r.w/herald
-T88|Robin Hood's Oak|One arrow goes through the other|^l,140 oak@72,212*1.45 target@250,226*1.15 keeper@150,242/robin
+T88|Robin Hood's Oak|One arrow goes through the other (first told in the 17th century, not medieval)|^l,140 oak@72,212*1.45 target@250,226*1.15 keeper@150,242/robin
 T89|The Knight's Farewell|He gives his life, and the castle is saved|^l,140 keep@84,204*.95 horse@168,238*.95#w.d keeper@244,242/lancelot
 T8a|The Jester's Trick|Everybody looks at him|^l,140 tent@90,206*1.15#r.g tent@176,214*.7#y.p keeper@226,242#r.g/jester
 T8b|Lady of the Lake|A hand holds out a sword|^a,140 mountain@70,194*.75 mountain@230,192*.7 lake@150,232*1.05 lady@150,228*1.25
