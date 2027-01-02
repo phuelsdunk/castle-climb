@@ -49,7 +49,7 @@ const A={
 'anchor@90':()=>V('-4,0 4,0 4,-98 -4,-98','d'),
 };
 // What looks the same from every side: things turned on a wheel, trees and hills. A tower only loses its door
-const ROUND=/^(tower|pine|pawn|palm|fruit|cypress|bishop|barrel|hut|tent|queen|king|bush|tree|toadstool|birch|mountain|volcano|hill|oak|light|keep|clock|crown|lake|flowers|reeds|jar|pot|amphora|haystack)$/,TILT=.309;
+const ROUND=/^(tower|pine|pawn|palm|fruit|cypress|bishop|barrel|hut|tent|queen|king|bush|tree|toadstool|birch|mountain|volcano|hill|oak|light|keep|clock|crown|lake|flowers|reeds|jar|pot|amphora|haystack|stupa)$/,TILT=.309;
 // A whole place from another side, put together from its ground plan: for every thing how far to the front its middle is, how high it stands and how deep it reaches (half). From behind every outline comes back the other way round; from the side only places whose things are all ROUND or sketched above
 // a sketch of angles.js in the colours of this place instead of the usual ones of the thing
 function dyed(n,h,...to){const d=[...T[n].toString().split('=>')[0].matchAll(/=\s*'(\w)'/g)].map(x=>x[1]);to.forEach((c,j)=>{if(c&&C[d[j]])h=h.replaceAll(C[d[j]],'@'+j)});to.forEach((c,j)=>{h=h.replaceAll('@'+j,C[c]||c)});return h}

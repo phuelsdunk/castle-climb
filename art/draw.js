@@ -360,6 +360,37 @@ ring:(a='r',b='b',o)=>{const k=o.stone?'s':o.hedge?'v':'n',post=(x,y,h)=>o.hedge
 lists:(a='r',b='b')=>P('M-132 2 C-120 -24 120 -24 132 2 C120 16 -120 16 -132 2Z','c',{nohatch:1,tex:'dot'})+g('translate(-74 -10)',rider(a,'w'))+g('translate(74 -10) scale(-1 1)',rider(b,'y'))+L('M-96 -6 H96 M-96 -16 H96',5)+L('M-96 -6 H96 M-96 -16 H96',2.6,'w')+rep(9,i=>R(-98+i*24,-22,5,26,i%2?a:b,{flat:1,w:1.3})),
 table:(a='g',b='w',o)=>g('translate(0 -28) scale(.72)',T.board(a,b,{}))+g('translate(-20 -44) scale(.46)',piece('king','w'))+g('translate(4 -40) scale(.46)',piece('knight','w'))+g('translate(22 -46) scale(.46)',piece('queen','d'))+R(-46,-28,92,8,'n')+L('M-36 -20 L-42 4 M36 -20 L42 4',5,'q')+g('translate(-66 2)',P('M-16 -26 L16 -26 L16 0 L-16 0Z','n',{tex:'log'})+g('translate(0 -22)',T.folk('r','n',{})))+g('translate(66 2)',P('M-16 -26 L16 -26 L16 0 L-16 0Z','n',{tex:'log'})+g('translate(0 -22)',T.folk('b','y',{}))),
 stand:(a='r',b='w')=>R(-46,-52,92,52,'n',{tex:'plank'})+R(-42,-48,84,30,'k',{flat:1})+crowd(-35,-38,9,8.800)+crowd(-31,-26,8,8.800)+rep(7,i=>P(`M${-52+i*15} -52 L${-44+i*12.6} -76 L${-31.400+i*12.6} -76 L${-37+i*15} -52 Q${-44.500+i*15} -45 ${-52+i*15} -52Z`,i%2?b:a,{nohatch:1}))+flag(-44,-76,12,a)+flag(44,-76,12,a),
+// --- the twelve places that looked too much like another one (January 2027)
+sleigh:(a='r')=>L('M-46 0 H40 Q58 0 56 -16 M-28 0 V-12 M24 0 V-12',5)+L('M-46 0 H40 Q58 0 56 -16 M-28 0 V-12 M24 0 V-12',2.4,'y')+P('M-46 -56 C-34 -50 -30 -34 -14 -32 L24 -32 C34 -32 40 -40 46 -42 C48 -22 36 -12 22 -12 L-28 -12 C-46 -14 -44 -36 -46 -56Z',a)+L('M-34 -24 Q0 -18 34 -24',2,'y'),
+triumph:(a='w')=>R(-66,-88,132,90,a,{tex:'brick'})+R(-72,-96,144,10,a)+arch(0,2,38,68)+arch(-46,2,20,44)+arch(46,2,20,44)+R(-60,-116,120,20,a)+[-26,26,-62,62].map(x=>R(x-4,-84,8,84,a,{nohatch:1})).join('')+[-42,-14,14,42].map((x,i)=>g(`translate(${x} -116) scale(.62)`,piece('knight','y'))).join(''),
+stupa:(a='w')=>R(-76,-16,152,18,a,{tex:'brick'})+P('M-62 -16 C-66 -86 66 -86 62 -16Z',a)+L('M-60 -32 H60',1.4)+R(-13,-80,26,13,a)+L('M0 -80 V-112',3)+[0,1,2].map(i=>E(0,-90-i*9,15-i*4,3.4,'y',{nohatch:1,w:1.3})).join('')+arch(0,2,24,36),
+boxtrap:(a='n')=>L('M31 0 L27 -42',5)+L('M31 0 L27 -42',2.6,'c')+V('-40,0 -65,-41 6,-85 31,-44',a,{tex:'log'})+V('-40,0 31,-44 29,-37 -36,4','k',{flat:1})+g('translate(8 4) scale(.5)',T.gem('y')),
+rockhall:(a='s')=>P('M-98 0 L-90 -46 L-76 -62 L-70 -96 L-44 -112 L-20 -138 L16 -128 L40 -134 L66 -98 L82 -84 L88 -40 L98 0Z',a)+L('M-76 -62 L-62 -50 M66 -98 L60 -84 M-20 -138 L-14 -118',1.2)+V('-54,-74 0,-102 54,-74',a,{nohatch:1})+R(-50,-74,100,76,'k',{flat:1})+[-42,-19,19,42].map(x=>R(x-7,-68,14,68,a)+R(x-10,-74,20,7,a,{nohatch:1})).join('')+arch(0,2,20,46,'y'),
+hops:(a='l')=>[-60,-30,0,30,60].map((x,i)=>L(`M${x} 0 V${-104+(i%2)*8}`,4.4)+L(`M${x} 0 V${-104+(i%2)*8}`,2,'n')+rep(6,j=>E(x+(j%2?6:-6),-14-j*15,9.5,8,'g',{nohatch:1,w:1.2}))+rep(5,j=>P(`M${x+(j%2?-7:7)} ${-28-j*15} c-5 3 -5 9 0 13 c5 -4 5 -10 0 -13Z`,a,{flat:1,w:1.1}))).join('')+L('M-60 -104 L-30 -96 L0 -104 L30 -96 L60 -104',1.3),
+oast:(a='r',b='w')=>hs(30,0,46,40,28,a,'o',{d:34,nodoor:1})+P('M-46 -56 L-46 0 Q-22 8 2 0 L2 -56Z','o',{tex:'brick'})+P('M-51 -54 Q-22 -46 7 -54 L-14 -112 L-30 -112Z',a,{tex:'tile'})+P('M-31 -111 L-34 -124 L-14 -138 L-12 -111Z',b,{nohatch:1})+door(-22,3,15,26),
+izba:(a='r',b='n')=>{const shut=(x,y)=>R(x-14,y-17,6,17,'b',{nohatch:1,w:1.2})+R(x+8,y-17,6,17,'b',{nohatch:1,w:1.2})+sq(x,y,15,17)+V(`${x-11},${y-17} ${x},${y-25} ${x+11},${y-17}`,'w',{nohatch:1,w:1.2});
+ return V('40,0 92,-13 92,-61 40,-48',b,{sh:.05,tex:'log'})+V('-50,0 -50,-48 -5,-96 40,-48 40,0',b,{tex:'log',sh:.8})+V('-5,-96 47,-109 100,-58 46,-43',a,{tex:'tile',sh:.75})
+ +L('M-58 -40 L-5 -96 L48 -40',7)+L('M-58 -40 L-5 -96 L48 -40',4,'w')+rep(5,i=>E(-50+i*9,-43+i*-9.5+4,2.6,2.6,'y',{flat:1,w:1}))+rep(5,i=>E(40-i*9,-43+i*-9.5+4,2.6,2.6,'y',{flat:1,w:1}))
+ +shut(-27,-16)+shut(17,-16)+sq(-5,-54,12,14)+R(56,-38,11,15,'y',{nohatch:1,w:1.3})+R(74,-43,11,15,'y',{nohatch:1,w:1.3})+R(56,-118,13,26,'s',{tex:'brick',nohatch:1})+smoke(62,-126)
+ +L('M-5 -96 V-110',3)+g('translate(-5 -106) scale(.24)',piece('knight',a))},
+bullring:(a='o',b='w')=>{const rx=98,ry=34,cy=-56,pt=(t,k=1)=>[rx*k*Math.cos(t),cy+ry*k*Math.sin(t)];
+ return E(0,cy,rx,ry,b)+E(0,cy,rx-7,ry-5,a,{nohatch:1})+E(0,cy+5,rx-17,ry-9,'c',{tex:'dot',nohatch:1})
+ +rep(9,i=>{const t=Math.PI*(1.1+.8*i/8),[x,y]=pt(t,.9);return arch(x,y+8,9,13)})
+ +[[-62,-42,'w',-1],[-23,-50,'k',-1],[23,-50,'w',1],[62,-42,'k',1]].map(([x,y,c,f])=>g(`translate(${x} ${y}) scale(${.68*f} .68)`,piece('knight',c))).join('')
+ +P('M-98 -56 C-92 -12 92 -12 98 -56 L98 -14 C90 30 -90 30 -98 -14Z',b,{tex:'brick'})+P('M-98 -56 C-92 -12 92 -12 98 -56 L98 -48 C92 -3 -92 -3 -98 -48Z',a,{tex:'tile',nohatch:1})
+ +[-82,-58,58,82].map(x=>{const y=8-Math.abs(x)*.17;return arch(x,y,15,25)}).join('')
+ +[-88,88].map(x=>flag(x,-70,15,x<0?'r':'y')).join('')
+ +R(-30,-26,60,42,b,{tex:'brick'})+P('M-34 -24 C-32 -33 -14 -31 -10 -38 Q0 -47 10 -38 C14 -31 32 -33 34 -24Z',a)+arch(0,17,26,36)+P('M-13 17 V-8 L-5 -3 V20Z','r',{tex:'plank',nohatch:1})+P('M13 17 V-8 L5 -3 V20Z','r',{tex:'plank',nohatch:1})},
+chhatri:(a='y',b='w')=>{const small=x=>R(x-13,-52,4,34,b,{nohatch:1,w:1.3})+R(x+9,-52,4,34,b,{nohatch:1,w:1.3})+R(x-16,-57,32,6,b,{nohatch:1})+g(`translate(${x} -57)`,roof(0,0,22,'onion',a));
+ return V('-92,0 92,0 84,-10 -84,-10',b)+R(-80,-18,160,8,b,{tex:'brick'})+rep(3,i=>R(-17-i*4,-14+i*6,34+i*8,6,b,{nohatch:1,w:1.3}))
+ +small(-62)+small(62)+R(-34,-68,68,50,'#b98a72',{nohatch:1})+g('translate(0 -18) scale(.68)',piece('queen','w'))
+ +[-38,-22,14,30].map(x=>R(x,-68,8,50,b,{nohatch:1})).join('')+P('M-14 -68 Q-14 -58 -22 -56 V-68Z',b,{nohatch:1,w:1.2})+P('M14 -68 Q14 -58 22 -56 V-68Z',b,{nohatch:1,w:1.2})
+ +V('-52,-64 52,-64 42,-74 -42,-74',a,{nohatch:1})+R(-38,-84,76,11,b)+rep(5,i=>V(`${-32+i*16},-78 ${-28+i*16},-82 ${-24+i*16},-78 ${-28+i*16},-74`,'p',{flat:1,w:1}))+roof(0,-84,46,'onion',a)},
+gatebridge:(a='b',b='s')=>P('M-128 -2 L-128 -34 C-70 -52 10 -54 62 -50 L62 -2 L34 -2 C32 -34 -8 -34 -12 -2 L-34 -2 C-38 -32 -80 -30 -84 -2Z',b,{tex:'brick'})+P('M-128 -34 C-70 -52 10 -54 62 -50 L62 -58 C10 -62 -70 -60 -128 -42Z',b,{nohatch:1})
+ +R(60,-112,60,66,'w',{tex:'brick'})+P('M46 4 L50 -50 H130 L134 4Z',b,{tex:'brick'})+P('M46 -50 H134 V-43 H46Z',b,{nohatch:1})+grid(90,-50,28,38)+win(78,-94,9,13,'y')+win(102,-94,9,13,'y')+wall(56,-110,68,10,'w')+V('58,-118 90,-160 122,-118',a,{tex:'tile'})+ball(90,-163)+flag(90,-164,14,'r')
+ +g('translate(-26 -50) scale(.92)',piece('knight','k')),
+rope:()=>K('M0 -34 Q30 -2 78 -12',2.6,'c')+E(80,-11,6,3,'c',{nohatch:1,w:1.2}),
+hangnet:()=>L('M-73 -120 L0 -104 L73 -120',4)+L('M-73 -120 L0 -104 L73 -120',2,'c')+P('M0 -104 C-12 -84 -46 -66 -42 -34 C-38 -6 38 -6 42 -34 C46 -66 12 -84 0 -104Z',MODE==='sketch'?'none':'#efe2bd',{flat:1})+L('M-9 -92 Q0 -88 9 -92 M-26 -74 Q0 -64 26 -74 M-40 -54 Q0 -40 40 -54 M-42 -34 Q0 -20 42 -34 M0 -104 C-30 -72 -24 -32 -14 -14 M0 -104 C30 -72 24 -32 14 -14 M0 -104 V-13',1.4),
 });
 // one place: its ground, then its parts from back to front
 function draw(key,line,mode){
