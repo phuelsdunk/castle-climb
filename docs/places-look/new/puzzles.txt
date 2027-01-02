@@ -28,7 +28,7 @@ T21|The Swift Verdict|The judge needs only one word|^l,140 hall@110,202*1.05#b.w
 T22|The Unwatched Vault|The chest stands open to all|^l,140 cave@110,206*1.25 chest@110,234*.7 coins@170,242*.6 keeper@238,242#b.w/traveller
 T23|Coronation Tower|The last step leads to the crown|^l,140 tower@110,208*1.2#b.c/cone stairs@172,232*.6#s crown@176,182*.5 keeper@234,242/squire
 T24|The Tailor's Pin|Pinned down, and it can't move|^l,140 shop@110,206*1.05#p.w needle@182,236*.75 pin@58,238*.7 keeper@238,242#p.t/traveller
-T25|Old King's Rest|The king sleeps for good|^s,140 cypress@48 cypress@98,206*.8 coffin@140,236*1.1 church@196,196*.8#d.s keeper@244,242#n.q/monk
+T25|Old King's Rest|The king sleeps for good|^s,140 cypress@48 cypress@98,206*.8 church@196,196*.8#d.s coffin@140,236*1.1 keeper@244,242#n.q/monk
 T26|The Hollow Haystack|Move the hay, and somebody jumps out|^l,140 barn@76,196*.8#r.n hollowhay@150,232*1.05 keeper@240,242/farmer
 T27|The Rabbit Snare|One step too far|^l,140 vines@70,186*.7 cypress@272,200*.9 snare@110,236*1.15 rabbit@150,240*.6 keeper@236,242/hunter
 T28|The Sword Bridge|Lancelot has to cross a blade|^a,140 river@150,232*1 tower@50,206*.8#d.s/cren tower@250,206*.8#d.s/cren swordbridge@150,214*1 keeper@150,206/lancelot/bare
@@ -44,7 +44,7 @@ T35|The King in the Mountain|The old king sleeps till he is called|^s,140 rockha
 T36|The Loose Shutter|It swings aside, and an arrow flies out|^s,140 house@80,200*.95#d.s shutter@164,240*.95#n keeper@242,242#d.r/crossbowman
 T37|The Fishing Weir|In is easy, out is not|^a,140 river@150,222*1 fence@130,222*1.2 fish@80,246*.6 net@196,210*.75 keeper@246,240/fisher
 T38|Tell's Square|The arrow goes through the apple|^s,140 timber@66,202*.85#r.w mountain@214,186*.7 applepost@104,242*1 keeper@232,242/tell
-T39|The Burnt Bridge|No way back, but the army is safe|^s,140 river@150,232*1 footbridge@130,222*1.4#k fire@80,192*.7 fire@180,190*.8 keeper@246,240#r.k/guard
+T39|The Burnt Bridge|No way back, but the army is safe|^s,140 river@150,232*1 footbridge@130,222*1.4#k fire@84,184*.7 fire@176,184*.7 keeper@246,240#r.k/guard
 T3a|The False Alarm|He cries wolf, and the guard runs off|^s,140 tower@104,206*1.1#n.s/cren sheep@52,240*.6 wolf@176,236*.7 keeper@244,242#r.n/piper
 T3b|Moth and Candle|The light pulls it in|^s,140 tower@76,204*.9#p.s/cone candle@160,238*1.15 moth@206,120*.8 keeper@242,242#p.p/wizard
 T40|The Two-Headed Dragon|Two heads, two victims at once|^s,140 cave@150,196*1.7 dragonhead@138,234*1.1 dragonhead@164,234*-1.1
