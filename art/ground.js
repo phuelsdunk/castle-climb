@@ -17,12 +17,13 @@ export const level=(w,L)=>Object.entries(w.at).filter(([i])=>L[i]).map(([i,[x,y]
 export function island(w,buf,spots=[]){const NX=w.w/C,NY=w.h/C,raw=new Uint16Array(buf,0,NX*NY),inside=new Int8Array(buf,2*NX*NY),g=Float32Array.from(raw,v=>16+max(0,v/64-16)*1.25) /* hills a little higher, so that they stand out in a drawing */,rock=rocks(w);
  const at=(f,o)=>(x,y)=>{x/=C;y/=C;const a=lim(floor(x),0,NX-2),b=lim(floor(y),0,NY-2),u=lim(x-a),v=lim(y-b),i=b*NX+a;return((f[i]*(1-u)+f[i+1]*u)*(1-v)+(f[i+NX]*(1-u)+f[i+NX+1]*u)*v)*o},low=at(g,1),F=at(inside,1);
  const wet=new Uint8Array(NX*NY);for(const r of w.rivers)for(const[x,y]of r.p)for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)wet[(round(y/C)+b)*NX+round(x/C)+a]=1;
+ // the beach runs out to the sea: before the ground is made level, or it would slope through the places by the water
+ for(let n=0;n<g.length;n++){g[n]=max(0,g[n]-16*(1-lim(inside[n]/40)));if(inside[n]<=3)wet[n]=1}
  const was=Float32Array.from(g),base=at(was,1),key=new Float32Array(NX*NY).fill(2);
  // the ground around a stop belongs to its own place
  const mine=new Map;spots.forEach(([,,,,x,y],k)=>{if(x!==undefined)for(let j=Math.ceil((y-44)/C);j<=(y+44)/C;j++)for(let i=Math.ceil((x-44)/C);i<=(x+44)/C;i++)mine.set(j*NX+i,k)});
- for(const[k,[x,y,a,b]]of spots.entries()){const h=base(x,y),E=46;for(let j=Math.ceil((y-b-E)/C);j<=(y+b+E)/C;j++)for(let i=Math.ceil((x-a-E)/C);i<=(x+a+E)/C;i++){const n=j*NX+i,X=i*C-x,Y=j*C-y,d=hypot(X,Y),q=(Y<0?(abs(X/a)**3+abs(Y/b)**3)**(1/3):hypot(X/a,Y/b))||.001,t=max(0,d-d/q)/E;if(t>=1||wet[n]||t+q/1e3>=key[n]||(mine.get(n)??k)!==k)continue;key[n]=t+q/1e3; /* two that share it: the nearer one */ g[n]=h+(was[n]-h)*ease(t)}}
+ for(const[k,[x,y,a,b]]of spots.entries()){const h=base(x,y),E=46;for(let j=Math.ceil((y-b-E)/C);j<=(y+b+E)/C;j++)for(let i=Math.ceil((x-a-E)/C);i<=(x+a+E)/C;i++){const n=j*NX+i,X=i*C-x,Y=j*C-y,d=hypot(X,Y),q=(Y<0?(abs(X/a)**3+abs(Y/b)**3)**(1/3):hypot(X/a,Y/b))||.001,t=max(0,d-d/q)/E;if(t>=1||wet[n]&&was[n]<=h /* a bank or the sea's edge may sink, never rise */||t+q/1e3>=key[n]||(mine.get(n)??k)!==k)continue;key[n]=t+q/1e3; /* two that share it: the nearer one */ g[n]=h+(was[n]-h)*ease(t)}}
  // nothing of the land hides a stop: a hill in front of one is only as high as you can look over (the last two of spots)
  for(const[,,,,x,y]of spots)if(x!==undefined){const h=low(x,y);for(let j=Math.ceil((y+20)/C);j<=(y+460)/C&&j<NY;j++)for(let i=Math.ceil((x-120)/C);i<=(x+120)/C&&i<NX;i++){if(i<0)continue;const n=j*NX+i,top=h+max(0,j*C-y-44)*.6;if(g[n]>top&&!wet[n])g[n]=top+(g[n]-top)*ease(lim((abs(i*C-x)-50)/70))}}
- // the beach runs out to the sea
- const high=(x,y)=>max(0,low(x,y)-16*(1-lim(F(x,y)/40)))+rock(x,y)[0];
+ const high=(x,y)=>low(x,y)+rock(x,y)[0];
  return{w,NX,NY,F,rock,high,low:(x,y)=>max(0,low(x,y)-16)}}

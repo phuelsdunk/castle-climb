@@ -109,7 +109,7 @@ async function land(n,w){lines??=json('places').catch(e=>{lines=null;throw e});c
  // a place stands behind its stop, where it covers no floor (docs/places-look/clear.mjs). Both need level ground
  const g=island(w,buf,level(w,L)),o={n,x:ox,y:oy,high:g.high,places:new Map(),cells:[],ways:{},growing:null};
  const{F,rock,NX,NY}=g,A=ceil(w.w/SPOT),B=ceil(w.h/SPOT),sd=new Uint8Array(A*B*4),wet=new Float32Array(A*B).fill(-32);
- const draw=(l,R,f)=>{for(let i=1;i<l.length;i++){const[a,b]=[l[i-1],l[i]],X=b[0]-a[0],Y=b[1]-a[1],Q=X*X+Y*Y||1;for(let y=max(0,floor((min(a[1],b[1])-R)/SPOT));y<=min(B-1,(max(a[1],b[1])+R)/SPOT);y++)for(let x=max(0,floor((min(a[0],b[0])-R)/SPOT));x<=min(A-1,(max(a[0],b[0])+R)/SPOT);x++){const px=(x+.5)*SPOT-a[0],py=(y+.5)*SPOT-a[1],u=lim((px*X+py*Y)/Q);f(y*A+x,hypot(px-X*u,py-Y*u),i-1+u)}}};
+ const draw=(l,R,f,not=[])=>{for(let i=1;i<l.length;i++){const[a,b]=[l[i-1],l[i]];if(not.some(p=>hypot(p[0]-a[0],p[1]-a[1])<25))continue;const X=b[0]-a[0],Y=b[1]-a[1],Q=X*X+Y*Y||1;for(let y=max(0,floor((min(a[1],b[1])-R)/SPOT));y<=min(B-1,(max(a[1],b[1])+R)/SPOT);y++)for(let x=max(0,floor((min(a[0],b[0])-R)/SPOT));x<=min(A-1,(max(a[0],b[0])+R)/SPOT);x++){const px=(x+.5)*SPOT-a[0],py=(y+.5)*SPOT-a[1],u=lim((px*X+py*Y)/Q);f(y*A+x,hypot(px-X*u,py-Y*u),i-1+u)}}};
  for(const r of w.rivers)draw(r.p,58,(i,d,t)=>{const a=floor(t),e=min(a+1,r.p.length-1);wet[i]=max(wet[i],wide(r,a)+(wide(r,e)-wide(r,a))*(t-a)-d)});
  for(let y=0;y<B;y++){if(!(y%32))await pause();for(let x=0;x<A;x++){const i=y*A+x;sd[i*4]=lim(round(F((x+.5)*SPOT,(y+.5)*SPOT)+128),0,255);sd[i*4+1]=lim((wet[i]+32)*4,0,255);sd[i*4+3]=255}}
  // the colours of the lands run into each other at their borders; woods are darker, so that they still show from far away
@@ -130,12 +130,12 @@ async function land(n,w){lines??=json('places').catch(e=>{lines=null;throw e});c
  for(let b=0;b<NY;b++)for(let a=0;a<NX;a++){const i=(b+round(oy/C))*SX+a+round(ox/C);if(a+round(ox/C)>=0&&a+round(ox/C)<SX&&b+round(oy/C)>=0&&i<shore.length&&i>=0)shore[i]=min(shore[i],dist[b*NX+a])}deep.needsUpdate=true;
  // the roads, a spot every 9 steps. A bridge lifts them
  w.ways.forEach((e,i)=>o.ways[i]={l:fine(e.pts,9).map(([x,y])=>{let z=g.high(x,y);for(const b of w.bridges){const d=hypot(b[0]-x,b[1]-y);if(d<33)z=max(z,g.high(b[0],b[1])+12-9*(d/33)**2)}return[x,y,z]})});
- o.draw=draw;
+ o.draw=(l,R,f)=>draw(l,R,f,w.bridges); // no road under a bridge, or it shows through the arch
  o.bridges=w.bridges.map(b=>{let m=1e9,i=0;w.ways.forEach((_,k)=>{o.ways[k].l.forEach(p=>{const d=hypot(p[0]-b[0],p[1]-b[1]);if(d<m){m=d;i=k}})});return[i,b]}); // which road each bridge carries
  // what always stands there
- const clear=stops.flatMap(([i,[x,y]])=>{const[,,,,a,b,c]=L[i]||[];return[[x,y,44],...c?[[x+a+c[0],y-b+c[1],c[2]+16]]:[]]});
+ const clear=stops.flatMap(([i,[x,y]])=>{const[,A,B,,a,b,c]=L[i]||[];return[[x,y,44],...A?[[x+a,y-b-B*.35,A*.6]]:[],...c?[[x+a+c[0],y-b+c[1],c[2]+16]]:[]]});
  const put=(l,x,y,k=1,z)=>{if(l&&(z!==undefined||g.rock(x,y)[0]<14)){ // nothing grows on bare rock
- if(z===undefined&&clear.some(([X,Y,A])=>{if(abs(x-X)>A||y-Y<-22||y-Y>400)return false;const d=y-Y-(g.high(x,y)-g.high(X,Y))/Math.tan(TILT*PI/180);return d>-22&&d<72}))return; // and nothing in front of a floor or of people, as you see it with north up
+ if(z===undefined&&clear.some(([X,Y,A])=>{if(abs(x-X)>A||y-Y<-22||y-Y>400)return false;const d=y-Y-(g.high(x,y)-g.high(X,Y))/Math.tan(TILT*PI/180);return d>-22&&d<72}))return; // and nothing in front of a floor, a building or people, as you see it with north up
  const t=kind(l[0],l[2]);t.still.push({x:x+ox,y:y+oy,z:z??g.high(x,y),k:l[1]*k,a:0,r:abs(sin(x*12.9898+y*78.233)*43758.5453)%1})}},of=(x,y)=>THEME[who(x,y)];
  for(const[x,y,k,v]of w.t)put(of(x,y).t[v],x,y,k);for(const[x,y,k]of w.o)put(of(x,y).o,x,y,k);for(const[x,y,i]of w.A)put(of(x,y).more[i]||THINGS[i],x,y);for(const[x,y]of w.S0)put(['stones',.34],x,y);for(const[i,x,y,k]of w.sea)put(SEA[i],x,y,k,0);for(const v of Object.values(w.vents))put(['puff',.6],v[0],v[1],1,g.low(v[0],v[1])+v[2]*1.12);
  for(const[i,[x,y]]of stops){const[s,half,rz,line,side,back]=L[i],X=x+side,Y=y-back;o.places.set(i,{key:i,line,s,side,back,x:X+ox,y:Y+oy,z:g.high(X,Y)+1.2,r:max(half,rz)+20,n:places.length+1});places.push(o.places.get(i))}

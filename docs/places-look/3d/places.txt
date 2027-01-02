@@ -380,7 +380,7 @@ S54|^l,142,60 cow@80,172*1.1 sheep@160,174*1 cow@232,172*-.9 lists@150,232#r.w
 S55|^s,140,60 fort@150,178*.9#d keep@150,170*.95#k duel@150,246*.95#k.r/halberds
 S51|^s,140,60 tower@60,178*.9#p.s tower@240,178*.9#p.s raven@150,170*1.5 duel@150,246*.95#k.p/swords
 G50|^l,140,68 light@150,158*1.15 bush@70,170#g.r bush@230,170#g.r duel@150,246*.95#r.b/rapiers
-G51|^a,140,60 ladder@96,172*.9 ship@156,174*1 hammer@252,178*.7 duel@150,246*.95#n.b/hammers
+G51|^l,140,60 ladder@96,172*.9 ship@156,174*1 hammer@252,178*.7 duel@150,246*.95#n.b/hammers
 G52|^a,140,60 cliff@150,180*1.3#w gull@110,92*1 gull@180,94*-1.1 gulls@40,62 duel@150,246*.95#n.b/spears
 G54|^s,140,68 timber@80,164*.8#p.w timber@220,164*.8#n.w lamp@44,166*.9 lamp@150,162*1.2 lamp@262,166*.9 duel@150,246*.95#y.b/halberds
 G57|^l,140,68 gate@150,146*1.2#b.s/cren pond@150,162*1.7 duel@150,246*.95#b.t/nets
