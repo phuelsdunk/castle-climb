@@ -13,10 +13,10 @@ const covers=(P,s,[X0,Y0],side,back,floors,ups)=>{const c=new Set;for(const[a,b,
 const WET=/^(pier|ship|boat|gulls|whale|heron|reeds)$/,stood=new Map(),feet=(i,line)=>{const k=i+line;if(!stood.has(k)){const b=place(i,line),l=parse(i,line).list;stood.set(k,b.parts.map((p,n)=>{const m=new Map;if(!p.y)for(const[x,y,z]of p.sk)if(y<6){const X=x+p.x,Z=z+p.z-(b.zc||0);m.set((X/7|0)+','+(Z/7|0),[X,Z])}return[WET.test(l[n].n),[...m.values()],l[n].n]}).filter(p=>p[1].length))}return stood.get(k)};
 // who a place is about: where its people stand, at size 1 [x, z, half the width]. Nothing may hide them either
 const CREW=/^(keeper|duel|lists|mermaid|dragonhead|sleeper|lady)$/,crew=(i,line)=>{const f=feet(i,line).filter(p=>CREW.test(p[2])).flatMap(p=>p[1]);if(!f.length)return;const X=f.map(p=>p[0]),Z=f.map(p=>p[1]),a=min(...X),b=max(...X);return[(a+b)/2,(min(...Z)+max(...Z))/2,min(60,(b-a)/2)]};
-// where the land hides them: [part of them, the spots of the land in front]. X, Y: where the building stands
-const veiled=(g,c,s,X,Y)=>{if(!c)return[0,[]];const h=g.high(X,Y)+1.2,hit=[];for(const u of[-1,0,1])for(const up of[12,36]){const x=X+(c[0]+u*c[2])*s,y=Y+c[1]*s;for(let d=12;d<400;d+=8)if(g.high(x,y+d)>h+up*s+d/COT){hit.push([x,y+d]);break}}return[hit.length/6,hit]};
-// where a mountain stands on a tenth or more of something that belongs to the place: the spots there
-const buried=(g,f,s,X,Y)=>{const h=g.high(X,Y)+10;return f.flatMap(([,l])=>{const hit=l.map(([x,y])=>[X+x*s,Y+y*s]).filter(([x,y])=>g.rock(x,y)[0]&&g.high(x,y)>h);return hit.length>l.length/10?hit:[]})};
+// where the land hides them or stands above their feet: [part of them, the spots of the land in front]. X, Y: where the building stands
+const veiled=(g,c,s,X,Y)=>{if(!c)return[0,[]];const h=g.high(X,Y)+1.2,hit=[];for(const u of[-1,0,1])for(const up of[12,36]){const x=X+(c[0]+u*c[2])*s,y=Y+c[1]*s;for(let d=0;d<400;d+=8)if(g.high(x,y+d)>h+(d?up*s+d/COT:2)){hit.push([x,y+d]);break}}return[hit.length/6,hit]};
+// where a mountain stands on a tenth or more of something that belongs to the place, or at all on its people and their sand: the spots there
+const buried=(g,f,s,X,Y)=>{const h=g.high(X,Y);return f.flatMap(([,l,n])=>{const crew=CREW.test(n),hit=l.map(([x,y])=>[X+x*s,Y+y*s]).filter(([x,y])=>g.rock(x,y)[0]&&g.high(x,y)>h+(crew?2:10));return hit.length>l.length/(crew?50:10)?hit:[]})};
 // what lies on the ground, in squares of 8 dots: 1 water, 2 road
 const M=8,soil=(w,F)=>{const W=Math.ceil(w.w/M),H=Math.ceil(w.h/M),m=new Uint8Array(W*H),dot=(x,y,r,v)=>{for(let j=Math.floor((y-r)/M);j<=(y+r)/M;j++)for(let i=Math.floor((x-r)/M);i<=(x+r)/M;i++)if(i>=0&&j>=0&&i<W&&j<H&&hypot((i+.5)*M-x,(j+.5)*M-y)<=r)m[j*W+i]|=v};
  for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(F((i+.5)*M,(j+.5)*M)<=3)m[j*W+i]=1;
@@ -24,10 +24,10 @@ const M=8,soil=(w,F)=>{const W=Math.ceil(w.w/M),H=Math.ceil(w.h/M),m=new Uint8Ar
  for(const v of w.rivers)line(v.p,k=>wide(v,k)+2,1);for(const e of w.ways)line(e.pts,()=>7,2);return(x,y)=>m[(y/M|0)*W+(x/M|0)]||0};
 // how badly a building stands there: the part that is worst off in water, on a road, in rock or in the air [0 to 1]. hill: does it stand on a volcano, then the rock is its own
 const stands=(P,s,X,Y,on,rock,hill)=>{const h=hill?0:rock(X,Y)[0],o=[0,0,0];for(const[wet,f]of P){let a=0,b=0,c=0;for(const[x,z]of f){const q=on(x*s+X,z*s+Y);if(q&1&&!wet)a++;if(q&2)b++;if(!hill&&abs(rock(x*s+X,z*s+Y)[0]-h)>14)c++}o[0]=max(o[0],a/f.length);o[1]=max(o[1],b/f.length);o[2]=max(o[2],c/f.length)}return o};
-const BAD=[.05,.6,.4],poor=o=>o.some((v,k)=>v>BAD[k]); // so much of a part may stand in water, on a road or in rock
+const BAD=[.05,.6,.15],poor=o=>o.some((v,k)=>v>BAD[k]); // so much of a part may stand in water, on a road or in rock
 const near=(w,ids,i)=>ids.filter(j=>j!==i&&abs(w.at[j][0]-w.at[i][0])<300&&abs(w.at[j][1]-w.at[i][1])<480);
 // where the land hides a floor: [part of it, the spots of the land in front]
-const behind=(g,[x,y])=>{const h=g.high(x,y)+TOP,hit=[];let all=0;for(let a=-28;a<=28;a+=7)for(let b=-28;b<=28;b+=7)if(a*a+b*b<=800){all++;for(let d=8;d<520;d+=8)if(g.high(x+a,y+b+d)>h+d/COT){hit.push([x+a,y+b+d]);break}}return[hit.length/all,hit]};
+const behind=(g,[x,y])=>{const h=g.high(x,y)+TOP,hit=[];let all=0;for(let a=-28;a<=28;a+=7)for(let b=-28;b<=28;b+=7)if(a*a+b*b<=800){all++;for(let d=0;d<520;d+=8)if(g.high(x+a,y+b+d)>h+d/COT){hit.push([x+a,y+b+d]);break}}return[hit.length/all,hit]};
 // what still hides a floor on an island or stands in water, in words. fine: every spot, as when the places were set
 export function hidden(n,w,L,fine){const g=ground(n,w)(L),on=soil(w,g.F),ids=Object.keys(w.at).filter(i=>L[i]),out=[];for(const i of ids){const[s,,,line,side,back]=L[i],[x,y]=w.at[i],P=spots(i,line,fine),h=g.high(x+side,y-back)+1.2,all=[i,...near(w,ids,i)];for(const j of all)if(covers(P,s,w.at[i],side,back,[w.at[j]],[h-g.high(...w.at[j])])>=FEW)out.push(`${i} covers the floor of ${j}`);const wet=stands(feet(i,line),s,x+side,y-back,on,g.rock,1)[0];if(wet>BAD[0])out.push(`${i} stands in water (${round(wet*100)}%)`);if(veiled(g,crew(i,line),s,x+side,y-back)[0]>.4)out.push(`the land hides who stands at ${i}`);if(behind(g,w.at[i])[0]>.08)out.push(`the land hides the floor of ${i}`)}return out}
 const inE=(x,y,cx,cy,a,b)=>((x-cx)/a)**2+((y-cy)/b)**2<1;
@@ -44,7 +44,7 @@ export function clear(n,w,L){const make=ground(n,w),ids=Object.keys(w.at).filter
    for(const k of[1,.92,.85,.78,.7,.62])for(let a=-120;a<=120;a+=6){let b=Math.ceil(now(i)*k);for(let t=0;t<3;t++)b=max(b,Math.ceil(wants(a,b,k)));const cost=abs(a)*.6+b-now(i)*k+(1-k)*200+max(0,messy(i,a,b,k)-mess)*14;for(const more of[0,20,45,80,110]){if(cost+more>=best)break;let v=cost+more;const[p,q,t]=foot(a,b+more,k);v+=(p>.03?160+p*500:0)+q*50+t*60;if(v>=best)continue;const c=hides(a,b+more,k);v+=max(0,c-3)*6+(c<FEW?0:150);if(v<best)v+=unseen(a,b+more,k)*120;if(v<best){best=v;to=[a,b+more,k]}}}
    if(to[0]!==a0||to[1]!==b0||abs(to[2]-k0)>.01){bad++;set(i,...to)}}
   const g2=make(L),low=new Set;for(const i of ids){const[part,own]=behind(g2,w.at[i]),[s,,,line,a,b]=L[i],[no,them]=veiled(g2,crew(i,line),s,w.at[i][0]+a,w.at[i][1]-b),hit=[...part>.04?own:[],...no>.17?them:[],...buried(g2,feet(i,line),s,w.at[i][0]+a,w.at[i][1]-b)];if(hit.length)w.peaks.forEach(([x1,y1,x2,y2,,,,A,B],k)=>{const u=x2-x1,v=y2-y1,l=u*u+v*v;if(hit.some(([X,Y])=>{const t=l?max(0,min(1,((X-x1)*u+(Y-y1)*v)/l)):0;return hypot(X-x1-u*t,Y-y1-v*t)<max(A,B)*1.2}))low.add(k)})}
-  for(const k of low)for(const q of[5,6])w.peaks[k][q]=+(w.peaks[k][q]*.9).toFixed(1);
+  for(const k of low)for(const q of[5,6])w.peaks[k][q]=+(w.peaks[k][q]*.85).toFixed(1);
   if(!bad&&!low.size)break}
  for(const i of ids){const c=crew(i,L[i][3]);if(c)L[i].push(c.map(v=>round(v*L[i][0])))}
  const left=hidden(n,w,L,true);console.log(`${n}: ${ids.filter(i=>L[i][4]||L[i][5]!==round(now(i))).length} buildings moved, ${ids.filter(i=>L[i][0]<was[i][0]).length} smaller. ${left.join(', ')||'Every floor is clear'}`)}
