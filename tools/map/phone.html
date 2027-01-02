@@ -29,6 +29,11 @@ button:disabled{opacity:.55}
 table{width:100%;border-collapse:collapse;margin:0 0 12px;font-size:15px}
 th{text-align:start;font-weight:400}td{text-align:end;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 th,td{padding:6px 0;border-top:1px solid #c9b382;vertical-align:top}
+/* during the test the map is as big as the whole screen, also where the app around the page hides a part of it */
+.run #v{position:fixed;left:0;top:0;z-index:1;width:var(--w);height:var(--h)}
+.run #fps{max-width:calc(100vw - 24px)}
+#look{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}#look[hidden]{display:none}#look p{flex:1 1 100%;margin:0}
+button[aria-pressed=true]{background:#e6cf9a}
 @media(orientation:landscape) and (max-height:500px){body{flex-direction:row}#p{max-height:none;width:320px;flex:none;border:0;border-left:1.5px solid #3b2a1b}}
 </style>
 </head>
@@ -36,6 +41,7 @@ th,td{padding:6px 0;border-top:1px solid #c9b382;vertical-align:top}
 <main id="v"><canvas id="c" aria-label="Part of the map, with two mills that turn"></canvas><div id="fps" hidden></div><div id="w" role="status">Loading the map</div></main>
 <section id="p"><h1>Phone test</h1><p id="s" role="status">The map is being built. This can take a moment.</p>
 <table id="r" hidden><tbody></tbody></table>
+<div id="look" hidden><p>See a version on the map above:</p></div>
 <div class="b"><button id="go" disabled>Start the test</button><button id="mill" aria-pressed="true" disabled>Mills: on</button><button id="copy" hidden>Copy the results</button></div></section>
 <script type="module">
 import{world}from'./world.js';
@@ -43,50 +49,71 @@ import{json}from'./pack.js';
 const $=i=>document.getElementById(i),wait=ms=>new Promise(r=>setTimeout(r,ms)),KEY='110',NEAR=.645;
 let E,q,mills=true,busy=false,hid=false,last=null,each=null; // each: what a measurement does before every picture
 const say=t=>$('s').textContent=t;
-const mid=l=>[...l].sort((a,b)=>a-b)[l.length>>1];
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=true;else E?.run()});
 const db=Promise.race([globalThis.claude?.use?.('db')??null,wait(15000).then(()=>null)]).catch(()=>null);
 
 const ready=async()=>{do await wait(350);while(E.left());await wait(500)},home=async Z=>{E.fly(q.x,q.y-30,Z,true);await ready()};
-// how long f takes until the graphics chip has really finished, in ms. Several in one go, because phones only tell whole milliseconds
-const cost=async(f,n)=>{const g=E.gl.getContext(),px=new Uint8Array(4),end=()=>g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px),l=[];for(let k=0;k<5;k++){await wait(60);E.draw(true);end();const t=performance.now();for(let i=0;i<n;i++){f();end()}l.push((performance.now()-t)/n)}return+mid(l).toFixed(2)};
 // how smooth it really is: the time from one picture to the next, for a few seconds
 const smooth=async(f,ms=4000)=>{each=f;await wait(600);const l=[];let a=0,dots=1e9;await new Promise(ok=>{let t0;const go=t=>{t0??=t;if(a)l.push(t-a);a=t;dots=Math.min(dots,$('c').width);t-t0<ms&&!hid?requestAnimationFrame(go):ok()};requestAnimationFrame(go)});each=null;const s=[...l].sort((x,y)=>x-y),sum=l.reduce((x,y)=>x+y,0);return{fps:+(l.length*1000/sum).toFixed(1),slow5:+(s[Math.floor(s.length*.95)]??0).toFixed(1),worst:+(s.at(-1)??0).toFixed(1),dots}};
 const drift=()=>{const t=performance.now()/900;E.eye.x+=3.2*Math.cos(t)/E.eye.Z;E.eye.y+=3.2*Math.sin(t)/E.eye.Z;E.stir()};
 
-const rows=r=>[['Mills off, map standing still',r.still.fps+' fps'],['Mills on, map standing still',r.turning.fps+' fps'],['Map moving, as it is today',r.slide.fps+' fps'],['Map moving, everything repainted (what perspective needs)',r.full.fps+' fps'],['One turn of the mills',r.ms.turn+' ms'],['Painting the whole map once',r.ms.whole+' ms']];
+// Round 1: where does the time go? One thing is switched at a time, always on a picture that is painted whole, as big as the screen. Each name: [what it says in the list, switch on, switch off]
+const ROUND=1,light=l=>async()=>{E.lab.swap(l);E.stir();await ready()},hide=f=>on=>{for(const o of E.lab.scene.children)if(f(o))o.layers.mask=on?0:1;if(f.turns)for(const o of E.lab.wind.children)o.layers.mask=on?0:1};
+const small=o=>!!o.isInstancedMesh,house=o=>o.material===E.lab.thing&&!o.isInstancedMesh;house.turns=true;const pair=(f,g=f)=>[()=>f(true),()=>g(false)];
+const keep=new Map(),shader=(m,f)=>on=>{if(!keep.has(m))keep.set(m,m.fragmentShader);m.fragmentShader=on?f(keep.get(m)):keep.get(m);m.needsUpdate=true},soils=()=>E.lab.lands.map(o=>o.mat);
+// a colour and nothing else, to see what patches, hatching and grain cost
+const plainThing=()=>'precision highp float;in vec3 C,N;in vec2 S,Q,D;flat in vec4 O;layout(location=0) out vec4 a;layout(location=1) out vec4 b;void main(){vec3 n=normalize(N);float i=floor(O.x+.5);a=vec4(C,fract(O.w));b=vec4(floor(i/256.)/255.,mod(i,256.)/255.,n.x*.5+.5,n.y*.5+.5);}';
+const plainSoil=t=>t.replace('vec4 s=texture(sd,uv0),','if(px>0.){float C0=texture(sd,uv0).r*255.-128.;if(C0<0.)discard;a=vec4(texture(tint,uv0).rgb,.34);b=vec4(64./255.,2./255.,.5,.5);return;}vec4 s=texture(sd,uv0),');
+// the ink first looks at six spots around: where all lies on the same flat surface there can't be a line, and it stops
+const quick=t=>{const at='vec3 N=vec3(f.xy,thick(f));';if(t.split(at).length!==2)throw Error('ink');return t.replace(at,at+'{float y=0.;'+[.3142,1.5708,2.8274].map(a=>`{vec2 e=vec2(${(Math.cos(a)*.95).toFixed(4)},${(Math.sin(a)*.95).toFixed(4)})*unit;ivec2 A=K(p+e),B=K(p-e);vec4 q=texelFetch(d,A,0),t=texelFetch(d,B,0);if(q.xy!=m.xy||t.xy!=m.xy)y=1.;else if(!sea&&(any(greaterThan(abs(q.ba-m.ba)+abs(t.ba-m.ba),vec2(.3)))||abs(texelFetch(z,A,0).r*WORLD+texelFetch(z,B,0).r*WORLD-2.*z0)>FAR*.6))y=1.;}`).join('')+'if(y<.5)return 0.;}')};
+const ink=shader0=>on=>shader(E.lab.F,shader0)(on),noInk=t=>{const a='float k=pen(a)';if(t.split(a).length!==2)throw Error('no ink');return t.replace(a,'float k=0.')};
+const all=(...l)=>[async()=>{for(const[a]of l)await a()},async()=>{for(const[,b]of l)await b()}];
+const ss1=[()=>{E.lab.ss=1},()=>{E.lab.ss=0}],dots2=[()=>E.lab.dots(Math.min(2,devicePixelRatio)),()=>E.lab.dots(0)],lighter=[light(true),light(false)],tight=[()=>{E.lab.tight=true;E.lab.again()},()=>{E.lab.tight=false;E.lab.again()}],coarse=[()=>{E.lab.coarse=true},()=>{E.lab.coarse=false}],whole=pair(on=>soils().forEach(m=>shader(m,t=>t.replace('if(coast<0.)discard;',''))(on))),quickInk=pair(ink(quick));
+const TRIALS={today:['Everything, as today',null],
+ ss1:['Averaging off',ss1],dots2:['2 dots instead of 3',dots2],noSmall:['No trees and small things',pair(hide(small))],noPlaces:['No places',pair(hide(house))],ground:['Only ground and sea',all(pair(hide(small)),pair(hide(house)))],
+ noInk:['No ink lines',pair(ink(noInk))],quickInk:['Ink that stops early',quickInk],plainThings:['Things in one colour',pair(on=>shader(E.lab.thing,plainThing)(on))],plainSoil:['Ground in one colour',pair(on=>soils().forEach(m=>shader(m,plainSoil)(on)))],
+ tight:['Nothing beside the screen',tight],coarse:['Simpler mountains',coarse],whole:['Ground without holes',whole],
+ light:['Lighter models',lighter],lightSs1:['Lighter models, averaging off',all(lighter,ss1)],all:['All savings together',all(lighter,ss1,tight,quickInk)],again:['Everything once more',null]};
+const count=()=>{const i=E.gl.info;i.autoReset=false;i.reset();E.draw(true);const r=[i.render.triangles,i.render.calls];i.autoReset=true;return r};
+// Pictures without a pause for a while, because a phone that is hardly used runs slower. js: what the page itself needs for one
+const burst=(f,ms=350)=>{const g=E.gl.getContext(),px=new Uint8Array(4),end=()=>g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px);f();end();f();end();const l=[],js=[];for(const from=performance.now();l.length<5||performance.now()-from<ms&&l.length<60;){const t=performance.now();f();js.push(performance.now()-t);end();l.push(performance.now()-t)}const m=l=>+(l.reduce((a,b)=>a+b,0)/l.length).toFixed(2),s=l.sort((a,b)=>a-b);return{ms:m(s.slice(0,Math.ceil(s.length*.8))),js:m(js)}};
+// everything is sent to the graphics chip, but only one dot of it painted: what is left is the work with corners and triangles
+const corners=()=>{const{rt,scene,cam,wind}=E.lab,t=rt();return burst(()=>{t.scissorTest=true;t.scissor.set(0,0,1,1);E.gl.setRenderTarget(t);E.gl.render(scene,cam);E.gl.setRenderTarget(null);t.scissorTest=false})};
+const inkOnly=()=>{const{pics,page,cam}=E.lab;return burst(()=>{E.gl.setRenderTarget(pics()[0]);E.gl.render(page,cam);E.gl.setRenderTarget(null)})};
+const rows=r=>Object.entries(r.trials).map(([k,v])=>[TRIALS[k]?.[0]??{corners:'Only corners and triangles',ink:'Only the ink'}[k],v[NEAR].ms+' / '+v[.43].ms+' ms']).concat(Object.entries(r.smooth).map(([k,v])=>['Moving, all repainted: '+TRIALS[k][0].toLowerCase(),v.fps+' fps']));
 const show=r=>{$('r').tBodies[0].replaceChildren(...rows(r).map(([a,b])=>{const tr=document.createElement('tr'),th=document.createElement('th'),td=document.createElement('td');th.scope='row';th.textContent=a;td.textContent=b;tr.append(th,td);return tr}));$('r').hidden=false;$('copy').hidden=false};
+// for your own eyes: the savings that change the picture, one tap each
+let seen='today';const LOOKS={today:'As today',ss1:'Averaging off',light:'Lighter models',coarse:'Simpler mountains',quickInk:'Quick ink',all:'All savings'};
+const look=async k=>{if(busy||k===seen)return;busy=true;for(const b of $('look').querySelectorAll('button'))b.disabled=true;await TRIALS[seen][1]?.[1]();seen=k;await TRIALS[k][1]?.[0]();E.draw(true);E.stir();for(const b of $('look').querySelectorAll('button')){b.disabled=false;b.setAttribute('aria-pressed',b.dataset.k===k)}busy=false};
+for(const[k,t]of Object.entries(LOOKS)){const b=document.createElement('button');b.id='look-'+k;b.dataset.k=k;b.textContent=t;b.setAttribute('aria-pressed',k==='today');b.onclick=()=>look(k);$('look').append(b)}
 
-$('go').onclick=async()=>{if(busy)return;busy=true;hid=false;$('go').disabled=$('mill').disabled=true;$('r').hidden=$('copy').hidden=true;$('v').style.pointerEvents='none';const r={at:new Date().toISOString(),ua:navigator.userAgent,ratio:devicePixelRatio,screen:[screen.width,screen.height],cores:navigator.hardwareConcurrency||0,calm:matchMedia('(prefers-reduced-motion:reduce)').matches,ms:{}},N=7;let n=0;const next=t=>say(`Measuring, step ${++n} of ${N}: ${t}. Please don't touch the map or switch apps.`);
- try{
-  E.lively=false;await home(NEAR);
-  r.map=[$('v').clientWidth,$('v').clientHeight];r.dots=[$('c').width,$('c').height];
-  next('the map standing still');r.still=await smooth(null);
-  next('the mills turning');E.lively=true;r.turning=await smooth(null);E.lively=false;
-  next('the map moving');r.slide=await smooth(drift);await home(NEAR);
-  next('the map moving, all of it repainted');E.always=true;r.full=await smooth(drift);E.always=false;await home(NEAR);
-  next('single pictures');r.ms.whole=await cost(()=>E.draw(true),3);r.ms.slide=await cost(()=>{E.eye.x+=6/NEAR;E.draw()},5);await home(NEAR);
-  const turn=async()=>{E.lively=true;let t=performance.now()+1e4*++later;E.draw(true);for(let i=0;i<8;i++)E.blow(t+=100);const g=E.gl.getContext(),px=new Uint8Array(4),l=[];for(let k=0;k<5;k++){await wait(40);const a=performance.now();for(let i=0;i<10;i++){E.blow(t+=100);g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px)}l.push((performance.now()-a)/10)}E.lively=false;return+mid(l).toFixed(2)};
-  next('one turn of the mills');r.ms.turn=await turn();
-  next('closer and further away');for(const Z of[1.3,.43]){await home(Z);r.ms['whole'+Z]=await cost(()=>E.draw(true),3);r.ms['turn'+Z]=await turn()}
-  await home(NEAR);if(hid)throw Error('hidden');
+$('go').onclick=async()=>{if(busy)return;await look('today');busy=true;hid=false;$('go').disabled=$('mill').disabled=true;$('r').hidden=$('copy').hidden=$('look').hidden=true;$('v').style.pointerEvents='none';
+ const phone=Math.min(screen.width,screen.height)<600,r={round:ROUND,at:new Date().toISOString(),ua:navigator.userAgent,ratio:devicePixelRatio,screen:[screen.width,screen.height],cores:navigator.hardwareConcurrency||0,trials:{},smooth:{}},N=Object.keys(TRIALS).length*2+5;let n=0;
+ const next=t=>{if(hid)throw Error('hidden');$('fps').textContent=`${++n} of ${N}: ${t}`};
+ document.body.style.setProperty('--w',(phone?screen.width:innerWidth)+'px');document.body.style.setProperty('--h',(phone?screen.height:innerHeight)+'px');document.body.classList.add('run');testing=true;E.lab.hold=true;
+ const from=performance.now();try{
+  E.lively=false;await wait(300);
+  for(const Z of[NEAR,.43]){await home(Z);r.map=[$('v').clientWidth,$('v').clientHeight];r.dots=[$('c').width,$('c').height];
+   for(const[k,[name,sw]]of Object.entries(TRIALS)){next(name);await sw?.[0]();await wait(40);const c=count(),v=burst(()=>E.draw(true));(r.trials[k]??={})[Z]={...v,tris:c[0],calls:c[1]};if(k==='today'){(r.trials.corners??={})[Z]=corners();(r.trials.ink??={})[Z]=inkOnly()}await sw?.[1]()}}
+  await home(NEAR);E.lab.always=true;for(const k of['today','ss1','all']){const sw=TRIALS[k][1];next('moving, '+TRIALS[k][0].toLowerCase());await sw?.[0]();r.smooth[k]=await smooth(drift,3000);await sw?.[1]();await home(NEAR)}E.lab.always=false;
+  if(hid)throw Error('hidden');r.seconds=Math.round((performance.now()-from)/1000);
   last=r;show(r);say('Done. Saving the results.');
   const d=await db;let ok=false;if(d)try{await Promise.race([d.collection('runs').add(r),wait(15000).then(()=>{throw Error('late')})]);ok=true}catch(e){console.error(e)}
-  say(ok?'Done and saved. Tell Claude "test done" and it can read the results.':'Done, but saving did not work. Press Copy the results and paste them in the chat.');
- }catch(e){console.error(e);say(e.message==='hidden'?'The test stopped because the page was in the background. Please start it again.':'The test stopped: '+e.message)}
- E.always=false;each=null;E.reset();E.lively=mills;E.stir();$('v').style.pointerEvents='';busy=false;$('go').disabled=$('mill').disabled=false;$('go').textContent='Test again'};
-let later=1;
+  say(ok?'Done and saved. Tell Claude "test done". Then look at the versions below: can you see a difference?':'Done, but saving did not work. Press Copy the results and paste them in the chat.');$('look').hidden=false;
+ }catch(e){console.error(e);say(e.message==='hidden'?'The test stopped because the page was in the background. Please start it again.':'The test stopped: '+e.message);for(const[,sw]of Object.values(TRIALS))await sw?.[1]()}
+ document.body.classList.remove('run');testing=false;E.lab.always=E.lab.hold=false;each=null;E.reset();E.lively=mills;E.stir();$('v').style.pointerEvents='';busy=false;$('go').disabled=$('mill').disabled=false;$('go').textContent='Test again'};
+let testing=false;
 $('mill').onclick=()=>{mills=!mills;E.lively=mills;$('mill').textContent='Mills: '+(mills?'on':'off');$('mill').setAttribute('aria-pressed',mills)};
 $('copy').onclick=async()=>{const t=JSON.stringify(last);try{await navigator.clipboard.writeText(t);say('Copied. Paste it in the chat.')}catch{const a=document.createElement('textarea');a.value=t;a.readOnly=true;a.style.cssText='width:100%;height:90px;font-size:16px';a.ariaLabel='Results';$('p').append(a);a.select();say('Please copy the text below by hand.')}};
 // how many pictures a second while you move the map yourself
-{let n=0,a=performance.now();const go=t=>{n++;if(t-a>=500){$('fps').textContent=Math.round(n*1000/(t-a))+' fps';n=0;a=t}requestAnimationFrame(go)};requestAnimationFrame(go)}
+{let n=0,a=performance.now();const go=t=>{n++;if(t-a>=500){if(!testing)$('fps').textContent=Math.round(n*1000/(t-a))+' fps';n=0;a=t}requestAnimationFrame(go)};requestAnimationFrame(go)}
 try{
  const w=await json('land-0');E=world($('v'),$('c'),{live:()=>!document.hidden,frame:()=>each?.(),tap(){}});
  const o=await E.land(0,w);q=o.places.get(KEY);E.fly(q.x,q.y-30,NEAR,true);E.run();
  E.show(o,new Set(w.ways.keys()),[...o.places.keys()].flatMap(k=>{const[x,y]=w.at[k];return[['@'+k],['floor3',x,y,1,{z:o.high(x,y)}]]}));
  $('w').textContent='Building the houses';await ready();
  $('w').hidden=true;$('fps').hidden=false;$('go').disabled=$('mill').disabled=false;E.lively=true;E.stir();
- say('Press the button, put the phone down and wait about a minute. It saves your times, screen size and browser type for Claude. Before or after that you can drag and zoom the map.');
+ say('Press the button, put the phone down and wait about a minute and a half. The map fills the screen meanwhile. It saves your times, screen size and browser type for Claude. Before or after that you can drag and zoom the map.');
 }catch(e){console.error(e);$('w').textContent='The map could not be drawn here.';say(String(e.message||e))}
 </script>
 </body>
