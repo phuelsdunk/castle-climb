@@ -1,0 +1,147 @@
+# key|name|link to the opening|drawing (= is today's)
+0|Sicilian Gate|Sicily, the island of the volcano|=
+1|The Royal Stables|The knight comes out first|^l,140 stable@110,208*1.1#y.w tree@252,206*.9 fence@214,240*.6 horse@222,232*.9
+2|The Old Watchtower|The pawn on d6 keeps watch|^c,140 tower@160,210*1.1#r.c/dome house@86,214*.8#r.w fruit@236#g.y well@196,240*.6
+3|Queen's Palace|The Queen's Gambit begins here|=
+4|Caro-Kann Gate|A wall that is hard to break|=
+5|The Old English Inn|England|^l,140 inn@136,210*1.15#r.w tree@32,210 barrel@214,242*.65 signpost@262,232*.8
+6|French Gate|France|=
+7|The Riders' Yard|The knight joins early|^c,140 stable@130,208*1.1#r.o palm@262 horse@220,236*.8 well@52,234*.7
+8|Ruy's Abbey|Ruy López was a Spanish priest|^c,142 abbey@150,214*1.3#r.w fruit@32*.9#g.o fruit@268*.9#g.o fountain@150,244*.45
+9|The Leaning Tower|Italy's most famous tower|=
+10|The Norman Palace|Normans from France ruled Sicily, and e6 is the French move|^c,142 palazzo@118,206*1.1#o.c keep@226,212*.85#c fruit@48,236*.7#g.o palm@272,226*.8
+11|The Closed Palace|The queen's gift is politely refused|^l,142 palace@150,210*1.1#b.w hedge@70,240*.8 hedge@230,240*.8 lamp@150,244*.6
+12|The Mogul Palace|The king's home in the Indian openings|=
+13|Indian Gate|All Indian openings start here|=
+14|The White Palace|The queen's home in the Indian openings|^c,142 palace@150,206*1.15#i.w palm@30*.9 palm@270*.9 pond@150,242*.7 lotus@150,244*.45
+15|The Closed Fort|The centre stays shut|=
+16|The Snow Keep|Named after the Slavic masters|=
+17|The Treehouse|Black hides first and strikes later|=
+18|The King's Castle|White pushes the king's pawn later|^l,142 castle@150,210*.98#r.w hedge@52,240*.7 hedge@248,240*.7 fountain@150,244*.45
+19|The Tea Pavilion|England meets India|=
+20|Elephant Keep|The King's Indian, played by White|=
+21|Chapel Hill|A quiet way round the main roads|=
+22|The Viking Landing|The home of the Vikings|^l,142 stave@92,202*1.15 pine@30,206*.9 longship@214,236*.95 runestone@140,238*.6
+23|Agincourt Field|Where English archers won in 1415|=
+24|Horse Guards|Where London keeps its riders|^s,142 clock@150,206*1.1#b.s stable@74,222*.8#r.s stable@228,222*.8#r.s lamp@150,246*.6
+25|The Painter's House|Mr Horwitz had studied painting|^s,142 house@112,212*1.25#n.r/brick/chim easel@226,240*.95 lamp@36,230*.8
+26|Old Town|The oldest openings of all|=
+27|The Quiet Villa|Giuoco Piano means "quiet game"|^l,142 house@140,212*1.25#o.c/chim cypress@44 cypress@66,228*.8 fountain@238,238*.6
+28|The Three Temples|The heart of the Indian Lands|=
+29|The Front Fort|White's pawn marches to the front|^s,142 fort@178,206*1#s catapult@70,238*.95 banner@256,238*.6#b.w
+30|The Lavender House|A quiet corner of France|=
+31|The Scottish Castle|Named after a match between Edinburgh and London|=
+32|The Cliff Palace|The bishop looks down from b5|=
+33|The Fisher's Hut|By the eastern sea|=
+34|The Russian Church|Petrov was a Russian master|=
+35|London Bridge|London|=
+36|The Mirror Palace|The Sicilian, seen in a mirror|=
+37|The Forest Tower|The bishop watches from its corner|=
+38|The Messenger's Tower|An invitation to play the Sicilian|=
+39|The Two Halves|Both sides look the same|=
+40|The Danish Hall|Bent Larsen came from Denmark|^l,142 hall@130,208*1.2#y.w/thatch pine@34,212*.9 boat@236,238*.8#r.w tree@262,206*.7
+41|The Gate Bridge|The way in stays guarded|=
+42|English Harbour|The way to the English Isle|=
+43|Queen's Harbour|The way to the queen's lands|=
+44|The Two Tents|Two knights camp face to face|^l,142 tent@84,208*1.2#r.w tent@216,208*1.2#g.w horse@112,242*.6#n horse@188,242*-.6#w.s tassel@150,140*1.1
+45|The Three Stables|Three knights come out|^l,142 stable@66,206*.72#b.w stable@234,206*.72#b.w stable@150,234*.85#r.w
+46|The Exchange|Both sides swap a pawn|^s,142 hall@150,192*1.1#n.w stall@74,234*.85#r.y stall@226,234*.85#g.w scales@150,244*.65
+47|The Kremlin|Moscow|=
+48|The Open Gate|The knight steps aside and leaves the way open|^l,142 gate@150,212*1.2#d.c/cren/open cypress@46 cypress@254 lamp@216,240*.7
+49|The Siege Camp|The pawns push forward like an army|^l,142 fort@78,196*.9#c.b tent@182,212*.8#r.w tent@246,216*.85#b.w catapult@128,244*.75
+50|The Old Temple|The old way to play it|=
+51|The Winter Tower|The newest Slav, high in the snow|=
+52|The Queen's Temple|The knight beside the queen comes out|^l,142 temple@150,208*1.1#b.w/dome rose@44,236*.7 rose@256,236*.7 horse@206,242*.7
+53|The Sea Fort|Solid from the start|^a,142 fort@150,210*1.05#s.b anchor@250,238*.7 boat@54,236*.75#b.w
+54|The Vienna Coffee House|Where Vienna played chess|^s,142 cathedral@84,200#g.w timber@214,212#y.w coffee@228,244*.75
+55|The Dutch Mill|The Netherlands|=
+56|The Snow Stable|One knight teases all the pawns|^w,142 stable@150,208*1.05#w.n pine@38 pine@264 horse@200,240*.8#k snow@110,242*.8
+57|The Shore Tower|The bishop watches from its corner|=
+58|King's Harbour|Every journey starts here|=
+59|Najdorf City|The biggest city of Sicily|=
+60|Fire Mountain|A sharp and fiery fight|=
+61|The Pawnbroker|A pawn for a pawn|^l,142 house@104,208*1#b.y stall@212,222*1#b.y scales@52,242*.7 chest@150,242*.6
+62|The Four Riders' Barn|Four knights come out|^l,142 barn@150,196*1.1#r.n horse@48,232*.62#n horse@110,242*.62#w.s horse@192,242*-.62#k horse@252,232*-.62#q
+63|The Stone Street|The main road through the Caro-Kann|=
+64|The Dragon Tents|The Dragon, and very early|=
+65|The French Market|Both sides swap a pawn|=
+66|The Moonlight Market|Benoni means "son of sorrow"|=
+67|Montserrat Abbey|The famous abbey of Catalonia|^c,142 rocks@90,206*1.35 rocks@216,204*1.15 abbey@160,232*.85#r.c
+68|The Open House|Black takes the gift|^l,142 house@130,210*1.15#b.w purse@222,240*.8 fruit@256,212*.9#g.r bush@40,236*.8#g.b
+69|The Masters' Camp|Named after two grandmasters|^l,142 tent@64,212*1#r.w tent@150,214*1.3#b.y tent@238,212*1#g.w fire@196,244*.55
+70|Knightsbridge|A real part of London|^a,142 river@150,230 timber@52,196*.75#b.w timber@248,196*.75#r.w stonebridge@150,234*1.5
+71|The Bishop's Lookout|The bishop flies out at once|^l,142 rocks@84,216*.9 tower@166,206*1.2#n.s/cren horn@240,236*.9 bush@120,240*.7
+72|The Bargain Market|A pawn for a quick start|^c,142 stall@90,206*1.1#r.w stall@190,214*1.1#g.y chest@140,242*.6 palm@266,222*.9
+73|The Bishop's Church|The bishop leads the way|=
+74|The Garden Gate|White leaves the centre open|=
+75|The Border Fort|Where the English Isle meets the Caro-Kann|^l,142 fort@150,210*1.05#d.y pine@36 pine@264 signpost@222,242*.7
+76|The Mountain Stable|Two knights come out|^s,142 mountain@220,196*.9 stable@126,212*1#n.s horse@70,242*.7#n horse@206,242*-.7#w.s
+77|The Long Road|The bishop rules the long diagonal|=
+78|The Cypress Tower|The old Italian way|=
+79|The Harp Gate|The calm Rubinstein way|=
+80|The Pianist's Tower|Taimanov was a concert pianist too|^c,142 tower@150,210*1.3#b.c/cap cypress@84 cypress@218 harp@248,238*.85
+81|The Rose Tower|The old French way|=
+82|The Berlin Gate|Known as the Berlin Wall|^l,142 gate@150,214*1.35#o.g/cren pine@28*.8 pine@272*.8 stonebridge@150,244*.55#o
+83|The Lotus Temple|The queen's side of India|^c,142 temple@150,208*1.15#i.w/dome palm@34,216*.9 pond@216,240*.7 lotus@216,242*.6
+84|The Green Field Fort|Grünfeld means "green field"|^l,142 fort@150,202*1.05#o.g field@76,240*.7 field@224,240*.7
+85|The Mill on the Hill|A quiet hill in Sicily|=
+86|The Mountain Mill|High up in the Caro-Kann|=
+87|The Banyan House|In the shade of India|=
+88|The Barracks|The pawns stand in line like soldiers|=
+89|Mirror Lake|Both sides look the same|=
+90|The Elephant Camp|An English army in India|=
+91|The Forest Gate|The usual way into the Modern|=
+92|The Sundial House|White takes its time|=
+93|Quiet Bay|A quiet start|=
+94|The Clover Mill|A name with Irish roots|=
+95|The Knight's Farm|Chigorin loved his knights|^l,142 barn@104,204*1#r.w stable@220,214*.7#r.w horse@150,242*.7#n horse@70,242*.6#w.s
+96|The Viking Camp|The home of the Vikings|=
+97|The Quietest Hut|Giuoco Pianissimo means "very quiet game"|=
+98|The Locked Keep|The centre stays shut|=
+99|The Hourglass Keep|Black waits and shows nothing|=
+100|The French Tower|The French move in Sicily|=
+101|The Old Obelisks|The old Sicilian way|=
+102|Dragon Hill|The Dragon, one step faster|=
+103|The Hidden Abbey|The Catalan with closed doors|=
+104|The Castle in the Vines|France, land of grapes|^l,142 castle@150,200*.95#d.c vines@62,240*.55 vines@238,240*.55
+105|The Lake Pavilion|The old way to play the Nimzo-Indian|=
+106|The Road to Moscow|The main road of the Moscow|=
+107|The Open Field|The centre opens up|=
+108|The Champion's Keep|Steinitz was the first world champion|^l,142 keep@140,208*1.25#c.b/roof cypress@46 crown@232,236*.75
+109|The Royal Tents|The bishop joins the Queen's Gambit|^l,142 tent@90,210*1.1#p.w tent@196,214*1.3#b.y pennant@266,230*.8#p.y fire@140,244*.5
+110|The Two Mills|Barmen is a German town on a river|=
+111|The Highland Market|Scotland gives a pawn away|^l,142 hill@228,200*.8#g stall@120,212*1.15#g.r barrel@50,236*.8 sheep@222,240*.75
+112|The Magician's Volcano|Tal was called the Magician from Riga|^s,142 volcano@150,208*1.3#d.r fire@60,238*.7 crystal@236,240*.75
+113|The Clock House|Modern times in the Queen's Gambit|^l,142 clock@150,208*1.2#b.w tree@66 timber@226,216*.7#b.w lamp@104,242*.6
+114|The Ladder House|Step by step towards the king|^l,142 house@126,210*1.25#b.w ladder@214,226*1.05 tree@258,210*.8
+115|The Volga Market|Also called the Volga Gambit|^c,142 timber@66,206*.85#g.w stall@150,214*.95#o.g stall@232,210*.9#r.w river@150,244*.95 boat@206,250*.7#n.w
+116|The Longhouse|The home of the Vikings|=
+117|The Twin Houses|Both sides look the same|^w,142 timber@88,214*1#r.w timber@200,214*1#b.w pine@28*.8 pine@272*.8 snow@150,242*.8
+118|The Sleigh Station|Three knights, three horses|=
+119|The Musician's Fort|Philidor was a composer too|^l,142 fort@150,208*1.05#n.g harp@54,238*.8 tree@264,206*.8
+120|The Open Castle|The king leaves his door open|^l,142 castle@150,208*1#r.s torch@74,242*.7 torch@226,242*.7
+121|The Temple on the Rocks|The Catalan comes to England|=
+122|The Candle Temple|The King's Indian in its old form|=
+123|The Dragon's Volcano|The Dragon itself|=
+124|The Stone Tower|Solid as a rock|^s,142 tower@150,208*1.3#n.s/cren rocks@60,232*.6 rocks@242,232*.6 bush@200,242*.7
+125|Pelican Bay|Named after Mr Pelikan|=
+126|The English Camp|The English attack in Sicily|=
+127|The Bridge of Two Towers|Two names, one opening|=
+128|The Quiet Temple|The bishop takes one quiet step|^c,142 tower@150,206*1.2#o.c/dome palm@250 pond@76,240*.7 lotus@76,242*.6
+129|The Lion House|Löwe means "lion"|=
+130|The Highland Barn|Knights from Scotland|^l,142 hill@240,196*.8#g barn@130,206*1#g.n horse@222,240*.7#n shield@52,236*.7#g.w/cross
+131|The Archery Tent|Aim at the centre|=
+132|The Well House|A calm corner in a wild opening|=
+133|The Chained Gate|White ties Black down|=
+134|The Mountain Palace|The old way to play the Caro-Kann|^s,142 mountain@60,196*.8 palace@160,212*1.1#s.w pine@266
+135|The Trading Tents|Both sides swap pieces|=
+136|The Smithy|Schmidt means "smith"|=
+137|The Spanish Arena|Spain|=
+138|The Coast Mill|The Catalan by the sea|^c,142 mill@160,208*1.15#r.c rocks@52,216*.6 pond@232,242*.7
+139|The Short Hut|Named after Nigel Short|^s,142 hut@146,214*1.1#n.s pine@56*.7 fence@224,238*.6 pine@264,206*.9
+140|The Moonlit Cabin|A quiet evening in the snow|=
+141|The Bishop's Camp|The bishop comes out to g5|=
+142|The Wagon Camp|The Dragon on fast wheels|=
+143|The Mountain Camp|White storms up the hill|=
+144|The Triumph Arch|Italy|=
+145|The Snow Town|The biggest town of the Slav|=

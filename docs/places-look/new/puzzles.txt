@@ -1,0 +1,109 @@
+# key|name|what happens there, and why it is like the trick|drawing. Every place has one keeper, or a creature that is the keeper itself
+T00|Two-Pronged Inn|One fork, two bites|^l,140 inn@130,206*1.05#o.w fork@246,214*.9 keeper@206,242#r.w/cook
+T01|The Swift Crown|The race is over before it began|^l,140 pavilion@110,204*1.1#r.w crown@110,236*.7 dove@224,110*.9 keeper@222,242#b.y/herald
+T02|The Open Larder|Food, and nobody watching|^l,140 house@92,200*1#r.w doorway@170,226*1 cheese@118,242*.7 barrel@54,240*.6 keeper@236,242#g.w/cook
+T03|The Sword in the Stone|A squire becomes king|^l,140 church@66,196*.85#r.w oak@250,196*.85 swordstone@140,238 keeper@218,242/squire
+T04|The Iron Shackle|He can't walk away|^l,140 keep@92,204*.95#s shackle@168,240*.95 keeper@238,242#d.s/guard
+T05|The King's Crypt|Here the king's story ends|^s,140 crypt@130,216*1.35 cypress@32,210*.9 keeper@236,242#n.n/monk
+T06|The Hidden Door|Push the bush aside, and look|^l,140 cliff@120,202*1.35 doorway@120,222*.8#n bush@62,236*.9 bush@176,238*.8 keeper@238,242#g.n/hunter
+T07|Merlin's Tower|The wizard is locked in by his own magic|^l,140 tower@118,212*1.2#p.s/cone chain@62,222*.85 chain@174,222*.85 pine@20,200*.7 keeper@232,242/wizard
+T08|Spitroast Hut|Everything on one spit|^l,140 hut@80,202*.95#y.w spit@160,238*1 keeper@244,242#o.w/cook
+T09|The Generous Miller|He gives, and gets more back|^l,140 mill@120,206*1.15#n.w purse@190,242*.75 field@54,236*.5 keeper@240,242#w.n/squire
+T0a|Shepherd's Whistle|The dog runs off, the sheep stand alone|^l,140 hill@80,206*.95#g sheep@76,236*.85 sheep@138,242*.8 fence@160,206*.6 keeper@232,242#n.g/piper
+T0b|Honeypot Hut|Sweet, and sticky|^l,140 hut@90,202*1#y.w pot@166,240*1#y.o/stick bee@130,110 bee@196,130 bee@222,96 keeper@240,242#y.n/hunter
+T10|Trident House|Three points, two fish|^c,140 house@118,204*1#r.c palm@36,214*.8 fish@190,240*.6 keeper@228,242/tamer
+T11|The Quick Dagger|One stab, and it's over|^c,140 palazzo@110,204*1#r.c dagger@186,240*.7~12 keeper@238,242#k.r/rogue
+T12|The Lost Coin|It lies there for anybody to take|^c,140 well@110,214*1.15#s palm@40,210*.9 coin@178,240*.7 keeper@236,242#r.y/traveller
+T13|The Page's Oath|A page becomes a knight|^c,140 palazzo@112,206*1.05#o.c palm@262,214*.9 throne@206,226*.75 keeper@160,242/page
+T14|The Nailed Banner|It hangs there and can't move|^c,140 keep@120,206*1.05#o banner@196,216*.85#r.y nail@196,126*.3 keeper@244,242#r.y/guard
+T15|Tomb of Seven Kings|Seven kings, and all of them lost|^s,140 crypt@110,208*1.3 king@60,238*.5#c king@90,242*.5#c king@120,244*.5#y king@150,242*.5#c king@178,238*.5#c keeper@240,242#d.n/monk
+T16|The Wooden Horse|The soldiers hide inside, as at Troy|^c,140 gate@76,190*.8#c.r/cren woodhorse@150,236*1.05 keeper@248,242/spartan
+T17|The Lion's Cage|No way out for the lion|^c,140 temple@76,190*.75#r.c palm@276,200*.9 bars@140,234*1.2 keeper@238,242/tamer
+T18|The Olive Skewer|One stick goes through them all|^c,140 house@80,202*.9#o.c tree@196,200*.85#l.l skewer@150,242*.85~12 keeper@240,242#l.w/cook
+T19|The Vintner's Gift|He gives his best, and gets more back|^c,140 vines@96,204*1 barrel@52,240*.8 barrel@106,242*.8 grapes@170,242*.8 keeper@236,242#p.w/traveller
+T1a|The Siren's Hut|The guard follows the song|^a,140 hut@84,196*.85#y.w rocks@226,208*.7 mermaid@150,236*1.25
+T1b|The Mousetrap|Cheese on a spring|^c,140 tower@70,200*.9#r.c/dome trap@144,238*1 mouse@196,244*.5 keeper@244,242#g.w/cook
+T20|Twin Arrow Keep|Two arrows from one bow|^l,140 keep@104,208*1.1#c.b arrow@176,216*.7 arrow@194,222*.7 keeper@242,242#b.r/robin
+T21|The Swift Verdict|The judge needs only one word|^l,140 hall@110,202*1.05#b.w scales@170,240*.85 keeper@238,242#k.r/judge
+T22|The Unwatched Vault|The chest stands open to all|^l,140 cave@110,206*1.25 chest@110,234*.7 coins@170,242*.6 keeper@238,242#b.w/traveller
+T23|Coronation Tower|The last step leads to the crown|^l,140 tower@110,208*1.2#b.c/cone stairs@172,232*.6#s crown@176,182*.5 keeper@234,242/squire
+T24|The Tailor's Pin|Pinned down, and it can't move|^l,140 shop@110,206*1.05#p.w needle@182,236*.75 pin@58,238*.7 keeper@238,242#p.t/traveller
+T25|Old King's Rest|The king sleeps for good|^s,140 cypress@48 cypress@98,206*.8 coffin@140,236*1.1 church@196,196*.8#d.s keeper@244,242#n.q/monk
+T26|The Hollow Haystack|Move the hay, and somebody jumps out|^l,140 barn@76,196*.8#r.n hollowhay@150,232*1.05 keeper@240,242/farmer
+T27|The Rabbit Snare|One step too far|^l,140 vines@70,186*.7 cypress@272,200*.9 snare@110,236*1.15 rabbit@150,240*.6 keeper@236,242/hunter
+T28|The Sword Bridge|Lancelot has to cross a blade|^a,140 river@150,232*1 tower@50,206*.8#d.s/cren tower@250,206*.8#d.s/cren swordbridge@150,214*1 keeper@150,206/lancelot/bare
+T29|Saint Martin's Gate|He cut his cloak in two for a beggar|^l,140 gate@100,206*1.15#b.w horse@174,240*.9#w.s keeper@244,242/martin
+T2a|Reynard's Den|The fox talks the guard away|^l,140 hill@90,214*1#g cave@90,222*.6#n keep@196,202*.5#c.b fox@166,240*1 keeper@244,242#r.w/guard
+T2b|The Baited Hook|A bite too good to be true|^a,140 house@70,198*.8#b.w/thatch pond@150,236*1.1 fish@120,232*.6 reeds@40,236*.8 keeper@222,226/fisher
+T30|The Two-Headed Eagle|Two heads see two victims|^s,140 mountain@80,200*.85 rocks@150,226*.8 eagle2@150,190*1.1 keeper@244,242#d.y/guard
+T31|The Sudden Bell|One stroke, and it's over|^s,140 belfry@120,216*1.35 pine@36,206*.9 keeper@236,242#n.n/monk
+T32|The Unlocked Gate|Somebody forgot the key|^s,140 gate@114,208*1.2#n.s/open lock@188,242*.65 keeper@242,242#n.s/sleepy
+T33|The Ladder of Crowns|Climb to the top and wear it|^s,140 mountain@70,200*.9 ladder@150,226*1.25 crown@150,86*.5 keeper@232,242/squire
+T34|The Cobbler's Nail|One nail holds it all|^s,140 shop@104,208*1.05#n.w nail@180,240*.8 boot@52,242*.6 keeper@238,242#n.o/smith
+T35|The King in the Mountain|The old king sleeps till he is called|^s,140 rockhall@120,214*1.2 keeper@236,242/king
+T36|The Loose Shutter|It swings aside, and an arrow flies out|^s,140 house@80,200*.95#d.s shutter@164,240*.95#n keeper@242,242#d.r/crossbowman
+T37|The Fishing Weir|In is easy, out is not|^a,140 river@150,222*1 fence@130,222*1.2 fish@80,246*.6 net@196,210*.75 keeper@246,240/fisher
+T38|Tell's Square|The arrow goes through the apple|^s,140 timber@66,202*.85#r.w mountain@214,186*.7 applepost@104,242*1 keeper@232,242/tell
+T39|The Burnt Bridge|No way back, but the army is safe|^s,140 river@150,232*1 footbridge@130,222*1.4#k fire@80,192*.7 fire@180,190*.8 keeper@246,240#r.k/guard
+T3a|The False Alarm|He cries wolf, and the guard runs off|^s,140 tower@104,206*1.1#n.s/cren sheep@52,240*.6 wolf@176,236*.7 keeper@244,242#r.n/piper
+T3b|Moth and Candle|The light pulls it in|^s,140 tower@76,204*.9#p.s/cone candle@160,238*1.15 moth@206,120*.8 keeper@242,242#p.p/wizard
+T40|The Two-Headed Dragon|Two heads, two victims at once|^s,140 cave@150,196*1.7 dragonhead@138,234*1.1 dragonhead@164,234*-1.1
+T41|Kingfall Cottage|The king fell in his own home|^l,140 hut@94,204*1.1#y.w fallen@170,240*.85 pine@24,206*.8 keeper@244,242#g.n/hunter
+T42|The Forgotten Purse|Left behind under the oak|^l,140 oak@106,210*1.3 purse@176,242*.85 keeper@236,242#r.g/traveller
+T43|Squire's Climb|All the way up to the treetop|^l,140 treehouse@114,212*1.2#n.y bush@176,238*.7 keeper@236,242/squire
+T44|House of Stocks|Nobody leaves these|^l,140 house@84,202*.95#n.w stocks@166,238*1 keeper@242,242#n.r/guard
+T45|Hall of Fallen Kings|The kings who lost the last battle|^l,140 hall@130,204*1.15#k.s/brick fallen@76,242*.6 fallen@150,244*.6#k keeper@240,242#r.n/viking
+T46|Hall Behind the Waterfall|Step aside, and a troll comes out|^a,140 fall@110,222*1.7 pine@262,200*.9 keeper@220,240/troll
+T47|Huntsman's Snare|Caught in the net|^l,140 pine@40,214*1.6 pine@196,214*1.6 hangnet@118,214*1.05 keeper@248,242#n.g/hunter
+T48|The Long Lance|It goes through two shields|^l,140 pine@30,206*1 tent@90,206*.9#g.w shield@152,240*.6#r.y shield@178,240*.6#b.y keeper@232,242#g.w/lancer
+T49|The Well of Wisdom|Odin gave an eye for one drink|^l,140 banyan@110,200*1.15 well@140,234*1.05 keeper@228,242/odin
+T4a|The Piper's Gate|The music leads everybody off|^c,140 gate@104,206*1.25#r.w mouse@160,240*.45 mouse@184,246*.45 mouse@138,248*.45 keeper@238,242/piper
+T4b|The Golden Bait|Under the crown waits the trap|^l,140 boxtrap@112,216*1.25 pine@26,206*.9 pine@204,200*.8 keeper@242,242#n.y/rogue
+T50|The Forked Oar|One oar, two splashes|^a,140 house@80,198*.9#b.w boat@150,238*.9#n.w keeper@240,240#b.w/rower
+T51|The Quick Tide|It comes faster than you can run|^a,140 cliff@66,206*.8 wave@140,232*1.3 keeper@242,240#b.w/fisher
+T52|The Stray Barrel|It belongs to nobody now|^a,140 pier@90,206*1 barrel@160,240*.9 keeper@238,240#r.b/traveller
+T53|The Cabin Boy|One day he'll be captain|^a,140 ship@112,222*1#n.w crown@186,246*.45 keeper@236,240#b.r/squire
+T54|The Anchor Chain|The ship pulls, and doesn't move|^a,140 ship@96,214*.85#k.w chain@170,234*.8 anchor@196,240*.7 keeper@250,240#n.b/fisher
+T55|The Drowned Crown|King John lost his treasure in the tide|^a,140 ruin@76,198*.9#d lake@150,236*.95 crown@140,234*.8 keeper@246,242#r.y/king
+T56|The Lifting Fog|The fog lifts, and a ship is there|^a,140 light@70,206*1 ship@168,214*.75#k.w fog@160,220*.9 keeper@246,242#b.y/watchman
+T57|The Lobster Pot|In is easy, out is not|^a,140 house@70,198*.8#r.w net@120,240*.7 lobster@176,240*.8 keeper@244,240/fisher
+T58|The Harpoon Tower|One throw, two catches|^a,140 tower@100,206*1.15#b.s/cren fish@176,236*.6 fish@200,246*-.5#o keeper@238,240#b.w/harpooner
+T59|The Sunken Gold|Thrown overboard to save the ship|^a,140 wreck@90,206*1 chest@160,238*.85 coins@112,244*.5 keeper@242,240#k.r/rogue
+T5a|The Wrecker's Lamp|A false light leads the ship astray|^a,140 cliff@70,206*.9 wreck@160,234*.9 keeper@242,242#d.k/lampman
+T5b|The Siren's Rock|Her song pulls ships onto the rocks|^a,145 lake@150,232*1.1 rocks@96,214*1.05 mermaid@118,236*1.1 wreck@226,220*.75
+T60|The Twin Tusks|Two tusks, two targets|^c,140 palm@30,206*.9 palm@276,200*.8 elephant@130,232*1.35#s.r/plain keeper@240,242/mahout
+T61|The Monsoon Flash|Lightning strikes only once|^c,140 pavilion@100,210*1.1#t.w/dome palm@40,206*.9 storm@184,90*1.2 keeper@228,242#t.w/turbanguard
+T62|The Fallen Mango|Just pick it up|^c,140 hut@70,200*.8#y.c/thatch tree@150,206*1.3 mango@180,242*.7 keeper@238,242#o.w/mahout
+T63|The Mahout's Rise|From elephant boy to prince|^c,140 palace@76,192*.75#o.w palm@276,204*.9 elephant@168,232*1 keeper@244,242/mahout
+T64|The Tethered Elephant|Strong, but it can't leave|^c,140 banyan@70,206*1 rope@120,226*.9 elephant@166,234*-.95#s.b keeper@246,242#b.w/mahout
+T65|The Marble Tomb|Built for a love that ended|^c,140 palm@24,210*.9 stupa@120,218*1.25#w palm@206,206*.8 keeper@242,242#w.t/turbanguard
+T66|The Parting Reeds|The reeds part, and a boat shoots out|^a,140 pond@150,232*1.1 reeds@56,226*1.2 boat@124,230*.85#n.r reeds@190,222*-1.2 keeper@244,242#r.w/mahout
+T67|The Tiger Pit|In is easy, out is not|^c,140 palm@40,202*1 pavilion@196,188*.6#o.w/onion pit@126,240*1 keeper@240,244/turbanguard
+T68|The Bamboo Spear|One spear goes through the whole row|^c,140 reeds@46,214*1.4 hut@116,204*.85#y.c/thatch reeds@180,208*1.3 keeper@226,242#g.w/spearman
+T69|The Spice Offering|Give something dear, get something greater|^c,140 temple@120,202*1.05#o.w spices@150,242*.8 palm@24,210*.8 keeper@238,242#o.r/mahout
+T6a|The Peacock's Dance|The guard can't look away|^c,140 palace@90,196*.85#t.w peacock@166,236*1 keeper@246,242#t.y/turbanguard
+T6b|The Jasmine Lure|The scent leads you in|^c,140 chhatri@80,206*1 jasmine@160,238*.95 moth@200,120*.6#i keeper@240,242#i.w/lady
+T70|The Royal Scissors|Two blades, one cut|^l,140 palace@104,198*.9#b.w scissors@176,238*.8 keeper@240,242#p.w/lady
+T71|The Royal Decree|One line from the king ends it|^l,140 castle@104,206*.85#b.w scroll@186,240*.7 keeper@242,242#b.y/herald
+T72|The Forgotten Jewel|Nobody guards it any more|^l,140 ruin@106,208*1.2 gem@176,240*.75 keeper@238,242#g.w/traveller
+T73|The Golden Stairs|The last step makes a queen|^l,140 stairs@110,226*1.25#y crown@146,126*.5 keeper@232,242#w.b/maid
+T74|The Hat Pin|Pull the pin, and the hat flies off|^l,140 shop@100,204*1.05#b.w hat@176,240*.75#b.y keeper@240,242#r.w/lady
+T75|The Toppled Statue|Even stone kings fall|^l,140 temple@90,196*.9#b.w toppled@150,238*1 keeper@246,242#n.w/smith
+T76|The Rose Hedge|The hedge opens, and there is the castle|^l,140 castle@130,186*.75#p.w hedge@58,232*.85 hedge@196,232*.85 rose@92,242*.5 rose@168,242*.5 keeper@246,242#b.y/prince
+T77|The Birdcage|A golden cage is still a cage|^l,140 pavilion@84,202*1#b.w cage@170,238*.95 keeper@238,242#y.w/lady
+T78|The Royal Lancers|The lance goes through the whole line|^l,140 tent@74,204*.95#b.y banner@146,216*.7#b.y/crown helmet@150,242*.6 keeper@222,242#b.y/lancer
+T79|The Queen's Gift|She gives, and wins the land|^l,140 palace@104,198*.9#r.w chest@172,240*.7 rose@40,238*.6 keeper@236,242/queen
+T7a|The Dropped Glove|He picks it up and leaves his post|^l,140 tower@76,206*1.05#b.w/cone hedge@154,212*.6 glove@166,240*.65 keeper@232,242#r.w/lady
+T7b|The Poisoned Chalice|Pretty to look at, deadly to drink|^l,140 hall@100,202*1.05#k.s/brick chalice@174,240*.85 keeper@238,242#k.p/rogue
+T80|The Toasting Fork|Two slices at once|^l,140 inn@104,206*.95#r.w fire@180,240*.65 keeper@232,242#r.w/toaster
+T81|The Green Chapel|The Green Knight: one blow decides|^l,140 barrow@110,206*1.35 bush@36 tree@262,200*.9 keeper@214,240/greenknight
+T82|The Sleeping Dragon|Treasure, and nobody watching|^s,140 cave@104,190*1.3 sleeper@122,236*1.05 coins@232,240*1.1 chest@246,214*.75 moon@240,70*.9
+T83|The Kitchen Boy|From the kitchen to the throne|^l,140 hut@96,202*1.05#y.w cauldron@176,240*.8 crown@132,246*.4 keeper@238,242/squire
+T84|Stamford Bridge|He must not leave: his army is behind him|^a,140 river@150,226*1.1 stonebridge@150,226*1.6 tent@50,176*.55#r.w tent@92,170*.5#y.w keeper@150,196/viking/bare
+T85|Barrow of Kings|The old kings lie under the hill|^l,140 barrow@120,216*1.4 crown@120,126*.5 keeper@242,242#d.g/wizard
+T86|The Arrow Slit|The shutter opens, and the arrow is there|^l,140 slit@114,216*1.3 bush@48,238*.8 keeper@232,242#g.n/robin
+T87|The Foxhole|In is easy, out is not|^l,140 hill@104,214*1.1#g cave@110,222*.55#n fox@172,240*.85 keeper@246,242#r.w/herald
+T88|Robin Hood's Oak|One arrow goes through the other|^l,140 oak@72,212*1.45 target@250,226*1.15 keeper@150,242/robin
+T89|The Knight's Farewell|He gives his life, and the castle is saved|^l,140 keep@84,204*.95 horse@168,238*.95#w.d keeper@244,242/lancelot
+T8a|The Jester's Trick|Everybody looks at him|^l,140 tent@90,206*1.15#r.g tent@176,214*.7#y.p keeper@226,242#r.g/jester
+T8b|Lady of the Lake|A hand holds out a sword|^a,140 mountain@70,194*.75 mountain@230,192*.7 lake@150,232*1.05 lady@150,228*1.25
