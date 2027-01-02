@@ -24,7 +24,7 @@ ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
 COST, NEAR = 8.5, 4  # COST in climb.js: from here a book move is a mistake. Moves this close to it get a longer look
 QUICK, LONG = 50_000, 1_000_000  # nodes
 DUMP = """const B=await import(process.argv[1]);const o=[];
-for(let i=0;i<B.N;i++)o.push([B.evalOf(i),B.kids(i).map(e=>[e.m,e.to,e.n,!!e.link]),B.rating(i)]);process.stdout.write(JSON.stringify(o))"""
+for(let i=0;i<B.N;i++)o.push([B.evalOf(i),B.kids(i).map(e=>[e.m,e.to,e.n,!!e.link])]);process.stdout.write(JSON.stringify(o))"""
 
 
 def play(board, m):
@@ -148,17 +148,15 @@ def main():
         stack += [(to, (m, n)) for m, to, n in sorted(tree[i], key=lambda e: e[2])]
     sq = lambda s: ABC[chess.parse_square(s)]
     size = lambda n: games(n) if n >= 8 else games(0)
-    out = "".join(sq(m[:2]) + sq(m[2:4]) + ABC[depth[i]] + size(n) + (ABC[old[i][2]] if i < len(old) else rating(cp(i)))
+    was = re.search(r'TREE = "([^"]*)"', data)[1]  # its ratings stay as they are
+    out = "".join(sq(m[:2]) + sq(m[2:4]) + ABC[depth[i]] + size(n) + (was[i * 6 - 1] if i < len(old) else rating(cp(i)))
                   for i, (m, n) in order[1:])
     joined = "".join(letters(at[i], 3) + sq(m[:2]) + sq(m[2:4]) + letters(at[to], 3) + size(n)
                      for i, _ in order for m, to, n in links[i])
     tags = re.search(r'TAGS = "([^"]*)"', data)[1]
     tags = sorted((at[number(tags[i:i + 3])], tags[i + 3:i + 5]) for i in range(0, len(tags), 5))
-    packed = json.loads(subprocess.run(["node", ROOT / "tools/pack.mjs", "book"], input=json.dumps({"TREE": out, "LINKS": joined}),
-                                       check=True, capture_output=True, text=True).stdout)
-    for name, text in (("TAGS", '"' + "".join(letters(i, 3) + t for i, t in tags) + '"'), ("SIZE", json.dumps(packed["SIZE"])),
-                       ("PACK", f'"{packed["PACK"]}"')):
-        data = re.sub(rf"(export const {name} = )[^;\n]*", lambda m: m[1] + text, data)
+    for name, text in (("TAGS", "".join(letters(i, 3) + t for i, t in tags)), ("LINKS", joined), ("TREE", out)):
+        data = re.sub(rf'{name} = "[^"]*"', f'{name} = "{text}"', data)
     (ROOT / "book-data.js").write_text(data)
 
 

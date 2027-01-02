@@ -27,3 +27,5 @@ Results: front, 374 places, 85% shared in the middle, 356 above 70%. Behind: 84%
 - The line must be made after the model, from what is side by side on the screen. Lines drawn on the model got thick and thin with the angle.
 - Look at a drawing small. Under 20 dots only its biggest shapes should be left.
 - Draw more dots than the screen shows, or thin lines get steps.
+
+The app reads `art/places.json` packed: run `node tools/pack.mjs` after `app.mjs`.

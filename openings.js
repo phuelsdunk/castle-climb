@@ -1,9 +1,10 @@
 // Stockfish's verdict on a move, "Fix opening mistakes" and "Fix game mistakes", and the way into the explorer.
 import {Chess} from './chess.js';
 import * as fish from './fish.js';
+import {library} from './pack.js';
 import {explain,skipped,answered,spoken,play as put} from './explain.js';
 import {playedTree} from './analysis.js';
-let B=null;const book=async()=>B??=await import('./book.js');
+let B=null;const book=async()=>B??=(await library()).book;
 export const LIMIT=5.5; // points of winning chance a move of your own may cost, about 0.6 pawns in an equal position. The explorer says "not the best" from here too
 export const NOBOOK='The opening book didn\'t load. Reopen the game to try again.';
 const pick=a=>a[Math.random()*a.length|0];

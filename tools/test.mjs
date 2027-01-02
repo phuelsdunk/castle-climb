@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
-import {deflateRawSync} from 'node:zlib';
 const root=new URL('../',import.meta.url),read=f=>fs.readFileSync(new URL(f,root));
 
 // app.js needs a browser, so only its syntax is checked: one name used twice stops the whole app. Through stdin, because --check lets that pass in a .js file
@@ -74,8 +73,8 @@ const both=merge(adopt({...old,own:0,lv:7,gc:{[a]:[3,0]}}),adopt({...old,own:0,l
 const odd=adopt({...old,gc:{[a]:5,[b]:[1,0]},up:{0:null,1:[]}});assert.deepEqual([odd.gc,odd.up],[{[b]:[1,0]},{1:[]}]); // damaged climbs are left out
 
 // sw.js: every file of the app is stored, and the marks of the big ones are right
-const sw=read('sw.js').toString(),FILES=JSON.parse(/FILES=(\[.*?\])/.exec(sw)[1].replaceAll("'",'"')),DATA=JSON.parse(/DATA=(\{.*?\})/.exec(sw)[1].replaceAll("'",'"'));
-const app=fs.readdirSync(root).filter(f=>/\.(js|json|html|wasm|woff2|flac|png|webmanifest)$/.test(f)&&!['sw.js','puzzles.json'].includes(f)).concat(['land','band','art'].flatMap(d=>fs.readdirSync(new URL(d,root)).map(f=>d+'/'+f)));
+const {SOURCES}=await import('./pack.mjs'),sw=read('sw.js').toString(),FILES=JSON.parse(/FILES=(\[.*?\])/.exec(sw)[1].replaceAll("'",'"')),DATA=JSON.parse(/DATA=(\{.*?\})/.exec(sw)[1].replaceAll("'",'"'));
+const app=fs.readdirSync(root).filter(f=>/\.(js|json|html|wasm|woff2|flac|png|webmanifest)$/.test(f)&&!['sw.js','puzzles.json'].includes(f)).concat(['land','band','art','data'].flatMap(d=>fs.readdirSync(new URL(d,root)).map(f=>d+'/'+f))).filter(f=>!SOURCES.includes(f)); // the originals of what is packed are no part of the app
 assert.deepEqual([...FILES.filter(f=>f!=='./'),...Object.keys(DATA)].sort(),app.sort(),'FILES and DATA in sw.js');
 for(const f in DATA)assert.equal(DATA[f],createHash('sha256').update(read(f)).digest('hex').slice(0,8),`the mark of ${f} in sw.js`);
 // a big file that is still the old one is not kept, and then nothing is installed
@@ -249,13 +248,15 @@ assert.deepEqual([[7,1400,true],[123456789,2100,false],[4e9,700,true]].map(a=>bo
  const v={id:5,e:0,sp:'b3',l:1000,me:1100,g:[]},a=adopt({...old,ev:{S43:v,S44:{...v,sp:'x'},S99:v,S53:{...v,g:[7]}},games:[{id:1,sp:'no',mv:[],side:'w',elo:900,pl:'S43',ev:5,n:0},{id:2,sp:'no',mv:[],side:'w',elo:900,pl:'S41',ev:'<b>',n:0}]});assert.deepEqual(a.ev,{S43:v});{const m=FRESH().mp,q={...m,at:'e2e4',b:{e2e4:1,tunnel1:1},w:{S43:1,G4b:2,S99:1},p:'0:tunnel1',v:2},b=adopt({...old,mp:{...q,r:{'0:7':{t:1,k:1}},d:'x'}}).mp;assert.deepEqual(b,{...q,w:{S43:1,G4b:2}});assert.equal(adopt({...old,mp:{...q,v:undefined}}).mp.v,0);assert.equal(merge({...FRESH(),mp:q},FRESH()).mp.v,2)}assert.deepEqual(a.games.map(g=>[g.pl,g.ev]),[['S43',5],['S41',undefined]])}
 // everything that can stand on the 3D map has a model, and none has a broken corner
 {const{THINGS,SEA,THEME}=await import('../art/themes.js'),{T,part}=await import('../art/things3.js'),{REGIONS}=await import('../land-data.js');for(const[n]of[...Object.values(THINGS),...Object.values(SEA)]){assert.ok(T[n],n);assert.ok(part(n).p.every(Number.isFinite),n)}for(const r of REGIONS)assert.ok(THEME.some(t=>t.name===r.name),r.name)}
-// what is packed comes out again, also from the other kinds of blocks that deflate has (noise isn't packed at all, short things have no table of their own)
-const {inflate,relief}=await import('../pack.js'),{packBook,packRelief}=await import('./pack.mjs');
-for(const b of[Buffer.alloc(0),Buffer.from('castle'),Buffer.alloc(3e5,'climb'),Buffer.from(Array.from({length:2e5},(_,i)=>(i*i*7919>>>7)&255)),createHash('shake256',{outputLength:2e5}).update('x').digest()])assert.ok(b.equals(inflate(deflateRawSync(b,{level:9}),b.length)));
-{const l='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';packBook(l.repeat(3),l.repeat(5));packRelief(Uint16Array.from({length:600},(_,i)=>i*i*31),Int8Array.from({length:600},(_,i)=>i*77),30)} // they check themselves
-{const b=read('land/3.relief'),w=JSON.parse(read('land/3.json')),n=w.w*w.h/256;for(const bad of[b.subarray(0,b.length>>1),Buffer.alloc(3*n),Buffer.alloc(3*n,255),b.subarray(9)])assert.throws(()=>relief(bad,w.w/16,n))} // half a file or another one stops with an error
+// every file in data/ holds exactly what its original does (node tools/pack.mjs makes them again)
+{const {bytes,lzma,relief,unpack}=await import('../pack.js'),{PLAIN,rows}=await import('./pack.mjs'),same=(f,b,o)=>assert.ok(Buffer.from(b.buffer??b).equals(Buffer.from(o.buffer.slice(o.byteOffset,o.byteOffset+o.byteLength))),`data/${f} is old: node tools/pack.mjs`);
+ for(const f in PLAIN)same(f,lzma(await bytes(f)),await PLAIN[f]());
+ const[T,L]=rows(await import('../book-data.js')),[t,l]=await unpack('book');same('book',t,T);same('book',l,L);
+ const one=q=>{const w=JSON.parse(read(`land/${q}.json`));return[w.w/16,w.w*w.h/256]};for(const q of[0,1,2,3])same('relief-'+q,relief(...one(q),await bytes('relief-'+q)),read(`land/${q}.relief`));
+ // half a file or another one stops with an error and never hangs, or the app would freeze
+ const half=b=>b.subarray(0,b.length>>1),R=await bytes('relief-3'),J=await bytes('land-3'),{book}=await import('../pack.js'),K=(await bytes('book')).subarray(6);for(const f of[()=>relief(...one(3),half(R)),()=>lzma(half(J)),()=>book(T.length/6,L.length/5,half(K)),()=>lzma(new Uint8Array(0)),()=>relief(...one(3),new Uint8Array(0))])assert.throws(f)}
 // the 3D land: every place stands dry and level, no river climbs, roads are never steep, and no mountain or volcano stands on a road
-for(const q of[0,1,2,3]){const w=JSON.parse(read(`land/${q}.json`)),nx=w.w/16,N=nx*w.h/16,b=relief(read(`land/${q}.relief`),nx,N);
+for(const q of[0,1,2,3]){const w=JSON.parse(read(`land/${q}.json`)),b=Uint8Array.from(read(`land/${q}.relief`)).buffer,nx=w.w/16,N=nx*w.h/16;
  const e=(a,b)=>r[b*nx+a]/64,r=new Uint16Array(b,0,N),inside=new Int8Array(b,2*N),h=([x,y])=>{x/=16;y/=16;const a=x|0,b=y|0,u=x-a,v=y-b;return(e(a,b)*(1-u)+e(a+1,b)*u)*(1-v)+(e(a,b+1)*(1-u)+e(a+1,b+1)*u)*v};
  for(const i in w.at){const[x,y]=w.at[i];assert.ok(inside[(y>>4)*nx+(x>>4)]>0,i+' stands in the water');if(+i>=0)for(const[a,b]of[[24,0],[-24,0],[0,24],[0,-24]])assert.ok(Math.abs(h([x+a,y+b])-h([x,y]))<14,i+' stands on a slope')}
  for(const v of w.rivers)assert.ok(v.p.every((p,i)=>!i||h(p)<=h(v.p[i-1])+12),'a river climbs');

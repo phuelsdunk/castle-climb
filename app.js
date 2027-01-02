@@ -19,6 +19,7 @@ import {picture,gearPicture,anybody,gearOf,clothes,editor,FREE,CLOTHES} from './
 import {diary,dayOf} from './diary.js';
 import {mystyle} from './mystyle.js';
 import * as fish from './fish.js';
+import {library} from './pack.js';
 import {TRICKS,THEMES,MIXED,GAP,ISLE,hosts} from './land-data.js';
 import {analysis,treeOf} from './analysis.js';
 import {NARROW,fit,rating,solved as praise,missed as oops,rushed,welcome} from './feedback.js';
@@ -71,7 +72,7 @@ const what=()=>{const g=G;if(!g)return unheard?STILL:heard; // the board is only
  const m=g.mu??={seed:Math.random()*2**32>>>0};
  if(g.p?.mv){m.tune??=themeTune(g.p);m.diff??=g.p.r-(S.r||900);return heard=m} // puzzles are never urgent, not even in Rush
  if(g.an&&!g.an.book)return{...heard,heat:0}; // a puzzle in the explorer
- names??=import('./pieces.js').then(m=>names=m,()=>names={});if(!names.opening)return heard=STILL;const f=g.ch.fen();
+ names??=library().then(l=>names=l.pieces,()=>names={});if(!names.opening)return heard=STILL;const f=g.ch.fen();
  if(m.fen!==f){const l=g.ch.history({verbose:true}).map(m=>m.from+m.to),o=names.opening(l);Object.assign(m,{fen:f,tune:o.key,still:!l.length,stage:g.ch.board().flat().filter(p=>p&&!'pk'.includes(p.type)).length<5?2:+o.left})}
  return heard={...m,heat:VS.heat(g)}};
 const mus=music(()=>S.mu,what),tune=()=>{if(view!=='play')unheard=true;mus.play(view==='play'?undefined:land())};

@@ -19,3 +19,5 @@ Bullet and Blitz have their own weights, Rapid and slower games use the ones abo
 Checks: `mixk.mjs` (how much counted games should weigh), `exit.mjs` (when people leave the opening book), `uci.cjs` (Stockfish's own strength setting), `match.mjs` (games between opponents). `old-opponent.mjs` is the opponent before this one.
 
 If a feature in `human.js` changes, fit again: the weights belong to the features by their order.
+
+After `human-book.js` or `human-fast.js` has changed, run `node tools/pack.mjs`: the app reads them packed from `data/`.

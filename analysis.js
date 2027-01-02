@@ -3,6 +3,7 @@
 // then whatever else Stockfish finds good. Tapping one selects it, tapping it again plays it; tapping its line plays the line out.
 import {Chess} from './chess.js';
 import * as fish from './fish.js';
+import {library} from './pack.js';
 import {esc,cap,other,play,explain,spoken,skipped,answered} from './explain.js';
 const GOOD=/^(Best|Good|Checkmate)/,MISS=/^(Blunder|Mistake|Missed)/,GOLD='#e8be62',CARD='#f7f1e1',START=new Chess().fen();
 const score=(cp,mate)=>(cp<0?'−':cp>0&&!mate?'+':'')+(mate?`M${Math.abs(mate)}`:(Math.abs(cp)/100).toFixed(1)); // seen by White, a mate too: −M2 is Black's
@@ -36,7 +37,7 @@ export function analysis(x){ // x: what app.js lends
  // o: {fen, main: moves, at: where to start, me: 'w' or 'b', tree: marked moves (treeOf), next: [label, action], back: what the main line is called, seen: positions already searched, [[fen, result]], hunt: look for the player's mistakes, to jump to, tries: or the wrong moves tried in a puzzle, [{i: after how many moves, u}], times: for every position of the game [White's clock, Black's clock, how long the move took]}
  function open(o){const fen=o.fen||START,g=new Chess(fen),main=[];for(const u of o.main){try{play(g,u);main.push(u)}catch{try{play(g,u+'q');main.push(u+'q')}catch{break}}}
   const a=A={...o,fen,main,line:main.slice(),i:0,thr:new Map(),good:new Map(),nxt:new Map(),seen:new Map((o.seen||[]).map(([f,r])=>[f,Promise.resolve(r)])),side:o.me,book:fen===START,tips:new Map(),miss:new Map()};fish.start();if(a.tries)a.tries=[...a.tries].sort((p,q)=>p.i-q.i).map(t=>[...main.slice(0,t.i),t.u]);$('xh').classList.toggle('hunt',!!(a.hunt||a.tries));board();go(Math.min(o.at??0,main.length));if(a.hunt)a.busy=hunt(a,()=>live(a),()=>spots(a)).then(r=>{if(r===null){a.hunt=false;$('xh').classList.remove('hunt')}});
-  if(a.book&&!B)import('./book.js').then(b=>{B=b;if(live(a))rows()},()=>{})}
+  if(a.book&&!B)library().then(l=>{B=l.book;if(live(a))rows()},()=>{})}
  function board(){const a=A;x.begin(new Chess(a.fen),a.side,{an:a},{onMove:move,...(a.times?{slot:'clock'}:{taken:'joined'})}); // two clocks need a line for each player
   $('pt').textContent='Explorer';$('hud').hidden=false;$('ht').style.width='50%';$('pr').textContent='';$('xl').innerHTML='';$('xw').innerHTML='';
   $('xn').hidden=!a.next;if(a.next)$('xn').textContent=a.next[0]}

@@ -20,7 +20,7 @@ import {touch} from './sound.js';
 import {graph} from './graph.js';
 import {GAMES,REGIONS,RIVAL,GAP,spotName} from './land-data.js';
 import {EVENTS,TWOFOLD,half,guest,stand,sideOf,draw} from './events.js';
-import {pieces} from './pieces.js';
+import {json,library} from './pack.js';
 import {LINE,fit,ending,story} from './feedback.js';
 import {LIST} from './pieces-data.js';
 import {urgent} from './band.js';
@@ -56,7 +56,7 @@ export const urgency=(o,c,now=Date.now())=>{const p=SPEEDS[o.sp];return p.t?c.mi
 export function versus(x){let B=null,H=null,F=null,W={},iv=0,sure=0;const{$}=x,on=g=>g===x.G(),jobs={};
  const rec=id=>x.S().games.find(o=>o.id===id),timed=()=>x.S().games.filter(o=>SPEEDS[o.sp].t),at=i=>i?queue(x.S().games.filter(o=>o.pl===i)):[]; // at: the games that are going on at a place of the map, the most urgent first
  const level=(k='no')=>{const S=x.S();return S.gs[k]?.r||S.gr||Math.round(lim((S.r||900)-250,400,2600))}; // game ratings run lower than puzzle ratings. A new speed starts at your rating without a clock
- const load=async()=>{try{B??=await import('./book.js')}catch{}try{const m=await import('./human-book.js');H??=table(m.HABITS);W.no=W.rapid=m.WEIGHTS}catch{}try{F??=await import('./human-fast.js');Object.assign(W,F.WEIGHTS)}catch{}};
+ const load=async()=>{try{B??=(await library()).book}catch{}try{if(!H){const m=await json('human');H=table(m.HABITS);W.no=W.rapid=m.WEIGHTS}}catch{}try{F??=await json('human-fast');Object.assign(W,F.WEIGHTS)}catch{}};
  lend(async()=>{await load();return B&&H&&[B,counted]});
  document.addEventListener('visibilitychange',()=>{for(const id in jobs)jobs[id].hid=true;tick();if(!document.hidden&&x.view()==='badges')x.rows()});
  // ---- the clock. o.c: milliseconds left for White and Black at o.at, when the side to move began to think. o.at is 0 until the game starts: when the board is ready if you are White, after the first move if the opponent is
@@ -108,7 +108,7 @@ export function versus(x){let B=null,H=null,F=null,W={},iv=0,sure=0;const{$}=x,o
  function round(i){const ev=event(i),p=SPEEDS[ev.sp];if(at(i)[0])return open(at(i)[0]);
   for(const[n,k]of stand(ev).next.reverse()){const{who,elo}=guest(ev,k),l=ev.e===10?opening(GAMES[i]?.r??ev.id%9):[];add(ev.sp,ev.b,0,{pl:i,ev:ev.id,n,side:sideOf(ev,n),...(!ev.b&&{who,elo}),...(l.length&&{mv:l,tm:l.map(()=>p.t*10)}),...(ev.e===8&&{od:TWOFOLD})})}
   x.save();x.snd.start();open(at(i)[0])}
- const opening=r=>{const p=LIST.flatMap((_,k)=>pieces(k))[REGIONS[r].hub].path;return p.length?[...p]:['c2c4']};
+ const opening=r=>{const s=LIST.flat()[REGIONS[r].hub][1];return s?s.split(' '):['c2c4']};
  // a game of an event is over. What it means, and the event is put away once it is decided
  function count(o,s,name){const S=x.S(),ev=event(o.pl);if(!o.ev||ev?.id!==o.ev)return null;ev.g[o.n]=s;const t=stand(ev,name);if(t.over){delete S.ev[o.pl];ev.say=t.say;if(t.won){S.mp.w[o.pl]=(S.mp.w[o.pl]||0)+1;t.say=`${t.say} The flag is yours!`.trim()}}return{...t,ev}}
  // the same for a game at a place on the road: only a win passes it. What to say about it

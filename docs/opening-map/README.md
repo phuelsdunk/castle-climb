@@ -111,3 +111,5 @@ Tried and left out (15.8), also measured without a graphics chip:
 - **Looking for lines only where there can be one** (blocks of 8 x 8 dots, three quarters of them empty): the same picture dot by dot, but only 4 to 10% faster, for three more passes.
 
 Sliding needs the parallel camera. With a perspective one `draw()` would have to paint everything whenever the map moves; that nothing is painted while nothing moves, and that the map gets sharp again when it stands still, works with any camera.
+
+The app reads `land/` packed: run `node tools/pack.mjs` at the end.
