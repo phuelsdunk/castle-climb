@@ -32,13 +32,11 @@ async function work(){if(busy||!paint)return;busy=true;for(let q;await new Promi
 // o: the free things, gear, think and wear, or who it is and find() for clothes that have to be worked out first. full: from head to foot, otherwise only the head
 export function picture(o,full,find){const k=esc(JSON.stringify(o));if(made.has(k)){const u=made.get(k);made.delete(k);made.set(k,u)}else{due.set(k,[o,find]);work()}
  return`<svg viewBox="${full?'-64 -200 146 210':o.item?'0 0 62 62':'-43 -172 86 86'}" aria-hidden="true"><g data-who="${k}">${inside(k,o)}</g></svg>`}
-// you, walking on the map: POSES pictures of two steps and one standing, from TURNS sides. Each is painted once, when it is needed for the first time, and kept until you look different, the SHOTS newest at most: a sharp one takes 1.3 MB
-const POSES=8,TURNS=12,SHOTS=48;let film,shape,shot;
+// you, walking on the map from so far away that you aren't in the scene: POSES pictures of two steps and one standing, from TURNS sides. Each is painted once, when it is needed for the first time, and kept until you look different
+const POSES=8,TURNS=12;let film,shape,shot;
 const reel=o=>{const k=JSON.stringify(o);if(film?.k!==k){film?.shapes.forEach(g=>g.dispose());film={k,shapes:[],shots:new Map}}return film};
-// the models ahead, one at a time, so that the first steps don't wait for them
-export async function warm(o){if(!shape||!o)return;const f=reel(o);for(let i=0;i<=POSES&&f===film;i++){f.shapes[i]??=shape(o,i);await new Promise(r=>setTimeout(r,60))}}
-// gait: how far the two steps are, 0 to 1, or null for standing. yaw: where you look, in degrees, 0 is out of the picture. near: how many dots high the picture is close up, with finer lines; 0 for the small one. Nothing while the painter isn't there yet
-export function moving(o,gait,yaw,near){if(!shape)return;const f=reel(o),i=gait===null?POSES:Math.floor(gait*POSES)%POSES,a=(Math.round(yaw/360*TURNS)%TURNS+TURNS)%TURNS,k=(near?'n':'')+(i*TURNS+a);if(!f.shots.has(k)){if(f.shots.size>=SHOTS)f.shots.delete(f.shots.keys().next().value);f.shots.set(k,shot(f.shapes[i]??=shape(o,i),a*360/TURNS,near,i===POSES))}return f.shots.get(k)}
+// gait: how far the two steps are, 0 to 1, or null for standing. yaw: where you look, in degrees, 0 is out of the picture.  Nothing while the painter isn't there yet
+export function moving(o,gait,yaw){if(!shape)return;const f=reel(o),i=gait===null?POSES:Math.floor(gait*POSES)%POSES,a=(Math.round(yaw/360*TURNS)%TURNS+TURNS)%TURNS,k=i*TURNS+a;if(!f.shots.has(k))f.shots.set(k,shot(f.shapes[i]??=shape(o,i),a*360/TURNS));return f.shots.get(k)}
 // one piece of the gear of o by itself, a white outline if it isn't there yet
 export const gearPicture=({wear,tint,gear},item)=>picture({wear,tint,item,gear:{[item]:gear[item]}});
 // from which side each piece of gear looks best, in degrees, and how big the biggest is: a better one stays bigger
@@ -50,5 +48,4 @@ export async function painter(gl){const[{person,piece},{Look}]=await Promise.all
   const size=Math.max(q[1]-q[0],q[3]-q[2]),g=Look.geometry(b),e=L.draw(g,{w:186,h:186,unit:186/Math.max((size*1.1+most)/2,size*1.05),cx:(q[0]+q[1])/2,cy:(q[2]+q[3])/2,tilt:TIP,yaw,pale:o.gear[k]<0?1:0}),t=document.createElement('canvas');g.dispose();t.width=t.height=186;t.getContext('2d').drawImage(e,0,0,186,186);return t.toDataURL()};
  paint=o=>{if(o.item)return alone(o);const g=Look.geometry(person(o)),c=L.draw(g,{w:438,h:630,unit:3,cx:9,cy:97,tilt:TIP}),s=document.createElement('canvas');g.dispose();s.width=438;s.height=630;const x=s.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,0,438,630);return s.toDataURL()};
  shape=(o,i)=>Look.geometry(person(i<POSES?{...o,walk:i/POSES}:o));
- // near: as many dots as the screen shows, so nothing is stretched. Steps are painted plainly, because they have to be quick; standing is painted twice as fine and averaged, like the land. pen .79: the lines of the land at that size
- shot=(g,yaw,near,still)=>{const h=near||315,w=Math.round(h*264/315),ss=near&&!still?1:2,c=L.draw(g,{w,h,unit:h/210,ss,pen:near?.79:1,cx:0,cy:97,tilt:TIP,yaw});if(ss<2)return c;const s=document.createElement('canvas');s.width=w;s.height=h;const x=s.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,0,w,h);return s};work()}
+ shot=(g,yaw)=>{const w=264,h=315,c=L.draw(g,{w,h,unit:1.5,cx:0,cy:97,tilt:TIP,yaw}),s=document.createElement('canvas');s.width=w;s.height=h;const x=s.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,0,w,h);return s};work()}

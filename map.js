@@ -9,7 +9,7 @@ import {LANDS,REGIONS,PLACES,ISLE,MIXED,GAMES,spotName,TRICKS,THEMES,LEVELS} fro
 import {json as unpack} from './pack.js';
 import {draw as sketch} from './art/draw.js';
 import {esc} from './explain.js';
-import {painter,warm,moving} from './people.js';
+import {painter,moving} from './people.js';
 const calm=globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches,wait=t=>new Promise(r=>setTimeout(r,t));
 const got={},json=f=>got[f]??=unpack(f).catch(e=>{delete got[f];throw e});
 const node=i=>i[0]==='J',stall=i=>i in ISLE,door=i=>'tg'.includes(i[0]),lvl=i=>!node(i)&&!stall(i)&&!door(i),other=(e,i)=>e.a===i?e.b:e.a,back=l=>[...l].reverse(),NM=i=>PLACES[i][1];
@@ -87,7 +87,7 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
  /* the page. The place in the save decides where you are; at the start that is the place with the most good climbs, or else the first harbour */
  const page=()=>arrive().catch(e=>{console.error(e);x.toast('The map didn\'t load. Reopen the game to try again.')});
  let made=null;const make=async()=>{const l=await json('land-all');
-  try{E=(await import('./world.js')).world(view,$('mcv'),{tap,frame,live:()=>!$('openings').hidden,free:()=>!$('mcomp').hidden});view.classList.add('on');globalThis.MAP=E;painter(E.gl).then(()=>warm(who))} // MAP: for tools/map/shot.cjs
+  try{E=(await import('./world.js')).world(view,$('mcv'),{tap,frame,live:()=>!$('openings').hidden,free:()=>!$('mcomp').hidden});view.classList.add('on');globalThis.MAP=E;painter(E.gl)} // MAP: for tools/map/shot.cjs
   // without 3D graphics the list of places still works: choosing the place where you are starts it
   catch(e){console.error(e);E=new Proxy({none:true,eye:{x:0,y:0,Z:NEAR},land:async()=>({high:()=>0})},{get:(t,k)=>t[k]??(()=>{})});x.toast('This browser can\'t draw the map. The list of places at the top still works.')}
   all=l};
@@ -145,24 +145,24 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
  let far=[];const lands=()=>{for(const t of far)t.e.remove();far=[];const f={at:[0,0],g:{high:()=>30},tags:far};for(const o of L)if(o.w)for(const r of new Set(Object.values(o.w.in))){const l=Object.keys(o.w.in).filter(i=>o.w.in[i]===r),b=l.filter(been),mid=k=>b.reduce((s,i)=>s+G(i,o)[k],0)/b.length+o.at[k];if(b.length)tag(f,esc(REGIONS[r].name)+(l.length>1?`<i>${b.length} of ${l.length}</i>`:''),mid(0),mid(1),{cls:'name land',wide:1})}};
  const drawAll=()=>{for(const o of L)if(o.g&&o!==c)draw(o);draw()};
  // you. pos: where you are in the world, gait: how far your two steps are, 0 to 1, null while you stand, road: which way the road goes, yaw: where you look, 0 is at the player
- let pos=[0,0,0],gait=null,road=0,yaw=0,who,turned=0,shown;const me=$('mme'),film=document.createElement('canvas'),hero=()=>{me.innerHTML=x.hero(1,1);me.append(film);who=x.mine();warm(who);me.setAttribute('aria-label',dock?'The landing stage':here?said(here)+(node(here)||here==='champ'?'':door(here)?'. Go through':'. Play it'):'You')},rest=()=>{const[a,b]=stand();pos=[a+c.at[0],b+c.at[1],c.g.high(...dock?G(here):[a,b])+2]};
+ let pos=[0,0,0],gait=null,road=0,yaw=0,who,turned=0,shown;const me=$('mme'),film=document.createElement('canvas'),hero=()=>{me.innerHTML=x.hero(1,1);me.append(film);who=x.mine();me.setAttribute('aria-label',dock?'The landing stage':here?said(here)+(node(here)||here==='champ'?'':door(here)?'. Go through':'. Play it'):'You')},rest=()=>{const[a,b]=stand();pos=[a+c.at[0],b+c.at[1],c.g.high(...dock?G(here):[a,b])+2]};
  // every frame: everything over the picture goes to its spot. Of two names that would lie on top of each other the one nearer to you stays
  const css=(e,X,Y,k)=>e.style.transform=`translate(${X.toFixed(3)}px,${Y.toFixed(3)}px)`+(k===1?'':` scale(${k.toFixed(3)})`),W=()=>view.clientWidth,H=()=>view.clientHeight;
- // you never get smaller than SMALL. Arrows are there until the map is too far away for them (AWAY)
+ // You stand in the scene (you() in world.js) and have the size of the land. Only from further away than FAROFF you are a flat picture on top of it, so that you still find yourself: that one never gets smaller. Arrows are there until the map is too far away for them (AWAY)
  // an arrow stands right beside you at every size, the way its road goes: as near as it can without covering you, your banner, the name below you or another arrow with its move. All in dots of the screen from your feet; blocks: what it must not cover, as boxes
  const meets=(a,b,r=0)=>a[0]<b[2]+r&&a[2]>b[0]-r&&a[1]<b[3]+r&&a[3]>b[1]-r;
  const beside=(x,y,k,say,left,blocks)=>{const d=Math.hypot(x,y)||1;for(let t=20*k;;t+=2){const a=x/d*t,b=y/d*t,l=(21+say*8.5+20)*k,now=[[a-16*k,b-16*k,a+16*k,b+16*k],...say?[[left?a-l:a,b-14*k,left?a:a+l,b+14*k]]:[]];if(t>300||!now.some(n=>blocks.some(q=>meets(n,q,6)))){blocks.push(...now);return[a,b]}}};
  // you, your banner and the name below you
  const taken=Z=>{const k=Math.max(SMALL,Z*1.5),n=Z>=WIDE&&c.tags.find(q=>q.cls==='name'&&Math.hypot(q.x-pos[0],q.y-pos[1])<2),l=n?Math.min(13,n.e.textContent.length)*4.6:0;return[[-20*k,-58*k,20*k,4*k],[0,-70*k,28*k,-43*k],...n?[[-l,27*Z-8,l,27*Z+(n.e.children.length?40:22)]]:[]]};
- const SMALL=.7,AWAY=.13;let ticks=0;const frame=t=>{if(!c)return;const Z=E.eye.Z,close=Z>=WIDE,names=[],w=W(),h=H(),[mx,my]=E.on(...pos),blocks=taken(Z);if(++ticks%10===1){seen();x.tune();$('mmore').disabled=Z>=E.most-.01;$('mless').disabled=Z<=E.least()*1.02;}
+ const FAROFF=.29,SMALL=FAROFF*1.5,AWAY=.13;let ticks=0;const frame=t=>{if(!c)return;const Z=E.eye.Z,close=Z>=WIDE,names=[],w=W(),h=H(),[mx,my]=E.on(...pos),blocks=taken(Z);if(++ticks%10===1){seen();x.tune();$('mmore').disabled=Z>=E.most-.01;$('mless').disabled=Z<=E.least()*1.02;}
   for(const o of[...L,{tags:far}])for(const q of o.tags){if(!(q.go?Z>=AWAY:q.near?close:!close)||!E.clearAt(q.x,q.y)){q.e.style.visibility='hidden';continue}const[X1,Y1]=E.on(q.x,q.y,q.z),/* row: where it stands below you in a list, however the map is turned (.616 and .788: the usual tilt) */[X0,Y0]=q.row?[mx+q.row[0]*Z,my+(q.row[1]*.616+pos[2]*.788)*Z]:[X1,Y1],s=q.go?Math.min(.8,Math.max(SMALL/1.5,Z))/Z:1,k=q.k?Z*1.5:q.near?Math.min(1.15,.72+Z*.43):1,[a,b]=q.by?beside(X0-mx,Y0-my,k,q.say||0,q.left,blocks):[(X0-mx)*s,(Y0-my)*s],X=mx+a,Y=my+b+q.y2*(q.wide?1:Z*1.34),out=X<-120||X>w+120||Y<-60||Y>h+100;q.e.style.visibility=out?'hidden':'';if(out)continue;
    if(q.cls.startsWith('name'))names.push([q,X,Y,k]);else css(q.e,X,Y,k);if(q.to){const[a,b]=E.on(q.to[0],q.to[1],q.z);q.e.firstElementChild.style.transform=`rotate(${(Math.atan2(b-Y1,a-X1)*180/Math.PI).toFixed(0)}deg)`}}
   compass(Z);const put=[];for(const n of names.sort((a,b)=>b[2]-a[2])){const[q,X,Y,k]=n,l=q.len??=Math.min(13,q.e.textContent.length)*(q.wide?6.6:4.3);if(put.some(p=>Math.abs(p[1]-X)<p[0].len+l&&Math.abs(p[2]-Y)<(q.wide?46:26)))q.e.style.visibility='hidden';else{put.push(n);css(q.e,X,Y,k)}}
   turn(t);const up=gait!==null||yaw||calm?0:Math.abs(Math.sin(t/520))*4,k=Math.max(SMALL,Z*1.5);/* never enlarged by a transform: iPhones would stretch a small picture. And always on whole dots */const dot=v=>Math.round(v*devicePixelRatio)/devicePixelRatio;me.style.setProperty('--k',k.toFixed(3));css(me,dot(mx-27*k),dot(my-up*Z*1.34-85*k),1);};
- // close up you are always on the film, which is then as sharp and as finely drawn as the land (near in people.js)
  // on the road you look where it goes, and as soon as you are there you turn back to the player
- const turn=t=>{const near=E.eye.Z>1.01,d=Math.min(.1,(t-turned)/1000),to=gait===null?0:road;turned=t;yaw=to-((((to-yaw)%360+540)%360)-180)*Math.exp(-d*14);const still=gait===null&&Math.abs(yaw)<8;if(still){yaw=0;if(!near){me.className='';return}}
-  const p=moving(who,gait,yaw,near&&Math.round(89*1.5*E.most*devicePixelRatio));if(!p)return;if(p!==shown){film.width=p.width;film.height=p.height;film.getContext('2d').drawImage(p,0,0);shown=p}me.className='going';if(!still)E.stir()};
+ const turn=t=>{const d=Math.min(.1,(t-turned)/1000),to=gait===null?0:road;turned=t;yaw=to-((((to-yaw)%360+540)%360)-180)*Math.exp(-d*14);const still=gait===null&&Math.abs(yaw)<8;if(still)yaw=0;else E.stir();
+  if(E.you(E.eye.Z>=FAROFF&&me.style.opacity!=='0'?who:null,...pos,yaw,gait))return me.className='in';if(still)return me.className='';
+  const p=moving(who,gait,yaw);if(!p)return;if(p!==shown){film.width=p.width;film.height=p.height;film.getContext('2d').drawImage(p,0,0);shown=p}me.className='going'};
  // q: how far along a road that takes T ms, x, y: the way it goes. Two steps take about a third of a second, and every road ends with both feet together
  const step=(q,T,x,y)=>{gait=q*Math.max(1,Math.round(T/170))/2%1;road=Math.atan2(-x,y)*180/Math.PI+E.turn};
  /* the compass rose lies flat on the water, so it turns and tilts with the land. It is a flat drawing in the page, painted large and only ever made smaller */

@@ -74,7 +74,7 @@ How to do each step: `docs/places-look/README.md`.
 |---|---|
 | Very near | Everything, with the finest lines on trees too |
 | Normal | Places in full, trees with only their bigger shapes |
-| A land (names of places go) | Fewer trees, but each a little bigger. Places a little bigger, without small parts |
+| A land (names of places go) | Fewer trees, but each a little bigger. Places without small parts. They and you keep their size on the land: things that grew while the map shrank looked loose from it (the player's wish) |
 | A continent | Trees and places as their biggest shapes only. Roads stay at least two dots wide on each side. Softer ink |
 | The whole world | Only land, sea and mountains, and the names of the lands |
 
