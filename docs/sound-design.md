@@ -1,6 +1,6 @@
 # Sound design
 
-Where the sounds come from and how they are shaped. Why they are the way they are, with the research, is in [game-design.md](game-design.md). The code is `sound.js`, the recordings are in `sounds.wav`, and `tools/sound/make.py` cuts them.
+Where the sounds come from and how they are shaped. Why they are the way they are, with the research, is in [game-design.md](game-design.md). The code is `sound.js`, the recordings are in `sounds.flac`, and `tools/sound/make.py` cuts them.
 
 **The idea:** a real piece on a real board. The sound comes from the hand, stays quiet and short, and never gives away how good a move is.
 
@@ -175,4 +175,4 @@ Until 12.7 the notes were worked out by code (Karplus and Strong for strings, ov
 - The loudest case is a firm queen takes queen with check, without a clock. It must stay below 1.0, or it distorts (it was 0.89 at most).
 - Every sound comes once the piece has landed, never on top of it.
 - `tools/test.mjs` checks that every recording lies inside the file, that every kind of move has its sound, and that every melody has whole bars, no twin and no long note that rubs against the drone. Whether it sounds right, only ears can tell.
-- A new `sounds.wav` needs its new mark in `sw.js` (`DATA`), and the table `TAKES` that `make.py` prints.
+- A new `sounds.flac` needs its new mark in `sw.js` (`DATA`), and the table `TAKES` that `make.py` prints.

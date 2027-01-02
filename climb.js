@@ -2,6 +2,7 @@
 // A climb shows the moves to the piece's board, then you play on to the end of the book. A mistake ends it. A good move from outside the book is fine. Where the known moves end, Stockfish plays on for the other side until the board is a known one again (back()) or your opening is finished (settled() in pieces.js), for MORE of your moves at most. A line that ends on a named variation counts as it is.
 import {Chess} from './chess.js';
 import * as fish from './fish.js';
+import {library} from './pack.js';
 import {esc,cap,other,COLOR,spoken,play as put} from './explain.js';
 import {weigh,LIMIT,NOBOOK} from './openings.js';
 import {touch} from './sound.js';
@@ -17,14 +18,14 @@ const MORE=6; // some positions never settle
 export const climbs=(S,f)=>Object.keys(S.cc).reduce((a,k)=>a+(k.slice(2)===f?S.cc[k]:0),0); // good climbs in an opening
 
 export function castles(x){const{$}=x;let B=null,M=null;const live=g=>g===x.G();
- const book=async(S=x.S())=>{if(!M){const m=await import('./pieces.js');B=await import('./book.js');M=m}if(S.lv<7){M.settle(S);x.save()}};
+ const book=async(S=x.S())=>{if(!M){const l=await library();B=l.book;M=l.pieces}if(S.lv<7){M.settle(S);x.save()}};
  // up: a castle that is finished
  async function sync(S=x.S()){if(S.lv>6)return;if(!Object.keys(S.cc).length&&!Object.keys(S.ln).length){S.lv=7;return}try{await book(S);return true}catch{}}
 
  /* the map. pieces(): all pieces in the order of LIST. built: does it stand, by: good climbs as White and Black, found of names: its variations */
  const pieces=()=>{const S=x.S();return LIST.flatMap((_,k)=>M.castleOf(S,k).l.map(p=>({...p,k,built:p.built||k<S.own,by:(S.gc[p.key]||[0,0]).map(n=>Math.min(n,M.MIN))}))).map((p,i)=>({...p,name:PLACES[i][1]}))}; // the one name of a place is the one on the map
  const at=i=>pieces()[i],MP=map(x,{pieces,climb:i=>climb(at(i).k,at(i).key)});
- function page(){if(M)return MP.page();book().then(()=>{if(!$('openings').hidden)page()},()=>x.toast(NOBOOK))}
+ function page(){if(M)return MP.page();MP.begin().catch(()=>{});book().then(()=>{if(!$('openings').hidden)page()},()=>x.toast(NOBOOK))}
 
  // the tree for it, with the moves of climb g on top if there is one. A position has one node, however you get there. tag: the status, note: a sentence with your side and how many variations are behind the move
  function chart(S,p,l,g){const lost=M.lost(S,p),{next,on}=M.atlas(p),N=new Map(),L=new Map(),got=new Set(),node=id=>N.get(id)||N.set(id,{m:{},did:{}}).get(id),name=id=>on.has(id)&&!STEP.has(B.nameOf(id))?B.nameOf(id):'';

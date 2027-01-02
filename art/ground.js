@@ -8,7 +8,7 @@ export const rocks=w=>{const vents=Object.values(w.vents),near=new Map(),G=64,NO
    const H=(H1+(H2-H1)*u)*(L?1-.16*sin(u*PI)+.1*sin(u*9+s):1),h=H*(1-q)**1.12*(1+(L?.1*sin(d*.16+u*21+s):q*(.5*abs(sin(a*2.5+s+q*1.3))+.22*sin(a*9+s*3+q*5)-.3)));if(h>m){m=h;f=h/max(110,H)}}return[m,f]}};
 // half the width of a river at a point of its line
 export const wide=(r,i)=>7+9*min(1,i/r.p.length*1.5)+(r.sea?max(0,i-r.p.length+5)*3:0);
-// w: land/N.json, buf: land/N.relief, spots: [x, y, half width, half depth] of what stands there, which needs level ground
+// w: land/N.json, buf: land/N.relief, as it is unpacked (relief() in pack.js), spots: [x, y, half width, half depth] of what stands there, which needs level ground
 // which land a spot belongs to: that of the nearest place, with a wavy border. P: [x, y, land]
 export const whose=P=>(x,y)=>{const X=x+38*sin(y*.021)+17*sin(y*.055+x*.01),Y=y+38*sin(x*.019+2)+17*sin(x*.05);let m=1e12,l=0;for(const p of P){const d=(p[0]-X)**2+(p[1]-Y)**2;if(d<m){m=d;l=p[2]}}return l};
 export function island(w,buf,spots=[]){const NX=w.w/C,NY=w.h/C,raw=new Uint16Array(buf,0,NX*NY),inside=new Int8Array(buf,2*NX*NY),g=Float32Array.from(raw,v=>16+max(0,v/64-16)*1.25) /* hills a little higher, so that they stand out in a drawing */,rock=rocks(w);

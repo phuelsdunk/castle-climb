@@ -1,6 +1,6 @@
 # The sounds of the pieces
 
-`sounds.wav` holds real chess pieces, cut out of recordings from Freesound, all CC0. `make.py` makes it from the previews (`https://freesound.org/s/<number>/`) and prints the table `TAKES` for `sound.js`.
+`sounds.flac` holds real chess pieces, cut out of recordings from Freesound, all CC0. `make.py` makes it from the previews (`https://freesound.org/s/<number>/`) and prints the table `TAKES` for `sound.js`.
 
 | Number | By | Used for |
 |---|---|---|

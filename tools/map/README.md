@@ -1,6 +1,6 @@
 # The opening map
 
-Three islands with nine lands and a small one for the special places, made by code from fixed numbers. `land/0.json` to `land/3.json` (one island each) and `land/all.json` (where each place is, the ship lanes, where every tunnel and magic gate comes out) are the result; never edit them by hand.
+Three islands with nine lands and a small one for the special places, made by code from fixed numbers. `land/0.json` to `land/3.json` (one island each) and `land/all.json` (where each place is, the ship lanes, where every tunnel and magic gate comes out) are the result; never edit them by hand. The app reads them packed: run `node tools/pack.mjs` after every change.
 
 **How the map is planned and made, step by step, is in `docs/opening-map/README.md`.** Here are the generator and the tools for looking at it.
 
@@ -31,4 +31,4 @@ A new land moves the places, never the progress: the save knows places by their 
 - **Models** (`art/`): every place, tree, animal and thing, built by a worker (`art/build.js`) when it first comes onto the screen, in a simple and a fine version.
 - **Look** (`art/look.js`, and the shaders for land and sea at the top of `world.js`): ink and watercolour. The first pass writes colour, and beside it the number and direction of each shape and its depth. The second puts ink where these change. Lines, hatching and grain are measured on the land. The camera is parallel and the picture moves by whole dots (`snap()`), the names with it. `docs/game-design.md` says why, and what changes with the zoom.
 - **Turning:** not in the game, north is always up (the player's wish). Only the tools turn the land (`north()`), to check the models from all sides.
-- **three.js:** `three.js` holds only the parts of version 0.188 that the map needs (`three-entry.js`): `npm i three@0.188.0 esbuild`, then `npx esbuild three-entry.js --bundle --minify --format=esm --legal-comments=inline --outfile=../../three.js`.
+- **three.js:** `three.js` holds only the parts of version 0.188 that the map needs: `npm i three@0.188.0 esbuild`, then `node three.mjs`. Its own materials, backgrounds, reflections and VR are left out (`EMPTY` in `three.mjs`), because the map draws with its own shaders. Run `node pan.cjs` after it.

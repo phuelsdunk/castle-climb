@@ -1,8 +1,9 @@
 // The opening map in 3D, drawn in pen and watercolour with three.js: the land, the sea, the models and the camera. It knows nothing about the game: map.js says what stands where and puts the letters and buttons on top.
-// The land is built from the heights of the generator (land/N.relief, art/ground.js), its colours come from the lands (art/themes.js), and everything on it is a solid model made by code (art/things3.js, built beside the page by art/build.js).
+// The land is built from the heights of the generator (data/relief-N, art/ground.js), its colours come from the lands (art/themes.js), and everything on it is a solid model made by code (art/things3.js, built beside the page by art/build.js).
 // Two steps make the picture (art/look.js): first colours, shades and the number of every shape, then the ink where these change. Nothing is drawn while nothing changes.
 // Here x goes to the right, y up into the air and z towards you, so the y of the map is z
 import * as T from './three.js';
+import {json,unpack} from './pack.js';
 import {paint,finish,NOISE} from './art/look.js';
 import {island,whose,C,wide} from './art/ground.js';
 import {THEME,THINGS,SEA} from './art/themes.js';
@@ -10,7 +11,7 @@ import {LANDS,WORLD,REGIONS} from './land-data.js';
 export const NEAR=.645,WIDE=.42; // the size on the screen: normal, and from where on names of places and buttons are left out
 const MOST=1.6,STEPS=[.14,.3,NEAR,1,MOST],TILT=38*Math.PI/180,MID=30; // MID: fingers move the land as if it lay at this height
 const {max,min,abs,hypot,floor,ceil,round,log2,sin,cos,PI}=Math,lim=(v,a=0,b=1)=>max(a,min(b,v)),DEEP=40000,SPOT=8,CH=32,[WW,WH]=WORLD;
-const calm=globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches,get=f=>fetch(f).then(r=>{if(!r.ok)throw Error(f);return r});
+const calm=globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches;
 const VIEW='uniform vec3 X,Y,Z,eye;uniform vec2 zoom;',OUT=`gl_Position=vec4(dot(wp,X)*zoom.x,dot(wp,Y)*zoom.y,-dot(wp,Z)/${DEEP}.,1.);`;
 // light and hatching on the ground, in the measures of the drawings. W: a spot on the paper
 const INKS=`${NOISE}const vec3 INK=vec3(.231,.165,.106);uniform float pen,pale,turn2;
@@ -102,9 +103,9 @@ const gather=()=>{const r=hypot(vw,vh)/2/eye.Z,far=r*.15;if(got&&got.Z===eye.Z&&
   for(const m of t.mesh)if(m)m.visible=false;if(!l.length)continue;const m=mesh(t,near?1:0,l.length);l.forEach(([e,k],i)=>{const c=cos(e.a||0)*k,s=sin(e.a||0)*k;m.setMatrixAt(i,m4.set(c,0,s,e.x,0,k,0,e.z,-s,0,c,e.y,0,0,0,1))});if(!near)m.geometry.setDrawRange(0,tiny?m.geometry.userData.far:Infinity);m.count=l.length;m.visible=true;m.instanceMatrix.needsUpdate=true}};
 let ship=null,sailing=null;const SHIP={visible:false};
 
-/* one continent. n: which, w: land/N.json. Its spots count from its own corner, x and y say where that lies in the world */
+/* one continent. n: which, w: land/N.json, packed as data/land-N. Its spots count from its own corner, x and y say where that lies in the world */
 let lines;const pause=(()=>{let t=0;return async()=>{const n=performance.now();if(n-t>14){await new Promise(r=>setTimeout(r));t=performance.now()}}})(); // the page stays alive while a continent is made
-async function land(n,w){lines??=get('art/places.json').then(r=>r.json()).catch(e=>{lines=null;throw e});const[buf,L]=await Promise.all([get(`land/${n}.relief`).then(r=>r.arrayBuffer()),lines]),[ox,oy]=LANDS[n].at,stops=Object.entries(w.at).filter(([i])=>L[i]),region=i=>w.in[i]??REGIONS.length-1;
+async function land(n,w){lines??=json('places').catch(e=>{lines=null;throw e});const[buf,L]=await Promise.all([unpack('relief-'+n,w.w/16,w.w*w.h/256),lines]),[ox,oy]=LANDS[n].at,stops=Object.entries(w.at).filter(([i])=>L[i]),region=i=>w.in[i]??REGIONS.length-1;
  // a place stands behind its stop, so that whoever stands there is in front of it. Both need level ground
  const back=i=>L[i][2]*.8+18,g=island(w,buf,stops.map(([i,[x,y]])=>[x,y-back(i)/2,L[i][1],L[i][2]+back(i)/2])),o={n,x:ox,y:oy,high:g.high,places:new Map(),cells:[],ways:{},growing:null};
  const{F,rock,NX,NY}=g,A=ceil(w.w/SPOT),B=ceil(w.h/SPOT),sd=new Uint8Array(A*B*4),wet=new Float32Array(A*B).fill(-32);

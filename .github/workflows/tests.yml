@@ -17,5 +17,5 @@ jobs:
           BEFORE: ${{ github.event.before }}
         run: |
           v() { git show "$1:sw.js" | grep -o "castle-climb-[0-9.]*" | head -1; }
-          if ! git diff --quiet "$BEFORE" HEAD -- ':(glob)*' land band ':!*.md' ':!puzzles.json' && [ "$(v "$BEFORE")" = "$(v HEAD)" ]; then
+          if ! git diff --quiet "$BEFORE" HEAD -- ':(glob)*' land data band ':!*.md' ':!puzzles.json' && [ "$(v "$BEFORE")" = "$(v HEAD)" ]; then
             echo "The app changed, but the version in sw.js did not. Phones will miss this."; exit 1; fi

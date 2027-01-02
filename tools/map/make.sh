@@ -4,4 +4,5 @@ set -e
 cd "$(dirname "$0")"
 node ../../docs/opening-map/terrain.mjs
 node ../../docs/places-look/app.mjs
+node ../pack.mjs
 node shot.cjs

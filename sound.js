@@ -1,7 +1,7 @@
-// Every sound of the app. All of them are recordings of real pieces (sounds.wav, made by tools/sound), also the little tunes.
+// Every sound of the app. All of them are recordings of real pieces (sounds.flac, made by tools/sound), also the little tunes.
 // A move sounds after the piece and its weight, the piece it takes, the hand that puts it down and the time left on the clock. Never after how good it is: that would be a hint.
 import {lim} from './life.js';
-// where each recording is in sounds.wav: [start, length] in seconds
+// where each recording is in sounds.flac: [start, length] in seconds
 const TAKES={soft:[[.02,.245],[.285,.245],[.55,.245],[.815,.245],[1.08,.245]],click:[[1.345,.112]],take:[[1.477,.236],[1.733,.325],[2.078,.325]],wood:[[2.423,.205],[2.648,.205],[2.873,.205],[3.098,.205],[3.323,.205]],clear:[[3.548,.205],[3.773,.205],[3.998,.205],[4.223,.205]],deep:[[4.448,.225],[4.693,.225]],king:[[4.938,.275]],start:[[5.233,.612]]};
 export const BOARDS={soft:'Walnut',wood:'Mahogany',clear:'Marble'};
 // the weight of a piece: [half tones up, loudness, its recordings on the Walnut board: the bright ones for light pieces]
@@ -32,7 +32,7 @@ const tune=(l,gap,t=0)=>l.map((r,i)=>({t:t+i*gap,l:[TAKES.soft[4]],v:.6,r,cut:70
 export function sounds(set){let ac,wav,hand=0;const old={};
  // Phones allow sound only from a real touch: the end of a tap or a click, not its start, and not a move that arrives later. So every one of them wakes it, also after a call or another app took it away
  const wake=()=>{if(!set().on)return;try{if(!ac){ac=new(window.AudioContext||webkitAudioContext)();load()}if(ac.state!=='running')return ac.resume()?.catch(()=>{})}catch{}};
- let busy;const load=()=>busy??=fetch('sounds.wav').then(r=>r.arrayBuffer()).then(b=>new Promise((y,n)=>ac.decodeAudioData(b,y,n))).then(b=>{wav=b},()=>{busy=null});
+ let busy;const load=()=>busy??=fetch('sounds.flac').then(r=>r.arrayBuffer()).then(b=>new Promise((y,n)=>ac.decodeAudioData(b,y,n))).then(b=>{wav=b},()=>{busy=null});
  for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,wake,{capture:true,passive:true});
  addEventListener('pointerdown',()=>{hand=0},{capture:true,passive:true}); // a new touch, a new hand
  // a sound that had to wait too long is dropped, or they would all come at once

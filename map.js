@@ -5,11 +5,12 @@
 // Every place has one name (PLACES and ISLE in land-data.js), the same on the map, in the list and while you play it. It shows as soon as a road leads there.
 // Roads and crossings aren't saved: they follow from the levels that are finished.
 import {LANDS,REGIONS,PLACES,ISLE,MIXED,GAMES,spotName,TRICKS,THEMES,LEVELS} from './land-data.js';
+import {json as unpack} from './pack.js';
 import {draw as sketch} from './art/draw.js';
 import {esc} from './explain.js';
 import {painter,warm,moving} from './people.js';
 const calm=globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches,wait=t=>new Promise(r=>setTimeout(r,t));
-const got={},json=f=>got[f]??=fetch('land/'+f+'.json').then(r=>{if(!r.ok)throw Error(f);return r.json()}).catch(e=>{delete got[f];throw e});
+const got={},json=f=>got[f]??=unpack('land-'+f).catch(e=>{delete got[f];throw e});
 const node=i=>i[0]==='J',stall=i=>i in ISLE,door=i=>'tg'.includes(i[0]),lvl=i=>!node(i)&&!stall(i)&&!door(i),other=(e,i)=>e.a===i?e.b:e.a,back=l=>[...l].reverse(),NM=i=>PLACES[i][1];
 const same=l=>{let n=0;while(l.length&&l[0][n]!==undefined&&l.every(w=>w[n]===l[0][n]))n++;return n};
 const wind=l=>['east','south-east','south','south-west','west','north-west','north','north-east'][(Math.round(Math.atan2(l[24][1]-l[0][1],l[24][0]-l[0][0])/Math.PI*4)+8)%8];
@@ -33,8 +34,8 @@ export function growth(ways,{on,grow},from){const left=new Set(grow),steps=[],P=
   if(!now.length){const s=P.size;for(const i of P)for(const n of on)if(!left.has(n)&&ends(n).includes(i))add(n);if(P.size>s)continue;now=[...left]} // on along the roads that were there before
   const l=[...P],far=i=>P.has(i)?l.indexOf(i):1e9;steps.push(now.map(n=>({n,back:far(ways[n].b)<far(ways[n].a)})));for(const n of now){add(n);left.delete(n)}}
  return steps}
-// free: is its level passed? Then these roads are there
-const ready=(t,free)=>t.tree?free(t.a)&&(!t.x||t.x.some(free)):free(t.a)&&(t.or||free(t.b));
+// free: is its level passed? Then these roads are there. Whoever came through a tunnel or gate and passes b gets the road back to a: many places there have no other
+const ready=(t,free)=>t.tree?free(t.b)||free(t.a)&&(!t.x||t.x.some(free)):free(t.a)&&(t.or||free(t.b));
 /* the roads that are there: on, the places they show: shown, and how far you get from the harbour and the tunnels and gates you have used: reach.
  Being at a place opens nothing, only passing it does. A place from an older save that no road reaches any more keeps its way back to the harbour */
 export function roads({w:{at,ways},trails,home,hub},free,been){const on=new Set(),shown=new Set([hub]),add=i=>{on.add(i);shown.add(ways[i].a).add(ways[i].b)},
@@ -78,8 +79,9 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
   // without 3D graphics the list of places still works: choosing the place where you are starts it
   catch(e){console.error(e);E=new Proxy({none:true,eye:{x:0,y:0,Z:NEAR},land:async()=>({high:()=>0})},{get:(t,k)=>t[k]??(()=>{})});x.toast('This browser can\'t draw the map. The list of places at the top still works.')}
   all=l};
+ const begin=()=>made??=make().catch(e=>{made=null;throw e}); // needs nothing from the book, so it starts while that is still being unpacked
  async function arrive(){if(busy)return;ps=pieces();for(const i in TRICKS){const k=S().k[i],by=[+!!k?.d,+!!k?.g];ps[i]={key:i,by,got:by[0]+by[1],built:!!k?.g}}for(const i in GAMES)ps[i]={key:i,by:[0,0],got:+!!S().w[i]};ps.champ={key:'champ',by:[0,0],got:1}
-  await(made??=make().catch(e=>{made=null;throw e}));if($('openings').hidden||busy)return;
+  await begin();if($('openings').hidden||busy)return;
   let i=ps[S().at]?.key===S().at?S().at:ps.findIndex(p=>p.key===S().at);if(i<0){i=ps.reduce((b,p,i)=>p.got>(ps[b]?.got||0)?i:b,-1);if(i<0)i=LANDS[0].hub;last=''}
   const o=L[where(ps[i].key)];await load(o);if($('openings').hidden)return;older();c=o;const was=isle;isle=!!S().b.champ||Object.keys(ps).filter(i=>i!=='champ'&&passed(i)).length>=OPEN;{const l=lanes();if(l.length!==dots){dots=l.length;E.lanes(l.map(l=>l.pts))}}if(isle&&was===false)x.toast(`Ships now sail to ${LANDS[3].name}!`);const spot=S().p?.split(':');if(last!==String(i)){if(door(spot?.[1]||'-'))here=last=String(i);else at(String(i))}for(const o of L)if(o.w)links(o);if(!lvl(here)&&!c.reach.has(here))at(last);if(spot?.[0]===String(c.n)&&c.reach.has(spot[1]))at(spot[1]);x.save();$('tome').innerHTML=x.hero();rest();E.run();look(true,NEAR);drawAll()}
 
@@ -194,9 +196,9 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
  // a place on another continent: to the landing stage
  const moor=async()=>{if(here!==c.hub){await go(c.hub);if(here!==c.hub)return}if(!ships())return x.toast('Finish this level, and ships sail from here.');await pier(true)},port=async()=>{await moor();if(dock)x.toast('Set sail from here to get there.')};
  // does finishing this level open a road?
- const leads=k=>{if(!c)return false;const i=Object.keys(c.w.in).find(i=>key(i)===k),fin=j=>j===i||free(j);return c.trails.some(t=>(t.tree||t.or)&&[t.a,...t.x||[]].includes(i)&&ready(t,fin)&&!c.shown.has(t.b))||c.w.ways.some(e=>e.s&&e.a===i&&!c.shown.has(e.b))};
+ const leads=k=>{if(!c)return false;const i=Object.keys(c.w.in).find(i=>key(i)===k),fin=j=>j===i||free(j);return c.trails.some(t=>(t.tree||t.or)&&[t.a,t.b,...t.x||[]].includes(i)&&ready(t,fin)&&!(c.shown.has(t.a)&&c.shown.has(t.b)))||c.w.ways.some(e=>e.s&&e.a===i&&!c.shown.has(e.b))};
  // when a game on the map changes while you look at it. A walk draws everything itself
  const redraw=()=>{if(c&&!busy)drawAll()};
  // the place you are at and its land
  let land=4;const spotted=()=>{if(c)land=door(here)?all.doors[here].r:stall(here)?LAST:c.w.in[here]??land;return{id:door(here||'-')?'land':here||'land',r:land}};
- return{page,leads,redraw,where:spotted}}
+ return{page,begin,leads,redraw,where:spotted}}

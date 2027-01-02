@@ -73,13 +73,13 @@ const both=merge(adopt({...old,own:0,lv:7,gc:{[a]:[3,0]}}),adopt({...old,own:0,l
 const odd=adopt({...old,gc:{[a]:5,[b]:[1,0]},up:{0:null,1:[]}});assert.deepEqual([odd.gc,odd.up],[{[b]:[1,0]},{1:[]}]); // damaged climbs are left out
 
 // sw.js: every file of the app is stored, and the marks of the big ones are right
-const sw=read('sw.js').toString(),FILES=JSON.parse(/FILES=(\[.*?\])/.exec(sw)[1].replaceAll("'",'"')),DATA=JSON.parse(/DATA=(\{.*?\})/.exec(sw)[1].replaceAll("'",'"'));
-const app=fs.readdirSync(root).filter(f=>/\.(js|json|html|wasm|woff2|wav|png|webmanifest)$/.test(f)&&!['sw.js','puzzles.json'].includes(f)).concat(['land','band','art'].flatMap(d=>fs.readdirSync(new URL(d,root)).map(f=>d+'/'+f)));
+const {SOURCES}=await import('./pack.mjs'),sw=read('sw.js').toString(),FILES=JSON.parse(/FILES=(\[.*?\])/.exec(sw)[1].replaceAll("'",'"')),DATA=JSON.parse(/DATA=(\{.*?\})/.exec(sw)[1].replaceAll("'",'"'));
+const app=fs.readdirSync(root).filter(f=>/\.(js|json|html|wasm|woff2|flac|png|webmanifest)$/.test(f)&&!['sw.js','puzzles.json'].includes(f)).concat(['land','band','art','data'].flatMap(d=>fs.readdirSync(new URL(d,root)).map(f=>d+'/'+f))).filter(f=>!SOURCES.includes(f)); // the originals of what is packed are no part of the app
 assert.deepEqual([...FILES.filter(f=>f!=='./'),...Object.keys(DATA)].sort(),app.sort(),'FILES and DATA in sw.js');
 for(const f in DATA)assert.equal(DATA[f],createHash('sha256').update(read(f)).digest('hex').slice(0,8),`the mark of ${f} in sw.js`);
 // a big file that is still the old one is not kept, and then nothing is installed
-for(const old of[false,true]){const on={},kept=[];new Function('self','caches','fetch','Request',sw)({addEventListener:(n,f)=>on[n]=f,skipWaiting(){}},{open:async()=>({addAll:async()=>{},match:async()=>{},put:async k=>{kept.push(k)}})},async f=>new Response(old&&f.startsWith('sounds.wav')?'old':read(f.split('?')[0])),function(f){return new String(f)});
- let done;on.install({waitUntil:p=>done=p});if(old)await assert.rejects(done,/sounds\.wav/);else await done;assert.equal(kept.some(k=>k.startsWith('sounds.wav')),!old)}
+for(const old of[false,true]){const on={},kept=[];new Function('self','caches','fetch','Request',sw)({addEventListener:(n,f)=>on[n]=f,skipWaiting(){}},{open:async()=>({addAll:async()=>{},match:async()=>{},put:async k=>{kept.push(k)}})},async f=>new Response(old&&f.startsWith('sounds.flac')?'old':read(f.split('?')[0])),function(f){return new String(f)});
+ let done;on.install({waitUntil:p=>done=p});if(old)await assert.rejects(done,/sounds\.flac/);else await done;assert.equal(kept.some(k=>k.startsWith('sounds.flac')),!old)}
 // weak book moves: known ones are fine, rare ones without a name go to Stockfish
 const {shaky,trap}=await import('../pieces.js'),book=s=>{const l=ids(s);return[l.at(-2),B.kids(l.at(-2)).find(e=>e.to===l.at(-1))]};
 for(const s of['f2f4','e2e4 c7c5 d2d4 c5d4 c2c3'])assert.ok(!shaky(...book(s))&&!trap(...book(s)),s);
@@ -106,9 +106,11 @@ const {settled}=await import('../pieces.js'),{Chess}=await import('../chess.js')
   assert.equal(grows(()=>false).size,Object.keys(w.key).length,g.name);
   // no sneaking past: you walk anywhere the roads go, through tunnels too, and pass about half of the places. Whatever you get to was opened by a place you passed, or lies beside a tunnel you came out of
   for(let k=0;k<3;k++){const o={w,hub,...order(w)},won=new Set(),been=new Set([hub]),fair=new Set([hub]),lvl=i=>i in w.key;
-   for(;;){const q=roads(o,i=>won.has(i),i=>been.has(i));for(const t of T)if((t.tree||t.or)&&won.has(t.a)&&(!t.x||t.x.some(i=>won.has(i))))fair.add(t.b);
+   for(;;){const q=roads(o,i=>won.has(i),i=>been.has(i));for(const t of T)if((t.tree||t.or)&&won.has(t.a)&&(!t.x||t.x.some(i=>won.has(i))))fair.add(t.b);else if(t.tree&&won.has(t.b))fair.add(t.a);
     for(const i of[...q.reach,...q.shown])assert.ok(!lvl(i)||fair.has(i),`${g.name}: ${i} is open too soon`);for(const i of been)assert.ok(q.reach.has(i),`${i} is cut off`);
     const l=[...q.reach].filter(i=>i[0]!=='J'&&!been.has(i)||lvl(i)&&!won.has(i));if(!l.length)break;const i=l[Math.random()*l.length|0];been.add(i);if(lvl(i)){if(Math.random()<.5)won.add(i)}else{const{to}=all.doors[i];if(to in w.at){been.add(to);fair.add(w.ways[home[to]].a)}}}}
+  // whoever comes out of a tunnel or gate and passes the place beside it gets a road to another level, also where the road ends
+  for(const e of w.ways)if(e.s){const q=roads({w,hub,...order(w)},i=>i===e.a,i=>i===e.b);assert.ok(T.some(t=>[t.a,t.b].includes(e.a)&&t.w.every(n=>q.on.has(n))),`${e.a} is a dead end`)}
   // a place from an older save that no road reaches keeps its way to the harbour
   for(const i in w.key)assert.ok(roads({w,hub,...order(w)},()=>false,j=>j===i).reach.has(i),i);
   // roads to two new places don't run side by side: they are one road and fork later
@@ -133,7 +135,7 @@ const {settled}=await import('../pieces.js'),{Chess}=await import('../chess.js')
   assert.deepEqual(g([1,2,3],'a'),['1>','2> 3<']);assert.deepEqual(g([1,2],'b'),['2<','1<']);assert.deepEqual(g([2,3],'a'),['2> 3<']);assert.deepEqual(g([4],'b'),['4>']);assert.deepEqual(g([3],'x'),['3>'])}
 assert.deepEqual(adopt(old).mp,FRESH().mp);assert.deepEqual(adopt({...old,mp:{at:3,b:[1]}}).mp,FRESH().mp);for(const v of[3,4])assert.equal(adopt({...old,mp:{v}}).mp.v,v);{const ev={id:5,e:4,sp:'b3',l:1200,me:1200,g:[1]};assert.deepEqual(Object.keys(adopt({...old,ev:{S45:ev,cup:ev,fix:ev,G1a:{...ev,e:12}}}).ev),['S45','cup'])}}
 // the sounds: every recording lies inside the file, every kind of move has its sound, heavy pieces are deeper, and the hand counts
-{const {notes,force,touch,BOARDS}=await import('../sound.js'),end=(read('sounds.wav').length-44)/2/22050,mv=(fen,u)=>new Chess(fen).move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}),
+{const {notes,force,touch,BOARDS}=await import('../sound.js'),end=read('sounds.flac').readUInt32BE(22)/22050 /* how many samples the file says it has */,mv=(fen,u)=>new Chess(fen).move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}),
   one=(p,o)=>notes({piece:p},o)[0],check=l=>{for(const n of l){assert.ok(n.l.length&&n.l.every(([a,b])=>a>=0&&b>0&&a+b<=end));assert.ok([n.t,n.v,n.r,n.cut,n.s].every(v=>v>=0)&&n.v>0&&n.v<1.5&&n.s<=1)}return l};
  for(const board in BOARDS)for(const left of[0,5,60,180,600,Infinity,undefined])for(const f of[-1,0,1])for(const piece of'pnbrqk')for(const captured of[undefined,...'pnbrq'])check(notes({piece,captured,san:'x+'},{f,left,board}));
  const len=left=>one('n',{left}).s;assert.ok(len(0)===.5&&len(20)===.5&&len(180)>.7&&len(180)<.8&&len(400)>len(180)&&len(600)===1&&len(3600)===1&&len()===1);assert.equal(notes({piece:'n'},{left:Infinity}).length,2); // it follows the clock
@@ -253,9 +255,16 @@ assert.deepEqual([[7,1400,true],[123456789,2100,false],[4e9,700,true]].map(a=>bo
  const v={id:5,e:0,sp:'b3',l:1000,me:1100,g:[]},a=adopt({...old,ev:{S43:v,S44:{...v,sp:'x'},S99:v,S53:{...v,g:[7]}},games:[{id:1,sp:'no',mv:[],side:'w',elo:900,pl:'S43',ev:5,n:0},{id:2,sp:'no',mv:[],side:'w',elo:900,pl:'S41',ev:'<b>',n:0}]});assert.deepEqual(a.ev,{S43:v});{const m=FRESH().mp,q={...m,at:'e2e4',b:{e2e4:1,tunnel1:1},w:{S43:1,G4b:2,S99:1},p:'0:tunnel1',v:2},b=adopt({...old,mp:{...q,r:{'0:7':{t:1,k:1}},d:'x'}}).mp;assert.deepEqual(b,{...q,w:{S43:1,G4b:2}});assert.equal(adopt({...old,mp:{...q,v:undefined}}).mp.v,0);assert.equal(merge({...FRESH(),mp:q},FRESH()).mp.v,2)}assert.deepEqual(a.games.map(g=>[g.pl,g.ev]),[['S43',5],['S41',undefined]])}
 // everything that can stand on the 3D map has a model, and none has a broken corner
 {const{THINGS,SEA,THEME}=await import('../art/themes.js'),{T,part}=await import('../art/things3.js'),{REGIONS}=await import('../land-data.js');for(const[n]of[...Object.values(THINGS),...Object.values(SEA)]){assert.ok(T[n],n);assert.ok(part(n).p.every(Number.isFinite),n)}for(const r of REGIONS)assert.ok(THEME.some(t=>t.name===r.name),r.name)}
+// every file in data/ holds exactly what its original does (node tools/pack.mjs makes them again)
+{const {bytes,lzma,relief,unpack}=await import('../pack.js'),{PLAIN,rows}=await import('./pack.mjs'),same=(f,b,o)=>assert.ok(Buffer.from(b.buffer??b).equals(Buffer.from(o.buffer.slice(o.byteOffset,o.byteOffset+o.byteLength))),`data/${f} is old: node tools/pack.mjs`);
+ for(const f in PLAIN)same(f,lzma(await bytes(f)),await PLAIN[f]());
+ const[T,L]=rows(await import('../book-data.js')),[t,l]=await unpack('book');same('book',t,T);same('book',l,L);
+ const one=q=>{const w=JSON.parse(read(`land/${q}.json`));return[w.w/16,w.w*w.h/256]};for(const q of[0,1,2,3])same('relief-'+q,relief(...one(q),await bytes('relief-'+q)),read(`land/${q}.relief`));
+ // half a file or another one stops with an error and never hangs, or the app would freeze
+ const half=b=>b.subarray(0,b.length>>1),R=await bytes('relief-3'),J=await bytes('land-3'),{book}=await import('../pack.js'),K=(await bytes('book')).subarray(6);for(const f of[()=>relief(...one(3),half(R)),()=>lzma(half(J)),()=>book(T.length/6,L.length/5,half(K)),()=>lzma(new Uint8Array(0)),()=>relief(...one(3),new Uint8Array(0))])assert.throws(f)}
 // the 3D land: every place stands dry and level, no river climbs, roads are never steep, and no mountain or volcano stands on a road
-for(const q of[0,1,2,3]){const w=JSON.parse(read(`land/${q}.json`)),b=fs.readFileSync(new URL(`../land/${q}.relief`,import.meta.url)),nx=w.w/16,N=nx*w.h/16;assert.equal(b.length,3*N);
- const e=(a,b)=>r[b*nx+a]/64,r=new Uint16Array(b.buffer.slice(b.byteOffset,b.byteOffset+2*N)),inside=new Int8Array(b.buffer.slice(b.byteOffset+2*N,b.byteOffset+3*N)),h=([x,y])=>{x/=16;y/=16;const a=x|0,b=y|0,u=x-a,v=y-b;return(e(a,b)*(1-u)+e(a+1,b)*u)*(1-v)+(e(a,b+1)*(1-u)+e(a+1,b+1)*u)*v};
+for(const q of[0,1,2,3]){const w=JSON.parse(read(`land/${q}.json`)),b=Uint8Array.from(read(`land/${q}.relief`)).buffer,nx=w.w/16,N=nx*w.h/16;
+ const e=(a,b)=>r[b*nx+a]/64,r=new Uint16Array(b,0,N),inside=new Int8Array(b,2*N),h=([x,y])=>{x/=16;y/=16;const a=x|0,b=y|0,u=x-a,v=y-b;return(e(a,b)*(1-u)+e(a+1,b)*u)*(1-v)+(e(a,b+1)*(1-u)+e(a+1,b+1)*u)*v};
  for(const i in w.at){const[x,y]=w.at[i];assert.ok(inside[(y>>4)*nx+(x>>4)]>0,i+' stands in the water');if(+i>=0)for(const[a,b]of[[24,0],[-24,0],[0,24],[0,-24]])assert.ok(Math.abs(h([x+a,y+b])-h([x,y]))<14,i+' stands on a slope')}
  for(const v of w.rivers)assert.ok(v.p.every((p,i)=>!i||h(p)<=h(v.p[i-1])+12),'a river climbs');
  for(const{a,b,pts}of w.ways){assert.ok(pts.every((p,i)=>!i||Math.abs(h(p)-h(pts[i-1]))<Math.hypot(p[0]-pts[i-1][0],p[1]-pts[i-1][1])*1.6+4),`the road ${a} to ${b} is too steep`);for(const v of Object.values(w.vents))assert.ok(pts.every(p=>Math.hypot(p[0]-v[0],p[1]-v[1])>v[2]),'a volcano on a road')}

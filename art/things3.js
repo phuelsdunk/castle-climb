@@ -23,7 +23,6 @@ const piece=(k,c='w')=>{if(k==='knight'){lat('M-17 0 L-17 -7 L-12 -11 L12 -11 L1
   if(k==='queen'){around(6,()=>at(0,-52,12.5,{rx:-14},()=>ext('M-7 0 L0 -15 L7 0Z',c,2.5)));E(0,-54,0,10,4,10,c)}
   if(k==='king'){box(0,-59,0,6,18,5,c);box(0,-66,0,16,5,5,c)}});if(k!=='queen'&&k!=='king'||1)around(3,()=>ink2(Array.from({length:7},(_,i)=>{const a=(i-3)*.35;return[10.2*sin(a),-11,10.2*cos(a)]}),1.1))};
 // --- four legs: the body of the drawing, as thick as an animal is
-const HIDE='skin';
 const beast=(c,o={})=>{const h=o.h||26,b=o.b||24,t=o.neck||18,H=-h-14,S=b+(o.snout||34);
  for(const[x,z]of[[-b*.72,7],[b*.6,7],[-b*.66,-7],[b*.68,-7]])leg(x,0,z,h+4,c);
  if(o.tail==='bush')puf(`M${-b+4} ${H} C${-b-26} ${H-14} ${-b-34} ${H+12} ${-b-22} ${H+20} C${-b-12} ${H+18} ${-b-8} ${H+10} ${-b+4} ${H+8}Z`,c,7);else if(o.tail!=='none')rod(`M${-b} ${H} C${-b-14} ${H-4} ${-b-12} ${H+18} ${-b-16} ${H+22}`,(o.tw||3)+1.5,o.mane&&o.mane!=='lion'?o.mane:c);
@@ -47,7 +46,6 @@ const bird=(c,o={})=>{const n=o.neck||0,L=o.legs||0;if(L)fb2(s=>ink(`M${s>0?-3:5
 const man=(c,c2)=>{leg(-5,0,-3,22,'s',7);leg(6,0,3,22,'s',7);one({nohatch:1,round:1},()=>turn([[11,-16],[12,-44],[9,-49],[0,-50]],c,{sz:.72,c2}));lat('M-9 -50 C-10 -68 10 -68 9 -50Z','s');at(0,-57,0,{ry:45},()=>{ink('M-5 0 H5 M0 5 V-5',1.6,9.3)});puf('M-2 -63 C-16 -74 -18 -60 -14 -56 C-12 -62 -8 -62 -2 -61Z',c,2.5,F);rod([[9,-42,5],[19,-42,8]],6,'s');at(19,-42,8,()=>{ext('M0 -3 L26 -20 L28 -17 L3 2Z','e',2,F);ink('M-3 -6 L5 5',3,0,'y')});rod([[-9,-42,5],[-10,-36,10]],6,'s');ext('M-17 -44 L0 -44 C1 -30 -3 -24 -8.5 -20 C-14 -24 -18 -32 -17 -44Z',c2,2.5,{z:12,nohatch:1})};
 const rider=(c,c2)=>at(0,0,0,{s:.82},()=>{beast('w',{mane:'q',h:24});puf('M-28 -52 C-10 -58 16 -56 27 -48 L24 -20 L-28 -18Z',c,14,{tex:'plank',r:5});one({round:1},()=>turn([[10,-46],[9,-80],[6,-84],[0,-85]],c2,{sz:.75}));lat('M-8.500 -84 C-9 -100 9 -100 8.500 -84Z','s');puf('M-2 -97 C-16 -106 -18 -92 -14 -88Z',c,2.5,F);fb2(s=>rod([[-2,-52,s*9],[4,-34,s*15],[2,-22,s*15]],6,'s'));rod([[-20,-64,13],[84,-80,13]],4,c);at(84,-80,13,{rz:82},()=>turn([[4,0],[0,-14]],'e',{flat:1,seg:8}))});
 const crowd=(x,y,z,n,w)=>rep(n,i=>{const a=x+i*w;cyl(a,y+12,z,5,9,'rbgyop'[Math.floor(random()*6)],{flat:1,w:1,r2:3.6,seg:8});E(a,y,z,3.6,3.8,3.6,'skin',{flat:1,w:1,seg:8})});
-const blades=d=>[d];
 Object.assign(T,{
 sword:(a='e',b='y',o)=>{const f=()=>{puf('M-5 -66 L5 -66 L5 -12 L0 0 L-5 -12Z',a,2.2,NH);ink('M0 -14 V-64',1.2,2);ink('M0 -14 V-64',1.2,-2);box(0,-65,0,36,6,6,b,NH);cyl(0,-71,0,3.5,15,'n',{...NH,seg:10});ball(0,-90,0,5)};o.up?at(0,-92,0,{rz:180},f):f()},
 dagger:(a='e',b='y')=>at(0,0,0,{s:.95},()=>{puf('M-6 -50 L6 -50 L6 -16 L0 0 L-6 -16Z',a,2.4,NH);fb2(s=>ink('M0 -4 V-48',1.4,s*2.2));puf('M-18 -50 Q0 -58 18 -50 L16 -57 Q0 -64 -16 -57Z',b,4);cyl(0,-58,0,4,20,'m',{tex:'log',seg:12});E(0,-82,0,6,6,6,'r',F)}),

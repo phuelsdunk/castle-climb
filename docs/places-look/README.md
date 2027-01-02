@@ -36,3 +36,5 @@ Results: front, 374 places, 85% shared in the middle, 356 above 70%. Behind: 84%
 - Look at a drawing small. Under 20 dots only its biggest shapes should be left.
 - In January 2027 twelve places got a new drawing because they looked too much like another one. All twelve share 86% in the middle.
 - Draw more dots than the screen shows, or thin lines get steps.
+
+The app reads `art/places.json` packed: run `node tools/pack.mjs` after `app.mjs`.
