@@ -101,7 +101,8 @@ const DOTS=.04; // with the whole world on the screen a place would only be a do
 const gather=()=>{const r=hypot(vw,vh)/2/eye.Z,far=r*.15;if(got&&got.Z===eye.Z&&abs(got.turn-turn)<2&&abs(got.tilt-tilt)<2&&hypot(got.x-eye.x,got.y-eye.y)<far)return;got={x:eye.x,y:eye.y,Z:eye.Z,turn,tilt};const A=vw/2/eye.Z+far*1.3+160,B=vh/2/eye.Z/S+far*1.3+260,much=many(),grow=much?much**-.35:1,dots=eye.Z*min(2,FULL),near=dots>1.9,tiny=dots<.6; // trees are small: their finest lines show only from very near
  for(const t of kinds.values())if(t.geo){const l=[];for(const[list,live]of[[t.still,0],...Object.values(t.live).map(l=>[l,1])])for(const e of list){const p=e.x-eye.x,q=e.y-eye.y;if(abs(p*co-q*si)>A||abs(p*si+q*co)>B)continue;const k=live?eye.Z<DOTS&&!e.dot?0:e.k*(e.dot?max(1,.34/eye.Z):e.big?big():1):e.k*grow*(e.r===undefined?+(much>0):lim((much-e.r)/.1+1));if(k>.01)l.push([e,k])}
   for(const m of t.mesh)if(m)m.visible=false;if(!l.length)continue;const m=mesh(t,near?1:0,l.length);l.forEach(([e,k],i)=>{const c=cos(e.a||0)*k,s=sin(e.a||0)*k;m.setMatrixAt(i,m4.set(c,0,s,e.x,0,k,0,e.z,-s,0,c,e.y,0,0,0,1))});if(!near)m.geometry.setDrawRange(0,tiny?m.geometry.userData.far:Infinity);m.count=l.length;m.visible=true;m.instanceMatrix.needsUpdate=true}};
-let ship=null,sailing=null;const SHIP={visible:false};
+let ship=null;const fleet={}; // fleet: the ships that have sailed so far, null while one is being built
+const SHIP={visible:false};
 
 /* one continent. n: which, w: land/N.json, packed as data/land-N. Its spots count from its own corner, x and y say where that lies in the world */
 let lines;const pause=(()=>{let t=0;return async()=>{const n=performance.now();if(n-t>14){await new Promise(r=>setTimeout(r));t=performance.now()}}})(); // the page stays alive while a continent is made
@@ -133,9 +134,9 @@ async function land(n,w){lines??=json('places').catch(e=>{lines=null;throw e});c
  o.draw=(l,R,f)=>draw(l,R,f,w.bridges); // no road under a bridge, or it shows through the arch
  o.bridges=w.bridges.map(b=>{let m=1e9,i=0;w.ways.forEach((_,k)=>{o.ways[k].l.forEach(p=>{const d=hypot(p[0]-b[0],p[1]-b[1]);if(d<m){m=d;i=k}})});return[i,b]}); // which road each bridge carries
  // what always stands there
- const clear=stops.flatMap(([i,[x,y]])=>{const[,A,B,,a,b,c]=L[i]||[];return[[x,y,44],...A?[[x+a,y-b-B*.35,A*.6]]:[],...c?[[x+a+c[0],y-b+c[1],c[2]+16]]:[]]});
+ const clear=stops.flatMap(([i,[x,y]])=>{const[,A,B,,a,b,c]=L[i]||[];return[[x,y,44],...A?[[-1,-1],[1,-1],[-1,1],[1,1]].map(([i,j])=>[x+a+i*A*.4,y-b+j*B*.3,A*.6]):[],...c?[[x+a+c[0],y-b+c[1],c[2]+16]]:[]]});
  const put=(l,x,y,k=1,z)=>{if(l&&(z!==undefined||g.rock(x,y)[0]<14)){ // nothing grows on bare rock
- if(z===undefined&&clear.some(([X,Y,A])=>{if(abs(x-X)>A||y-Y<-22||y-Y>400)return false;const d=y-Y-(g.high(x,y)-g.high(X,Y))/Math.tan(TILT*PI/180);return d>-22&&d<72}))return; // and nothing in front of a floor, a building or people, as you see it with north up
+ if(z===undefined&&clear.some(([X,Y,A])=>{if(abs(x-X)>A||y-Y<-22||y-Y>400)return false;const d=y-Y-(g.high(x,y)-g.high(X,Y))/Math.tan(TILT*PI/180);return d>-22&&d<90}))return; // and nothing in front of a floor, a building or people, as you see it with north up
  const t=kind(l[0],l[2]);t.still.push({x:x+ox,y:y+oy,z:z??g.high(x,y),k:l[1]*k,a:0,r:abs(sin(x*12.9898+y*78.233)*43758.5453)%1})}},of=(x,y)=>THEME[who(x,y)];
  for(const[x,y,k,v]of w.t)put(of(x,y).t[v],x,y,k);for(const[x,y,k]of w.o)put(of(x,y).o,x,y,k);for(const[x,y,i]of w.A)put(of(x,y).more[i]||THINGS[i],x,y);for(const[x,y]of w.S0)put(['stones',.34],x,y);for(const[i,x,y,k]of w.sea)put(SEA[i],x,y,k,0);for(const v of Object.values(w.vents))put(['puff',.6],v[0],v[1],1,g.low(v[0],v[1])+v[2]*1.12);
  for(const[i,[x,y]]of stops){const[s,half,rz,line,side,back]=L[i],X=x+side,Y=y-back;o.places.set(i,{key:i,line,s,side,back,x:X+ox,y:Y+oy,z:g.high(X,Y)+1.2,r:max(half,rz)+20,n:places.length+1});places.push(o.places.get(i))}
@@ -148,7 +149,7 @@ const houses=()=>{const near=.5*eye.Z*min(2,FULL)>.3,b=big(),tiny=eye.Z*min(2,FU
   if(q.full&&!on&&full>50){full--;q.full.geometry.dispose();scene.remove(q.full);q.full=null}const e=near?q.full||q.lite:q.lite||q.full;for(const m of[q.full,q.lite])if(m)m.visible=on&&m===e;if(on&&e){e.position.set(q.x+q.side*(b-1),q.z,q.y-q.back*(b-1));e.scale.setScalar(q.s*b);if(e===q.lite)e.geometry.setDrawRange(0,tiny?e.geometry.userData.far:Infinity)}}};
 
 // what the names of map.js mean: [part, size, colours]
-const SIGN={floor0:['floor',.5,'0'],floor1:['floor',.5,'1'],floor2:['floor',.5,'2'],floor3:['floor',.5,'3'],floor4:['floor',.5,'4'],pad2:['plate',.5,'p,k'],dock:['dock',.5],ship:['ship',.62],cave:['cave',.4],magic:['runestone',.5],bridge:['footbridge',.42]};
+const SIGN={floor0:['floor',.5,'0'],floor1:['floor',.5,'1'],floor2:['floor',.5,'2'],floor3:['floor',.5,'3'],floor4:['floor',.5,'4'],pad2:['plate',.5,'p,k'],dock:['dock',.5],ship0:['ship',.62,'w,b'],ship1:['queenship',.62,'w,p'],ship2:['ship',.62,'w,r'],ship3:['ship',.62,'y,r'],cave:['cave',.4],magic:['runestone',.5],bridge:['footbridge',.42]};
 /* what is on continent o now. on: the numbers of the roads that are there, things: [name in SIGN or @ and a place, x, y, size, more], grow: the roads that grow now, [number, backwards], for ms. They stay until the next show() */
 const show=(o,on,things,grow=[],ms)=>{on=new Set([...on].map(String));const W=o.way;W.fill(255);for(const i of on)if(o.ways[i])o.draw(o.ways[i].l,64,(k,d)=>{const v=min(255,d*4);if(v<W[k*4])W[k*4]=v});
  for(const[i,back]of grow){const l=o.ways[i].l,n=l.length-1;o.draw(l,64,(k,d,t)=>{const v=min(255,d*4);if(v<W[k*4+1]){W[k*4+1]=v;W[k*4+2]=min(253,(back?n-t:t)/n*253)}});on.add(String(i))}
@@ -259,5 +260,5 @@ return{reveal,clearAt:(x,y)=>want[(y/FS|0)*FX+(x/FS|0)]>120,gl,eye,land,show,run
  mask:()=>{draw(true);const l=scene.children.filter(e=>e.material===thing&&e.visible),W=rt.width,H=rt.height,d=new Uint8Array(W*H*4),o=new Uint8Array(W*H);for(const e of l)e.visible=false;gl.setRenderTarget(rt);gl.clear();gl.render(scene,cam);gl.readRenderTargetPixels(rt,0,0,W,H,d,undefined,1);gl.setRenderTarget(null);need=true;for(const e of l)e.visible=true;for(let y=0;y<H;y++)for(let x=0;x<W;x++)o[(H-1-y)*W+x]=d[(y*W+x)*4+1];return o},
  // ship lanes: strokes on the water. Lanes that run together share them
  lanes:l=>{const put=[];kind('dash').live.sea=l.flatMap(p=>{const q=fine(p,60);return q.flatMap(([x,y],i)=>{if(put.some(([a,b])=>hypot(a-x,b-y)<52))return[];put.push([x,y]);const[a,b]=[q[max(0,i-1)],q[min(q.length-1,i+1)]];return{x,y,z:2,k:.8,a:Math.atan2(a[1]-b[1],b[0]-a[0]),dot:1}})});got=null;need=true},
- // the ship you sail with
- ship:(x,y,a,t)=>{SHIP.visible=x!==undefined;F.uniforms.boat.value.set(x??-1e5,y??0,0);need=true;if(!SHIP.visible)return;if(!ship){if(!sailing){sailing=true;ask({part:['ship'],both:0,full:1},d=>{ship=own(add(geo(d.g[0]),thing),0,15000);ship.scale.setScalar(.62)})}return}ship.position.set(x,sin(t/400)*2,y);ship.rotation.y=a}}}
+ // the ship you sail with, id: its name in SIGN
+ ship:(x,y,a,t,id)=>{SHIP.visible=x!==undefined;F.uniforms.boat.value.set(x??-1e5,y??0,0);need=true;if(!SHIP.visible)return;if(ship)ship.visible=false;ship=fleet[id];if(!ship){if(ship===undefined){fleet[id]=null;const[p,s,c]=SIGN[id];ask({part:[p,...c.split(',')],both:0,full:1},d=>{fleet[id]=own(add(geo(d.g[0]),thing),0,15000);fleet[id].scale.setScalar(s)})}return}ship.visible=true;ship.position.set(x,sin(t/400)*2,y);ship.rotation.y=a}}}

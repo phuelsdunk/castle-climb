@@ -1,11 +1,12 @@
 // Builds the models of the places and things, away from the page so that the map stays smooth. In: {id, key, line} a place or {id, part: [name, colour]} a thing, full: with everything small. Out: the corners as short numbers, the biggest shapes first
 import {place,part,T} from './things3.js';import {smoke,cyl,rod,at,box,ext} from './kit3.js';import {tiles} from './floors.js';
 T.puff=()=>smoke(0,-8); // what comes out of a volcano
-// what the game puts on the map. floor: the stop in front of a place, which says how far you are (floors.js). plate: a stop without a level. dock: the pier of a harbour with its landing stage. dash: a stroke of a ship lane
+// what the game puts on the map. floor: the stop in front of a place, which says how far you are (floors.js). plate: a stop without a level. dock: the pier of a harbour with its landing stage. queenship: the ship of the Queen's Harbour. dash: a stroke of a ship lane
 T.plate=(a,b)=>{cyl(0,10,0,45,18,b,{nohatch:1});cyl(0,-8,0,34,2.5,a,{nohatch:1,flat:1})};
 const lay=(q,c,y,h,o)=>at(0,y,0,{rx:90},()=>ext(q,c,h,o));
 T.floor=k=>{const f=tiles(+k);lay(f.out,f.side,2,16,{w:1.9});lay(f.out,f.rim,-6.6,1.2,{w:1.9,nohatch:1});lay(f.inn,f.ground,-7.3,1,{w:f.gw||1.2,flat:1});for(const[q,c,w,h]of f.t)lay(q,c,-7.6-h*.5,1,{flat:1,...(w?{w}:{n:1})})};
-T.dock=()=>{for(const z of[50,120,190,260,330])for(const x of[-26,26])rod(`M${x} 70 V-14`,7,'q',{z});box(0,0,170,58,8,330,'n',{tex:'plank'});box(0,1,352,128,9,74,'n',{tex:'plank'});for(const x of[-58,58])rod(`M${x} 70 V-22`,8,'q',{z:382})};
+T.dock=()=>{for(const z of[50,120,190,260,330])for(const x of[-26,26])rod(`M${x} 70 V-14`,7,'q',{z});box(0,0,170,58,8,330,'n',{tex:'plank'});box(0,1,352,128,9,74,'n',{tex:'plank'});for(const x of[-58,58])rod(`M${x} 70 V-22`,8,'q',{z:382});for(const[n,x,z,s]of[['lantern',-50,330,.6],['barrel',50,328,.5],['chest',47,366,.36]])at(x,-8,z,{s},()=>T[n](undefined,undefined,{}))};
+T.queenship=(a,b)=>T.ship(a,b,{queen:1});
 T.dash=()=>rod([[-15,0,0],[15,0,0]],5,'q',{n:1,flat:1});
 
 const MOST=4200;

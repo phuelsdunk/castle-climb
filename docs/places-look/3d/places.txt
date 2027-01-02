@@ -74,7 +74,7 @@ G1b|^c,140,60 temple@150,170*1.25#r.c duel@150,246*.95#y.r/nets
 90|^l,138 tent@76#r.w tent@224#g.w pavilion@150,216*1.15#r.y/onion elephant@150,238*.5
 114|^l,142 house@126,210*1.25#b.w ladder@214,226*1.05 tree@258,210*.8
 121|^l temple@150*1.05#b.w rocks@250,216*.65 rocks@46,216*.6 
-42|^a,142 pier@70,220 clock@58,206*.8#b.w ship@180,224*1.05#w.r
+42|^l,145 clock@46,208*1#b.w inn@132,204*1#r.w timber@226,206*.9#b.w barrel@176,240*.45 barrel@194,242*.4 anchor@76,242*.4 net@262,240*.4 gulls@250,58
 # English Isle, puzzle places
 T80|^l,140 inn@104,206*.95#r.w fire@180,240*.65 keeper@232,242#r.w/toaster
 T81|^l,140 barrow@110,206*1.35 bush@36 tree@262,200*.9 keeper@214,240/greenknight
@@ -317,7 +317,7 @@ G6b|^a,140,68 stairs@150,160*1.5#c lantern@60,166*.8 lantern@120,110*.7 lantern@
 22|^l,142 stave@92,202*1.15 pine@30,206*.9 longship@214,236*.95 runestone@140,238*.6
 37|^l tower@150*1.3#g.s/cap pine@70 pine@94,228*.8 pine@226
 56|^w,142 stable@150,208*1.05#w.n pine@38 pine@264 horse@200,240*.8#k snow@110,242*.8
-58|^a,142 pier@76,222 tower@52,212*.8#r.w/cap ship@180,224*1.05#w.b pine@24,210*.8
+58|^l,145 light@256,208*.95#r.w house@192,200*.9#r.w/chim timber@124,198*.95#r.w shop@58,206*.85#r.w anchor@228,242*.4 barrel@88,240*.45 barrel@106,243*.4 net@32,238*.4 gulls@150,62
 91|^l gate@150*1.15#g.n/open pine@40 pine@260 signpost@214,234*.6
 96|^l,140 tent@90*1.15#b.y tent@200*1.15#b.w longship@150,240*.5#n.b pine@262*.9
 116|^l,140 hall@150*1.25#n.n/horns/log shield@90,206*.35#r.y shield@210,206*.35#b.y pine@24
@@ -351,7 +351,7 @@ G4b|^l,140,68 owl@66,162*.95 owl@150,154*1.3#n owl@234,162*.95#d duel@150,246*.9
 24|^s,142 clock@150,206*1.1#b.s stable@74,222*.8#r.s stable@228,222*.8#r.s lamp@150,246*.6
 25|^s,142 house@112,212*1.25#n.r/brick/chim easel@226,240*.95 lamp@36,230*.8
 35|^a,145 river@150,236*1 bridge@150*1.45
-43|^a,142 pier@76,222 light@52,210*.85 ship@180,224*1.05#w.p/queen gulls@250,60
+43|^l,145 light@44,208*.98#p.w palazzo@134,202*.95#p.w shop@226,206*.9#p.w rose@84,240*.5 barrel@186,240*.45 anchor@262,240*.4 gulls@214,70
 53|^a,142 fort@150,210*1.05#s.b anchor@250,238*.7 boat@54,236*.75#b.w
 55|^a,140 pond@150,234*1.5 mill@120*1.15#n.w house@220,216*.65#r.w tulips@150,240*.9
 57|^a tower@150*1.3#t.w/dome boat@240,230*.7#n.t pier@70,226*.6
@@ -388,7 +388,7 @@ G58|^l,140,68 barrack@150,148*1#b.n ropewheel@70,166*1 ropewheel@156,166*1 ropew
 G5a|^s,140,68 clock@150,158*.95#b.w anchor@70,162*.9 anchor@230,162*.9 duel@150,246*.95#b.r/sabers
 G5b|^a,140,60 pier@150,172*1.6 horn@130,150*1.3 fog@216,166*.7 duel@150,246*.95#s.r/oars
 # Champions' Isle
-champ|^a,142 pier@76,222 statue@56,210*1 ship@180,224*1.05#y.r
+champ|^c,145 light@44,208*.98#y.r triumph@140,202*.9 shop@232,206*.9#y.r statue@196,238*.5 barrel@84,240*.45 anchor@262,242*.4 gulls@214,62
 daily|^l,130 temple@150,206*1#y.w sun@150,74*1.1 pawn@90,238*.9#w knight@150,240*.9#y king@210,238*.9#k
 rush|^l,130 dial@150,206*1.5 fire@54,230*.7 fire@246,230*.7
 p0|^l,110 hut@150*1.45#y.w pawn@240,234*.9
