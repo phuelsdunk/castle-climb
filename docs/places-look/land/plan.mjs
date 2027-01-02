@@ -1,10 +1,10 @@
 // node plan.mjs : reads the map of the app and the places, and writes plans.json: one square of every land for the 2D sketches
-import fs from 'fs';import {island,whose,C} from '../../../art/ground.js';import {place} from '../../../art/things3.js';import {LANDS} from '../../../land-data.js';
+import fs from 'fs';import {island,whose,C} from '../../../art/ground.js';import {relief} from '../../../pack.js';import {place} from '../../../art/things3.js';import {LANDS} from '../../../land-data.js';
 const R='../../../',J=f=>JSON.parse(fs.readFileSync(f)),ART=J(R+'art/places.json'),places=J('../places.json');
 const plans=[];
 LANDS.forEach((l,n)=>{const w=J(R+`land/${n}.json`),bin=fs.readFileSync(R+`land/${n}.relief`),all=Object.entries(w.at),out=[];
  for(const p of places){const a=w.at[p.key];if(!a)continue;out.push([p.key,p.name,p.land,0,...a,...ART[p.key]])}
- const ab=bin.buffer.slice(bin.byteOffset,bin.byteOffset+bin.length),o=island(w,ab,out.map(p=>[p[4],p[5],p[7],p[8]]));
+ const ab=relief(bin,w.w/C,w.w*w.h/C/C),o=island(w,ab,out.map(p=>[p[4],p[5],p[7],p[8]]));
  const own=whose(out.map(p=>[p[4],p[5],p[2]]));
  // one square for each land: where most different things are close together
  const tops=w.peaks.filter(p=>p[0]===p[2]&&p[1]===p[3]),HW=480,HD=480;

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
+import {deflateRawSync} from 'node:zlib';
 const root=new URL('../',import.meta.url),read=f=>fs.readFileSync(new URL(f,root));
 
 // app.js needs a browser, so only its syntax is checked: one name used twice stops the whole app. Through stdin, because --check lets that pass in a .js file
@@ -74,12 +75,12 @@ const odd=adopt({...old,gc:{[a]:5,[b]:[1,0]},up:{0:null,1:[]}});assert.deepEqual
 
 // sw.js: every file of the app is stored, and the marks of the big ones are right
 const sw=read('sw.js').toString(),FILES=JSON.parse(/FILES=(\[.*?\])/.exec(sw)[1].replaceAll("'",'"')),DATA=JSON.parse(/DATA=(\{.*?\})/.exec(sw)[1].replaceAll("'",'"'));
-const app=fs.readdirSync(root).filter(f=>/\.(js|json|html|wasm|woff2|wav|png|webmanifest)$/.test(f)&&!['sw.js','puzzles.json'].includes(f)).concat(['land','band','art'].flatMap(d=>fs.readdirSync(new URL(d,root)).map(f=>d+'/'+f)));
+const app=fs.readdirSync(root).filter(f=>/\.(js|json|html|wasm|woff2|flac|png|webmanifest)$/.test(f)&&!['sw.js','puzzles.json'].includes(f)).concat(['land','band','art'].flatMap(d=>fs.readdirSync(new URL(d,root)).map(f=>d+'/'+f)));
 assert.deepEqual([...FILES.filter(f=>f!=='./'),...Object.keys(DATA)].sort(),app.sort(),'FILES and DATA in sw.js');
 for(const f in DATA)assert.equal(DATA[f],createHash('sha256').update(read(f)).digest('hex').slice(0,8),`the mark of ${f} in sw.js`);
 // a big file that is still the old one is not kept, and then nothing is installed
-for(const old of[false,true]){const on={},kept=[];new Function('self','caches','fetch','Request',sw)({addEventListener:(n,f)=>on[n]=f,skipWaiting(){}},{open:async()=>({addAll:async()=>{},match:async()=>{},put:async k=>{kept.push(k)}})},async f=>new Response(old&&f.startsWith('sounds.wav')?'old':read(f.split('?')[0])),function(f){return new String(f)});
- let done;on.install({waitUntil:p=>done=p});if(old)await assert.rejects(done,/sounds\.wav/);else await done;assert.equal(kept.some(k=>k.startsWith('sounds.wav')),!old)}
+for(const old of[false,true]){const on={},kept=[];new Function('self','caches','fetch','Request',sw)({addEventListener:(n,f)=>on[n]=f,skipWaiting(){}},{open:async()=>({addAll:async()=>{},match:async()=>{},put:async k=>{kept.push(k)}})},async f=>new Response(old&&f.startsWith('sounds.flac')?'old':read(f.split('?')[0])),function(f){return new String(f)});
+ let done;on.install({waitUntil:p=>done=p});if(old)await assert.rejects(done,/sounds\.flac/);else await done;assert.equal(kept.some(k=>k.startsWith('sounds.flac')),!old)}
 // weak book moves: known ones are fine, rare ones without a name go to Stockfish
 const {shaky,trap}=await import('../pieces.js'),book=s=>{const l=ids(s);return[l.at(-2),B.kids(l.at(-2)).find(e=>e.to===l.at(-1))]};
 for(const s of['f2f4','e2e4 c7c5 d2d4 c5d4 c2c3'])assert.ok(!shaky(...book(s))&&!trap(...book(s)),s);
@@ -128,7 +129,7 @@ const {settled}=await import('../pieces.js'),{Chess}=await import('../chess.js')
   assert.deepEqual(g([1,2,3],'a'),['1>','2> 3<']);assert.deepEqual(g([1,2],'b'),['2<','1<']);assert.deepEqual(g([2,3],'a'),['2> 3<']);assert.deepEqual(g([4],'b'),['4>']);assert.deepEqual(g([3],'x'),['3>'])}
 assert.deepEqual(adopt(old).mp,FRESH().mp);assert.deepEqual(adopt({...old,mp:{at:3,b:[1]}}).mp,FRESH().mp);for(const v of[3,4])assert.equal(adopt({...old,mp:{v}}).mp.v,v);{const ev={id:5,e:4,sp:'b3',l:1200,me:1200,g:[1]};assert.deepEqual(Object.keys(adopt({...old,ev:{S45:ev,cup:ev,fix:ev,G1a:{...ev,e:12}}}).ev),['S45','cup'])}}
 // the sounds: every recording lies inside the file, every kind of move has its sound, heavy pieces are deeper, and the hand counts
-{const {notes,force,touch,BOARDS}=await import('../sound.js'),end=(read('sounds.wav').length-44)/2/22050,mv=(fen,u)=>new Chess(fen).move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}),
+{const {notes,force,touch,BOARDS}=await import('../sound.js'),end=read('sounds.flac').readUInt32BE(22)/22050 /* how many samples the file says it has */,mv=(fen,u)=>new Chess(fen).move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}),
   one=(p,o)=>notes({piece:p},o)[0],check=l=>{for(const n of l){assert.ok(n.l.length&&n.l.every(([a,b])=>a>=0&&b>0&&a+b<=end));assert.ok([n.t,n.v,n.r,n.cut,n.s].every(v=>v>=0)&&n.v>0&&n.v<1.5&&n.s<=1)}return l};
  for(const board in BOARDS)for(const left of[0,5,60,180,600,Infinity,undefined])for(const f of[-1,0,1])for(const piece of'pnbrqk')for(const captured of[undefined,...'pnbrq'])check(notes({piece,captured,san:'x+'},{f,left,board}));
  const len=left=>one('n',{left}).s;assert.ok(len(0)===.5&&len(20)===.5&&len(180)>.7&&len(180)<.8&&len(400)>len(180)&&len(600)===1&&len(3600)===1&&len()===1);assert.equal(notes({piece:'n'},{left:Infinity}).length,2); // it follows the clock
@@ -248,9 +249,14 @@ assert.deepEqual([[7,1400,true],[123456789,2100,false],[4e9,700,true]].map(a=>bo
  const v={id:5,e:0,sp:'b3',l:1000,me:1100,g:[]},a=adopt({...old,ev:{S43:v,S44:{...v,sp:'x'},S99:v,S53:{...v,g:[7]}},games:[{id:1,sp:'no',mv:[],side:'w',elo:900,pl:'S43',ev:5,n:0},{id:2,sp:'no',mv:[],side:'w',elo:900,pl:'S41',ev:'<b>',n:0}]});assert.deepEqual(a.ev,{S43:v});{const m=FRESH().mp,q={...m,at:'e2e4',b:{e2e4:1,tunnel1:1},w:{S43:1,G4b:2,S99:1},p:'0:tunnel1',v:2},b=adopt({...old,mp:{...q,r:{'0:7':{t:1,k:1}},d:'x'}}).mp;assert.deepEqual(b,{...q,w:{S43:1,G4b:2}});assert.equal(adopt({...old,mp:{...q,v:undefined}}).mp.v,0);assert.equal(merge({...FRESH(),mp:q},FRESH()).mp.v,2)}assert.deepEqual(a.games.map(g=>[g.pl,g.ev]),[['S43',5],['S41',undefined]])}
 // everything that can stand on the 3D map has a model, and none has a broken corner
 {const{THINGS,SEA,THEME}=await import('../art/themes.js'),{T,part}=await import('../art/things3.js'),{REGIONS}=await import('../land-data.js');for(const[n]of[...Object.values(THINGS),...Object.values(SEA)]){assert.ok(T[n],n);assert.ok(part(n).p.every(Number.isFinite),n)}for(const r of REGIONS)assert.ok(THEME.some(t=>t.name===r.name),r.name)}
+// what is packed comes out again, also from the other kinds of blocks that deflate has (noise isn't packed at all, short things have no table of their own)
+const {inflate,relief}=await import('../pack.js'),{packBook,packRelief}=await import('./pack.mjs');
+for(const b of[Buffer.alloc(0),Buffer.from('castle'),Buffer.alloc(3e5,'climb'),Buffer.from(Array.from({length:2e5},(_,i)=>(i*i*7919>>>7)&255)),createHash('shake256',{outputLength:2e5}).update('x').digest()])assert.ok(b.equals(inflate(deflateRawSync(b,{level:9}),b.length)));
+{const l='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';packBook(l.repeat(3),l.repeat(5));packRelief(Uint16Array.from({length:600},(_,i)=>i*i*31),Int8Array.from({length:600},(_,i)=>i*77),30)} // they check themselves
+{const b=read('land/3.relief'),w=JSON.parse(read('land/3.json')),n=w.w*w.h/256;for(const bad of[b.subarray(0,b.length>>1),Buffer.alloc(3*n),Buffer.alloc(3*n,255),b.subarray(9)])assert.throws(()=>relief(bad,w.w/16,n))} // half a file or another one stops with an error
 // the 3D land: every place stands dry and level, no river climbs, roads are never steep, and no mountain or volcano stands on a road
-for(const q of[0,1,2,3]){const w=JSON.parse(read(`land/${q}.json`)),b=fs.readFileSync(new URL(`../land/${q}.relief`,import.meta.url)),nx=w.w/16,N=nx*w.h/16;assert.equal(b.length,3*N);
- const e=(a,b)=>r[b*nx+a]/64,r=new Uint16Array(b.buffer.slice(b.byteOffset,b.byteOffset+2*N)),inside=new Int8Array(b.buffer.slice(b.byteOffset+2*N,b.byteOffset+3*N)),h=([x,y])=>{x/=16;y/=16;const a=x|0,b=y|0,u=x-a,v=y-b;return(e(a,b)*(1-u)+e(a+1,b)*u)*(1-v)+(e(a,b+1)*(1-u)+e(a+1,b+1)*u)*v};
+for(const q of[0,1,2,3]){const w=JSON.parse(read(`land/${q}.json`)),nx=w.w/16,N=nx*w.h/16,b=relief(read(`land/${q}.relief`),nx,N);
+ const e=(a,b)=>r[b*nx+a]/64,r=new Uint16Array(b,0,N),inside=new Int8Array(b,2*N),h=([x,y])=>{x/=16;y/=16;const a=x|0,b=y|0,u=x-a,v=y-b;return(e(a,b)*(1-u)+e(a+1,b)*u)*(1-v)+(e(a,b+1)*(1-u)+e(a+1,b+1)*u)*v};
  for(const i in w.at){const[x,y]=w.at[i];assert.ok(inside[(y>>4)*nx+(x>>4)]>0,i+' stands in the water');if(+i>=0)for(const[a,b]of[[24,0],[-24,0],[0,24],[0,-24]])assert.ok(Math.abs(h([x+a,y+b])-h([x,y]))<14,i+' stands on a slope')}
  for(const v of w.rivers)assert.ok(v.p.every((p,i)=>!i||h(p)<=h(v.p[i-1])+12),'a river climbs');
  for(const{a,b,pts}of w.ways){assert.ok(pts.every((p,i)=>!i||Math.abs(h(p)-h(pts[i-1]))<Math.hypot(p[0]-pts[i-1][0],p[1]-pts[i-1][1])*1.6+4),`the road ${a} to ${b} is too steep`);for(const v of Object.values(w.vents))assert.ok(pts.every(p=>Math.hypot(p[0]-v[0],p[1]-v[1])>v[2]),'a volcano on a road')}

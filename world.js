@@ -3,6 +3,7 @@
 // Two steps make the picture (art/look.js): first colours, shades and the number of every shape, then the ink where these change. Nothing is drawn while nothing changes.
 // Here x goes to the right, y up into the air and z towards you, so the y of the map is z
 import * as T from './three.js';
+import {relief} from './pack.js';
 import {paint,finish,NOISE} from './art/look.js';
 import {island,whose,C,wide} from './art/ground.js';
 import {THEME,THINGS,SEA} from './art/themes.js';
@@ -104,7 +105,7 @@ let ship=null,sailing=null;const SHIP={visible:false};
 
 /* one continent. n: which, w: land/N.json. Its spots count from its own corner, x and y say where that lies in the world */
 let lines;const pause=(()=>{let t=0;return async()=>{const n=performance.now();if(n-t>14){await new Promise(r=>setTimeout(r));t=performance.now()}}})(); // the page stays alive while a continent is made
-async function land(n,w){lines??=get('art/places.json').then(r=>r.json()).catch(e=>{lines=null;throw e});const[buf,L]=await Promise.all([get(`land/${n}.relief`).then(r=>r.arrayBuffer()),lines]),[ox,oy]=LANDS[n].at,stops=Object.entries(w.at).filter(([i])=>L[i]),region=i=>w.in[i]??REGIONS.length-1;
+async function land(n,w){lines??=get('art/places.json').then(r=>r.json()).catch(e=>{lines=null;throw e});const[buf,L]=await Promise.all([get(`land/${n}.relief`).then(r=>r.arrayBuffer()).then(b=>relief(new Uint8Array(b),w.w/16,w.w*w.h/256)),lines]),[ox,oy]=LANDS[n].at,stops=Object.entries(w.at).filter(([i])=>L[i]),region=i=>w.in[i]??REGIONS.length-1;
  // a place stands behind its stop, so that whoever stands there is in front of it. Both need level ground
  const back=i=>L[i][2]*.8+18,g=island(w,buf,stops.map(([i,[x,y]])=>[x,y-back(i)/2,L[i][1],L[i][2]+back(i)/2])),o={n,x:ox,y:oy,high:g.high,places:new Map(),cells:[],ways:{},growing:null};
  const{F,rock,NX,NY}=g,A=ceil(w.w/SPOT),B=ceil(w.h/SPOT),sd=new Uint8Array(A*B*4),wet=new Float32Array(A*B).fill(-32);
