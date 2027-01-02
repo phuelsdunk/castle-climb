@@ -38,3 +38,7 @@ Results: front, 374 places, 85% shared in the middle, 356 above 70%. Behind: 84%
 - Draw more dots than the screen shows, or thin lines get steps.
 
 The app reads `art/places.json` packed: run `node tools/pack.mjs` after `app.mjs`.
+
+## Moving (`moving/`)
+
+Three looping samples for the player to choose from (January 2027): fighters, birds, mills. Nothing of it is in the app yet. To see `index.html`, put it beside copies of `three.js` and `art/`, because that is how it is published.
