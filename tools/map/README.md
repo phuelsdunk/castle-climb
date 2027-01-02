@@ -9,6 +9,7 @@ Three islands with nine lands and a small one for the special places, made by co
 - `node pan.cjs` moves the map and compares it dot by dot: the same land must look the same wherever it is on the screen, and names must move with it. Run it after every change to `world.js` or `art/`. Needs Playwright.
 - Safari's engine runs on Linux too: `apt install webkit2gtk-driver xvfb`, then `WebKitWebDriver` with its `MiniBrowser`. It has no touch, but shows how long a frame takes. In December 2026 a frame took a second there while Chrome was fine.
 - `node mill.cjs` lets the mills of the map turn and compares the land around them with a whole new picture, at every zoom, and measures a turn and a step of a moving map. `node docs/places-look/moving/check.mjs map` looks whether their sails and wheels hit anything.
+- `node phone.mjs` makes a page that measures the map on a real phone (`phone.html`), into `out/phone`: publish it as a private artifact that declares `db`. Its results are in the collection `runs`.
 - `data/tricks.json`: where the puzzle places belong, made by `tools/tricks`.
 - `node shot.cjs` puts pictures of the map in the app into `out/`; its first lines tell how to take your own. Needs Playwright.
 - `sh make.sh` does all of it: land, sizes of the places, pictures.
