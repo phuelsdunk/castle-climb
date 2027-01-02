@@ -430,6 +430,8 @@ const sha=t=>createHash('sha256').update(t).digest('hex').slice(0,8);
  const{gearPicture}=await import('../people.js');for(const[k,top]of[['banner',5],['sword',3],['shield',3],['cape',3],['armour',3]])for(let i=-1;i<=top;i++){const o={wear:'vienna',tint:2,gear:{[k]:i}},b=piece(o,k);assert.ok(b.p.length>100&&[b.p,b.n,b.c].every(l=>l.every(Number.isFinite)),`${k} ${i}`);assert.ok(!/undefined|NaN/.test(gearPicture(o,k)))}}
 
 // walking on the map: a road takes about a second, and no way, however long, more than 2.5
+// the music of the map: the land of the nearest place, and none without places
+{const{nearest}=await import('../map.js'),l=[[0,0,3],[100,0,5]];assert.equal(nearest(40,9,l),3);assert.equal(nearest(60,9,l),5);assert.equal(nearest(0,0,[]),undefined)}
 {const{trip}=await import('../map.js');for(let n=0;n<4;n++)for(const{pts}of JSON.parse(read(`land/${n}.json`)).ways){const T=trip(pts.reduce((s,p,i)=>i?s+Math.hypot(p[0]-pts[i-1][0],p[1]-pts[i-1][1]):0,0));assert.ok(T>400&&T<1700,`a road takes ${T|0} ms`)}assert.equal(trip(1e5),2500)}
 
 // the first puzzles find the level by themselves: from 900, half of all players of any strength end within 320 points after ten, whether they play easy, medium or hard places

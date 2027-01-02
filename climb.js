@@ -109,4 +109,4 @@ export function castles(x){const{$}=x;let B=null,M=null;const live=g=>g===x.G();
   after(g,[only?`Play as ${COLOR[other(g.me)]}`:'Play again',()=>climb(g.k,p.key)],first||gold)}
  function lose(g,m,v){g.on=false;g.lost=true;const S=x.S(),before=M.lost(S,g.p,g.me).at(-1)?.m.length,mv=g.mv.slice(0,-1);if(g.secret)S.mp.n[g.p.key]=(S.mp.n[g.p.key]||0)+1;pay(g,false);S.ol++;S.lo=[...S.lo.filter(o=>o.w!==g.me||!o.m.every((u,i)=>u===mv[i])),{w:g.me,m:mv}].slice(-60);if(!S.om.some(o=>o.m.join()===mv.join()))S.om=[...S.om,{t:'',w:g.me,m:mv}].slice(-60);x.snd.bad();x.mark('bad',m.to);if(v.reply)x.draw([[v.reply,'#b0412a']]);
   banner(g.secret&&MP.leads(g.p.key)?'One good climb opens the road':`${g.p.name}, as ${COLOR[g.me]}`,'This line is kept for you');x.say(slipped({good:g.good,move:cap(spoken(m)),n:mv.length,before}),`${v.text||'It costs more than half a pawn.'}${v.better?` Better was ${v.better}.`:''}`,'think');after(g,['Try again',()=>climb(g.k,g.p.key,{me:g.me,path:mv})])}
- return{page,sync,leads:k=>MP.leads(k),redraw:()=>MP.redraw(),where:()=>MP.where()}}
+ return{page,sync,leads:k=>MP.leads(k),redraw:()=>MP.redraw(),where:()=>MP.where(),sight:()=>MP.sight()}}
