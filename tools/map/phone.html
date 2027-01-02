@@ -27,7 +27,7 @@ button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius
 button:disabled{opacity:.55}
 :focus-visible{outline:3px solid #8a3b1c;outline-offset:2px}
 table{width:100%;border-collapse:collapse;margin:0 0 12px;font-size:15px}
-th{text-align:start;font-weight:400}td{text-align:end;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+th{text-align:start;font-weight:400}td{text-align:end;font-weight:700;font-variant-numeric:tabular-nums;width:46%}
 th,td{padding:6px 0;border-top:1px solid #c9b382;vertical-align:top}
 /* during the test the map is as big as the whole screen, also where the app around the page hides a part of it */
 .run #v{position:fixed;left:0;top:0;z-index:1;width:var(--w);height:var(--h)}
@@ -46,6 +46,7 @@ button[aria-pressed=true]{background:#e6cf9a}
 <script type="module">
 import{world}from'./world.js';
 import{json}from'./pack.js';
+import{VN}from'./lab.js';
 const $=i=>document.getElementById(i),wait=ms=>new Promise(r=>setTimeout(r,ms)),KEY='110',NEAR=.645;
 let E,q,mills=true,busy=false,hid=false,last=null,each=null; // each: what a measurement does before every picture
 const say=t=>$('s').textContent=t;
@@ -57,45 +58,45 @@ const ready=async()=>{do await wait(350);while(E.left());await wait(500)},home=a
 const smooth=async(f,ms=4000)=>{each=f;await wait(600);const l=[];let a=0,dots=1e9;await new Promise(ok=>{let t0;const go=t=>{t0??=t;if(a)l.push(t-a);a=t;dots=Math.min(dots,$('c').width);t-t0<ms&&!hid?requestAnimationFrame(go):ok()};requestAnimationFrame(go)});each=null;const s=[...l].sort((x,y)=>x-y),sum=l.reduce((x,y)=>x+y,0);return{fps:+(l.length*1000/sum).toFixed(1),slow5:+(s[Math.floor(s.length*.95)]??0).toFixed(1),worst:+(s.at(-1)??0).toFixed(1),dots}};
 const drift=()=>{const t=performance.now()/900;E.eye.x+=3.2*Math.cos(t)/E.eye.Z;E.eye.y+=3.2*Math.sin(t)/E.eye.Z;E.stir()};
 
-// Round 1: where does the time go? One thing is switched at a time, always on a picture that is painted whole, as big as the screen. Each name: [what it says in the list, switch on, switch off]
-const ROUND=1,light=l=>async()=>{E.lab.swap(l);E.stir();await ready()},hide=f=>on=>{for(const o of E.lab.scene.children)if(f(o))o.layers.mask=on?0:1;if(f.turns)for(const o of E.lab.wind.children)o.layers.mask=on?0:1};
-const small=o=>!!o.isInstancedMesh,house=o=>o.material===E.lab.thing&&!o.isInstancedMesh;house.turns=true;const pair=(f,g=f)=>[()=>f(true),()=>g(false)];
-const keep=new Map(),shader=(m,f)=>on=>{if(!keep.has(m))keep.set(m,m.fragmentShader);m.fragmentShader=on?f(keep.get(m)):keep.get(m);m.needsUpdate=true},soils=()=>E.lab.lands.map(o=>o.mat);
-// a colour and nothing else, to see what patches, hatching and grain cost
-const plainThing=()=>'precision highp float;in vec3 C,N;in vec2 S,Q,D;flat in vec4 O;layout(location=0) out vec4 a;layout(location=1) out vec4 b;void main(){vec3 n=normalize(N);float i=floor(O.x+.5);a=vec4(C,fract(O.w));b=vec4(floor(i/256.)/255.,mod(i,256.)/255.,n.x*.5+.5,n.y*.5+.5);}';
-const plainSoil=t=>t.replace('vec4 s=texture(sd,uv0),','if(px>0.){float C0=texture(sd,uv0).r*255.-128.;if(C0<0.)discard;a=vec4(texture(tint,uv0).rgb,.34);b=vec4(64./255.,2./255.,.5,.5);return;}vec4 s=texture(sd,uv0),');
-// the ink first looks at six spots around: where all lies on the same flat surface there can't be a line, and it stops
-const quick=t=>{const at='vec3 N=vec3(f.xy,thick(f));';if(t.split(at).length!==2)throw Error('ink');return t.replace(at,at+'{float y=0.;'+[.3142,1.5708,2.8274].map(a=>`{vec2 e=vec2(${(Math.cos(a)*.95).toFixed(4)},${(Math.sin(a)*.95).toFixed(4)})*unit;ivec2 A=K(p+e),B=K(p-e);vec4 q=texelFetch(d,A,0),t=texelFetch(d,B,0);if(q.xy!=m.xy||t.xy!=m.xy)y=1.;else if(!sea&&(any(greaterThan(abs(q.ba-m.ba)+abs(t.ba-m.ba),vec2(.3)))||abs(texelFetch(z,A,0).r*WORLD+texelFetch(z,B,0).r*WORLD-2.*z0)>FAR*.6))y=1.;}`).join('')+'if(y<.5)return 0.;}')};
-const ink=shader0=>on=>shader(E.lab.F,shader0)(on),noInk=t=>{const a='float k=pen(a)';if(t.split(a).length!==2)throw Error('no ink');return t.replace(a,'float k=0.')};
-const all=(...l)=>[async()=>{for(const[a]of l)await a()},async()=>{for(const[,b]of l)await b()}];
-const ss1=[()=>{E.lab.ss=1},()=>{E.lab.ss=0}],dots2=[()=>E.lab.dots(Math.min(2,devicePixelRatio)),()=>E.lab.dots(0)],lighter=[light(true),light(false)],tight=[()=>{E.lab.tight=true;E.lab.again()},()=>{E.lab.tight=false;E.lab.again()}],coarse=[()=>{E.lab.coarse=true},()=>{E.lab.coarse=false}],whole=pair(on=>soils().forEach(m=>shader(m,t=>t.replace('if(coast<0.)discard;',''))(on))),quickInk=pair(ink(quick));
-const TRIALS={today:['Everything, as today',null],
- ss1:['Averaging off',ss1],dots2:['2 dots instead of 3',dots2],noSmall:['No trees and small things',pair(hide(small))],noPlaces:['No places',pair(hide(house))],ground:['Only ground and sea',all(pair(hide(small)),pair(hide(house)))],
- noInk:['No ink lines',pair(ink(noInk))],quickInk:['Ink that stops early',quickInk],plainThings:['Things in one colour',pair(on=>shader(E.lab.thing,plainThing)(on))],plainSoil:['Ground in one colour',pair(on=>soils().forEach(m=>shader(m,plainSoil)(on)))],
- tight:['Nothing beside the screen',tight],coarse:['Simpler mountains',coarse],whole:['Ground without holes',whole],
- light:['Lighter models',lighter],lightSs1:['Lighter models, averaging off',all(lighter,ss1)],all:['All savings together',all(lighter,ss1,tight,quickInk)],again:['Everything once more',null]};
+// Round 2: the same picture with less work. One thing is switched at a time, always on a picture that is painted whole, as big as the screen. Each name: [what it says in the list, [switch on, switch off]]
+const ROUND=2,BOTH=[NEAR,.43],FAR=[.3,.14],pair=f=>[()=>f(true),()=>f(false)],all=(...l)=>[async()=>{for(const[a]of l)await a()},async()=>{for(const[,b]of l)await b()}];
+// several savings can change the same shader: each is a function from text to text, and a shader is always made again from its original
+const first=new Map(),edits=new Map(),edit=(m,f,on)=>{if(!first.has(m))first.set(m,m.fragmentShader);const l=(edits.get(m)??[]).filter(g=>g!==f);if(on)l.push(f);edits.set(m,l);m.fragmentShader=l.reduce((t,g)=>g(t),first.get(m));m.needsUpdate=true};
+const swap=(t,a,b)=>{if(t.split(a).length!==2)throw Error('Not there once: '+a);return t.replace(a,()=>b)},soils=()=>E.lab.lands.map(o=>o.mat),everything=()=>[...new Set([E.lab.F,...E.lab.scene.children.map(o=>o.material)])];
+const calmInk=t=>swap(swap(t,'float pen(vec2 p){','uniform sampler2D calm;uniform int side;float pen(vec2 p){'),'vec4 m=texelFetch(d,K(p),0);float i=num(m);','if(texelFetch(calm,K(p)/side,0).r<.5)return 0.;vec4 m=texelFetch(d,K(p),0);float i=num(m);');
+// hatching only where there is shade. How soft its edge is comes from the slope of the noise and not from fwidth(), which isn't defined inside an if
+const thrift=t=>[['h=TWO(HATCH),ink=0.','h=0.,ink=0.'],['if(pale<.5){c=mix(c,vec3(1.,.965,.867),.26*lit)','if(dark>0.)h=TWO(HATCHED);if(pale<.5){c=mix(c,vec3(1.,.965,.867),.26*lit)'],
+ ['float tuft(vec2 p,float s0,float much){','float hatched(vec2 p,float s){vec2 q=p*.16,i=floor(q),f=fract(q),u=f*f*(3.-2.*f),v=6.*f*(1.-f);float A=h1(i),B=h1(i+vec2(1,0)),C=h1(i+vec2(0,1)),E=h1(i+vec2(1,1));vec2 e=.144*v*vec2(mix(B-A,E-C,u.y),mix(C-A,E-B,u.x));float g=mod(p.x*.8-p.y+.9*mix(mix(A,B,u.x),mix(C,E,u.x),u.y),5.6),w=.75*(abs(.8+e.x)+abs(e.y-1.))*s/(px*pen)+.0001;return 1.-smoothstep(.425-w,.425+w,abs(g-2.8));}\n#define HATCHED(p,s) hatched(p,s)\nfloat tuft(vec2 p,float s0,float much){'],
+ ['q-=vec2(10.+h1(i+2.)*24.,8.+h1(i+4.)*10.);','q-=vec2(10.+h1(i+2.)*24.,8.+h1(i+4.)*10.);if(abs(q.x)>6.||q.y<-2.||q.y>11.)return 0.;']].reduce((t,[a,b])=>swap(t,a,b),t);
+const noise=t=>t.includes(VN[0])?swap(t,VN[0],VN[1]):t;
+const mask=pair(on=>{E.lab.mask=on;edit(E.lab.F,calmInk,on)}),ground=pair(on=>soils().forEach(m=>edit(m,thrift,on))),vn=pair(on=>everything().forEach(m=>edit(m,noise,on))),one=pair(on=>{E.lab.snapTwo=on}),page=pair(on=>{E.lab.memo=on}),
+ // far away round things are only a few dots big: then half as many sides give the same outline to less than about a dot
+ few=[async()=>{E.lab.swap(true);E.stir();await ready()},async()=>{E.lab.swap(false);E.stir();await ready()}],same=all(mask,ground,vn,one,page);
+// today comes again and again, because a warm phone gets slower
+const TRIALS={today:['Everything, as today',null,[...BOTH,...FAR]],mask:['Ink only where there can be a line',mask,BOTH],ground:['Hatching only in the shade',ground,BOTH],vn:['Shorter noise',vn,BOTH],today2:['As today, again',null,BOTH],one:['One size of pattern',one,[.43]],page:['Less work for the page',page,BOTH],same:['All of these together',same,[...BOTH,...FAR]],few:['Fewer sides where things are tiny',few,FAR],both:['All of it, with fewer sides',all(same,few),FAR],today3:['As today, once more',null,[...BOTH,...FAR]]};
 const count=()=>{const i=E.gl.info;i.autoReset=false;i.reset();E.draw(true);const r=[i.render.triangles,i.render.calls];i.autoReset=true;return r};
 // Pictures without a pause for a while, because a phone that is hardly used runs slower. js: what the page itself needs for one
 const burst=(f,ms=350)=>{const g=E.gl.getContext(),px=new Uint8Array(4),end=()=>g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px);f();end();f();end();const l=[],js=[];for(const from=performance.now();l.length<5||performance.now()-from<ms&&l.length<60;){const t=performance.now();f();js.push(performance.now()-t);end();l.push(performance.now()-t)}const m=l=>+(l.reduce((a,b)=>a+b,0)/l.length).toFixed(2),s=l.sort((a,b)=>a-b);return{ms:m(s.slice(0,Math.ceil(s.length*.8))),js:m(js)}};
-// everything is sent to the graphics chip, but only one dot of it painted: what is left is the work with corners and triangles
-const corners=()=>{const{rt,scene,cam,wind}=E.lab,t=rt();return burst(()=>{t.scissorTest=true;t.scissor.set(0,0,1,1);E.gl.setRenderTarget(t);E.gl.render(scene,cam);E.gl.setRenderTarget(null);t.scissorTest=false})};
-const inkOnly=()=>{const{pics,page,cam}=E.lab;return burst(()=>{E.gl.setRenderTarget(pics()[0]);E.gl.render(page,cam);E.gl.setRenderTarget(null)})};
-const rows=r=>Object.entries(r.trials).map(([k,v])=>[TRIALS[k]?.[0]??{corners:'Only corners and triangles',ink:'Only the ink'}[k],v[NEAR].ms+' / '+v[.43].ms+' ms']).concat(Object.entries(r.smooth).map(([k,v])=>['Moving, all repainted: '+TRIALS[k][0].toLowerCase(),v.fps+' fps']));
+const rows=r=>Object.entries(r.trials).map(([k,v])=>[TRIALS[k][0],Object.values(v).map(q=>q.ms).join(' / ')+' ms']).concat(Object.entries(r.smooth).map(([k,v])=>['Moving, all repainted: '+k,v.fps+' fps']));
 const show=r=>{$('r').tBodies[0].replaceChildren(...rows(r).map(([a,b])=>{const tr=document.createElement('tr'),th=document.createElement('th'),td=document.createElement('td');th.scope='row';th.textContent=a;td.textContent=b;tr.append(th,td);return tr}));$('r').hidden=false;$('copy').hidden=false};
+// what kind of device this is, without saying whose: other phones work differently
+const device=async()=>{const g=E.gl.getContext(),i=g.getExtension('WEBGL_debug_renderer_info'),l=[];await new Promise(ok=>{let a;const go=t=>{if(a)l.push(t-a);a=t;l.length<40?requestAnimationFrame(go):ok()};requestAnimationFrame(go)});return{chip:String(g.getParameter(i?i.UNMASKED_RENDERER_WEBGL:g.RENDERER)),maxTexture:g.getParameter(g.MAX_TEXTURE_SIZE),hz:Math.round(1000/l.sort((a,b)=>a-b)[20])}};
 // for your own eyes: the savings that change the picture, one tap each
-let seen='today';const LOOKS={today:'As today',ss1:'Averaging off',light:'Lighter models',coarse:'Simpler mountains',quickInk:'Quick ink',all:'All savings'};
+let seen='today';const LOOKS={today:'As today',same:'Less work',both:'Less work, fewer sides when tiny'};
 const look=async k=>{if(busy||k===seen)return;busy=true;for(const b of $('look').querySelectorAll('button'))b.disabled=true;await TRIALS[seen][1]?.[1]();seen=k;await TRIALS[k][1]?.[0]();E.draw(true);E.stir();for(const b of $('look').querySelectorAll('button')){b.disabled=false;b.setAttribute('aria-pressed',b.dataset.k===k)}busy=false};
 for(const[k,t]of Object.entries(LOOKS)){const b=document.createElement('button');b.id='look-'+k;b.dataset.k=k;b.textContent=t;b.setAttribute('aria-pressed',k==='today');b.onclick=()=>look(k);$('look').append(b)}
 
 $('go').onclick=async()=>{if(busy)return;await look('today');busy=true;hid=false;$('go').disabled=$('mill').disabled=true;$('r').hidden=$('copy').hidden=$('look').hidden=true;$('v').style.pointerEvents='none';
- const phone=Math.min(screen.width,screen.height)<600,r={round:ROUND,at:new Date().toISOString(),ua:navigator.userAgent,ratio:devicePixelRatio,screen:[screen.width,screen.height],cores:navigator.hardwareConcurrency||0,trials:{},smooth:{}},N=Object.keys(TRIALS).length*2+5;let n=0;
+ const phone=Math.min(screen.width,screen.height)<600,r={round:ROUND,at:new Date().toISOString(),ua:navigator.userAgent,ratio:devicePixelRatio,screen:[screen.width,screen.height],cores:navigator.hardwareConcurrency||0,trials:{},smooth:{}},N=Object.values(TRIALS).reduce((s,t)=>s+t[2].length,4);let n=0;
  const next=t=>{if(hid)throw Error('hidden');$('fps').textContent=`${++n} of ${N}: ${t}`};
  document.body.style.setProperty('--w',(phone?screen.width:innerWidth)+'px');document.body.style.setProperty('--h',(phone?screen.height:innerHeight)+'px');document.body.classList.add('run');testing=true;E.lab.hold=true;
  const from=performance.now();try{
   E.lively=false;await wait(300);
-  for(const Z of[NEAR,.43]){await home(Z);r.map=[$('v').clientWidth,$('v').clientHeight];r.dots=[$('c').width,$('c').height];
-   for(const[k,[name,sw]]of Object.entries(TRIALS)){next(name);await sw?.[0]();await wait(40);const c=count(),v=burst(()=>E.draw(true));(r.trials[k]??={})[Z]={...v,tris:c[0],calls:c[1]};if(k==='today'){(r.trials.corners??={})[Z]=corners();(r.trials.ink??={})[Z]=inkOnly()}await sw?.[1]()}}
-  await home(NEAR);E.lab.always=true;for(const k of['today','ss1','all']){const sw=TRIALS[k][1];next('moving, '+TRIALS[k][0].toLowerCase());await sw?.[0]();r.smooth[k]=await smooth(drift,3000);await sw?.[1]();await home(NEAR)}E.lab.always=false;
+  r.device=await device();
+  for(const Z of[...BOTH,...FAR]){await home(Z);r.map=[$('v').clientWidth,$('v').clientHeight];r.dots=[$('c').width,$('c').height];
+   for(const[k,[name,sw,at]]of Object.entries(TRIALS))if(at.includes(Z)){next(name);await sw?.[0]();await wait(40);const c=count(),v=burst(()=>E.draw(true),300);(r.trials[k]??={})[Z]={...v,tris:c[0],calls:c[1]};await sw?.[1]()}
+   const n=50,t=performance.now();for(let i=0;i<n;i++)E.think();const a=performance.now();E.lab.memo=true;for(let i=0;i<n;i++)E.think();(r.think??={})[Z]=[a-t,performance.now()-a].map(v=>+(v/n).toFixed(2));E.lab.memo=false}
+  for(const Z of BOTH){await home(Z);E.lab.always=true;for(const k of['today','same']){const sw=TRIALS[k][1];next('moving');await sw?.[0]();r.smooth[k+' '+Z]=await smooth(drift,2500);await sw?.[1]();await home(Z)}E.lab.always=false}
   if(hid)throw Error('hidden');r.seconds=Math.round((performance.now()-from)/1000);
   last=r;show(r);say('Done. Saving the results.');
   const d=await db;let ok=false;if(d)try{await Promise.race([d.collection('runs').add(r),wait(15000).then(()=>{throw Error('late')})]);ok=true}catch(e){console.error(e)}
@@ -113,7 +114,7 @@ try{
  E.show(o,new Set(w.ways.keys()),[...o.places.keys()].flatMap(k=>{const[x,y]=w.at[k];return[['@'+k],['floor3',x,y,1,{z:o.high(x,y)}]]}));
  $('w').textContent='Building the houses';await ready();
  $('w').hidden=true;$('fps').hidden=false;$('go').disabled=$('mill').disabled=false;E.lively=true;E.stir();
- say('Press the button, put the phone down and wait about a minute and a half. The map fills the screen meanwhile. It saves your times, screen size and browser type for Claude. Before or after that you can drag and zoom the map.');
+ say('Press the button, put the phone down and wait about a minute. The map fills the screen meanwhile. It saves your times, screen size, browser type, the name of the graphics chip and the refresh rate for Claude, and nothing about you. Before or after that you can drag and zoom the map.');
 }catch(e){console.error(e);$('w').textContent='The map could not be drawn here.';say(String(e.message||e))}
 </script>
 </body>
