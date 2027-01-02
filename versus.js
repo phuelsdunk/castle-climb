@@ -110,10 +110,10 @@ export function versus(x){let B=null,H=null,F=null,W={},iv=0,sure=0;const{$}=x,o
   x.save();x.snd.start();open(at(i)[0])}
  const opening=r=>{const s=LIST.flat()[REGIONS[r].hub][1];return s?s.split(' '):['c2c4']};
  // a game of an event is over. What it means, and the event is put away once it is decided
- function count(o,s,name){const S=x.S(),ev=event(o.pl);if(!o.ev||ev?.id!==o.ev)return null;ev.g[o.n]=s;const t=stand(ev,name);if(t.over){delete S.ev[o.pl];ev.say=t.say;if(t.won){S.mp.w[o.pl]=(S.mp.w[o.pl]||0)+1;t.say=`${t.say} The flag is yours!`.trim()}}return{...t,ev}}
+ function count(o,s,name){const S=x.S(),ev=event(o.pl);if(!o.ev||ev?.id!==o.ev)return null;ev.g[o.n]=s;const t=stand(ev,name);if(t.over){delete S.ev[o.pl];ev.say=t.say;if(t.won){S.mp.w[o.pl]=(S.mp.w[o.pl]||0)+1;t.say=`${t.say} The tournament is yours!`.trim()}}return{...t,ev}}
  // the same for a game at a place on the road: only a win passes it. What to say about it
  function won(o,s){const S=x.S(),m=S.mp,i=o.pl;if(!GAMES[i]||o.ev||m.w[i])return'';const road=x.leads(i);
-  if(s===1){m.w[i]=1;return[`Your flag flies on ${spotName(i)}.`,road&&'A new road appears.']}return road?'A win here opens the road.':''}
+  if(s===1){m.w[i]=1;return[`${spotName(i)} is yours.`,road&&'A new road appears.']}return road?'A win here opens the road.':''}
  function bubble(h){const d=$('pg');d.firstChild.innerHTML=h;if(!d.open)d.showModal();point();d.focus()}
  // in the middle of the screen
  function point(){const d=$('pg'),w=d.firstChild,c=getComputedStyle(d),top=parseFloat(c.paddingTop),end=innerHeight-parseFloat(c.paddingBottom),width=Math.min(innerWidth-32,420);

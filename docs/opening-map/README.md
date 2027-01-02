@@ -81,7 +81,7 @@ The three big islands have nothing but openings, puzzle places, places for games
 
 ## Still open
 
-- Should magic gates wait for the gold flag (won with both colours), so that they stay special? Now they open like tunnels, after one good climb.
+- Should magic gates wait for the golden floor (won with both colours), so that they stay special? Now they open like tunnels, after one good climb.
 - Should ships sail only after a few levels, so that a new player begins with one island? Now they sail from the start.
 
 ## Speed of the 3D map

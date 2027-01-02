@@ -2,8 +2,10 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
-import {spawnSync} from 'node:child_process';
+import {spawnSync,execFile} from 'node:child_process';
 const root=new URL('../',import.meta.url),read=f=>fs.readFileSync(new URL(f,root));
+// nothing on the map hides a floor: looked at beside everything else, because it takes a while
+const floors=new Promise(ok=>execFile(process.execPath,[new URL('docs/places-look/clear.mjs',root).pathname],(e,_,err)=>ok(e&&(err||e.message))));
 
 // app.js needs a browser, so only its syntax is checked: one name used twice stops the whole app. Through stdin, because --check lets that pass in a .js file
 {const c=spawnSync(process.execPath,['--input-type=module','--check'],{input:read('app.js')});assert.equal(c.status,0,String(c.stderr))}
@@ -442,4 +444,5 @@ const sha=t=>createHash('sha256').update(t).digest('hex').slice(0,8);
   // every square has a cut of its own colour
   for(const[n,d]of[['lt',0],['dk',1]]){const at=[...decodeURIComponent(BOARD[k][n]).matchAll(/<svg x="(\d+)" y="(\d+)"/g)].map(m=>[m[1]/100,m[2]/100]);assert.equal(new Set(at.map(String)).size,32,`${k} ${n}: 32 squares`);assert(at.every(([x,y])=>x<8&&y<8&&(x+y)%2===d),`${k} ${n}: the wrong squares`)}
   for(const n in BOARD[k])assert(!page.includes(`--${n}:`),`--${n} is a name of the page, and the board would change it`)}}
+assert.equal(await floors,null);
 console.log('All good');process.exit();

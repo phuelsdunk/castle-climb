@@ -1,4 +1,4 @@
-// The climbs: every place on the map (map.js) is an opening (pieces.js). One good climb finishes it, one with the other colour as well gives the gold flag.
+// The climbs: every place on the map (map.js) is an opening (pieces.js). One good climb finishes it, one with the other colour as well gives the golden floor.
 // A climb shows the moves to the piece's board, then you play on to the end of the book. A mistake ends it. A good move from outside the book is fine. Where the known moves end, Stockfish plays on for the other side until the board is a known one again (back()) or your opening is finished (settled() in pieces.js), for MORE of your moves at most. A line that ends on a named variation counts as it is.
 import {Chess} from './chess.js';
 import * as fish from './fish.js';
@@ -104,7 +104,7 @@ export function castles(x){const{$}=x;let B=null,M=null;const live=g=>g===x.G();
  // m: your move that ended it, if one did
  function end(g,m,note=''){g.on=false;const S=x.S(),had=M.lost(S,g.p,g.me).length,p=pay(g,true);S.ow++;x.snd.good();if(m)x.mark('good',m.to);
   const [w,b]=S.gc[p.key],first=!p.built&&w+b===1,gold=!p.built&&(g.me==='w'?w===1&&b>0:b===1&&w>0),only=!p.built&&!(w&&b);
-  banner(first?'Level finished':`${g.p.name}, as ${COLOR[g.me]}`,first?p.name:gold?'Gold flag!':'You did it again',first||gold?'new':'');if(first||gold)x.confetti();
+  banner(first?'Level finished':`${g.p.name}, as ${COLOR[g.me]}`,first?p.name:gold?'Golden floor!':'You did it again',first||gold?'new':'');if(first||gold)x.confetti();
   x.say(...climbed({first,gold,past:M.lost(S,g.p,g.me).length<had,lost:had,tries:(S.mp.t[p.key]||0)+(S.mp.n[p.key]||0),times:g.me==='w'?w:b,me:COLOR[g.me],road:first&&MP.leads(p.key),fresh:g.fresh.filter(n=>n!==B.nameOf(g.p.id)).map(short).filter(n=>/^[A-Z]/.test(n)),side:only&&COLOR[other(g.me)],good:g.good,note}));
   after(g,[only?`Play as ${COLOR[other(g.me)]}`:'Play again',()=>climb(g.k,p.key)],first||gold)}
  function lose(g,m,v){g.on=false;g.lost=true;const S=x.S(),before=M.lost(S,g.p,g.me).at(-1)?.m.length,mv=g.mv.slice(0,-1);if(g.secret)S.mp.n[g.p.key]=(S.mp.n[g.p.key]||0)+1;pay(g,false);S.ol++;S.lo=[...S.lo.filter(o=>o.w!==g.me||!o.m.every((u,i)=>u===mv[i])),{w:g.me,m:mv}].slice(-60);if(!S.om.some(o=>o.m.join()===mv.join()))S.om=[...S.om,{t:'',w:g.me,m:mv}].slice(-60);x.snd.bad();x.mark('bad',m.to);if(v.reply)x.draw([[v.reply,'#b0412a']]);
