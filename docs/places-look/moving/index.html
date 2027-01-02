@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Castle Climb in motion</title>
-<meta name="claude:search" content="Three looping animation samples for the Castle Climb map, drawn like pen and watercolour: two knights fighting with swords, gulls circling a palace on a cliff, and two mills turning. Compare them side by side, close up or as small as on the map, and pause them. Parchment colours, hand-drawn lines. An animation mockup or motion test.">
+<meta name="claude:search" content="Four looping animation samples for the Castle Climb map, drawn like pen and watercolour: two knights in a long sword fight, a maid and a guard going in and out of a house and a tower, gulls around a palace, and two mills. Compare them side by side, close up or as small as on the map, and pause them. Parchment colours, hand-drawn lines. An animation mockup or motion test.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fondamento&family=Gelasio:wght@400;600&display=swap">
 <style>
@@ -14,82 +14,29 @@ p{margin:4px 0 0;max-width:60ch}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
 button{font:600 16px Gelasio,Georgia,serif;min-height:44px;padding:0 16px;border:var(--edge);border-radius:var(--hand);background:var(--card);color:var(--ink);cursor:pointer}
 button[aria-pressed=true]{background:var(--hot);color:var(--on)}:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
-#all{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:22px 18px}
+#all{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:22px 18px}
 canvas{display:block;width:100%;aspect-ratio:5/4;border:var(--edge);border-radius:var(--hand);background:#dcc78f}
 </style></head><body><main>
 <h1>Castle Climb in motion</h1>
-<p>Three ways the map could come alive. Every one is a loop without a visible start or end.</p>
+<p>Four places that come alive. Every one is a loop without a visible start or end.</p>
 <div class="row"><button id="near" aria-pressed="true">Close up</button><button id="map" aria-pressed="false">As small as on the map</button><button id="play" aria-pressed="false">Pause</button></div>
 <div id="all"></div>
 </main>
 <script type="module">
-import * as K from './art/kit3.js';import {T,place} from './art/things3.js';import {Look} from './art/look.js';import {Mesh} from './three.js';
-const {at,lat,turn,cyl,E,ext,puf,rod,ink,rep,eye,leg,one,win,door,hs}=K,F={flat:1},NH={nohatch:1},{PI,sin,cos,max,min}=Math,two=f=>{for(const s of[1,-1])f(s)},TAU=2*PI,$=i=>document.getElementById(i);
-
-// --- what stands still: the places of the game without the parts that move
-T.duel=()=>cyl(0,0,0,124,3,'c',{nohatch:1,tex:'dot',sz:.58,seg:48,w:1.4});
-T.gulls=()=>{};
-T.mill=(a='n',b='w')=>{lat('M-24 0 L-16 -78 L16 -78 L24 0Z',b);lat('M-20 -76 C-18 -104 18 -104 20 -76Z',a,{tex:'tile'});door(0,1,23.4,16,26);K.around(4,()=>win(0,-42,20.2,9,14));rod([[0,-84,0],[0,-84,26]],5,'q')};
-T.watermill=(a='r',b='w')=>{hs(10,0,-4,58,48,34,a,b,{beam:1,d:30});at(0,0,26,()=>T.pond())};
-
-// --- the fighters. A pose goes from one line to the next: when, step forward, lean, hand x and y, blade (degrees, up is minus), shield x and y, how far the legs are apart
-const POSE=[
- [0,   0, 0,19,-42,-50, -5,-34,0],
- [.07,-3,-8,10,-54,-118,-3,-34,6],   // winds up
- [.13,-3,-9, 9,-55,-124,-3,-34,6],
- [.18,15,13,25,-44,-14, -7,-33,20],  // cuts
- [.20,15,12,25,-45,-18, -7,-33,20],
- [.27, 5, 2,20,-43,-44, -5,-34,8],
- [.33, 0, 0,19,-42,-50, -5,-34,0],
- [.57, 0, 0,18,-42,-56, -4,-34,0],
- [.66,-1,-3,14,-40,-76, 13,-40,8],   // the shield comes up
- [.685,-6,-9,12,-39,-80,11,-41,13],  // takes the hit
- [.76,-3,-3,15,-41,-64, 6,-37,7],
- [.86, 0, 0,19,-42,-50, -5,-34,0],
- [1,   0, 0,19,-42,-50, -5,-34,0]];
-const pose=u=>{const i=max(1,POSE.findIndex(p=>p[0]>u)),a=POSE[i-1],b=POSE[i],t=(u-a[0])/(b[0]-a[0]),s=t*t*(3-2*t);return a.map((v,k)=>v+(b[k]-v)*s)};
-const knight=(c,d,u)=>{const[,x,lean,hx,hy,blade,sx,sy,legs]=pose(u),breath=.5*sin(u*TAU*3);at(x,0,0,()=>{
- // the legs turn at the hip, so the hip sinks when they are apart
- const r=legs*PI/180,sink=23*(1-cos(r));for(const[X,s]of[[-3,1],[4,-1]])at(X,-22+sink,s*3.5,{rz:s*legs},()=>leg(0,22,0,23,'s',7));
- at(0,-16+sink,0,{rz:lean},()=>at(0,16-breath,0,()=>{
-  one({nohatch:1,round:1},()=>turn([[11,-15],[12,-43],[9,-49],[0,-50]],c,{sz:.85,c2:d}));
-  lat('M-9.5 -48 C-10.5 -69 10.5 -69 9.5 -48Z','s');two(s=>K.ink2([[9.6,-57,0],[7.5,-57,s*6],[2,-57,s*9.4]],1.8));puf('M0 -65 C-16 -76 -20 -62 -15 -54 C-12 -62 -8 -63 0 -62Z',c,2.6,F);
-  rod([[3,-44,9],[(hx+5)*.5,(hy-42)*.5+2,12],[hx,hy,11]],5.6,'s',NH);E(hx,hy,11,3.1,3.1,3.1,'skin',{...NH,seg:8,w:1.2});
-  at(hx,hy,11,{rz:blade},()=>{ext('M0 -2.8 L32 -2 L37 0 L32 2 L0 2.8Z','e',2,F);ink('M2 -7 V7',3.4,0,'y')});
-  rod([[3,-44,-9],[sx*.5+6,sy,-2],[sx+4,sy,10]],5.6,'s',NH);at(sx,sy,15.5,{ry:sx>0?24:-14},()=>ext('M-9 -12 Q0 -9 9 -12 C10 2 6 9 0 13 C-6 9 -10 2 -9 -12Z',d,2.6,NH))}))})};
-const sparks=(x,k)=>rep(7,i=>{const a=i*TAU/7+.3,p=r=>[x+r*cos(a),-52+r*sin(a),24];K.ink2([p(5+k*8),p(11+k*13)],2.4,i%2?'r':'y')});
-const duel=(c1,c2)=>u=>{at(-40,-3,0,{s:1.05},()=>knight(c1,'w',u));at(40,-3,0,{s:-1.05},()=>knight(c2,'y',(u+.5)%1));
- // steel on the shield: two short moments
- for(const[t,x]of[[.18,20],[.68,-20]]){const k=(u-t)/.05;if(k>=0&&k<1)sparks(x,k)}};
-
-// --- a gull of the game, with wings that beat (up: degrees) and a body that lies level
-const gull=up=>{puf('M-34 0 C-28 -11 10 -11 26 0 C10 11 -28 11 -34 0Z','w',9);two(s=>at(0,0,3,{rx:s*up},()=>{ext(s>0?'M-14 2 C-14 18 0 38 26 46 C15 30 9 14 9 2Z':'M-14 -2 C-14 -18 0 -38 26 -46 C15 -30 9 -14 9 -2Z','w',3.4);ext(s>0?'M10 33 C14 39 20 43 26 46 C22 40 17 32 14 25Z':'M10 -33 C14 -39 20 -43 26 -46 C22 -40 17 -32 14 -25Z','d',4.2,F)}));ext('M14 -5 L42 -9 L45 0 L42 9 L14 5Z','w',3.4,NH);at(-32,0,2,{rz:-90},()=>turn([[4,0],[0,-14]],'y',{nohatch:1,seg:10}));two(s=>eye(-25,s*2.6-.5,5.6,1.8))};
-// beats: how many in one loop. Between them it glides
-const flock=[[112,92,138,0,.44,18],[100,84,148,.36,.4,16],[118,98,104,.7,.38,20]];
-const gulls=u=>{for(const[rx,rz,h,off,s,beats]of flock){const t=(u+off)%1,a=t*TAU,f=min(1,max(0,sin(t*TAU*2+off*9)*3+1.2)),w=sin(t*beats*TAU),dir=Math.atan2(rz*cos(a),rx*sin(a))*180/PI;
- at(rx*cos(a),-h-6*sin(a*2),rz*sin(a),{ry:dir,rx:62,s},()=>gull(-14+f*(4-34*w)))}};
-
-// --- what turns in the wind and in the water
-const sails=u=>at(0,-84,25,{rz:22+u*90},()=>{rep(4,i=>at(0,0,0,{rz:i*90},()=>{rod('M0 0 V-62',3,'q',{n:1,flat:1});ext('M1 -62 h14 v44 h-14Z','w',1,{...NH,w:1.3});K.fb(()=>ink('M1 -51 h14 M1 -40 h14 M1 -29 h14 M8 -62 v44',.9,.8))}));E(0,0,3,4,4,3,'y',F)});
-const wheel=u=>at(-34,-22,22,{rz:-u*90},()=>{one(NH,()=>at(0,0,0,{rx:90},()=>turn([[26,-6],[26,6]],'n')));for(const z of[6.5,-6.5])E(0,0,z,19,19,1,'a',NH);for(const z of[8,-8])rep(8,i=>{const t=i*PI/4;rod([[0,0,z],[29*cos(t),29*sin(t),z]],2.6,'q',{n:1,flat:1})});rep(8,i=>{const t=i*PI/4;rod([[28*cos(t),28*sin(t),-9],[28*cos(t),28*sin(t),9]],3,'q')})});
-
-// name, the line of the place, [which part of it moves, how big, drawing], seconds and pictures of one loop, middle of the picture
-const SHOW=[
- {name:'The fighters',text:'Knights at Camlann Field: one strikes, the other takes it on the shield, then the other way round.',line:'^l,140,60 sword@86,172*1~-20 sword@214,172*1~20 banner@150,172*1#r.y/crown duel@150,246*.95#r.d/swords',move:[[3,.95,duel('r','d')]],sec:4.5,n:72,cy:22,zoom:1.3},
- {name:'The birds',text:'Gulls circle the Cliff Palace. They beat their wings, glide, and pass behind the towers.',line:'^c cliff@150*1.35#c palace@150,135*.85#o.w gulls@60,70 palm@255,222',move:[[-1,1,gulls]],sec:12,n:144,cy:92,zoom:.95},
- {name:'The mills',text:'The Two Mills: the sails turn in the wind and the wheel turns in the water.',line:'^c mill@110*1.05#b.w/turn watermill@206*.95 barrel@48,230*.6',move:[[0,1.05,sails],[1,.95,wheel]],sec:4,n:48,cy:42}];
+import * as K from './art/kit3.js';import {T,place} from './art/things3.js';import {Look} from './art/look.js';import {Mesh} from './three.js';import motion from './motion.js';
+const {SHOW}=motion(K,T),FPS=12,$=i=>document.getElementById(i),{min,PI}=Math;
 const stage=document.createElement('canvas'),L=new Look(stage),moving=new Mesh(undefined,L.p);moving.frustumCulled=false;L.scene.add(moving);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let on=!calm,small=false,clock=0,was=0;
-for(const q of SHOW){const b=place(q.name,q.line);q.spots=b.parts.map(p=>[p.x,-p.y,p.z]);b.view=0;q.zc=b.zc;q.still=Look.geometry(b);q.frames=[];q.now=-1;
+for(const q of SHOW){const b=place(q.name,q.line);q.spots=b.parts.map(p=>[p.x,-p.y,p.z]);b.view=0;q.zc=b.zc;q.still=Look.geometry(b);q.now=-1;
  const f=document.createElement('section'),c=q.cv=document.createElement('canvas'),h=document.createElement('h2'),p=document.createElement('p');c.setAttribute('role','img');c.setAttribute('aria-label',q.text);h.textContent=q.name;p.textContent=q.text;f.append(c,h,p);$('all').append(f);
  new IntersectionObserver(e=>{q.seen=e.at(-1).isIntersecting}).observe(c)}
-// one picture of the loop is built once and kept. Its shapes get numbers of their own, or the ink line between them and the place would be missing
-const frame=(q,i)=>q.frames[i]??=(()=>{K.begin();for(const[k,s,f]of q.move){const[x,y,z]=q.spots[k]||[0,0,q.zc];at(x,y,z,{s},()=>f(i/q.n))}const b=K.end();for(let j=0;j<b.o.length;j+=4)b.o[j]+=4000;return Look.geometry(b)})();
+// every picture is built anew, twelve in a second. Its shapes get numbers of their own, or the ink line between them and the place would be missing
+const frame=(q,i)=>{K.begin();for(const[k,s,f]of q.move){const[x,y,z]=q.spots[k]||[0,0,k===-2?q.zc:0];K.at(x,y,z,{s},()=>f(i/FPS))}const b=K.end();for(let j=0;j<b.o.length;j+=4)b.o[j]+=4000;return Look.geometry(b)};
 const draw=(q,i)=>{const W=q.cv.clientWidth,H=q.cv.clientHeight,D=min(2,devicePixelRatio||1),w=Math.round(W*D),h=Math.round(H*D);if(!w)return;const unit=(small?.43:W/300*(q.zoom||1))*D;if(q.cv.width!==w||q.cv.height!==h){q.cv.width=w;q.cv.height=h}
- moving.geometry=frame(q,i);L.draw(q.still,{w,h,unit,tilt:38*PI/180,cy:q.cy,pen:small?1.45:1});const x=q.cv.getContext('2d');x.clearRect(0,0,w,h);x.drawImage(stage,0,0,w,h)};
-const tick=t=>{requestAnimationFrame(tick);if(on)clock+=min(.1,(t-was)/1000);was=t;for(const q of SHOW){const i=Math.floor(clock/q.sec%1*q.n),k=i+'/'+small+q.cv.clientWidth;if(q.seen&&k!==q.now){q.now=k;draw(q,i)}}};
+ moving.geometry.dispose();moving.geometry=frame(q,i);L.draw(q.still,{w,h,unit,tilt:38*PI/180,cy:q.cy,pen:small?1.45:1});const x=q.cv.getContext('2d');x.clearRect(0,0,w,h);x.drawImage(stage,0,0,w,h)};
+const tick=t=>{requestAnimationFrame(tick);if(on)clock+=min(.1,(t-was)/1000);was=t;for(const q of SHOW){const i=Math.floor(clock*FPS+.001)%(q.sec*FPS),k=i+'/'+small+q.cv.clientWidth;if(q.seen&&k!==q.now){q.now=k;draw(q,i)}}};
 const show=()=>{$('near').setAttribute('aria-pressed',!small);$('map').setAttribute('aria-pressed',small);$('play').textContent=on?'Pause':'Play'};
 $('near').onclick=()=>{small=false;show()};$('map').onclick=()=>{small=true;show()};$('play').onclick=()=>{on=!on;show()};show();requestAnimationFrame(tick);
 // for pictures of one moment: seek(seconds)
-window.seek=s=>{on=false;clock=s;show()};window.cost=()=>SHOW.map(q=>{const t=performance.now();q.frames=[];for(let i=0;i<12;i++)frame(q,i);return Math.round((performance.now()-t)/12*10)/10});
+window.seek=s=>{on=false;clock=s;show()};window.cost=()=>SHOW.map(q=>{const t=performance.now();for(let i=0;i<12;i++)frame(q,i*11);return Math.round((performance.now()-t)/12*10)/10});
 </script></body></html>

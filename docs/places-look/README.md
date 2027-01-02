@@ -41,4 +41,4 @@ The app reads `art/places.json` packed: run `node tools/pack.mjs` after `app.mjs
 
 ## Moving (`moving/`)
 
-Three looping samples for the player to choose from (January 2027): fighters, birds, mills. Nothing of it is in the app yet. To see `index.html`, put it beside copies of `three.js` and `art/`, because that is how it is published.
+Four looping samples for the player to choose from (January 2027): fighters, people going in and out, birds, mills. Nothing of it is in the app yet. `motion.js` holds the movements. `node check.mjs` (or `node check.mjs fighters`) looks through every picture of every loop and names whatever passes through something else: run it after each change. To see `index.html`, put it and `motion.js` beside copies of `three.js` and `art/`, because that is how it is published.
