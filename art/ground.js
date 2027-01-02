@@ -11,7 +11,7 @@ export const wide=(r,i)=>7+9*min(1,i/r.p.length*1.5)+(r.sea?max(0,i-r.p.length+5
 // w: land/N.json, buf: land/N.relief, as it is unpacked (relief() in pack.js), spots: [x, y, half width, half depth, x and y of its stop] of what stands there, which needs level ground (level())
 // which land a spot belongs to: that of the nearest place, with a wavy border. P: [x, y, land]
 export const whose=P=>(x,y)=>{const X=x+38*sin(y*.021)+17*sin(y*.055+x*.01),Y=y+38*sin(x*.019+2)+17*sin(x*.05);let m=1e12,l=0;for(const p of P){const d=(p[0]-X)**2+(p[1]-Y)**2;if(d<m){m=d;l=p[2]}}return l};
-// L: art/places.json: for every place its size, half its width and depth, its line, and how far its building stands to the side of its stop and behind it
+// L: art/places.json: for every place its size, half its width and depth, its line, how far its building stands to the side of its stop and behind it, and where its people stand in it (x, y, half the width)
 export const level=(w,L)=>Object.entries(w.at).filter(([i])=>L[i]).map(([i,[x,y]])=>{const[,a,b,,side,back]=L[i];return[x+side/2,y-back/2,a+abs(side)/2,b+back/2,x,y]});
 export function island(w,buf,spots=[]){const NX=w.w/C,NY=w.h/C,raw=new Uint16Array(buf,0,NX*NY),inside=new Int8Array(buf,2*NX*NY),g=Float32Array.from(raw,v=>16+max(0,v/64-16)*1.25) /* hills a little higher, so that they stand out in a drawing */,rock=rocks(w);
  const at=(f,o)=>(x,y)=>{x/=C;y/=C;const a=lim(floor(x),0,NX-2),b=lim(floor(y),0,NY-2),u=lim(x-a),v=lim(y-b),i=b*NX+a;return((f[i]*(1-u)+f[i+1]*u)*(1-v)+(f[i+NX]*(1-u)+f[i+NX+1]*u)*v)*o},low=at(g,1),F=at(inside,1);
