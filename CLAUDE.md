@@ -25,6 +25,7 @@ The player uses the website: https://phuelsdunk.github.io/castle-climb/ (GitHub 
 - `README.md` is for visitors: what the game is, the link, sources and licences. Rules and how things work belong here, and how data was made in the README of its folder in `tools`. `tools/opponent.sh` makes the numbers of the opponents again and compares them with the app (`tools/OPPONENT.md`). A change that makes one of them wrong fixes it too.
 - Why the app rewards, sounds and speaks the way it does, with the research behind it, is in `docs/game-design.md`, and where the sounds come from and how they are shaped in `docs/sound-design.md`. Read it before you change any of that, and add new findings there with their source. How the map is planned is in `docs/opening-map`: its network of roads, its land and the 3D map, made in three steps that its README explains.
 - Be kind after a mistake: the thinking face (`think` in `art/people3.js`), never a stern one, one low knock (`bad()` in `sound.js`), no sad face, buzz or shaking. Say first what went well, but only if it is true, then why and what was better.
+- On screen Stockfish is called the fortune teller, like the place on Champions' Isle (since 15.17, the player's wish). Its real name stands only in the credits and as the opponent in games from before the people (no `who`).
 - Use simple, friendly wording that suits all ages, with piece names instead of notation in explanations.
 
 ## The explorer looks back

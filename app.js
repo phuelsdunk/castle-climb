@@ -193,7 +193,7 @@ function hint(){if(!G.on)return;const o=now(),u=o.sol[0],h=hints(Chess,G.ch.fen(
 async function why(){const g=G,w=G?.wrong;if(!g.on||!w)return;g.on=false;select(null);clr('hint','bad');acts();say('Why not?','Let me think…');const r=await w.r;if(g!==G)return;
  const f=facts(Chess,g.ch.fen(),w.u,r,now());let n=0;
  const back=()=>{if(g!==G)return;while(n--)g.ch.undo();sync();last(g.lm);g.on=true;base();say('Your turn again','Can you find something better?')};
- if(!f){g.on=true;base();say('No answer here','Stockfish can\'t run in this view.','think');return}
+ if(!f){g.on=true;base();say('No answer here','The fortune teller can\'t be reached here.','think');return}
  const go=m=>{n++;sync(m);last(m);snd.move(m,{f:touch()})};go(put1(g.ch,w.u));mark('bad',w.u.slice(2,4));
  const l=(f.line||[]).slice(0,f.show+1);let i=0;const nx=()=>{if(g!==G)return;if(i<l.length){const m=l[i++];go(g.ch.move({from:m.from,to:m.to,promotion:m.promotion}));if(m.color!==f.me)draw([[m.from+m.to,'#b0412a']]);later(i<l.length?900:200,nx)}else{say('Here\'s why',words(f,g.p.id.charCodeAt(0)+g.p.id.charCodeAt(1)+g.i),'think');acts(['Got it',back,1])}};later(600,nx)}
 function reveal(){if(!G.on)return;const[u]=now().sol,key=cap(spoken(new Chess(G.ch.fen()).move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]})));const g=G,{mode,T}=G;G.on=false;select(null);fail();say(`${key} was the move`);acts();

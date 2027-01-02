@@ -256,7 +256,7 @@ function* reasonWhy(was,mid,g,f,best){const m=f.move,a=f.reply,me=f.me,opp=other
  if('nbrq'.includes(m.piece)){const x=reach(was,m.from),y=reach(mid,m.to);if(y<=4&&x-y>=4)yield`Your ${p} can do less from ${m.to}: it reaches ${y} ${y===1?'square':'squares'} there, and ${x} before.`}
  if(m.piece==='p'&&m.captured&&!(best?.piece==='p'&&best.to===m.to)){const o=doubled(was,me),n=doubled(mid,me);if(n.length>o.length&&mid.attackers(m.to,opp).length===0)yield`This leaves two of your pawns on the ${m.to[0]}-file, one behind the other.`}}
 // nothing on the board gives one clear reason: then say so, and how the game stands
-const NONE='There\'s no single reason here. You can play this, but the other move keeps a little more.',DEEP='There\'s no simple reason here, but Stockfish likes your position much less after it.';
+const NONE='There\'s no single reason here. You can play this, but the other move keeps a little more.',DEEP='No simple reason here, but the fortune teller likes your position much less now.';
 const PLANS=/^It was time to (chase|get two)|^You give up your strong pair|^You moved the same/; // true, but a threat matters more
 // their next two moves, when nothing else can be said: a fact, not a reason
 const ANSWER='They have a good answer: ',plan=l=>l[1]?`${ANSWER}${spoken(l[1])}${l[3]&&!(l[2].captured&&l[3].to===l[2].to)?`, then ${spoken(l[3])}`:''}.`:''; // taking back is no plan

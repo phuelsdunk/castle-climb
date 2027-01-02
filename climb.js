@@ -83,15 +83,15 @@ export function castles(x){const{$}=x;let B=null,M=null;const live=g=>g===x.G();
   g.lm=push(g,u,false);show(g.lm);x.snd.move(g.lm,{f:touch()});back(g);turn(g)}
  async function move(u){const g=x.G();if(!g.on)return;g.on=false;const fen=g.ch.fen(),b=B.kids(g.id).find(e=>e.m===u.slice(0,4)),bad=b&&M.trap(g.id,b);
   if(b&&!bad){const rare=M.shaky(g.id,b),m=push(g,u,true);show(m);x.snd.move(m);
-   if(rare){x.acts();x.say(`${cap(spoken(m))}…`,'Checking it with Stockfish.');const v=await weigh(fen,u,g.mv.slice(0,-1),LIMIT);if(!live(g))return;if(!v.blind&&v.cost>=LIMIT)return lose(g,m,v)}
+   if(rare){x.acts();x.say(`${cap(spoken(m))}…`,'Asking the fortune teller.');const v=await weigh(fen,u,g.mv.slice(0,-1),LIMIT);if(!live(g))return;if(!v.blind&&v.cost>=LIMIT)return lose(g,m,v)}
    g.good++;g.mine=m;x.mark('good',u.slice(2,4));return turn(g)} // any sound book move will do, however rare
   // outside the book: Stockfish has the word
-  const m=push(g,u,false);show(m);x.snd.move(m);x.acts();x.say(`${cap(spoken(m))}…`,'Checking it with Stockfish.');
+  const m=push(g,u,false);show(m);x.snd.move(m);x.acts();x.say(`${cap(spoken(m))}…`,'Asking the fortune teller.');
   const kid=bad&&B.kids(g.id)[0]?.m,v=await weigh(fen,u,g.mv.slice(0,-1),bad?0:LIMIT,kid);if(!live(g))return;
   if(!v.blind&&(bad||v.cost>=LIMIT)||v.blind&&bad)return lose(g,m,v);
   g.good++;g.own=true;g.mine=m;g.more=(g.more||0)+1;if(!g.last&&g.more<MORE&&back(g)){x.mark('good',m.to);return turn(g)}if(g.last||done(g,m))return end(g,m,g.last?'You made it to the end of the known moves.':'Your opening is finished.');
   if(g.more>=MORE)return end(g,m,'You played on well after the known moves.');
-  x.mark('good',m.to);x.say(`${cap(spoken(m))}. Good move!`,g.off?FINISH:'It isn\'t in the book, so Stockfish plays on.');g.off=true;turn(g)}
+  x.mark('good',m.to);x.say(`${cap(spoken(m))}. Good move!`,g.off?FINISH:'It isn\'t in the book, so they find their own answer.');g.off=true;turn(g)}
  // a climb that went all the way counts for its piece. p: its piece now
  function pay(g,done){const S=x.S();for(const n of g.fresh)S.vd[n]=1;x.tick();visit(g.p.key);if(!done)return;S.lo=S.lo.filter(o=>o.w!==g.me||!o.m.every((u,i)=>u===g.mv[i])); // went past the mistake and to the end
   if(g.part){const key=`${g.k}|${g.part}`;S.cc[key]=(S.cc[key]||0)+1}

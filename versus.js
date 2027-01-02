@@ -170,7 +170,7 @@ export function versus(x){let B=null,H=null,F=null,W={},iv=0,sure=0;const{$}=x,o
   // a slow device costs them time, but not while the app was away. It can cost them the game
   const end=p.t&&r.at?job.hid?r.due:Math.max(r.due,Date.now()):Date.now(),had=p.t&&r.at?r.c[ix(turnOf(r))]:0;if(u&&had&&end-r.at>=had){r.flag=1;r.due=r.at+had;x.save()}
   if(r.flag){if(on(g))timeout(g);else redraw();return}
-  if(!u){if(p.t){x.S().games=x.S().games.filter(q=>q!==r);x.save();g.done=true}if(on(g))x.stop(),x.say('No opponent here',p.t?'Stockfish can\'t run in this view, so the clock is off. This game doesn\'t count.':'Stockfish can\'t run in this view. Your game is kept.','think');return}
+  if(!u){if(p.t){x.S().games=x.S().games.filter(q=>q!==r);x.save();g.done=true}if(on(g))x.stop(),x.say('No opponent here',p.t?'The fortune teller can\'t be reached here, so the clock is off. This game doesn\'t count.':'The fortune teller can\'t be reached here. Your game is kept.','think');return}
   after(g,u,end)}
  function after(g,u,now){const o=rec(g.oid),p=SPEEDS[g.sp],theirs=g.ch.turn()!==g.me0,quick=p.t&&o.at?(p.t/40+p.inc)*1000/Math.max(100,now-o.at):1; // compared with an even share of the clock
   if(p.t){const i=ix(turnOf(o));if(o.at)o.c[i]=Math.max(1,o.c[i]-(now-o.at)+p.inc*1000);o.tm?.push(Math.round(o.c[i]/100));o.at=now;o.due=0;o.flag=0}

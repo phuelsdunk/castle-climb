@@ -78,7 +78,7 @@ export function analysis(x){ // x: what app.js lends
   const k=Math.max(0,o.findIndex(q=>q.u===a.pick)),sel=o[k];
   row.innerHTML=o.map((q,i)=>{const l=sans(fen,q.t.pv),same=!q.name||q.name===at,text=q.tag?.[2],e=tone(q.tag),sub=same?q.name&&!i&&!q.tag?'Main line':more(l.slice(1),4):brief(q.name,at);
    return`<button class="mv" data-u="${q.u}" aria-pressed="${i===k}"${e?` style="--e:${e}"`:''}><b>${sans(fen,[q.u])[0]}</b> <span>${q.wait?'':score(s*q.t.cp,q.t.mate)}</span>${sub?`<small${text?' class="nm"':''}>${esc(q.tag?sub.replace(/ Variation$/,''):sub)}</small>`:''}${text?`<small class="tx">${esc(text)}</small>`:q.tag?.[3]?`<span class="sr">${q.tag[3]}</span>`:''}</button>`}).join('')+(c.only&&o.length===1?'<span class="soft">The only good move</span>':c.legal?'<span class="soft">The only legal move</span>':'');row.scrollLeft=left;
-  const g=new Chess(fen),m=play(g,sel.u),e=sel.wait?{verdict:'Good',text:tip.none?'The engine can\'t run in this view, so there\'s no explanation.':'Looking…'}:explain(Chess,fen,sel.u,best2(tip,sel.t),after(sel.t),{mine:m.color===a.me,past:a.line.slice(0,a.i),seed:sel.u.charCodeAt(0)+sel.u.charCodeAt(3)}),bad=!GOOD.test(e.verdict),l=sans(fen,sel.t.pv);
+  const g=new Chess(fen),m=play(g,sel.u),e=sel.wait?{verdict:'Good',text:tip.none?'The fortune teller can\'t be reached here, so there\'s no explanation.':'Looking…'}:explain(Chess,fen,sel.u,best2(tip,sel.t),after(sel.t),{mine:m.color===a.me,past:a.line.slice(0,a.i),seed:sel.u.charCodeAt(0)+sel.u.charCodeAt(3)}),bad=!GOOD.test(e.verdict),l=sans(fen,sel.t.pv);
   $('xw').innerHTML=`<div><b>${m.san}${sel.name?', '+esc(sel.name===at?at.split(': ').pop():brief(sel.name,at)):''}</b>${c.top?.u===sel.u?' <em>best</em>':bad?` <u>${e.verdict.toLowerCase()}</u>`:''}${sel.n?` <i>${sel.n<.01?'under 1':Math.round(100*sel.n)}% play it</i>`:''}${sel.note?`<p class="${sel.tag[1]} nt">${esc(sel.note())}</p>`:''}<p>${esc(e.text||(tip.all?'A playable move.':'Looking…'))}</p></div>${l.length>1?`<button id="xs">${sel.t.mate>0?'Forced line':'Best line'}: <q>${more(l,6)}</q></button>`:''}${back(a)}`;
   x.draw([...o.filter((q,i)=>q!==sel&&tone(q.tag)&&(i<7||q.tag[1]!=='new')).map(q=>[q.u,CARD,tone(q.tag)]),[sel.u,GOLD,tone(sel.tag)||GOLD]])}
  const back=a=>same(a)||!a.main.length?'':`<button id="xm">Back to the ${a.back||'game'}</button>`;
@@ -88,7 +88,7 @@ export function analysis(x){ // x: what app.js lends
   note(m?cap(spoken(m)):'Where it starts','',m?a.quiet?'':'Looking…':'Pick a move below, or move any piece.');if(a.quiet)return;
   await new Promise(r=>setTimeout(r,150));if(!ok())return; // no search for positions that are only passed by
   const r0=m&&await look(a,before);if(!ok())return;const r=over(x.G().ch)||await look(a,fen);if(!ok())return;
-  if(!r||m&&!r0){a.seen.delete(fen);a.seen.delete(before);a.tips.set(fen,{none:true});rows();if(m)note(cap(spoken(m)),'','The engine can\'t run in this view, so there\'s no explanation.');return}
+  if(!r||m&&!r0){a.seen.delete(fen);a.seen.delete(before);a.tips.set(fen,{none:true});rows();if(m)note(cap(spoken(m)),'','The fortune teller can\'t be reached here, so there\'s no explanation.');return}
   // after your own mistake, or with nothing to say yet: a short look at the other good moves and at what the other side was threatening. Only then, so other moves don't wait
   const e=tell(a,m,before,i,r0,r),bad=e&&m.color===a.me&&!GOOD.test(e.verdict);
   if(bad&&!a.good.has(before)){const l=await fish.many(before,4,250);if(!ok())return;a.good.set(before,l);if(a.thr.has(before))tell(a,m,before,i,r0,r)}
