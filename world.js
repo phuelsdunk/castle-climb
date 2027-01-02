@@ -68,7 +68,7 @@ const geo=g=>{const o=new T.BufferGeometry,four={position:4,normal:4,col:4,tuv:2
 // the spots along a line, d apart
 const fine=(p,d)=>{const o=[];for(let i=1;i<p.length;i++){const[a,b]=[p[i-1],p[i]],n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/d));for(let j=0;j<n;j++)o.push([a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n])}return[...o,p.at(-1)]};
 
-/* box: the element the map fills, cv: its canvas. x.tap(X,Y): a tap on the land, x.frame(t): before every picture, x.live(): is the map on the screen? */
+/* box: the element the map fills, cv: its canvas. x.tap(X,Y): a tap on the land, x.frame(t): before every picture, x.live(): is the map on the screen?, x.free(): may fingers turn and tilt it? */
 export function world(box,cv,x){
 // FULL: the dots of the screen, for the picture that stands still. Zooming and whatever else needs a whole new picture every time is done with fewer on a slow phone (rough): without averaging (plain) and then with low dots. weak: even moving the map is too much
 const FULL=min(3,devicePixelRatio||1);let DPR=FULL,low=FULL,plain=false,rough=false,weak=false,SS=2,smooth=true,need=true;const lands=[],V=(x,y,z)=>new T.Vector3(x,y,z);
@@ -158,7 +158,7 @@ const show=(o,on,things,grow=[],ms)=>{on=new Set([...on].map(String));const W=o.
 const tip=(o,l,back,a,b)=>{const n=l.length-1,f=max(0,floor(a*n)-1),t=min(n,ceil(b*n)+1),p=b<1?back?l.slice(n-t,n-f+1):l.slice(f,t+1):l,[X,Y,H]=[0,1,2].map(k=>p.map(q=>q[k]));return{box:[min(...X)+o.x-80,min(...Y)+o.y-80,max(...X)+o.x+80,max(...Y)+o.y+80],low:min(...H)-60,high:max(...H)+60}};
 const growing=t=>{let l=false;for(const o of lands){const g=o.growing,u=o.mat.uniforms.grow,v=g?lim((t-g.at)/g.ms):0;if(v!==u.value||g&&t-g.at<g.ms+100)l=true;if(g&&v!==u.value)for(const[i,back]of g.grow)patch.push(tip(o,o.ways[i].l,back,min(u.value,v),v));u.value=v}return l};
 
-/* where you look: x, y of the map in the middle of the screen, Z: the size, turn: how far the map is turned, tilt: how steeply you look down, both in degrees. North is up and the tilt is TILT, until somebody drags the compass (map.js). homing: on the way back to that */
+/* where you look: x, y of the map in the middle of the screen, Z: the size, turn: how far the map is turned, tilt: how steeply you look down, both in degrees. North is up and the tilt is TILT, until whoever found the compass (x.free) turns it with two fingers. homing: on the way back to that */
 const eye={x:0,y:0,Z:NEAR};let turn=0,tilt=TILT,homing=false,vw=1,vh=1,aim=null,goal=null,glide=null,back=null,led=true,busy=0,co=1,si=0,S=sin(TILT*PI/180),K=cos(TILT*PI/180);
 const stir=(ms=400)=>busy=max(busy,performance.now()+ms); // everything smooth for a while
 const least=()=>min(vw/WW,vh/WH)*1.02,held=(v,size,half)=>{const e=min(size/2,half*.5+2*max(0,half-size*.35));return max(e,min(size-e,v))};
@@ -171,6 +171,7 @@ const snap=()=>{const dot=eye.Z*DPR,n=[1,2,3,4].find(n=>Number.isInteger(n*devic
 // is it on the screen, or in that part of it: left, top, right, bottom?
 const see=(x,y,z,r,up,[a,b,c,d]=[0,0,vw,vh])=>{const[p,q]=on(x,y,z),Z=eye.Z;return p>a-r*Z&&p<c+r*Z&&q>b-r*Z&&q-up*Z<d+r*Z};
 const zoom=(Z,X,Y)=>{const a=at(X,Y);eye.Z=Z;place();const b=at(X,Y);eye.x+=a[0]-b[0];eye.y+=a[1]-b[1];place()};
+const north=(d=0,t=TILT)=>{turn=((d+180)%360+360)%360-180;tilt=lim(t,25,65);homing=false;place();stir()};
 // go somewhere. now: at once
 const fly=(x,y,Z=eye.Z,now=calm)=>{aim=glide=back=null;led=true;if(now){Object.assign(eye,{x,y,Z});goal=null;place()}else goal={x,y,Z};stir()};
 // go along with your piece while it walks. The zoom stays yours, and whoever drags the map (led) isn't pulled back
@@ -178,11 +179,15 @@ const fly=(x,y,Z=eye.Z,now=calm)=>{aim=glide=back=null;led=true;if(now){Object.a
 const follow=(x,y,v=0)=>{if(!led||hands.size)return;goal={Z:aim?.Z??goal?.Z??eye.Z,x,y,k:max(4.5,v*7)};if(back)back={x,y}};
 // one step closer or further away, and the whole world as the last one. From there one step leads back to where you were
 const step=n=>{const Z=aim?.Z??goal?.Z??eye.Z,l=n>0?STEPS.find(z=>z>Z*1.05):STEPS.findLast(z=>z<Z/1.05&&z>least()*1.05)??0;if(l===undefined)return;if(n<0)back??={x:eye.x,y:eye.y};const b=back;fly(n>0&&b?b.x:eye.x,n>0&&b?b.y:eye.y,Math.max(least(),l));back=n<0||l<WIDE?b:null};
+/* two fingers as on other maps: twist to turn, slide both up or down to tilt. With a mouse: drag with the right button, or with Ctrl.
+   way: what two fingers are doing. It is decided once both have moved a little (from: where they began): tilt, or else moving, zooming and turning, which begins after TWIST degrees, so that nobody turns the map while zooming */
+const TWIST=12,choose=(f,q)=>{const[u,v]=['a','b'].map(k=>[q[k].x-f[k].x,q[k].y-f[k].y]),[m,n]=[u,v].map(p=>Math.hypot(...p));if(min(m,n)<6&&max(m,n)<18)return null;return{tilt:min(m,n)>=6&&u[1]*v[1]>0&&[u,v].every(p=>abs(p[1])>abs(p[0])*1.7)&&abs(f.a.x-f.b.x)>abs(f.a.y-f.b.y),sum:0}};
 /* fingers, mouse and wheel. Buttons on the map keep their click, unless the finger moved */
-const hands=new Map();let pinch=null,moved=0,last=0,stole=false;const spot=e=>{const q=box.getBoundingClientRect();return{x:e.clientX-q.left,y:e.clientY-q.top}},two=()=>{const[a,b]=[...hands.values()];return{d:Math.hypot(a.x-b.x,a.y-b.y)||1,X:(a.x+b.x)/2,Y:(a.y+b.y)/2}};
-box.addEventListener('pointerdown',e=>{if(hands.size>1)return;hands.set(e.pointerId,spot(e));if(hands.size===1)moved=0;else moved=99;pinch=hands.size===2?two():null;goal=glide=aim=null;stir()});
-addEventListener('pointermove',e=>{const h=hands.get(e.pointerId);if(!h)return;const{x,y}=h;Object.assign(h,spot(e));stir();if(hands.size===1){moved+=Math.hypot(h.x-x,h.y-y);if(moved<6)return;back=null;led=false;const a=at(x,y),b=at(h.x,h.y),t=performance.now(),s=Math.max(8,t-last);last=t;eye.x+=a[0]-b[0];eye.y+=a[1]-b[1];glide=[(a[0]-b[0])/s*.6+(glide?.[0]||0)*.4,(a[1]-b[1])/s*.6+(glide?.[1]||0)*.4];place()}
- else{back=null;led=false;const q=two(),a=at(pinch.X,pinch.Y),b=at(q.X,q.Y);eye.x+=a[0]-b[0];eye.y+=a[1]-b[1];place();zoom(eye.Z*q.d/pinch.d,q.X,q.Y);pinch=q}});
+const hands=new Map();let pinch=null,way=null,swing=false,moved=0,last=0,stole=false;const spot=e=>{const q=box.getBoundingClientRect();return{x:e.clientX-q.left,y:e.clientY-q.top}},two=()=>{const[a,b]=[...hands.values()];return{a:{...a},b:{...b},r:Math.atan2(b.y-a.y,b.x-a.x)*180/PI,d:Math.hypot(a.x-b.x,a.y-b.y)||1,X:(a.x+b.x)/2,Y:(a.y+b.y)/2}};
+box.addEventListener('pointerdown',e=>{if(hands.size>1)return;hands.set(e.pointerId,spot(e));if(hands.size===1)moved=0;else moved=99;pinch=hands.size===2?two():null;way=x.free?.()?null:{};swing=!!x.free?.()&&(e.button===2||e.ctrlKey);goal=glide=aim=null;stir()});
+addEventListener('pointermove',e=>{const h=hands.get(e.pointerId);if(!h)return;const{x,y}=h;Object.assign(h,spot(e));stir();if(hands.size===1){moved+=Math.hypot(h.x-x,h.y-y);if(moved<6)return;if(swing)return north(turn+(h.x-x)*.5,tilt+(h.y-y)*.25);back=null;led=false;const a=at(x,y),b=at(h.x,h.y),t=performance.now(),s=Math.max(8,t-last);last=t;eye.x+=a[0]-b[0];eye.y+=a[1]-b[1];glide=[(a[0]-b[0])/s*.6+(glide?.[0]||0)*.4,(a[1]-b[1])/s*.6+(glide?.[1]||0)*.4];place()}
+ else{const q=two();if(!way){way=choose(pinch,q);if(way)pinch=q;return}if(way.tilt){north(turn,tilt+(q.Y-pinch.Y)*.25);pinch=q;return}back=null;led=false;const a=at(pinch.X,pinch.Y),b=at(q.X,q.Y);eye.x+=a[0]-b[0];eye.y+=a[1]-b[1];place();zoom(eye.Z*q.d/pinch.d,q.X,q.Y);
+  if(way.sum!==undefined){const d=((q.r-pinch.r+540)%360)-180,by=(way.sum+=d,way.on?d:way.sum-lim(way.sum,-TWIST,TWIST));if(by){way.on=true;const a=at(q.X,q.Y);north(turn+by,tilt);const b=at(q.X,q.Y);eye.x+=a[0]-b[0];eye.y+=a[1]-b[1];place()}}pinch=q}});
 const leave=e=>{const h=hands.get(e.pointerId);if(!h)return;hands.delete(e.pointerId);pinch=null;stole=moved>=6;if(hands.size)return glide=null;if(calm||performance.now()-last>60)glide=null;if(e.type==='pointerup'&&!stole&&!e.target.closest?.('button'))x.tap(h.x,h.y)};addEventListener('pointerup',leave);addEventListener('pointercancel',leave);
 box.addEventListener('click',e=>{if(stole&&e.detail){e.stopPropagation();e.preventDefault()}},true);box.addEventListener('contextmenu',e=>e.preventDefault());
 box.addEventListener('wheel',e=>{e.preventDefault();goal=back=null;const q=spot(e);aim={Z:Math.max(least(),Math.min(MOST,(aim?.Z??eye.Z)*Math.exp(-Math.max(-80,Math.min(80,e.deltaY*(e.deltaMode?20:1)))*(e.ctrlKey?.012:.003)))),X:q.x,Y:q.y};stir()},{passive:false});
@@ -247,7 +252,7 @@ const frame=t=>{if(!x.live()){on9=false;return}requestAnimationFrame(frame);cons
  if(!moving||due.size)told=0;else if(!told){told=t;n9=0}else{n9++;if(t-told>1000){{const fps=n9*1000/(t-told);slow=fps<20?3:fps<40?slow+1:0}told=0;if(slow>2&&(SS>1||DPR>1)){if(!rough)weak=true;if(SS>1)plain=true;else low=Math.max(1,min(low,DPR-.5));if(rough)DPR=low;slow=0;need=true}}}
  if(lifting)thin();if(moving||need||patch.length){const all=need||SHIP.visible;need=false;draw(all)}};
 const run=()=>{size();need=true;if(!on9){on9=true;was=0;requestAnimationFrame(frame)}};
-return{reveal,clearAt:(x,y)=>want[(y/FS|0)*FX+(x/FS|0)]>120,gl,eye,land,show,run,fly,follow,step,on,at,stir,least,lands,most:MOST,get turn(){return turn},get tilt(){return tilt},north:(d=0,t=TILT)=>{turn=((d+180)%360+360)%360-180;tilt=lim(t,25,65);homing=false;place();stir()},level:()=>{homing=true;stir()},
+return{reveal,clearAt:(x,y)=>want[(y/FS|0)*FX+(x/FS|0)]>120,gl,eye,land,show,run,fly,follow,step,on,at,stir,least,lands,most:MOST,get turn(){return turn},get tilt(){return tilt},north,level:()=>{homing=true;stir()},
  left:()=>jobs.length+due.size,
  // what the ground is, dot by dot and without anything on it: 1 sea, 3 river, 4 rock, 2 other land. For docs/places-look/land/check.cjs
  mask:()=>{draw(true);const l=scene.children.filter(e=>e.material===thing&&e.visible),W=rt.width,H=rt.height,d=new Uint8Array(W*H*4),o=new Uint8Array(W*H);for(const e of l)e.visible=false;gl.setRenderTarget(rt);gl.clear();gl.render(scene,cam);gl.readRenderTargetPixels(rt,0,0,W,H,d,undefined,1);gl.setRenderTarget(null);need=true;for(const e of l)e.visible=true;for(let y=0;y<H;y++)for(let x=0;x<W;x++)o[(H-1-y)*W+x]=d[(y*W+x)*4+1];return o},

@@ -3,7 +3,7 @@
 // Every place is a level: an opening, a puzzle place (TRICKS in land-data.js, played in app.js) or a place for games (GAMES, versus.js). Passing it is the only way on, as in Mario. One good climb finishes an opening, one win a place for games, and the roads to its next levels appear (order()), also the side road to a tunnel or magic gate: a stop of its own that brings you to another place, also one you haven't reached yet.
 // S.mp: at: the key of the place you are at, b: places you have been to, also the tunnels and gates you have used, s: places you have seen from far away (in chests, gone since 12.24), c: the colour of the first try, t: tries that didn't work, k: the puzzle places, v: the version of the roads. A place with a good climb counts as visited, so older saves open what they have.
 // Every place has one name (PLACES and ISLE in land-data.js), the same on the map, in the list and while you play it. It shows as soon as a road leads there.
-// rose: 1 once the compass is found. North is up, until somebody finds the compass rose on the water by the King's Harbour: five taps, and the compass above + and - turns and tilts the map.
+// rose: 1 once the compass is found. North is up, until somebody finds the compass rose on the water by the King's Harbour: five taps, and two fingers turn and tilt the map, and the compass above + and - brings north back.
 // Roads and crossings aren't saved: they follow from the levels that are finished.
 import {LANDS,REGIONS,PLACES,ISLE,MIXED,GAMES,spotName,TRICKS,THEMES,LEVELS} from './land-data.js';
 import {json as unpack} from './pack.js';
@@ -76,7 +76,7 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
  /* the page. The place in the save decides where you are; at the start that is the place with the most good climbs, or else the first harbour */
  const page=()=>arrive().catch(e=>{console.error(e);x.toast('The map didn\'t load. Reopen the game to try again.')});
  let made=null;const make=async()=>{const l=await json('all');
-  try{E=(await import('./world.js')).world(view,$('mcv'),{tap,frame,live:()=>!$('openings').hidden});view.classList.add('on');globalThis.MAP=E;painter(E.gl).then(()=>warm(who))} // MAP: for tools/map/shot.cjs
+  try{E=(await import('./world.js')).world(view,$('mcv'),{tap,frame,live:()=>!$('openings').hidden,free:()=>!!S().rose});view.classList.add('on');globalThis.MAP=E;painter(E.gl).then(()=>warm(who))} // MAP: for tools/map/shot.cjs
   // without 3D graphics the list of places still works: choosing the place where you are starts it
   catch(e){console.error(e);E=new Proxy({none:true,eye:{x:0,y:0,Z:NEAR},land:async()=>({high:()=>0})},{get:(t,k)=>t[k]??(()=>{})});x.toast('This browser can\'t draw the map. The list of places at the top still works.')}
   all=l};
@@ -158,12 +158,9 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
  const ROSE=[-100,430],rose=$('mrose'),comp=$('mcomp'),spin=(e,d,ms)=>calm||e.animate([{transform:'rotate(0)'},{transform:`rotate(${d}deg)`}],{duration:ms,easing:'ease-in-out'});let taps=0,tapped=0;
  const compass=Z=>{const[x,y]=LANDS[0].at,p=L[0].w?.at[L[0].hub];comp.firstElementChild.style.transform=`rotate(${E.turn.toFixed(1)}deg)`;if(!p||Z<AWAY)return rose.style.visibility='hidden';
   const at=[p[0]+x+ROSE[0],p[1]+y+ROSE[1]],[X,Y]=E.on(...at,0),k=Z/1.6,a=E.turn*Math.PI/180,s=Math.sin(E.tilt*Math.PI/180),c=Math.cos(a)*k,d=Math.sin(a)*k;rose.style.visibility=E.clearAt(...at)?'visible':'hidden';rose.style.transform=`matrix(${[c,d*s,-d,c*s,X,Y].map(v=>v.toFixed(5))}) translate(-50%,-50%)`};
- rose.onclick=()=>{const t=performance.now();taps=t-tapped<2000?taps+1:1;tapped=t;if(taps<5||S().rose)return spin(rose.firstElementChild,360,500);taps=0;S().rose=1;x.save();comp.hidden=false;spin(rose.firstElementChild,1080,1600);x.toast('You found the compass! Drag it to turn and tilt the map. Tap it to go back.')};
- // dragging it: sideways turns, up and down tilts. A tap brings north back up
- let grip=null,dragged=false;comp.onpointerdown=e=>{if(grip)return;grip={id:e.pointerId,x:e.clientX,y:e.clientY};dragged=false;comp.setPointerCapture(e.pointerId)};
- comp.onpointermove=e=>{if(e.pointerId!==grip?.id)return;const a=e.clientX-grip.x,b=e.clientY-grip.y;if(!dragged){if(Math.hypot(a,b)<6)return;dragged=true;grip.turn=E.turn;grip.tilt=E.tilt}E.north(grip.turn+a*.7,grip.tilt+b*.25)};
- comp.onpointerup=comp.onpointercancel=e=>{if(e.pointerId===grip?.id)grip=null};
- comp.onclick=e=>{if(dragged&&e.detail)return;E.level()};
+ rose.onclick=()=>{const t=performance.now();taps=t-tapped<2000?taps+1:1;tapped=t;if(taps<5||S().rose)return spin(rose.firstElementChild,360,500);taps=0;S().rose=1;x.save();comp.hidden=false;spin(rose.firstElementChild,1080,1600);x.toast('You found the compass! Twist two fingers to turn the map, slide both up or down to tilt it. Tap the compass to go back.')};
+ // two fingers turn and tilt the map (world.js). A tap on the compass brings north back up, and the arrow keys do what the fingers do
+ comp.onclick=()=>E.level();
  comp.onkeydown=e=>{const d={ArrowLeft:[-15,0],ArrowRight:[15,0],ArrowUp:[0,-5],ArrowDown:[0,5]}[e.key];if(!d)return;e.preventDefault();E.north(E.turn+d[0],E.tilt+d[1])};
  // where your piece stands: at a place or on the landing stage
  const stand=()=>dock?[G(here)[0],G(here)[1]+QUAY]:G(here);
