@@ -113,7 +113,7 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
    if(hub&&ships())th.push(['ship',X-92,Y+196,1,{z:0}],['dock',X,Y,1,{z:z-4}]);
    if(stall(i)||GAMES[i]){const n=x.spots.left(i),who=x.spots.who(i),say=x.spots.sign(i),l=X-44,name=esc(spotName(i));if(name&&named||say)tag(o,`${named?name:''}${say?`<i>${esc(say)}</i>`:''}`,X,Y,{cls:'name',y2:20,near:1});
     if(who)tag(o,who,X-48,Y+6,{cls:'who',k:1,near:1});if(say)tag(o,bubble(say==='Thinking…'?'think':'new'),l,Y,{cls:'say',k:1,y2:-62,near:1});if(n)tag(o,String(n),X+36,Y,{cls:'left',k:1,y2:-92,near:1})}
-   else if(named&&!(hub&&me&&dock)){const sea=hub&&ships();tag(o,esc(NM(i))+(hit(i)&&ps[i].name?`<small>${esc(ps[i].name)}</small>`:''),sea?X-92:X,sea?Y+196:Y,{cls:'name',y2:20,near:1,...sea&&{z:0}})}}
+   else if(named&&!(hub&&me&&dock)){const sea=hub&&ships();tag(o,esc(NM(i))+(ps[i].op&&hit(i)?`<small>${esc(ps[i].op)}</small>`:''),sea?X-92:X,sea?Y+196:Y,{cls:'name',y2:20,near:1,...sea&&{z:0}})}}
   for(const[X,Y,t]of w.names)tag(o,esc(t),X,Y,{cls:'lore',near:1});
   if(me){const[mx,my]=stand();enter('');
    if(dock){tag(o,ARROW,mx,my-150,{cls:'go',to:[mx,my-QUAY],near:1,by:1,t:'Back to the harbour',go:()=>pier(false)});

@@ -23,7 +23,7 @@ export function castles(x){const{$}=x;let B=null,M=null;const live=g=>g===x.G();
  async function sync(S=x.S()){if(S.lv>6)return;if(!Object.keys(S.cc).length&&!Object.keys(S.ln).length){S.lv=7;return}try{await book(S);return true}catch{}}
 
  /* the map. pieces(): all pieces in the order of LIST. built: does it stand, by: good climbs as White and Black, found of names: its variations */
- const pieces=()=>{const S=x.S();return LIST.flatMap((_,k)=>M.castleOf(S,k).l.map(p=>({...p,k,built:p.built||k<S.own,by:(S.gc[p.key]||[0,0]).map(n=>Math.min(n,M.MIN))}))).map((p,i)=>({...p,name:PLACES[i][1]}))}; // the one name of a place is the one on the map
+ const pieces=()=>{const S=x.S();return LIST.flatMap((_,k)=>M.castleOf(S,k).l.map(p=>({...p,k,built:p.built||k<S.own,by:(S.gc[p.key]||[0,0]).map(n=>Math.min(n,M.MIN))}))).map((p,i)=>({...p,op:p.name,name:PLACES[i][1]}))}; // the one name of a place is the one on the map
  const at=i=>pieces()[i],MP=map(x,{pieces,climb:i=>climb(at(i).k,at(i).key)});
  function page(){if(M)return MP.page();MP.begin().catch(()=>{});book().then(()=>{if(!$('openings').hidden)page()},()=>x.toast(NOBOOK))}
 
