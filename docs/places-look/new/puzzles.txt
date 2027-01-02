@@ -1,6 +1,6 @@
 # key|name|what happens there, and why it is like the trick|drawing. Every place has one keeper, or a creature that is the keeper itself
 T00|Two-Pronged Inn|One fork, two bites|^l,140 inn@130,206*1.05#o.w fork@246,214*.9 keeper@206,242#r.w/cook
-T01|The Swift Crown|The race is over before it began|^l,140 pavilion@110,204*1.1#r.w crown@110,236*.7 dove@224,110*.9 keeper@222,242#b.y/herald
+T01|The Swift Crown|The race is over before it began|^l,140 pavilion@110,204*1.1#r.w crown@110,236*.7 flying@222,104*1#k.w/fork keeper@222,242#b.y/herald
 T02|The Open Larder|Food, and nobody watching|^l,140 house@92,200*1#r.w doorway@170,226*1 cheese@118,242*.7 barrel@54,240*.6 keeper@236,242#g.w/cook
 T03|The Sword in the Stone|A squire becomes king|^l,140 church@66,196*.85#r.w oak@250,196*.85 swordstone@140,238 keeper@218,242/squire
 T04|The Iron Shackle|He can't walk away|^l,140 keep@92,204*.95#s shackle@168,240*.95 keeper@238,242#d.s/guard

@@ -8,7 +8,7 @@ G04|hammers
 G06|staffs
 G09|crossbows
 G0a|rapiers
-G0b|staffs
+G0b|staffs|kingfisher@156,114*1.1>flying@150,96*1.15#b.o/crest
 S13|rapiers
 S15|hammers
 G10|oars
@@ -37,13 +37,13 @@ G35|halberds
 G37|axes
 G39|bows
 G3a|clubs
-G3b|crossbows
+G3b|crossbows|raven@84,78*.7>flying@72,86*.85#d.s
 S43|bows
 S45|axes
 G42|spears
 G43|clubs
 G44|daggers
-G46|bows
+G46|bows|owl@150,138*.36>treeowl@150,138*.4
 G47|bows
 G48|axes
 G49|daggers
@@ -53,7 +53,7 @@ S55|halberds
 S51|swords
 G50|rapiers
 G51|hammers
-G52|spears
+G52|spears|gulls@70,46>gulls@40,62
 G54|halberds
 G57|nets
 G58|staffs
@@ -76,7 +76,7 @@ G70|swords
 G71|rapiers
 G74|daggers
 G75|swords
-G77|spears
+G77|spears|falcon@246,66*.7>flying@262,62*.85#n.w
 G78|halberds
 G7a|sabers
 S83|fists
@@ -86,7 +86,7 @@ S81|spears
 G82|bows
 G83|axes
 G84|forks
-G85|daggers
-G86|bows
+G85|daggers|tassel@150,84*1.3>bunting@150,158*1.2
+G86|bows|horn@150,104*.8>hornpost@150,176*.8
 G88|mixed
 G89|staffs

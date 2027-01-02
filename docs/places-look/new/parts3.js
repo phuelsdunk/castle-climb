@@ -67,6 +67,11 @@ const keeper=(k,a,b,bare)=>{const[w,h,c,d,z=1]=KEEP[k];if(!bare){cyl(0,0,0,42*z,
 Object.assign(T,{
  fall:()=>{const n=11,R=[62,58,44],Y=[0,-58,-88],P=(k,i)=>{const t=i/n*2*PI+.15,r=R[k]*(1+.05*sin(i*2.7+k));return[r*cos(t),Y[k],r*.58*sin(t)-6]};one({},()=>{rep(2,k=>rep(n,i=>K.quad3(P(k,i),P(k,(i+1)%n),P(k+1,(i+1)%n),P(k+1,i),'s',[0,-40,-6])));rep(n-2,i=>K.tri3(P(2,0),P(2,i+1),P(2,i+2),'s',[0,-40,-6]))});
   one({nohatch:1},()=>{for(const[a,b]of[[[0,-89,-6],[0,-89,23]],[[0,-89,23],[0,-60,35]],[[0,-60,35],[0,0,37]]])K.quad3([-15,a[1],a[2]],[15,a[1],a[2]],[17,b[1],b[2]],[-17,b[1],b[2]],'a',[0,-40,-20])});for(const x of[-9,-3,4,10])ink2([[x,-87,24],[x,-60,36],[x,-8,38]],1.6,x<0?'w':'b');cyl(0,0,12,74,2,'a',{tex:'wave',sz:.72,seg:36});K.blob([[-12,-4,40,7,5],[0,-5,42,8,6],[12,-4,40,7,5]],'w',NH)},
+ // on the wing, turned a little so that both wings show from the front
+ flying:(a='d',b='w',o)=>at(0,0,0,{rz:14,rx:38},()=>{puf('M-34 0 C-28 -11 10 -11 26 0 C10 11 -28 11 -34 0Z',a,9);puf('M-31 3 C-20 11 -4 9 4 5 C-6 0 -20 -2 -31 3Z',b,3,{z:7,...F,w:1.2});for(const s of[1,-1])at(0,0,2,{rx:s*-16},()=>ext(s>0?'M-14 2 C-14 18 0 38 26 46 C15 30 9 14 9 2Z':'M-14 -2 C-14 -18 0 -38 26 -46 C15 -30 9 -14 9 -2Z',a,3.4));ext(o.fork?'M14 -4 L46 -12 L32 0 L46 12 L14 4Z':'M14 -5 L42 -9 L45 0 L42 9 L14 5Z',a,3.4,NH);at(-32,0,2,{rz:-90},()=>turn([[4,0],[0,-14]],'y',{nohatch:1,seg:10}));fb2(s=>eye(-25,s*2.6-.5,5.6,1.8));if(o.crest)ink('M-22 -8 L-12 -20 M-26 -8 L-20 -21 M-18 -9 L-6 -17',1.8)}),
+ bunting:()=>{for(const x of[-60,60])rod([[x,0,0],[x,-120,0]],4.5,'n',NH);at(0,-58,0,()=>T.tassel())},
+ treeowl:()=>at(0,0,46,()=>{E(0,-33,0,32,42,7,'k',F);at(0,0,-6,()=>T.owl('n'))}),
+ hornpost:()=>{rod([[0,0,0],[0,-104,0]],6.5,'n',NH);at(0,-28,8,()=>T.horn('y'))},
  torch:()=>{turn([[4,0],[7,-44]],'n',{nohatch:1,seg:10});at(0,-42,0,()=>{puf('M0 0 C-13 -4 -12 -18 -4 -24 C-4 -18 2 -20 1 -34 C12 -24 14 -6 0 0Z','o',5,NH);puf('M0 -2 C-6 -5 -5 -12 0 -18 C5 -12 6 -5 0 -2Z','y',6.4,F)})},
  keeper:(a,b,o)=>keeper(Object.keys(KEEP).find(k=>o[k]),a,b,o.bare),
  duel:(a='r',b='b',o)=>{const[w,h,d]=DUELS[Object.keys(DUELS).find(k=>o[k])],[w1,w2]=w.split('+'),[h1,h2]=h.split('+');cyl(0,0,0,124,3,'c',{nohatch:1,tex:'dot',sz:.58,seg:48,w:1.4});at(-d,-3,0,{s:1.05},()=>who(w1,h1,a,'w'));at(d,-3,0,{s:-1.05},()=>who(w2||w1,h2||h1,b,'y'))},

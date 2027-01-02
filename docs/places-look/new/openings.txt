@@ -43,7 +43,7 @@
 41|The Gate Bridge|The way in stays guarded|=
 42|English Harbour|The way to the English Isle|=
 43|Queen's Harbour|The way to the queen's lands|=
-44|The Two Tents|Two knights camp face to face|^l,142 tent@84,208*1.2#r.w tent@216,208*1.2#g.w horse@112,242*.6#n horse@188,242*-.6#w.s tassel@150,140*1.1
+44|The Two Tents|Two knights camp face to face|^l,142 tent@84,208*1.2#r.w tent@216,208*1.2#g.w horse@112,242*.6#n horse@188,242*-.6#w.s tassel@150,154*1.1
 45|The Three Stables|Three knights come out|^l,142 stable@66,206*.72#b.w stable@234,206*.72#b.w stable@150,234*.85#r.w
 46|The Exchange|Both sides swap a pawn|^s,142 hall@150,192*1.1#n.w stall@74,234*.85#r.y stall@226,234*.85#g.w scales@150,244*.65
 47|The Kremlin|Moscow|=
