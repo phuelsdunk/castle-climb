@@ -18,7 +18,7 @@ const M=8,soil=(w,F)=>{const W=Math.ceil(w.w/M),H=Math.ceil(w.h/M),m=new Uint8Ar
  for(const v of w.rivers)line(v.p,k=>wide(v,k)+2,1);for(const e of w.ways)line(e.pts,()=>7,2);return(x,y)=>m[(y/M|0)*W+(x/M|0)]||0};
 // how badly a building stands there: the part that is worst off in water, on a road, in rock or in the air [0 to 1]. hill: does it stand on a volcano, then the rock is its own
 const stands=(P,s,X,Y,on,rock,hill)=>{const h=hill?0:rock(X,Y)[0],o=[0,0,0];for(const[wet,f]of P){let a=0,b=0,c=0;for(const[x,z]of f){const q=on(x*s+X,z*s+Y);if(q&1&&!wet)a++;if(q&2)b++;if(!hill&&abs(rock(x*s+X,z*s+Y)[0]-h)>14)c++}o[0]=max(o[0],a/f.length);o[1]=max(o[1],b/f.length);o[2]=max(o[2],c/f.length)}return o};
-const BAD=[.02,.6,.4],poor=o=>o.some((v,k)=>v>BAD[k]); // so much of a part may stand in water, on a road or in rock
+const BAD=[.035,.6,.4],poor=o=>o.some((v,k)=>v>BAD[k]); // so much of a part may stand in water, on a road or in rock
 const near=(w,ids,i)=>ids.filter(j=>j!==i&&abs(w.at[j][0]-w.at[i][0])<300&&abs(w.at[j][1]-w.at[i][1])<480);
 // where the land hides a floor: [part of it, the spots of the land in front]
 const behind=(g,[x,y])=>{const h=g.high(x,y)+TOP,hit=[];let all=0;for(let a=-28;a<=28;a+=7)for(let b=-28;b<=28;b+=7)if(a*a+b*b<=800){all++;for(let d=8;d<520;d+=8)if(g.high(x+a,y+b+d)>h+d/COT){hit.push([x+a,y+b+d]);break}}return[hit.length/all,hit]};

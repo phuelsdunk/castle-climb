@@ -1,6 +1,6 @@
 // Things, animals and people (things.js) as solids, and the composer that reads places.txt
 import * as K from './kit3.js';
-import {T,fb2} from './parts3.js';
+import {T,fb2} from './parts3.js';import {MORE} from './stories3.js';
 const {at,box,hip,lat,turn,cyl,E,blob,ext,puf,rod,ink,ink2,fb,around,rep,eye,ball,win,sq,arch,door,flag,leg,fan,one,pts:V,path,random}=K;
 const {PI,sin,cos,abs,sqrt,max,min}=Math,F={flat:1},NH={nohatch:1},FN={flat:1,n:1};
 const mix=(a,b,k)=>a+(b-a)*k;
@@ -242,7 +242,7 @@ const hull=(s,k,c,x0,x1,deck)=>one({tex:'log',soft:1},()=>{const m=7,q=[];for(le
  for(let i=1;i<q.length;i++)for(const r of[1,-1]){for(let j=0;j<m;j++){const f=(a,b)=>{const v=P(a,b);return[v[0],v[1],v[2]*r]};K.quad3(f(q[i-1],j),f(q[i],j),f(q[i],j+1),f(q[i-1],j+1),c,[0,-12,0])}}for(let i=1;i<q.length;i++){const a=q[i-1],b=q[i],d=4;K.quad3([a[0],a[1]+d,a[2]],[b[0],b[1]+d,b[2]],[b[0],b[1]+d,-b[2]],[a[0],a[1]+d,-a[2]],'q',[0,90,0])}});
 // ---------------------------------------------------------------- one place
 // On paper what is lower down is nearer, what comes later lies in front, and what is high up hangs in the air or stands on something. HANG never touches anything, and BUILT stands on a slope instead of hanging in front of it
-const HANG=/^(storm|rain|cloud|moon|sun|stars|gulls|bee|moth|tassel)$/,BUILT=/^(tower|keep|mill|palace|pavilion|hut|house|beacon|fruit|tree|folk|serpent|flowers)$/,SOFT=/^(fern|toadstool|oak|tree|fruit|pine|palm|cypress|birch|willow|bush|reeds|flowers|rose|sunflower|lavender|vines|bramble|clover|fire|iron|smoke|banyan|heather|hedge|rope|hops)$/,SLOPE=/^(hill|cliff)$/,G=222,DEEP=3.1,BIN=6;
+const HANG=/^(flying|storm|rain|cloud|moon|sun|stars|gulls|bee|moth|tassel)$/,BUILT=/^(tower|keep|mill|palace|pavilion|hut|house|beacon|fruit|tree|folk|serpent|flowers)$/,SOFT=/^(fern|toadstool|oak|tree|fruit|pine|palm|cypress|birch|willow|bush|reeds|flowers|rose|sunflower|lavender|vines|bramble|clover|fire|iron|smoke|banyan|heather|hedge|rope|hops)$/,SLOPE=/^(hill|cliff)$/,G=222,DEEP=3.1,BIN=6;
 export function parse(key,line){let gr='l',w=128,up=0;const list=[];for(const tok of line.trim().split(/\s+/)){if(tok[0]==='^'){const[c,n,u]=tok.slice(1).split(',');gr=c;w=+(n||128);up=+(u||0);continue}
   const m=tok.match(/^([a-z]\w*)(?:@(-?[\d.]+)(?:,(-?[\d.]+))?)?(?:\*(-?[\d.]+))?(?:~(-?[\d.]+))?(?:#(\w)(?:\.(\w))?)?((?:\/\w+)*)$/);if(!m||!T[m[1]])throw Error(key+': '+tok);const o={};for(const k of m[8].split('/'))if(k)o[k]=1;
   list.push({n:m[1],x:+(m[2]||150)-150,y:+(m[3]||G),s:+(m[4]||1),r:+(m[5]||0),a:m[6],b:m[7],o})}return{gr,w,up,list}}
@@ -254,6 +254,7 @@ export function place(key,line){const{gr,w,up,list}=parse(key,line);K.begin();K.
   // the nearest spot of everything before it, where the two share the same stretch and the same height
   const wide=sk.reduce((m,p)=>[min(m[0],p[0]),max(m[1],p[0])],[1e9,-1e9]).map(v=>v+q.x),clear=(h,l)=>{let Z=-1e9;const mine=bins(sk,q.x,-20,1e9,min);for(const p of l){if(SOFT.test(q.n)||SOFT.test(p.q.n)||(min(wide[1],p.wide[1])-max(wide[0],p.wide[0]))/min(wide[1]-wide[0],p.wide[1]-p.wide[0])<(BUILT.test(q.n)?.34:.12))continue;const his=bins(p.sk,p.x,h-p.y-3,h-p.y+H+14,max);for(const[k,v]of mine)for(const d of[-1,0,1]){const f=his.get(k+d);if(f!==undefined)Z=max(Z,f+p.z-v+2)}}return Z};
   if(HANG.test(q.n)){y=G-q.y;z=-20}
+  else if(q.o.bare){for(const p of put)for(const[a,b,c]of p.sk)if(abs(a+p.x-q.x)<9&&abs(c)<9&&b+p.y>y){y=b+p.y;z=p.z}} // stands on top of what is below
   else if(q.y<back||q.n==='eagle2'||put.some(p=>SLOPE.test(p.q.n)&&q.y<p.q.y-9&&q.x>p.wide[0]&&q.x<p.wide[1])){y=G-q.y;z=0;let best=-1e9,on;for(const p of put)if(!p.hang){let t=-1e9;for(const[a,b]of p.sk)if(abs(a+p.x-q.x)<9)t=max(t,b+p.y);if(t>best){best=t;on=p}}
    if(on){const h=max(0,on.q.y<back&&!on.y?0:on.q.y-q.y);if(on.y)y=on.y+on.q.y-q.y;else y=h;if(y>best-14){y=max(y,best-8);z=on.z}else if(BUILT.test(q.n)){let f=-1e9;for(const[a,b,c]of on.sk)if(abs(a+on.x-q.x)<9&&b+on.y>y-3)f=max(f,c);z=on.z+f+(q.n==='beacon'?9:-6)}else z=max(on.z,clear(y,put.filter(p=>!p.hang)))}}
   else if(H>7)z=max(z,clear(0,put.filter(p=>!p.hang&&p.H>7)));
@@ -263,7 +264,8 @@ export function place(key,line){const{gr,w,up,list}=parse(key,line);K.begin();K.
  for(const l of put)if(/^(lake|pond|snow|river)$/.test(l.q.n)){let a=1e9,b=-1e9;for(const[,,c]of l.sk){a=min(a,c+l.z);b=max(b,c+l.z)}let to=a;for(const p of put)if(!p.y&&p.H>7&&min(p.wide[1],l.wide[1])-max(p.wide[0],l.wide[0])>.5*(p.wide[1]-p.wide[0]))for(const[,h,c]of p.sk)if(h<6&&c+p.z<b)to=min(to,c+p.z-16);if(to<a){const k=(b-to)/(b-a),f=c=>b-(b-c)*k;for(let i=l.s*3+2;i<l.e*3;i+=3){buf.p[i]=f(buf.p[i]);buf.m[i]=f(buf.m[i])}for(const p of l.sk)p[2]=f(p[2]+l.z)-l.z}}
  let z0=-22,z1=24;for(const p of put)if(!p.y&&p.H>7)for(const[,b,c]of p.sk)if(b<6){z0=min(z0,c+p.z-4);z1=max(z1,c+p.z+6)}const zc=(z0+z1)/2,rz=(z1-z0)/2;buf.zc=zc;let lo=1e9,hi=-1e9;for(let i=0;i<buf.p.length;i+=3){const v=buf.p[i+1]*.951-buf.p[i+2]*.309;lo=min(lo,v);hi=max(hi,v)}buf.view=[lo,hi];buf.parts=put.map(p=>({x:p.x,y:p.y,z:p.z,sk:p.sk}));buf.ground=gr==='0'?0:{w,rz,c:{l:'#bcc48d',c:'#dcc798',s:'#b9ae97',w:'#ebe9dd',a:'#a3c0c0',v:'#98a878',y:'#dcc06f',i:'#cdbb9c'}[gr]};buf.plan=put.map(p=>{const z=p.sk.filter(a=>a[1]<6).map(a=>a[2]);return[z.length?(max(...z)+min(...z))/2+p.z:p.z,p.y,z.length?(max(...z)-min(...z))/2:0].map(Math.round)});
  const col={l:'#bcc48d',c:'#dcc798',s:'#b9ae97',w:'#ebe9dd',a:'#a3c0c0',v:'#98a878',y:'#dcc06f',i:'#cdbb9c'}[gr];
- if(gr!=='0'){const n=56;K.one({n:1,soft:1,nohatch:1,flat:1},()=>{const R=i=>{const t=i/n*2*PI,r=1+.035*sin(t*3+w)+.03*sin(t*7+w*2)+.02*sin(t*11);return[w*r*cos(t),1.5,zc+rz*r*sin(t)]};rep(n,i=>K.tri3([0,1.5,zc],R(i),R(i+1),col,[0,99,0]))});if(gr!=='a')rep(12,i=>{const t=random()*2*PI,r=.55+random()*.38;at(w*r*cos(t),1,zc+rz*r*sin(t),()=>ink('M0 0 l-3 -6 m3 6 v-8 m0 8 l3 -6',1.1,0,gr==='w'?'d':'ink'))})}
+ if(gr!=='0'){let far=1;for(const p of put)if(!p.y&&p.H>7)for(const[a,b,c]of p.sk)if(b<6)far=max(far,1.05*Math.hypot((a+p.x)/w,(c+p.z-zc)/rz));const n=56;K.one({n:1,soft:1,nohatch:1,flat:1},()=>{const R=i=>{const t=i/n*2*PI,r=1+.035*sin(t*3+w)+.03*sin(t*7+w*2)+.02*sin(t*11);return[w*(far>1?1.04:1)*r*cos(t),1.5,zc+rz*far*r*sin(t)]};rep(n,i=>K.tri3([0,1.5,zc],R(i),R(i+1),col,[0,99,0]))});if(gr!=='a')rep(12,i=>{const t=random()*2*PI,r=.55+random()*.38;at(w*r*cos(t),1,zc+rz*r*sin(t),()=>ink('M0 0 l-3 -6 m3 6 v-8 m0 8 l3 -6',1.1,0,gr==='w'?'d':'ink'))})}
  return buf}
 export function part(n,a,b,o={}){K.begin();K.seed(n);T[n](a,b,o);return K.end()}
+Object.assign(T,MORE);
 export {T};
