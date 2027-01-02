@@ -106,9 +106,11 @@ const {settled}=await import('../pieces.js'),{Chess}=await import('../chess.js')
   assert.equal(grows(()=>false).size,Object.keys(w.key).length,g.name);
   // no sneaking past: you walk anywhere the roads go, through tunnels too, and pass about half of the places. Whatever you get to was opened by a place you passed, or lies beside a tunnel you came out of
   for(let k=0;k<3;k++){const o={w,hub,...order(w)},won=new Set(),been=new Set([hub]),fair=new Set([hub]),lvl=i=>i in w.key;
-   for(;;){const q=roads(o,i=>won.has(i),i=>been.has(i));for(const t of T)if((t.tree||t.or)&&won.has(t.a)&&(!t.x||t.x.some(i=>won.has(i))))fair.add(t.b);
+   for(;;){const q=roads(o,i=>won.has(i),i=>been.has(i));for(const t of T)if((t.tree||t.or)&&won.has(t.a)&&(!t.x||t.x.some(i=>won.has(i))))fair.add(t.b);else if(t.tree&&won.has(t.b))fair.add(t.a);
     for(const i of[...q.reach,...q.shown])assert.ok(!lvl(i)||fair.has(i),`${g.name}: ${i} is open too soon`);for(const i of been)assert.ok(q.reach.has(i),`${i} is cut off`);
     const l=[...q.reach].filter(i=>i[0]!=='J'&&!been.has(i)||lvl(i)&&!won.has(i));if(!l.length)break;const i=l[Math.random()*l.length|0];been.add(i);if(lvl(i)){if(Math.random()<.5)won.add(i)}else{const{to}=all.doors[i];if(to in w.at){been.add(to);fair.add(w.ways[home[to]].a)}}}}
+  // whoever comes out of a tunnel or gate and passes the place beside it gets a road to another level, also where the road ends
+  for(const e of w.ways)if(e.s){const q=roads({w,hub,...order(w)},i=>i===e.a,i=>i===e.b);assert.ok(T.some(t=>[t.a,t.b].includes(e.a)&&t.w.every(n=>q.on.has(n))),`${e.a} is a dead end`)}
   // a place from an older save that no road reaches keeps its way to the harbour
   for(const i in w.key)assert.ok(roads({w,hub,...order(w)},()=>false,j=>j===i).reach.has(i),i);
   // roads to two new places don't run side by side: they are one road and fork later

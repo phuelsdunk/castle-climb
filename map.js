@@ -34,8 +34,8 @@ export function growth(ways,{on,grow},from){const left=new Set(grow),steps=[],P=
   if(!now.length){const s=P.size;for(const i of P)for(const n of on)if(!left.has(n)&&ends(n).includes(i))add(n);if(P.size>s)continue;now=[...left]} // on along the roads that were there before
   const l=[...P],far=i=>P.has(i)?l.indexOf(i):1e9;steps.push(now.map(n=>({n,back:far(ways[n].b)<far(ways[n].a)})));for(const n of now){add(n);left.delete(n)}}
  return steps}
-// free: is its level passed? Then these roads are there
-const ready=(t,free)=>t.tree?free(t.a)&&(!t.x||t.x.some(free)):free(t.a)&&(t.or||free(t.b));
+// free: is its level passed? Then these roads are there. Whoever came through a tunnel or gate and passes b gets the road back to a: many places there have no other
+const ready=(t,free)=>t.tree?free(t.b)||free(t.a)&&(!t.x||t.x.some(free)):free(t.a)&&(t.or||free(t.b));
 /* the roads that are there: on, the places they show: shown, and how far you get from the harbour and the tunnels and gates you have used: reach.
  Being at a place opens nothing, only passing it does. A place from an older save that no road reaches any more keeps its way back to the harbour */
 export function roads({w:{at,ways},trails,home,hub},free,been){const on=new Set(),shown=new Set([hub]),add=i=>{on.add(i);shown.add(ways[i].a).add(ways[i].b)},
@@ -196,7 +196,7 @@ export function map(x,{pieces,climb}){const{$}=x,view=$('mview'),S=()=>x.S().mp;
  // a place on another continent: to the landing stage
  const moor=async()=>{if(here!==c.hub){await go(c.hub);if(here!==c.hub)return}if(!ships())return x.toast('Finish this level, and ships sail from here.');await pier(true)},port=async()=>{await moor();if(dock)x.toast('Set sail from here to get there.')};
  // does finishing this level open a road?
- const leads=k=>{if(!c)return false;const i=Object.keys(c.w.in).find(i=>key(i)===k),fin=j=>j===i||free(j);return c.trails.some(t=>(t.tree||t.or)&&[t.a,...t.x||[]].includes(i)&&ready(t,fin)&&!c.shown.has(t.b))||c.w.ways.some(e=>e.s&&e.a===i&&!c.shown.has(e.b))};
+ const leads=k=>{if(!c)return false;const i=Object.keys(c.w.in).find(i=>key(i)===k),fin=j=>j===i||free(j);return c.trails.some(t=>(t.tree||t.or)&&[t.a,t.b,...t.x||[]].includes(i)&&ready(t,fin)&&!(c.shown.has(t.a)&&c.shown.has(t.b)))||c.w.ways.some(e=>e.s&&e.a===i&&!c.shown.has(e.b))};
  // when a game on the map changes while you look at it. A walk draws everything itself
  const redraw=()=>{if(c&&!busy)drawAll()};
  // the place you are at and its land
