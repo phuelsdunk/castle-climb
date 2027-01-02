@@ -92,7 +92,7 @@ T8b|^a,140 mountain@70,194*.75 mountain@230,192*.7 lake@150,232*1.05 lady@150,22
 S83|^l,140,68 maypole@150,156*1.15 timber@48,166*.55#r.w timber@246,166*.55#g.w duel@150,246*.95#r.b/fists
 S84|^l,140,60 sword@86,172*1~-20 sword@214,172*1~20 banner@150,172*1#r.y/crown duel@150,246*.95#r.d/swords
 S85|^s,140,60 cliff@150,182*1.3 keep@150,112*.8 storm@232,32*.9 duel@150,246*.95#b.y/flails
-S81|^a,140,60 lake@150,174*1 serpent@160,168*1.4#v duel@150,246*.95#g.r/spears
+S81|^l,140,68 pond@150,156*1.5 serpent@160,150*1.4#v duel@150,246*.95#g.r/spears
 G80|^l,142,60 clover@70,168*1.3 clover@150,162*1.6 clover@230,168*1.3 lists@150,232#g.w
 G82|^l,140,60 target@70,176*1 target@150,172*1.15#b target@230,176*1#g duel@150,246*.95#g.r/bows
 G83|^l,140,60 stones@150,176*1.5 duel@150,246*.95#b.r/axes
@@ -136,7 +136,7 @@ S73|^l,140,68 rose@60,166*1.1 rose@150,154*1.4 rose@240,166*1.1 duel@150,246*.95
 S74|^l,142,60 crown@150,160*1.15 pennant@48,180*.9#b.y pennant@252,180*-.9#b.y lists@150,232#b.y
 S75|^s,140,60 iron@80,178*.95 iron@220,178*.95 helmet@150,166*1 duel@150,246*.95#d.r/mixed
 S71|^l,142,60 glove@150,170*1.35#d pennant@50,180*.9#r.w pennant@250,180*-.9#r.w lists@150,232#d.r
-G70|^l,140,68 pond@150,154*1.5 swan@100,152*1 swan@206,152*-1 duel@150,246*.95#a.b/swords
+G70|^l,140,60 swan@52,190*1 swan@150,176*1.15 swan@248,190*-1 duel@150,246*.95#a.b/swords
 G71|^l,140,68 curtain@150,158*1.25#p.y coronet@150,26*.5 duel@150,246*.95#p.b/rapiers
 G72|^l,142,60 horn@150,154*1.3 banner@46,178*.9#b.y/crown banner@254,178*.9#r.y/rook lists@150,232#y.b
 G74|^l,140,68 hedge@70,164*.75 hedge@230,164*.75 mirror@150,156*1.2 mirror@76,160*.7 mirror@224,160*.7 duel@150,246*.95#b.r/daggers
@@ -170,11 +170,11 @@ T3a|^s,140 tower@104,206*1.1#n.s/cren sheep@52,240*.6 wolf@176,236*.7 keeper@244
 T3b|^s,140 tower@76,204*.9#p.s/cone candle@160,238*1.15 moth@206,120*.8 keeper@242,242#p.p/wizard
 # Caro-Kann, places for games
 S33|^l,140,68 oak@90,166*1.1 acorn@150,156*1.3 oak@220,166*.9 duel@150,246*.95#n.b/bows
-S34|^l,142,60 mill@62,176*.8#n.w bread@176,170*1.5 lists@150,232#o.w
+S34|^l,142,60 mill@92,190*.8#n.w bread@176,170*1.5 lists@150,232#o.w
 S35|^s,140,60 fort@150,182*1.25#d skull@150,128*.75 duel@150,246*.95#k.r/axes
 S31|^l,140,68 pond@150,156*1.5 duck@86,154*.9 duck@150,160*1 duck@214,152*.8#y duel@150,246*.95#g.b/fists
 G30|^s,140,60 quarry@150,182*1.55#d duel@150,246*.95#s.o/hammers
-G31|^a,140,60 lake@150,172*1 heron@100,176*1 heron@206,172*-.8 reeds@40,176*.8 duel@150,246*.95#b.r/spears
+G31|^l,140,68 pond@150,156*1.5 reeds@76,158*.8 reeds@226,158*-.8 flying@150,96*1.15#b.o/crest duel@150,246*.95#b.o/staffs
 G33|^l,140,68 hut@70,162*.85#y.s sheep@150,158*1 sheep@214,160*1.1 fence@186,166*1 duel@150,246*.95#g.b/staffs
 G35|^s,140,60 rockhall@150,184*1.15#s duel@150,246*.95#s.b/halberds
 G37|^l,140,60 ruin@150,178*1.1#d fog@150,172*1.2 duel@150,246*.95#p.b/axes
@@ -212,7 +212,7 @@ S25|^s,140,60 castle@150,178*.88#k.d duel@150,246*.95#k.b/flails
 S21|^s,140,60 obelisk@150,174*1.35#d raven@150,28*.8 runestone@66,180*.9 runestone@234,180*.9 duel@150,246*.95#p.k/axes
 G21|^l,140,68 vines@150,148*1.5 barrel@48,166*.8 barrel@252,166*.8 duel@150,246*.95#p.b/staffs
 G22|^l,142,60 sunflower@150,176*1.7 lists@150,232#y.g
-G25|^a,142,60 river@150,180*1 stonebridge@150,178*1.5 banner@52,148*.7#b.y/fleur banner@248,148*.7#r.y/fleur lists@150,234*.95#b.r
+G25|^l,142,68 lake@150,166*1.05 stonebridge@150,164*1.5 banner@44,150*.7#b.y/fleur banner@256,150*.7#r.y/fleur lists@150,240*.95#b.r
 G26|^l,140,68 palazzo@150,160*.85#b.c reeds@48,170*.8 reeds@252,170*.8 bush@90,172*.8#g.b bush@212,172*.8#g.b duel@150,246*.95#b.r/rapiers
 G27|^l,140,68 church@150,160*1.05#b.c flowers@60,166*.7#r.y flowers@244,166*.7#p.y duel@150,246*.95#r.b/swords
 G28|^l,140,68 barrel@90,160*1 barrel@150,160*1 barrel@210,160*1 barrel@120,102*1 barrel@180,102*1 duel@150,246*.95#n.b/hammers
@@ -267,7 +267,7 @@ G06|^l,140,68 hops@194,168*1.05 oast@70,176*.95#r.w duel@150,246*.95#g.b/staffs
 G08|^l,142,60 mill@76,174*.9#r.w mill@150,166*1.1#b.w/turn mill@224,174*.9#g.w lists@150,232#r.b
 G09|^s,140,60 mountain@150,182*1.5 beacon@150,72*.5 duel@150,246*.95#o.b/crossbows
 G0a|^l,140,68 stall@60,162*.9#r.w clock@150,158*.9#g.w stall@240,162*.9#b.w duel@150,246*.95#r.b/rapiers
-G0b|^a,140,60 river@150,182 footbridge@150,176*1.7 flying@150,96*1.15#b.o/crest duel@150,246*.95#b.o/staffs
+G0b|^0,140,60 heron@126,66*1 heron@206,56*-.8 reeds@262,104*.8 reeds@92,112*.7 duel@150,246*.95#b.r/spears
 # Indian Lands, openings
 12|^c,140 mogul@150*1.15#w.o palm@24*.9 palm@262*.9 pond@150,238*.6
 13|^c gate@150*1.3#y.o/dome/open elephant@250,234*.5 palm@36
@@ -383,7 +383,7 @@ G50|^l,140,68 light@150,158*1.15 bush@70,170#g.r bush@230,170#g.r duel@150,246*.
 G51|^a,140,60 ladder@96,172*.9 ship@156,174*1 hammer@252,178*.7 duel@150,246*.95#n.b/hammers
 G52|^a,140,60 cliff@150,180*1.3#w gull@110,92*1 gull@180,94*-1.1 gulls@40,62 duel@150,246*.95#n.b/spears
 G54|^s,140,68 timber@80,164*.8#p.w timber@220,164*.8#n.w lamp@44,166*.9 lamp@150,162*1.2 lamp@262,166*.9 duel@150,246*.95#y.b/halberds
-G57|^a,140,60 gate@150,176*1.2#b.s/cren pond@150,182*1.7 duel@150,246*.95#b.t/nets
+G57|^l,140,68 gate@150,146*1.2#b.s/cren pond@150,162*1.7 duel@150,246*.95#b.t/nets
 G58|^l,140,68 barrack@150,148*1#b.n ropewheel@70,166*1 ropewheel@156,166*1 ropewheel@234,166*1 duel@150,246*.95#n.b/staffs
 G5a|^s,140,68 clock@150,158*.95#b.w anchor@70,162*.9 anchor@230,162*.9 duel@150,246*.95#b.r/sabers
 G5b|^a,140,60 pier@150,172*1.6 horn@130,150*1.3 fog@216,166*.7 duel@150,246*.95#s.r/oars

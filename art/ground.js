@@ -8,6 +8,7 @@ export const rocks=w=>{const vents=Object.values(w.vents),near=new Map(),G=64,NO
    const H=(H1+(H2-H1)*u)*(L?1-.16*sin(u*PI)+.1*sin(u*9+s):1),h=H*(1-q)**1.12*(1+(L?.1*sin(d*.16+u*21+s):q*(.5*abs(sin(a*2.5+s+q*1.3))+.22*sin(a*9+s*3+q*5)-.3)));if(h>m){m=h;f=h/max(110,H)}}return[m,f]}};
 // half the width of a river at a point of its line
 export const wide=(r,i)=>7+9*min(1,i/r.p.length*1.5)+(r.sea?max(0,i-r.p.length+5)*3:0);
+// behind the middle the level ground is wider than an ellipse (the cubes in q), so that nothing at the back of a place sinks into a hill
 // w: land/N.json, buf: land/N.relief, as it is unpacked (relief() in pack.js), spots: [x, y, half width, half depth, x and y of its stop] of what stands there, which needs level ground (level())
 // which land a spot belongs to: that of the nearest place, with a wavy border. P: [x, y, land]
 export const whose=P=>(x,y)=>{const X=x+38*sin(y*.021)+17*sin(y*.055+x*.01),Y=y+38*sin(x*.019+2)+17*sin(x*.05);let m=1e12,l=0;for(const p of P){const d=(p[0]-X)**2+(p[1]-Y)**2;if(d<m){m=d;l=p[2]}}return l};
@@ -16,8 +17,10 @@ export const level=(w,L)=>Object.entries(w.at).filter(([i])=>L[i]).map(([i,[x,y]
 export function island(w,buf,spots=[]){const NX=w.w/C,NY=w.h/C,raw=new Uint16Array(buf,0,NX*NY),inside=new Int8Array(buf,2*NX*NY),g=Float32Array.from(raw,v=>16+max(0,v/64-16)*1.25) /* hills a little higher, so that they stand out in a drawing */,rock=rocks(w);
  const at=(f,o)=>(x,y)=>{x/=C;y/=C;const a=lim(floor(x),0,NX-2),b=lim(floor(y),0,NY-2),u=lim(x-a),v=lim(y-b),i=b*NX+a;return((f[i]*(1-u)+f[i+1]*u)*(1-v)+(f[i+NX]*(1-u)+f[i+NX+1]*u)*v)*o},low=at(g,1),F=at(inside,1);
  const wet=new Uint8Array(NX*NY);for(const r of w.rivers)for(const[x,y]of r.p)for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)wet[(round(y/C)+b)*NX+round(x/C)+a]=1;
- const was=Float32Array.from(g),base=at(was,1),key=new Float32Array(NX*NY).fill(1);
- for(const[x,y,a,b]of spots){const h=base(x,y),E=46;for(let j=Math.ceil((y-b-E)/C);j<=(y+b+E)/C;j++)for(let i=Math.ceil((x-a-E)/C);i<=(x+a+E)/C;i++){const n=j*NX+i,X=i*C-x,Y=j*C-y,d=hypot(X,Y),q=hypot(X/a,Y/b)||.001,t=max(0,d-d/q)/E;if(t>=1||wet[n]||t>=key[n])continue;key[n]=t;g[n]=h+(was[n]-h)*ease(t)}}
+ const was=Float32Array.from(g),base=at(was,1),key=new Float32Array(NX*NY).fill(2);
+ // the ground around a stop belongs to its own place
+ const mine=new Map;spots.forEach(([,,,,x,y],k)=>{if(x!==undefined)for(let j=Math.ceil((y-44)/C);j<=(y+44)/C;j++)for(let i=Math.ceil((x-44)/C);i<=(x+44)/C;i++)mine.set(j*NX+i,k)});
+ for(const[k,[x,y,a,b]]of spots.entries()){const h=base(x,y),E=46;for(let j=Math.ceil((y-b-E)/C);j<=(y+b+E)/C;j++)for(let i=Math.ceil((x-a-E)/C);i<=(x+a+E)/C;i++){const n=j*NX+i,X=i*C-x,Y=j*C-y,d=hypot(X,Y),q=(Y<0?(abs(X/a)**3+abs(Y/b)**3)**(1/3):hypot(X/a,Y/b))||.001,t=max(0,d-d/q)/E;if(t>=1||wet[n]||t+q/1e3>=key[n]||(mine.get(n)??k)!==k)continue;key[n]=t+q/1e3; /* two that share it: the nearer one */ g[n]=h+(was[n]-h)*ease(t)}}
  // nothing of the land hides a stop: a hill in front of one is only as high as you can look over (the last two of spots)
  for(const[,,,,x,y]of spots)if(x!==undefined){const h=low(x,y);for(let j=Math.ceil((y+20)/C);j<=(y+460)/C&&j<NY;j++)for(let i=Math.ceil((x-120)/C);i<=(x+120)/C&&i<NX;i++){if(i<0)continue;const n=j*NX+i,top=h+max(0,j*C-y-44)*.6;if(g[n]>top&&!wet[n])g[n]=top+(g[n]-top)*ease(lim((abs(i*C-x)-50)/70))}}
  // the beach runs out to the sea

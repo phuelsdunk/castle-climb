@@ -10,11 +10,13 @@ const need=(P,s,side,up)=>{const E=R+GAP;let m=-1e9;for(const[a,b,c]of P){const 
 // how many squares of these floors a building covers. ups: as up, for each floor
 const covers=(P,s,[X0,Y0],side,back,floors,ups)=>{const c=new Set;for(const[a,b,d]of P){const x=a*s+side+X0,z=d*s-back+Y0;floors.forEach(([fx,fy],n)=>{const y=b*s+ups[n],X=x-fx,Z=z-fy,V=Z-(y-TOP)*COT;if(y>TOP&&(X*X+V*V<R*R||y<14&&X*X+Z*Z<R*R))c.add(n+','+round(X/6)+','+round(V/6))})}return c.size};
 // where the parts of a building touch the ground, at size 1: [is it meant to stand in water, its spots]
-const WET=/^(pier|ship|boat|gulls|whale)$/,stood=new Map(),feet=(i,line)=>{const k=i+line;if(!stood.has(k)){const b=place(i,line),l=parse(i,line).list;stood.set(k,b.parts.map((p,n)=>{const m=new Map;if(!p.y)for(const[x,y,z]of p.sk)if(y<6){const X=x+p.x,Z=z+p.z-(b.zc||0);m.set((X/7|0)+','+(Z/7|0),[X,Z])}return[WET.test(l[n].n),[...m.values()],l[n].n]}).filter(p=>p[1].length))}return stood.get(k)};
+const WET=/^(pier|ship|boat|gulls|whale|heron|reeds)$/,stood=new Map(),feet=(i,line)=>{const k=i+line;if(!stood.has(k)){const b=place(i,line),l=parse(i,line).list;stood.set(k,b.parts.map((p,n)=>{const m=new Map;if(!p.y)for(const[x,y,z]of p.sk)if(y<6){const X=x+p.x,Z=z+p.z-(b.zc||0);m.set((X/7|0)+','+(Z/7|0),[X,Z])}return[WET.test(l[n].n),[...m.values()],l[n].n]}).filter(p=>p[1].length))}return stood.get(k)};
 // who a place is about: where its people stand, at size 1 [x, z, half the width]. Nothing may hide them either
 const CREW=/^(keeper|duel|lists|mermaid|dragonhead|sleeper|lady)$/,crew=(i,line)=>{const f=feet(i,line).filter(p=>CREW.test(p[2])).flatMap(p=>p[1]);if(!f.length)return;const X=f.map(p=>p[0]),Z=f.map(p=>p[1]),a=min(...X),b=max(...X);return[(a+b)/2,(min(...Z)+max(...Z))/2,min(60,(b-a)/2)]};
 // where the land hides them: [part of them, the spots of the land in front]. X, Y: where the building stands
 const veiled=(g,c,s,X,Y)=>{if(!c)return[0,[]];const h=g.high(X,Y)+1.2,hit=[];for(const u of[-1,0,1])for(const up of[12,36]){const x=X+(c[0]+u*c[2])*s,y=Y+c[1]*s;for(let d=12;d<400;d+=8)if(g.high(x,y+d)>h+up*s+d/COT){hit.push([x,y+d]);break}}return[hit.length/6,hit]};
+// where a mountain stands on a tenth or more of something that belongs to the place: the spots there
+const buried=(g,f,s,X,Y)=>{const h=g.high(X,Y)+10;return f.flatMap(([,l])=>{const hit=l.map(([x,y])=>[X+x*s,Y+y*s]).filter(([x,y])=>g.rock(x,y)[0]&&g.high(x,y)>h);return hit.length>l.length/10?hit:[]})};
 // what lies on the ground, in squares of 8 dots: 1 water, 2 road
 const M=8,soil=(w,F)=>{const W=Math.ceil(w.w/M),H=Math.ceil(w.h/M),m=new Uint8Array(W*H),dot=(x,y,r,v)=>{for(let j=Math.floor((y-r)/M);j<=(y+r)/M;j++)for(let i=Math.floor((x-r)/M);i<=(x+r)/M;i++)if(i>=0&&j>=0&&i<W&&j<H&&hypot((i+.5)*M-x,(j+.5)*M-y)<=r)m[j*W+i]|=v};
  for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(F((i+.5)*M,(j+.5)*M)<=3)m[j*W+i]=1;
@@ -41,7 +43,7 @@ export function clear(n,w,L){const make=ground(n,w),ids=Object.keys(w.at).filter
    // the smallest change wins: to the side, back or smaller
    for(const k of[1,.92,.85,.78,.7,.62])for(let a=-120;a<=120;a+=6){let b=Math.ceil(now(i)*k);for(let t=0;t<3;t++)b=max(b,Math.ceil(wants(a,b,k)));const cost=abs(a)*.6+b-now(i)*k+(1-k)*200+max(0,messy(i,a,b,k)-mess)*14;for(const more of[0,20,45,80,110]){if(cost+more>=best)break;let v=cost+more;const[p,q,t]=foot(a,b+more,k);v+=(p>.03?160+p*500:0)+q*50+t*60;if(v>=best)continue;const c=hides(a,b+more,k);v+=max(0,c-3)*6+(c<FEW?0:150);if(v<best)v+=unseen(a,b+more,k)*120;if(v<best){best=v;to=[a,b+more,k]}}}
    if(to[0]!==a0||to[1]!==b0||abs(to[2]-k0)>.01){bad++;set(i,...to)}}
-  const g2=make(L),low=new Set;for(const i of ids){const[part,own]=behind(g2,w.at[i]),[s,,,line,a,b]=L[i],[no,them]=veiled(g2,crew(i,line),s,w.at[i][0]+a,w.at[i][1]-b),hit=[...part>.04?own:[],...no>.17?them:[]];if(hit.length)w.peaks.forEach(([x1,y1,x2,y2,,,,A,B],k)=>{const u=x2-x1,v=y2-y1,l=u*u+v*v;if(hit.some(([X,Y])=>{const t=l?max(0,min(1,((X-x1)*u+(Y-y1)*v)/l)):0;return hypot(X-x1-u*t,Y-y1-v*t)<max(A,B)*1.2}))low.add(k)})}
+  const g2=make(L),low=new Set;for(const i of ids){const[part,own]=behind(g2,w.at[i]),[s,,,line,a,b]=L[i],[no,them]=veiled(g2,crew(i,line),s,w.at[i][0]+a,w.at[i][1]-b),hit=[...part>.04?own:[],...no>.17?them:[],...buried(g2,feet(i,line),s,w.at[i][0]+a,w.at[i][1]-b)];if(hit.length)w.peaks.forEach(([x1,y1,x2,y2,,,,A,B],k)=>{const u=x2-x1,v=y2-y1,l=u*u+v*v;if(hit.some(([X,Y])=>{const t=l?max(0,min(1,((X-x1)*u+(Y-y1)*v)/l)):0;return hypot(X-x1-u*t,Y-y1-v*t)<max(A,B)*1.2}))low.add(k)})}
   for(const k of low)for(const q of[5,6])w.peaks[k][q]=+(w.peaks[k][q]*.9).toFixed(1);
   if(!bad&&!low.size)break}
  for(const i of ids){const c=crew(i,L[i][3]);if(c)L[i].push(c.map(v=>round(v*L[i][0])))}
