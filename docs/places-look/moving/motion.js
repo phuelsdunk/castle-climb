@@ -12,7 +12,7 @@ T.duel=()=>cyl(0,0,0,124,3,'c',{nohatch:1,tex:'dot',sz:.58,seg:48,w:1.4});
 T.gulls=()=>{};
 T.banner=()=>{rod('M0 0 V-118',5,'ink',F);rod('M-28 -112 H28',4,'n',F)};
 T.mill=(a='n',b='w')=>{lat('M-24 0 L-16 -78 L16 -78 L24 0Z',b);lat('M-20 -76 C-18 -104 18 -104 20 -76Z',a,{tex:'tile'});door(0,1,23.4,16,26);K.around(4,()=>win(0,-42,20.2,9,14));rod([[0,-84,0],[0,-84,27]],5,'q')};
-T.watermill=(a='r',b='w')=>{hs(10,0,-4,58,48,34,a,b,{beam:1,d:30});at(0,0,26,()=>T.pond())};
+T.watermill=(a='r',b='w')=>{hs(10,0,-4,58,48,34,a,b,{beam:1,d:30});K.box(36,-62,-14,9,34,9,'r',{tex:'brick',w:1.4});K.box(36,-94,-14,12,4,12,'s',NH);at(0,0,26,()=>T.pond())};
 
 // --- legs with knees: the feet stay where they are while the body moves
 const HIP=22,legs=(x,hip,feet,c='s',w=7)=>feet.forEach(([fx,fy,z])=>{const dx=fx-x,dy=fy-hip,d=min(23.9,hypot(dx,dy)),h=sqrt(144-d*d/4),kx=x+dx/2+dy/(d||1)*h,ky=hip+dy/2-dx/(d||1)*h;rod([[x,hip,z],[kx,ky,z],[fx,fy-3,z]],w*.9,c,NH);E(fx+2,fy-2.6,z,5.4,2.8,3.8,c==='s'?'d':'q',{...NH,seg:10,w:1.2})});
@@ -55,11 +55,14 @@ const knight=(who,c,d,s,lane)=>{const q=pose(who==='A'?A:B,s),feet=[[q.f,-q.up-q
  mark(who+' sword',()=>at(hx,hy,lane,{ry:q.w,rz:q.p},()=>{ext('M3.5 -2.8 L32 -2 L37 0 L32 2 L3.5 2.8Z','e',1.8,F);rod([[3.5,-7,0],[3.5,7,0]],2.6,'y',F);E(-5,0,0,2.2,2.2,2.2,'y',{...F,seg:8,w:1})}));
  rod([[ax,ay,-9],[(ax+sx)/2+4,(ay+sy)/2+3,q.sz*.3-2],[sx-1,sy,q.sz-3]],5.2,'s',NH);
  mark(who+' shield',()=>at(sx,sy,q.sz,{ry:q.t},()=>{ext('M-9 -12 Q0 -9 9 -12 C10 2 6 9 0 13 C-6 9 -10 2 -9 -12Z',d,2.6,NH);ext('M-2 -10 L2 -10 L1.6 10.5 L0 12 L-1.6 10.5Z',c,1,{z:1.9,n:1,...F})}))};
+// sand that is kicked up: as sand-coloured as the ground, low and wide, without a pen line, and a few grains that fly further
+const dust=(x,k)=>{const o=soft(k*5)*(1-k)**.7;K.blob(Array.from({length:9},(_,i)=>{const a=i*2.4,d=(4+i*1.3)*(.5+k);return[x+d*1.5*cos(a),-2.5-(2+i%3*2)*sqrt(k)*o*1.6,9+d*.6*sin(a),(3.2+i%3)*o+.1,(1.8+i%2*.9)*o+.1,(2.6+i%2)*o+.1]}),'c',{...NH,n:1,soft:0});
+ rep(7,i=>{const a=i*2.4+.5,d=6+k*(12+i%3*5);E(x+d*cos(a),-3-(9+i%3*4)*sin(k*PI),9+d*.4*sin(a),.9,.9,.9,'#b0905a',{...F,n:1,soft:0,seg:6})})};
 // when steel meets steel, and where: seconds, x, height, sparks or dust
 const HITS=[[2.3,18,-53],[3.35,-26,-27],[6.4,-9,-36,1],[8.2,22,-50],[9.4,0,-62],[10.1,0,-62]],DUST=[[4.65,-64],[7.1,-70],[8.2,-32],[10.7,-52],[10.7,52]];
 const duel=(c1,c2)=>s=>{const at2=(x,k,f)=>at(x,-3,0,{s:k},f);at2(-40,1.05,()=>knight('A',c1,'w',s,13));at2(40,-1.05,()=>knight('B',c2,'y',s,16.6));
- for(const[t,x,y,soft]of HITS){const k=(s-t)/.25;if(k>=0&&k<1)rep(soft?5:9,i=>{const a=i*TAU/(soft?5:9)+.3,p=r=>[x+r*cos(a),y-3+r*sin(a),27];ink2([p(4+k*9),p(9+k*13)],3.4-1.5*k,i%2?'o':'y')})}
- for(const[t,x]of DUST){const k=(s-t)/.5;if(k>=0&&k<1)for(const v of[-1,0,1])E(x+v*(7+k*9),-5-k*5-(v?0:3),8+v*3,4.2*(1-k*.6),3.4*(1-k*.6),4*(1-k*.6),'w',{...NH,w:1.1,seg:10})}
+ for(const[t,x,y,soft]of HITS){const k=(s-t)/.25;if(k>=0&&k<1)rep(soft?5:9,i=>{const a=i*TAU/(soft?5:9)+.3,p=r=>[x+r*cos(a),y-3+r*sin(a),27];rod([p(4+k*9),p(9+k*13)],3-1.5*k,i%2?'o':'y',{...F,n:1,soft:0})})}
+ for(const[t,x]of DUST){const k=(s-t)/.5;if(k>=0&&k<1)dust(x,k)}
  // the squires hop when a hit lands
  const joy=HITS.reduce((m,[t])=>max(m,s>t&&s<t+.9?abs(sin((s-t)/.45*PI))*(1-(s-t)/.9):0),0);mark('squire',()=>at(-96,-3-joy*9,-34,{s:.72,ry:38},()=>cheer(c1,joy,s)));mark('squire',()=>at(96,-3-joy*9,-34,{s:.72,ry:-38},()=>cheer(c2,joy,s+.4)))};
 const cheer=(c,joy,s)=>{T.folk(c,'n');two(k=>{const a=(joy>.05?-60-18*sin(s*16):38)*RAD;rod([[k*9,-32,2],[k*(9+12*cos(a)),-32+12*sin(a),5]],5,c,NH);E(k*(9+14*cos(a)),-32+14*sin(a),5.5,2.8,2.8,2.8,'skin',{...NH,seg:8,w:1.2})})};
@@ -77,7 +80,7 @@ const gulls=s=>{const u=s/12;for(const[rx,rz,h,off,z,beats]of flock){const t=(u+
 // --- what turns in the wind and in the water
 const sails=s=>mark('sails',()=>at(0,-84,31,{rz:22+s/4*90},()=>{rep(4,i=>at(0,0,0,{rz:i*90},()=>{rod('M0 0 V-62',3,'q',{n:1,flat:1});ext('M1 -62 h14 v44 h-14Z','w',1,{...NH,w:1.3});K.fb(()=>ink('M1 -51 h14 M1 -40 h14 M1 -29 h14 M8 -62 v44',.9,.8))}));E(0,0,3,4,4,3,'y',F)}));
 const wheel=s=>mark('wheel',()=>at(-34,-22,22,{rz:-s/4*90},()=>{one(NH,()=>at(0,0,0,{rx:90},()=>turn([[26,-5],[26,5]],'n')));for(const z of[5.5,-5.5])E(0,0,z,19,19,1,'a',NH);for(const z of[7,-7])rep(8,i=>{const t=i*PI/4;rod([[0,0,z],[29*cos(t),29*sin(t),z]],2.6,'q',{n:1,flat:1})});rep(8,i=>{const t=i*PI/4;rod([[28*cos(t),28*sin(t),-8],[28*cos(t),28*sin(t),8]],3,'q')})}));
-const splash=s=>rep(5,i=>{const k=(s*1.5+i/5)%1;E(-50-k*12+i*3,-3-9*sin(k*PI),28+i*3-6,1.8,1.8,1.8,'w',{...F,w:.9,seg:6})});
+const splash=s=>rep(5,i=>{const k=(s*1.5+i/5)%1;E(-50-k*12+i*3,-3-9*sin(k*PI),28+i*3-6,1.3,1.6,1.3,'a',{...F,w:.7,seg:6})});
 const duck=(x,z,rx,rz,off)=>s=>{const a=(s/16+off)*TAU;mark('duck',()=>at(x+rx*cos(a),-2.5-.5*sin(s*TAU),z+rz*sin(a),{s:.3,ry:atan2(rz*cos(a),rx*sin(a))/RAD,rz:3*sin(s*TAU)},()=>inked(()=>T.duck('w'))))};
 
 // --- people on foot. way: the spots, with the corners made round; they walk it from a to b. Feet and way fit together, so nobody slides
@@ -103,10 +106,11 @@ const SIZE=.3,street=s=>{leaf(HOUSE[0],1,HOUSE[1],-30,12,22.5,open(s,[.2,2.1],[1
  const up=s>7.4&&s<10.2?(s-7.4)/2.8:0;if(up)at(46,0,40.2,{s:.6},()=>{const y=-52+22*(1-up);rod([[0,-54,2],[0,y,2]],1.6,'c',F);bucket(0,y,2,1)});
  // doves pick crumbs, and hop
  for(const[x,z,r,o]of[[-70,34,30,0],[-84,26,160,.9],[-58,42,200,2.1]]){const k=(s+o)%4,d=k<2?34*abs(sin(k*PI)):0,h=k>3&&k<3.4?sin((k-3)/.4*PI)*3:0;mark('dove',()=>at(x,-h,z,{s:.2,ry:r,rz:-d},()=>inked(()=>T.dove(o?'w':'s'))))}};
-const smoke=(x,y,z)=>s=>rep(4,i=>{const k=(s/4+i/4)%1,r=(2.5+6*k)*(1-soft((k-.75)*4));if(r>.4)E(x+14*k*k,y-44*k,z,r,r*.85,r,'w',{...NH,w:1.1,seg:10})});
+// one plume: lumps that run into each other, leave the chimney narrow, swell, lean with the wind and get thin at the end
+const smoke=(x,y,z)=>s=>{const N=22;K.blob(Array.from({length:N},(_,i)=>{const k=(i/N+s/8)%1,r=(2+6.5*k**.8)*(1-soft((k-.5)*2))*(1+.22*sin(i*2.4))+.1;return[x+30*k**1.7+(1+5*k)*sin(k*7-s*TAU/4)*.6,y-50*k**.85,z+2*k*sin(i*1.7),r*1.1,r*.9,r]}).filter(l=>l[5]>.9),'e',{...NH,w:.9})};
 
 return{noting,LONG,SHOW:[
  {name:'The fighters',text:'Knights at Camlann Field trade cuts, blocks, a duck, a shield push and a leap. They end with a salute and begin again. The squires cheer every hit.',line:'^l,140,60 sword@86,172*1~-20 sword@214,172*1~20 banner@150,172*1#r.y/crown duel@150,246*.95#r.d/swords',move:[[3,.95,duel('r','d')],[2,1,banner('r','y')]],sec:LONG,cy:22,zoom:1.3},
  {name:'Coming and going',text:'The Old Watchtower: a maid leaves the house to fetch water. The guard steps out of the tower, looks around, waves to her, and both go back inside.',line:'^c,140 tower@160,210*1.1#r.c/dome house@86,214*.8#r.w fruit@236#g.y well@196,240*.6',move:[[-1,1,street]],sec:20,cy:50,zoom:1.12},
  {name:'The birds',text:'Gulls circle the Cliff Palace. One sits on the dome, looks around, flies a round and lands again.',line:'^c cliff@150*1.35#c palace@150,135*.85#o.w gulls@60,70 palm@255,222',move:[[-2,1,gulls]],sec:12,cy:96,zoom:.92},
- {name:'The mills',text:'The Two Mills: sails in the wind, the wheel in the water, smoke from the house and ducks on the pond.',line:'^c mill@98*1.05#b.w/turn watermill@214*.95 barrel@34,230*.6',move:[[0,1.05,sails],[1,.95,s=>{wheel(s);splash(s)}],[1,.95,smoke(36,-84,-10)],[1,.95,duck(-20,53,11,5,0)],[1,.95,duck(-20,53,11,5,.5)]],sec:16,cy:42}]}};
+ {name:'The mills',text:'The Two Mills: sails in the wind, the wheel in the water, smoke from the house and ducks on the pond.',line:'^c mill@98*1.05#b.w/turn watermill@214*.95 barrel@34,230*.6',move:[[0,1.05,sails],[1,.95,s=>{wheel(s);splash(s)}],[1,.95,smoke(36,-98,-14)],[1,.95,duck(-20,53,11,5,0)],[1,.95,duck(-20,53,11,5,.5)]],sec:16,cy:52,zoom:.97}]}};
