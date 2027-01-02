@@ -9,6 +9,7 @@ The player sees every step and says yes before the next one: **original designs 
 - Look at `original/` first: every building is one of a kind and tells where the opening comes from or how it plays. Then compare with the other places, by eye too (`render.cjs`): the check for doubles finds only lines that are exactly the same.
 - Show two ideas for each place in 2D, next to the drawing of today, and say which one you would pick.
 - After a yes build them in 3D and show both side by side: `python3 page.py 118 "Granite Hall"` in `3d/` makes the page with these places first, under "New designs". It uses the shader of the game. Send it as a page of its own, so that the old one stays for comparing.
+- Look at them on the map too (`tools/map/shot.cjs`), near and far: the size of a place follows from the room on the ground (`app.mjs`), but nothing checks its height, so a tall one can cover the place or the name behind it. Make the whole thing smaller then; places stay where they are.
 - Bring them to `main` only after a yes to the 3D models.
 
 1. **Write its line** in `3d/places.txt`: the ground, then parts with their spot and size, for example `^c,90 keep@190,218*.75#o banner@116,230*1.35#r.y`. `^c,90` is the ground (`l` grass, `c` sand, `s` stone, `w` snow, `a` water …) and how wide it is, `@x,y` where (150,220 is the middle), `*` how big, `#` colours, `/` a variant.

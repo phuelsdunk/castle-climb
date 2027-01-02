@@ -290,7 +290,7 @@ Kingfisher Bridge|^a,140,26 river@150,182 footbridge@150,176*1.7 kingfisher@156,
 The Twin Tusks|^c,115 elephant@130,228*1.75#s.r/plain
 The Monsoon Flash|^c,110 palm@80*1.1 palm@212,222*-1.1 storm@150,96*1.7
 The Fallen Mango|^c,115 tree@206*1.9 mango@104,230*1.25
-The Mahout's Rise|^c,135 hill@150,228*1.45#y elephant@150,156*.95#s.y folk@132,88*.66#o.w
+The Mahout's Rise|^c,120 hill@150,228*1.1#y elephant@150,173*.95#s.y folk@132,105*.66#o.w
 The Tethered Elephant|^c,130 banyan@192,220*-1.35 rope@174,220*-1 elephant@76,232*-.75#s.b
 The Marble Tomb|^c,125 palm@42,218*.9 palm@258,218*.9 stupa@150,228*1.35#w
 The Parting Reeds|^a,110 pond@150,228*1.1 reeds@72,226*1.5 reeds@228,226*-1.5 boat@150,226*.9#n.r
